@@ -121,6 +121,7 @@ export const eu: Translations = {
   item_name_required: 'Izena beharrezkoa da',
   item_name_duplicate: 'Izen hori duen elementu bat badago jada',
   item_name_max: 'Elementuaren izena luzeegia da',
+  item_max_length_reached: 'Gehieneko luzera lortu da',
   item_photos_title: 'Argazkiak',
   item_photos_add: 'Gehitu argazkia',
   item_photos_take: 'Atera argazkia',

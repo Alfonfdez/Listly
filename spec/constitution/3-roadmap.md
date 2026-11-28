@@ -453,6 +453,47 @@ The list-detail header made long names and low-contrast list colors hard to read
 
 Spec: spec/features/003-list-detail-screen/, spec/features/020-complete-all-and-clear-completed/.
 
+## Distinct add-item composer
+Status: done.
+
+The bottom add area blended into the list because both used the screen background:
+- The composer now uses the card surface (`c.surface`) with a 1px top border (`c.border`), matching the select-mode action bar.
+- Its name/amount/note inputs, details toggle, quantity stepper and compact photo tiles use the screen background (`c.background`), so they stay visible on the surface; the edit modal keeps its regular surface tiles.
+- Tests: add-bar background/border/field colors and compact/regular photo tile backgrounds. Gate: `npm run test:all` green (86 files / 823 tests); web 375px verified in light and dark themes, 0 console errors.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Framed list top area
+Status: done.
+
+The top of the list detail now matches the bottom composer and reads top-down:
+- Order is title (two-line name) → item count row/bar → numeric value row/bar → copy/lock actions row → batch toolbar.
+- The header card (title, counters, bars, copy/lock actions) and notices use the card surface (`c.surface`) with a 1px bottom border (`c.border`), so the list content is clearly separated while the top and bottom bars frame it.
+- The item-level batch toolbar (sort, complete all, uncomplete all, clear completed) sits outside that card on the screen background, separated by the card's bottom border, because it acts on items rather than on the list.
+- Tests: header-surface background/border, batch toolbar outside the card, and the ordered header content. Gate: `npm run test:all` green (86 files / 824 tests); web 375px verified with a long name and both counters, light/dark, 0 console errors.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Composer height for the keyboard
+Status: done.
+
+Opening the details area and typing a note left the last rows behind the soft keyboard. The composer and header were tightened, and the non-essential rows hide while typing:
+- Note input: own style with `textAlignVertical: 'top'`/`textAlign: 'left'` (the shared centered input style was overriding it), 8px vertical padding, height 76; the amount row sits 8px below the name row.
+- Compact photo tiles 48px, 6px gap, no extra bottom margin; composer padding 6/8.
+- While the keyboard is visible the copy/lock actions row and the item batch toolbar are hidden, freeing about 80px; the title, counters and bars stay and everything returns when it closes.
+- Tests: note top-left alignment and 48px tiles; keyboard mode hides the actions row and batch toolbar. Gate: `npm run test:all` green (86 files / 825 tests); web 375px checked for layout and overflow. The keyboard behaviour itself needs a device check (APK).
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Composer limits and action row
+Status: done.
+
+- Action icons are back to 20px with 8px between buttons; the header-to-batch gap was trimmed (header margin 8, card bottom padding 8, batch top padding 6) so the bigger buttons still read as a separate group.
+- The name/note counters are hidden in the composer, which closes the note-photo gap and removes about 34px. Reaching the max length turns that field's border red and adds an `accessibilityHint` plus an announcement (`item_max_length_reached`, 9 languages); the edit modal keeps its counters.
+- Tests: red border + hint at max for both fields and no counters in the composer. Gate: `npm run test:all` green (86 files / 825 tests); web 375px checked.
+
+Spec: spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

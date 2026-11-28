@@ -278,75 +278,77 @@ export default function ListDetailScreen() {
       progressPercentText={countPercentText}
       valueProgress={valueProgress}
       trailing={
-        <View style={styles.copyGroup}>
-          {!locked && items.length > 0 ? (
-            <>
-              <TouchableOpacity
-                onPress={() => copyList(false)}
-                style={styles.copyButton}
-                accessibilityRole="button"
-                accessibilityLabel={labels.list_copy_names}
-                hitSlop={HIT_SLOP}
-              >
-                <Ionicons
-                  name={copiedAction === 'names' ? 'checkmark' : 'copy-outline'}
-                  size={20}
-                  color={copiedAction === 'names' ? c.green : c.text}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => copyList(true)}
-                style={styles.copyButton}
-                accessibilityRole="button"
-                accessibilityLabel={labels.list_copy_all}
-                hitSlop={HIT_SLOP}
-              >
-                <Ionicons
-                  name={copiedAction === 'all' ? 'checkmark' : 'reader-outline'}
-                  size={20}
-                  color={copiedAction === 'all' ? c.green : c.text}
-                />
-              </TouchableOpacity>
-              {hasOtherLists && !locked ? (
+        keyboardHeight === 0 ? (
+          <View style={styles.copyGroup}>
+            {!locked && items.length > 0 ? (
+              <>
                 <TouchableOpacity
-                  onPress={openCopyPicker}
+                  onPress={() => copyList(false)}
                   style={styles.copyButton}
                   accessibilityRole="button"
-                  accessibilityLabel={labels.list_copy_to}
-                  accessibilityHint={labels.list_picker_hint}
+                  accessibilityLabel={labels.list_copy_names}
                   hitSlop={HIT_SLOP}
                 >
                   <Ionicons
-                    name={copiedAction === 'to-list' ? 'checkmark' : 'duplicate-outline'}
+                    name={copiedAction === 'names' ? 'checkmark' : 'copy-outline'}
                     size={20}
-                    color={copiedAction === 'to-list' ? c.green : c.text}
+                    color={copiedAction === 'names' ? c.green : c.text}
                   />
                 </TouchableOpacity>
-              ) : null}
-            </>
-          ) : null}
-          <TouchableOpacity
-            onPress={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
-            style={styles.copyButton}
-            accessibilityRole="button"
-            accessibilityLabel={locked ? labels.list_change_passphrase : labels.list_lock_action}
-            hitSlop={HIT_SLOP}
-          >
-            <Ionicons name={locked ? 'key-outline' : 'lock-closed-outline'} size={20} color={c.text} />
-          </TouchableOpacity>
-          {copiedAction ? (
-            <Text
-              numberOfLines={1}
-              style={[styles.copiedLabel, { color: c.green, fontSize: fs(12) }]}
+                <TouchableOpacity
+                  onPress={() => copyList(true)}
+                  style={styles.copyButton}
+                  accessibilityRole="button"
+                  accessibilityLabel={labels.list_copy_all}
+                  hitSlop={HIT_SLOP}
+                >
+                  <Ionicons
+                    name={copiedAction === 'all' ? 'checkmark' : 'reader-outline'}
+                    size={20}
+                    color={copiedAction === 'all' ? c.green : c.text}
+                  />
+                </TouchableOpacity>
+                {hasOtherLists && !locked ? (
+                  <TouchableOpacity
+                    onPress={openCopyPicker}
+                    style={styles.copyButton}
+                    accessibilityRole="button"
+                    accessibilityLabel={labels.list_copy_to}
+                    accessibilityHint={labels.list_picker_hint}
+                    hitSlop={HIT_SLOP}
+                  >
+                    <Ionicons
+                      name={copiedAction === 'to-list' ? 'checkmark' : 'duplicate-outline'}
+                      size={20}
+                      color={copiedAction === 'to-list' ? c.green : c.text}
+                    />
+                  </TouchableOpacity>
+                ) : null}
+              </>
+            ) : null}
+            <TouchableOpacity
+              onPress={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
+              style={styles.copyButton}
+              accessibilityRole="button"
+              accessibilityLabel={locked ? labels.list_change_passphrase : labels.list_lock_action}
+              hitSlop={HIT_SLOP}
             >
-              {copiedAction === 'to-list' && copiedToName
-                ? labels.list_copied_to(copiedToName)
-                : copiedAction === 'all'
-                  ? labels.list_copied_notes
-                  : labels.list_copied_names}
-            </Text>
-          ) : null}
-        </View>
+              <Ionicons name={locked ? 'key-outline' : 'lock-closed-outline'} size={20} color={c.text} />
+            </TouchableOpacity>
+            {copiedAction ? (
+              <Text
+                numberOfLines={1}
+                style={[styles.copiedLabel, { color: c.green, fontSize: fs(12) }]}
+              >
+                {copiedAction === 'to-list' && copiedToName
+                  ? labels.list_copied_to(copiedToName)
+                  : copiedAction === 'all'
+                    ? labels.list_copied_notes
+                    : labels.list_copied_names}
+              </Text>
+            ) : null}
+          </View>
+        ) : undefined
       }
     />
   );
@@ -370,87 +372,94 @@ export default function ListDetailScreen() {
         {/* Sticky top area: header (icon/name/buttons + count bar + value bar),
             the transient notices, and the batch toolbar. It stays fixed above the
             scrolling items, and above the bottom bar while the keyboard is open. */}
-        <View testID="list-sticky" style={styles.sticky}>
-          {header}
-          {mergeNoticeVisible && list ? (
-            <Text
-              style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
-              accessibilityLiveRegion="polite"
-            >
-              {labels.list_merged(list.name)}
-            </Text>
-          ) : null}
-          {passphraseChanged ? (
-            <Text
-              style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
-              accessibilityLiveRegion="polite"
-            >
-              {labels.vault_passphrase_changed}
-            </Text>
-          ) : null}
-          {items.length > 0 && !selectMode && !searchActive ? (
-            <View style={[styles.batchRow, styles.batchRowSingle]}>
-              <TouchableOpacity
-                onPress={openSortModal}
-                style={[styles.batchButton, styles.batchButtonCompact, { borderColor: sortActive ? c.primary : c.border }]}
-                accessibilityRole="button"
-                accessibilityLabel={sortLabel}
+        <View testID="list-sticky">
+          <View
+            testID="list-header-surface"
+            style={[styles.headerSurface, { backgroundColor: c.surface, borderBottomColor: c.border }]}
+          >
+            {header}
+            {mergeNoticeVisible && list ? (
+              <Text
+                style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
+                accessibilityLiveRegion="polite"
               >
-                <Ionicons name="swap-vertical" size={16} color={sortActive ? c.primary : c.textSecondary} />
-                {sortActive ? (
-                  <Ionicons
-                    name={sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'}
-                    size={14}
-                    color={c.primary}
-                  />
-                ) : null}
-                <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => void completeAll()}
-                disabled={done === total}
-                style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                accessibilityRole="button"
-                accessibilityLabel={labels.item_complete_all_a11y}
+                {labels.list_merged(list.name)}
+              </Text>
+            ) : null}
+            {passphraseChanged ? (
+              <Text
+                style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
+                accessibilityLiveRegion="polite"
               >
-                <Ionicons name="checkmark-done-outline" size={16} color={done === total ? c.textSecondary : c.primary} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.batchText, { color: done === total ? c.textSecondary : c.primary, fontSize: fs(13) }]}
+                {labels.vault_passphrase_changed}
+              </Text>
+            ) : null}
+          </View>
+          {items.length > 0 && !selectMode && !searchActive && keyboardHeight === 0 ? (
+            <View testID="list-batch-area" style={styles.batchArea}>
+              <View style={[styles.batchRow, styles.batchRowSingle]}>
+                <TouchableOpacity
+                  onPress={openSortModal}
+                  style={[styles.batchButton, styles.batchButtonCompact, { borderColor: sortActive ? c.primary : c.border }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={sortLabel}
                 >
-                  {labels.item_complete_all}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => void uncompleteAll()}
-                disabled={done === 0}
-                style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                accessibilityRole="button"
-                accessibilityLabel={labels.item_uncomplete_all_a11y}
-              >
-                <Ionicons name="square-outline" size={16} color={done === 0 ? c.textSecondary : c.primary} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.primary, fontSize: fs(13) }]}
+                  <Ionicons name="swap-vertical" size={16} color={sortActive ? c.primary : c.textSecondary} />
+                  {sortActive ? (
+                    <Ionicons
+                      name={sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'}
+                      size={14}
+                      color={c.primary}
+                    />
+                  ) : null}
+                  <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => void completeAll()}
+                  disabled={done === total}
+                  style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={labels.item_complete_all_a11y}
                 >
-                  {labels.item_uncomplete_all}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={openClearCompleted}
-                disabled={done === 0}
-                style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                accessibilityRole="button"
-                accessibilityLabel={labels.item_clear_completed_a11y}
-              >
-                <Ionicons name="close-circle-outline" size={16} color={done === 0 ? c.textSecondary : c.red} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.red, fontSize: fs(13) }]}
+                  <Ionicons name="checkmark-done-outline" size={16} color={done === total ? c.textSecondary : c.primary} />
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.batchText, { color: done === total ? c.textSecondary : c.primary, fontSize: fs(13) }]}
+                  >
+                    {labels.item_complete_all}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => void uncompleteAll()}
+                  disabled={done === 0}
+                  style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={labels.item_uncomplete_all_a11y}
                 >
-                  {labels.item_clear_completed}
-                </Text>
-              </TouchableOpacity>
+                  <Ionicons name="square-outline" size={16} color={done === 0 ? c.textSecondary : c.primary} />
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.primary, fontSize: fs(13) }]}
+                  >
+                    {labels.item_uncomplete_all}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={openClearCompleted}
+                  disabled={done === 0}
+                  style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={labels.item_clear_completed_a11y}
+                >
+                  <Ionicons name="close-circle-outline" size={16} color={done === 0 ? c.textSecondary : c.red} />
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.red, fontSize: fs(13) }]}
+                  >
+                    {labels.item_clear_completed}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
           ) : null}
         </View>
@@ -614,13 +623,16 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
   },
-  // Non-scrolling top area (header + notices + toolbar). Sits above the items
-  // ScrollView and above the bottom bar/keyboard because it is earlier in the
-  // flex column.
-  sticky: {
+  headerSurface: {
     paddingHorizontal: 12,
-    paddingTop: 12,
-    paddingBottom: 12,
+    paddingTop: 10,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+  },
+  batchArea: {
+    paddingHorizontal: 12,
+    paddingTop: 6,
+    paddingBottom: 8,
   },
   topPad: {
     paddingHorizontal: 12,
@@ -639,7 +651,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
     flexShrink: 1,
-    gap: 4,
+    gap: 8,
   },
   copyButton: {
     padding: 4,
@@ -658,8 +670,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 12,
-    paddingHorizontal: 4,
+    marginBottom: 0,
+    paddingHorizontal: 0,
   },
   // Sort + All/None/Clear on a single line: no wrapping, tighter gap, and the
   // three label pills share the remaining width evenly (`flex: 1`), so the row

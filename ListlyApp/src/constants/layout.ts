@@ -9,8 +9,10 @@ export const EDIT_ITEM_NOTE_LINES = 7;
 export const EDIT_ITEM_FIELD_LINE_HEIGHT = 20;
 export const EDIT_ITEM_FIELD_VERTICAL_PADDING = 24;
 
-// Compact add bar (list detail): the note reserves 3 lines by default.
+// Compact add bar (list detail): the note reserves 3 lines by default and hugs
+// its top edge so typing starts at the top-left (8px inset, not the modal's 12).
 export const ADD_ITEM_NOTE_LINES = 3;
+export const ADD_ITEM_NOTE_VERTICAL_PADDING = 8;
 
 // Numeric line totals render in a fixed slot so a long value never squeezes the
 // amount/quantity fields. `LINE_TOTAL_SLOT_WIDTH` fits the grouped clamped
@@ -34,7 +36,8 @@ export const PHOTO_METRICS = {
     bottomMargin: 0,
   },
   compact: {
-    size: 56,
+    // 48px keeps the tile a full tap target while leaving height for the note.
+    size: 48,
     addIcon: 'images-outline',
     addIconSize: 20,
     removeBadgeSize: 18,
@@ -43,7 +46,8 @@ export const PHOTO_METRICS = {
     // Compact hides the "Photos" title; the values stay for a shared shape.
     titleFontSize: 13,
     titleMarginBottom: 6,
-    rowGap: 8,
-    bottomMargin: 8,
+    rowGap: 6,
+    // The add bar's own bottom padding is the only space below the tiles.
+    bottomMargin: 0,
   },
 } as const;

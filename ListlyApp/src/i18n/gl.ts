@@ -121,6 +121,7 @@ export const gl: Translations = {
   item_name_required: 'O nome é obrigatorio',
   item_name_duplicate: 'Xa existe un elemento con este nome',
   item_name_max: 'O nome do elemento é demasiado longo',
+  item_max_length_reached: 'Lonxitude máxima acadada',
   item_photos_title: 'Fotos',
   item_photos_add: 'Engadir foto',
   item_photos_take: 'Facer foto',

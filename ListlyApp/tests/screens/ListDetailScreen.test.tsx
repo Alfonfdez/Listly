@@ -321,34 +321,28 @@ describe('ListDetailScreen', () => {
     expect(view.queryByLabelText('Note')).toBeNull();
   });
 
-  it('shows a char counter under the add name input and updates as it is typed', async () => {
+  it('hides the char counters in the add composer', async () => {
     const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
-    expect(view.getByText('0/200')).toBeTruthy();
+    expect(view.queryByText('0/200')).toBeNull();
 
     await user.type(view.getByLabelText('Add an item...'), 'Tea');
-    expect(view.getByText('3/200')).toBeTruthy();
+    expect(view.queryByText('3/200')).toBeNull();
+
+    await user.press(view.getByLabelText('Toggle details'));
+    expect(view.queryByText('0/2000')).toBeNull();
   });
 
-  it('turns the name counter red when the max length is reached', async () => {
+  it('marks the add name field when it reaches its max length', async () => {
     const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
 
     await user.type(view.getByLabelText('Add an item...'), 'a'.repeat(200));
-    const counter = view.getByText('200/200');
-    const styles = flattenStyle(counter.props.style);
-    expect(styles.color).toBe(darkColors.red);
-  });
-
-  it('shows a char counter under the note input inside the details area', async () => {
-    const view = await render(<ListDetailScreen />);
-    await view.findByText('Milk');
-    expect(view.queryByText('0/2000')).toBeNull();
-
-    fireEvent.press(view.getByLabelText('Toggle details'));
-    expect(await view.findByText('0/2000')).toBeTruthy();
+    const input = view.getByLabelText('Add an item...');
+    expect(flattenStyle(input.props.style).borderColor).toBe(darkColors.red);
+    expect(input.props.accessibilityHint).toBe('Maximum length reached');
   });
 
   it('shows char counters in the edit modal', async () => {
@@ -494,6 +488,30 @@ describe('ListDetailScreen', () => {
     expect(await view.findByText('No items yet')).toBeTruthy();
     expect(view.getByText('Type below to add your first item')).toBeTruthy();
     expect(view.getByText('0/0')).toBeTruthy();
+  });
+
+  it('hides the header actions and batch toolbar while the keyboard is open', async () => {
+    keyboardHeight.value = 300;
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    expect(view.queryByTestId('header-actions-row')).toBeNull();
+    expect(view.queryByTestId('list-batch-area')).toBeNull();
+    expect(view.getByTestId('add-item-bar')).toBeTruthy();
+    expect(view.getByTestId('list-header-surface')).toBeTruthy();
+  });
+
+  it('keeps the item batch toolbar outside the header surface card', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const header = view.getByTestId('list-header-surface');
+    const style = flattenStyle(header.props.style);
+    expect(style.backgroundColor).toBe(darkColors.surface);
+    expect(style.borderBottomWidth).toBe(1);
+    expect(style.borderBottomColor).toBe(darkColors.border);
+    expect(within(header).queryByLabelText('Complete all')).toBeNull();
+    expect(within(view.getByTestId('list-batch-area')).getByLabelText('Complete all')).toBeTruthy();
   });
 
   it('shows complete all, uncomplete all and clear completed buttons when the list has items', async () => {

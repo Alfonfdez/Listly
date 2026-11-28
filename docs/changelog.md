@@ -1288,3 +1288,25 @@ pm run test:all green.
 [2026-11-28] style | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/DetailHeader.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
 - List-detail header: the name now uses up to two lines with tail ellipsis, the copy/lock actions moved to their own right-aligned row, and the count row gained a right-aligned percentage (2 decimals, list separator) aligned with the numeric amount percentage.
 - The item count and amount counters now share the same full-width left edge; the count row uses the same font size as the value row.
+
+[2026-11-28] style | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/PhotoSection.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- The list-detail add bar now uses the card surface with a 1px top border, matching the select-mode action bar, so the bottom composer is visually separate from the list.
+- Its inputs, details toggle, quantity stepper and compact photo tiles switch to the screen background; the edit modal keeps its regular surface tiles.
+
+[2026-11-28] style | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- List-detail top area: reordered to title, item/value counters and bars, then the copy/lock actions, with the batch toolbar last; the whole sticky area now uses the card surface with a 1px bottom border, mirroring the bottom composer.
+- The batch toolbar gap was tightened so the surface border sits closer to the chips.
+
+[2026-11-28] style | ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Split the list header card (title, counters, bars, copy/lock actions) from the item batch toolbar, which now sits outside it on the screen background.
+- Keep the 1px bottom border on the header card as the only divider, and align the batch chips with the card content.
+
+[2026-11-28] fix | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Make the add-bar note start at the top-left: its own style overrides the shared centered input, with 8px vertical padding.
+- Tighten the composer (8px amount gap, 48px compact photo tiles, 6px gap, padding 6/8) and the header (18px action icons, gap 6, card padding 10).
+- Hide the copy/lock actions row and the item batch toolbar while the keyboard is open so all composer rows fit above it.
+
+[2026-11-28] fix | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Hide the add composer char counters and turn the field border red at the max length, with an accessibility hint/announcement instead of an extra row.
+- Restore the 20px copy/lock icons, widen their spacing to 8px, and trim the header-to-batch gap.
+- Add the item_max_length_reached string in all nine languages.
