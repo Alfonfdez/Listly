@@ -1,18 +1,20 @@
 import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, userEvent, waitFor } from '@testing-library/react-native';
 import { resetStub, setConfig } from '../helpers/configStub';
+import { darkColors } from '../../src/constants/themes';
 import AddItemBar from '../../src/components/AddItemBar';
 import { currencySuffixWidth } from '../../src/constants/currencies';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../../src/constants/types';
 import {
   ADD_ITEM_NOTE_LINES,
+  ADD_ITEM_NOTE_VERTICAL_PADDING,
   EDIT_ITEM_FIELD_LINE_HEIGHT,
-  EDIT_ITEM_FIELD_VERTICAL_PADDING,
   LINE_TOTAL_SLOT_WIDTH,
   PHOTO_METRICS,
 } from '../../src/constants/layout';
 
-const NOTE_INPUT_HEIGHT = EDIT_ITEM_FIELD_LINE_HEIGHT * ADD_ITEM_NOTE_LINES + EDIT_ITEM_FIELD_VERTICAL_PADDING;
+const NOTE_INPUT_HEIGHT = EDIT_ITEM_FIELD_LINE_HEIGHT * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
 
 vi.mock('../../src/hooks/useItemPhotos', () => ({
   useItemPhotos: () => ({
@@ -36,6 +38,17 @@ const baseProps = {
 describe('AddItemBar', () => {
   beforeEach(() => resetStub());
 
+  it('uses a distinct composer background with a top border', async () => {
+    const view = await render(<AddItemBar {...baseProps} />);
+    const root = flattenStyle(view.getByTestId('add-item-bar').props.style);
+    expect(root.backgroundColor).toBe(darkColors.surface);
+    expect(root.borderTopWidth).toBe(1);
+    expect(root.borderTopColor).toBe(darkColors.border);
+
+    const name = flattenStyle(view.getByLabelText('Add an item...').props.style);
+    expect(name.backgroundColor).toBe(darkColors.background);
+  });
+
   it('shows the details toggle and reveals note + photos by default', async () => {
     const user = userEvent.setup();
     const view = await render(<AddItemBar {...baseProps} />);
@@ -47,7 +60,7 @@ describe('AddItemBar', () => {
     expect(view.getByLabelText('Add photo')).toBeTruthy();
   });
 
-  it('uses a three-line note and compact photo tiles in the details area', async () => {
+  it('uses a three-line note that starts at the top-left and compact photo tiles in the details area', async () => {
     const user = userEvent.setup();
     const view = await render(<AddItemBar {...baseProps} />);
 
@@ -55,8 +68,41 @@ describe('AddItemBar', () => {
 
     const note = view.getByLabelText('Note');
     expect(note.props.numberOfLines).toBe(ADD_ITEM_NOTE_LINES);
-    expect(flattenStyle(note.props.style).height).toBe(NOTE_INPUT_HEIGHT);
+    const noteStyle = flattenStyle(note.props.style);
+    expect(noteStyle.height).toBe(NOTE_INPUT_HEIGHT);
+    expect(noteStyle.textAlignVertical).toBe('top');
+    expect(noteStyle.textAlign).toBe('left');
+    expect(noteStyle.paddingVertical).toBe(ADD_ITEM_NOTE_VERTICAL_PADDING);
     expect(flattenStyle(view.getByLabelText('Add photo').props.style).width).toBe(PHOTO_METRICS.compact.size);
+    // The counters are hidden here so the note sits next to the photo row.
+    expect(view.queryByText('0/200')).toBeNull();
+    expect(view.queryByText('0/2000')).toBeNull();
+  });
+
+  it('turns the border red and hints at the limit when a field reaches its maximum length', async () => {
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} />);
+
+    const nameInput = () => view.getByLabelText('Add an item...');
+    fireEvent.changeText(nameInput(), 'a'.repeat(MAX_ITEM_NAME_LENGTH));
+    await waitFor(() => {
+      expect(flattenStyle(nameInput().props.style).borderColor).toBe(darkColors.red);
+      expect(nameInput().props.accessibilityHint).toBe('Maximum length reached');
+    });
+
+    fireEvent.changeText(nameInput(), 'a'.repeat(MAX_ITEM_NAME_LENGTH - 1));
+    await waitFor(() => {
+      expect(flattenStyle(nameInput().props.style).borderColor).toBe(darkColors.border);
+      expect(nameInput().props.accessibilityHint).toBeUndefined();
+    });
+
+    await user.press(view.getByLabelText('Toggle details'));
+    const noteInput = () => view.getByLabelText('Note');
+    fireEvent.changeText(noteInput(), 'b'.repeat(MAX_ITEM_NOTE_LENGTH));
+    await waitFor(() => {
+      expect(flattenStyle(noteInput().props.style).borderColor).toBe(darkColors.red);
+      expect(noteInput().props.accessibilityHint).toBe('Maximum length reached');
+    });
   });
 
   it('uses the compact details on numeric lists too', async () => {

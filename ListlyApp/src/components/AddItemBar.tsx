@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { itemRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -9,7 +9,8 @@ import { useLabels } from '../hooks/useLabels';
 import { useItemDraft } from '../hooks/useItemDraft';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { useAmountFormat } from '../hooks/useAmountFormat';
-import { ADD_ITEM_NOTE_LINES, EDIT_ITEM_FIELD_LINE_HEIGHT, EDIT_ITEM_FIELD_VERTICAL_PADDING } from '../constants/layout';
+import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, EDIT_ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import { serializeItemPhotos } from '../utils/itemPhotos';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
@@ -57,8 +58,28 @@ export default function AddItemBar({
   const [noteExpanded, setNoteExpanded] = useState(false);
   const canAddDetails = flags.showNotes || showPhotos;
   const noteLineHeight = fs(EDIT_ITEM_FIELD_LINE_HEIGHT);
-  const notePaddingVertical = EDIT_ITEM_FIELD_VERTICAL_PADDING / 2;
-  const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + EDIT_ITEM_FIELD_VERTICAL_PADDING;
+  const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
+  // `maxLength` truncates input, so reaching the cap is the only "over" state.
+  // The counters are hidden here to save height; the border turns red instead
+  // and the screen reader gets a hint, without adding a visible row.
+  const nameAtMax = draft.name.length >= MAX_ITEM_NAME_LENGTH;
+  const noteAtMax = draft.note.length >= MAX_ITEM_NOTE_LENGTH;
+  const nameWasAtMax = useRef(false);
+  const noteWasAtMax = useRef(false);
+
+  useEffect(() => {
+    if (nameAtMax && !nameWasAtMax.current) {
+      AccessibilityInfo.announceForAccessibility(labels.item_max_length_reached);
+    }
+    nameWasAtMax.current = nameAtMax;
+  }, [nameAtMax, labels]);
+
+  useEffect(() => {
+    if (noteAtMax && !noteWasAtMax.current) {
+      AccessibilityInfo.announceForAccessibility(labels.item_max_length_reached);
+    }
+    noteWasAtMax.current = noteAtMax;
+  }, [noteAtMax, labels]);
 
   useEffect(() => {
     if (!canAddDetails) setNoteExpanded(false);
@@ -89,7 +110,7 @@ export default function AddItemBar({
   };
 
   return (
-    <View style={styles.addRow}>
+    <View testID="add-item-bar" style={[styles.addRow, { backgroundColor: c.surface, borderTopColor: c.border }]}>
       {draft.error ? (
         <FieldError message={labels[draft.error]} style={styles.errorText} />
       ) : null}
@@ -102,13 +123,18 @@ export default function AddItemBar({
             accessibilityLabel={labels.item_add_placeholder}
             returnKeyType="done"
             onSubmitEditing={() => void submit()}
-            style={[styles.input, { backgroundColor: c.surface, borderColor: fieldBorderColor(c, draft.error !== null) }]}
+            showCounter={false}
+            accessibilityHint={nameAtMax ? labels.item_max_length_reached : undefined}
+            style={[
+              styles.input,
+              { backgroundColor: c.background, borderColor: fieldBorderColor(c, draft.error !== null || nameAtMax) },
+            ]}
           />
         </View>
         {canAddDetails ? (
           <TouchableOpacity
             onPress={() => setNoteExpanded(prev => !prev)}
-            style={[styles.noteToggle, { backgroundColor: c.surface, borderColor: c.border }]}
+            style={[styles.noteToggle, { backgroundColor: c.background, borderColor: c.border }]}
             accessibilityRole="button"
             accessibilityLabel={labels.item_add_note_toggle}
           >
@@ -137,7 +163,7 @@ export default function AddItemBar({
             onChangeText={draft.onAmountChange}
             onFocus={draft.onAmountFocus}
             onBlur={draft.onAmountBlur}
-            style={[styles.input, styles.amountInput, { backgroundColor: c.surface, borderColor: c.border }]}
+            style={[styles.input, styles.amountInput, { backgroundColor: c.background, borderColor: c.border }]}
           />
           <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
           <ItemLineTotal
@@ -157,14 +183,17 @@ export default function AddItemBar({
               value={draft.note}
               onChangeText={draft.setNote}
               numberOfLines={ADD_ITEM_NOTE_LINES}
+              showCounter={false}
+              accessibilityHint={noteAtMax ? labels.item_max_length_reached : undefined}
               style={[
                 styles.input,
+                styles.noteInput,
                 {
                   height: noteInputHeight,
                   lineHeight: noteLineHeight,
-                  paddingVertical: notePaddingVertical,
-                  backgroundColor: c.surface,
-                  borderColor: c.border,
+                  paddingVertical: ADD_ITEM_NOTE_VERTICAL_PADDING,
+                  backgroundColor: c.background,
+                  borderColor: noteAtMax ? c.red : c.border,
                 },
               ]}
             />
@@ -188,9 +217,10 @@ const ADD_ROW_HEIGHT = 40;
 
 const styles = StyleSheet.create({
   addRow: {
+    borderTopWidth: 1,
     paddingHorizontal: 12,
-    paddingTop: 8,
-    paddingBottom: 12,
+    paddingTop: 6,
+    paddingBottom: 8,
     gap: 4,
   },
   inputRow: {
@@ -205,11 +235,17 @@ const styles = StyleSheet.create({
     height: ADD_ROW_HEIGHT,
     textAlignVertical: 'center',
   },
+  // The shared input centers text for the single-line fields; the multiline note
+  // must start at its top-left corner instead.
+  noteInput: {
+    textAlignVertical: 'top',
+    textAlign: 'left',
+  },
   numericRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 8,
+    marginTop: 4,
   },
   amountInput: {
     flex: 1,

@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/react-native';
 import PhotoSection from '../../src/components/PhotoSection';
 import { PHOTO_METRICS } from '../../src/constants/layout';
+import { darkColors } from '../../src/constants/themes';
 import { resetStub } from '../helpers/configStub';
 
 const { handlers } = vi.hoisted(() => ({
@@ -50,6 +51,12 @@ describe('PhotoSection', () => {
     const style = flattenStyle(view.getByLabelText('Add photo').props.style);
     expect(style.width).toBe(PHOTO_METRICS.compact.size);
     expect(style.height).toBe(PHOTO_METRICS.compact.size);
+    expect(style.backgroundColor).toBe(darkColors.background);
+  });
+
+  it('keeps the surface tile background in the regular section', async () => {
+    const view = await renderSection([]);
+    expect(flattenStyle(view.getByLabelText('Add photo').props.style).backgroundColor).toBe(darkColors.surface);
   });
 
   it('renders an add button when under the limit', async () => {

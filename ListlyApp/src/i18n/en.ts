@@ -119,6 +119,7 @@ export const en = {
   item_name_required: 'Name is required',
   item_name_duplicate: 'An item with this name already exists',
   item_name_max: 'Item name is too long',
+  item_max_length_reached: 'Maximum length reached',
   item_photos_title: 'Photos',
   item_photos_add: 'Add photo',
   item_photos_take: 'Take photo',

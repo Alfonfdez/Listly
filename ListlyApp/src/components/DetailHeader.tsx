@@ -65,11 +65,6 @@ export default function DetailHeader({
           <Ionicons name={ICONS.edit} size={20} color={c.text} />
         </Pressable>
       </View>
-      {trailing ? (
-        <View testID="header-actions-row" style={styles.actionsRow}>
-          {trailing}
-        </View>
-      ) : null}
       {progressLabel ? (
         <View style={styles.counterBlock}>
           <View testID="header-count-row" style={styles.counterRow}>
@@ -109,6 +104,11 @@ export default function DetailHeader({
           </View>
         </View>
       ) : null}
+      {trailing ? (
+        <View testID="header-actions-row" style={styles.actionsRow}>
+          {trailing}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -121,8 +121,8 @@ const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + 4 + PROGRESS_BAR_HEIGHT;
 
 const styles = StyleSheet.create({
   headerBlock: {
-    marginBottom: 16,
-    gap: 8,
+    marginBottom: 8,
+    gap: 6,
   },
   titleRow: {
     flexDirection: 'row',

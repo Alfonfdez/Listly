@@ -24,6 +24,8 @@ interface ItemNameFieldProps {
   multiline?: boolean;
   /** The label row can host the counter instead (FormField `right`). */
   showCounter?: boolean;
+  /** Read by screen readers after the label; not rendered. */
+  accessibilityHint?: string;
 }
 
 export function ItemNameField({
@@ -37,6 +39,7 @@ export function ItemNameField({
   autoFocus,
   multiline = false,
   showCounter = true,
+  accessibilityHint,
 }: ItemNameFieldProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -58,6 +61,7 @@ export function ItemNameField({
         scrollEnabled={multiline ? true : undefined}
         style={[styles.input, { color: c.text, fontSize: fs(15) }, style]}
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
       />
       {showCounter ? <CharCounter current={value.length} max={MAX_ITEM_NAME_LENGTH} /> : null}
     </>
@@ -120,6 +124,8 @@ interface ItemNoteFieldProps {
   numberOfLines?: number;
   /** The label row can host the counter instead (FormField `right`). */
   showCounter?: boolean;
+  /** Read by screen readers after the label; not rendered. */
+  accessibilityHint?: string;
 }
 
 export function ItemNoteField({
@@ -128,6 +134,7 @@ export function ItemNoteField({
   style,
   numberOfLines,
   showCounter = true,
+  accessibilityHint,
 }: ItemNoteFieldProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -146,6 +153,7 @@ export function ItemNoteField({
         textAlignVertical="top"
         style={[styles.input, { color: c.text, fontSize: fs(15) }, style]}
         accessibilityLabel={labels.item_note_label}
+        accessibilityHint={accessibilityHint}
       />
       {showCounter ? <CharCounter current={value.length} max={MAX_ITEM_NOTE_LENGTH} /> : null}
     </>

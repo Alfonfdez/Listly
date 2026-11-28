@@ -121,6 +121,7 @@ export const ca: Translations = {
   item_name_required: 'El nom és obligatori',
   item_name_duplicate: 'Ja existeix un element amb aquest nom',
   item_name_max: "El nom de l'element és massa llarg",
+  item_max_length_reached: 'Longitud màxima assolida',
   item_photos_title: 'Fotos',
   item_photos_add: 'Afegeix una foto',
   item_photos_take: 'Fes una foto',

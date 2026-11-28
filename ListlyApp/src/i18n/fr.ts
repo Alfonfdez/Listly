@@ -121,6 +121,7 @@ export const fr: Translations = {
   item_name_required: 'Le nom est obligatoire',
   item_name_duplicate: 'Un élément portant ce nom existe déjà',
   item_name_max: "Le nom de l'élément est trop long",
+  item_max_length_reached: 'Longueur maximale atteinte',
   item_photos_title: 'Photos',
   item_photos_add: 'Ajouter une photo',
   item_photos_take: 'Prendre une photo',

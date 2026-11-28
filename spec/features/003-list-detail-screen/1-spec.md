@@ -10,11 +10,13 @@
 ### 1. Header
 - In-screen header with:
   - **Title row:** the list icon, the list name (theme text color, up to **2 lines**, ellipsizing at the tail), and the circular edit button.
-  - **Actions row:** the copy / copy-with-notes / copy-to-list / lock actions, right-aligned under the title.
   - **Item count row:** the `N/total` counter (`home_progress`, computed from `items` with `checked = 1`) on the left and its percentage on the right (2 decimals, list separator), followed by the count bar.
   - **Value row (numeric lists):** the done/all amount on the left and its percentage on the right, followed by the value bar.
+  - **Actions row:** the copy / copy-with-notes / copy-to-list / lock actions (20px icons with a 44px touch target and 8px between them), right-aligned below the bars.
 - Both counter rows start at the same left edge (full header width) and their percentages align at the same right edge.
 - The item count percentage uses the active decimal format (list override or global) for every list; the value percentage does the same on numeric lists.
+- The list header card (title row, counters, bars, actions row) and the transient notices use the card surface (`c.surface`) with a 1px bottom border (`c.border`), mirroring the bottom composer so the list content is clearly separate.
+- The item-level batch toolbar (sort, complete all, uncomplete all, clear completed) sits **outside** that card, on the screen background, because it acts on items rather than on the list.
 - The icon badge, progress bars and empty-state icon keep the list color; the name and action icons use the theme text color (`c.text`) so long names and buttons stay readable with any list color in both themes.
 - Native stack header stays "Listly" (default); the list identity lives in the screen body.
 
@@ -22,6 +24,7 @@
 - The header (icon, name, count bar, and — on numeric lists — the value bar), the transient notices, and the batch toolbar stay **fixed** above the scrolling item list, so tapping items always keeps the list identity, progress bars, and batch actions in view.
 - The area sits **above** the pinned add/selection bar. On Android, while the keyboard is open, the whole body keeps its `paddingBottom = keyboard height` (feature added with the add bar), so the sticky area is pushed up and stays above the bottom bar, never hidden behind the keyboard.
 - Always visible (no collapsing header); the item list scrolls in the remaining space below it.
+- **While the keyboard is open**, the copy/lock actions row and the item batch toolbar are hidden: neither is usable mid-typing, and hiding them frees the height the composer needs so the note and photo rows stay above the keyboard. The title, counters and bars stay visible and return with the actions when the keyboard closes.
 
 ### 2. Item list
 - Items ordered by `position`.
@@ -30,6 +33,9 @@
 - Tapping a row toggles the item (check/uncheck) via `itemRepo.toggle`; progress updates on refresh.
 
 ### 3. Add item
+- The bottom add composer uses the card surface (`c.surface`) with a 1px top border (`c.border`), so it reads as a distinct bottom area; its inputs, details toggle, quantity stepper and compact photo tiles use the screen background (`c.background`). The select-mode action bar already used the same surface/border treatment.
+- The details area stays compact: the note is a 3-line field whose text starts at the **top-left** (8px inset, top vertical alignment) so typing begins on line 1, the amount row sits 8px below the name row, and the compact photo tiles are 48px with a 6px gap and no extra bottom margin.
+- The composer hides the name/note character counters to save height. Reaching `MAX_ITEM_NAME_LENGTH` / `MAX_ITEM_NOTE_LENGTH` (the fields stop accepting input) turns that field's border red and exposes a screen-reader hint; the edit modal keeps its visible counters.
 - Inline input at the bottom of the screen (placeholder `item_add_placeholder`, submit via "Add" button or keyboard return).
 - New items are appended at the end: `position = max(existing positions) + 1`, `checked = 0`, note `null`.
 - Validation (`item_name_*` messages, per constitution 5-validations):
@@ -64,13 +70,17 @@
 ## Acceptance criteria
 
 - [x] Opening a list from Home shows its icon, name, color, and "N/total" progress.
-- [x] The name wraps to two lines with tail ellipsis; the copy/lock actions sit in a row under the title.
+- [x] The name wraps to two lines with tail ellipsis; the copy/lock actions sit after the counters and bars.
 - [x] The item count and amount counters start at the same left edge and both show a right-aligned percentage.
+- [x] The header card uses the card surface with a bottom border, and the item batch toolbar sits outside it on the screen background.
 - [x] The name and action icons use the theme text color (not the list color), while the icon badge and bars keep the list color.
 - [x] The header, progress bars, notices, and batch toolbar stay pinned while the items scroll; on Android the pinned area stays above the bottom bar when the keyboard is open.
 - [x] Item rows show a checkbox, the name (secondary color + faint green tint when done, no strikethrough), a tappable note preview (up to 3 lines), and a circular edit button.
 - [x] Tapping a row toggles the item and updates the progress bar.
 - [x] Typing in the add input creates the item at the end of the list; empty and duplicate names are rejected with a message.
+- [x] The add composer has a surface background + top border, with its fields/tiles on the screen background.
+- [x] The note field starts typing at the top-left, and the composer's details rows fit above the keyboard (actions row and batch toolbar hide while it is open).
+- [x] The composer hides the char counters; at the maximum length the field border turns red and screen readers get a hint, without adding a visible row.
 - [x] Editing an item updates its name and note; deleting removes it after confirmation.
 - [x] The edit modal's name wraps to 2 lines and its note shows 5 lines, both scrolling internally while the action buttons stay fixed.
 - [x] A list with no items shows the empty-state message and keeps the add input visible.

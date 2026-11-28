@@ -29,7 +29,7 @@ export default function QuantityStepper({
   const set = (next: number) => onChange(Math.min(MAX_QUANTITY, Math.max(0, Math.trunc(next))));
 
   return (
-    <View style={[styles.row, compact && styles.rowCompact, { backgroundColor: c.surface, borderColor: c.border }]}>
+    <View style={[styles.row, compact && styles.rowCompact, { backgroundColor: c.background, borderColor: c.border }]}>
       <TouchableOpacity
         onPress={() => set(value - 1)}
         disabled={value <= 0}
