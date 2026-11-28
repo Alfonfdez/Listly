@@ -6,6 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import { LIST_ICONS } from '../constants/listIcons';
 import { DEBOUNCE_MS, type IconName } from '../constants/types';
 import { logError, ERROR_SCOPE } from '../utils/errors';
+import { toSingleLine } from '../utils/validation';
 import type { Translations } from '../i18n/en';
 import { useColorSelection } from '../hooks/useColorSelection';
 import CharCounter from './CharCounter';
@@ -120,6 +121,8 @@ export default function EntityForm<TError extends StringTranslationKey>({
   };
 
   const inputStyle = {
+    // Single-line: a fixed height stops pasted multi-line text from growing it.
+    height: 44,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: 12,
@@ -146,7 +149,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
           value={name}
           onChangeText={text => {
             setTouched(true);
-            setName(text);
+            setName(toSingleLine(text));
           }}
           onBlur={() => setTouched(true)}
           maxLength={maxNameLength}
