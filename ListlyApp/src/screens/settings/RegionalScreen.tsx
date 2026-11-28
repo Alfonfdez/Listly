@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
-import { CURRENCY_OPTIONS, type CurrencyId } from '../../constants/currencies';
-import { AMOUNT_FORMATS, type AmountFormat } from '../../constants/types';
+import { type CurrencyId } from '../../constants/currencies';
+import { type AmountFormat } from '../../constants/types';
 import { LANGUAGES, type LanguageId } from '../../constants/languages';
 import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
@@ -12,6 +12,7 @@ import SettingsPickerRow from '../../components/settings/SettingsPickerRow';
 import OptionPickerModal from '../../components/settings/OptionPickerModal';
 import FlagIcon from '../../components/settings/FlagIcon';
 import { settingsStyles } from '../../components/settings/settingsStyles';
+import { buildCurrencyOptions, buildFormatOptions } from '../../components/settings/regionalOptions';
 import type { Option } from '../../components/settings/SelectorInline';
 
 type Picker = 'language' | 'currency' | 'format';
@@ -33,20 +34,8 @@ export default function RegionalScreen() {
     { label: labels.lang_pt, value: LANGUAGES.pt, icon: <FlagIcon code={LANGUAGES.pt} /> },
     { label: labels.lang_it, value: LANGUAGES.it, icon: <FlagIcon code={LANGUAGES.it} /> },
   ];
-  const currencyOptions: Option<CurrencyId>[] = CURRENCY_OPTIONS.map(option => ({
-    label: labels[option.labelKey],
-    value: option.id,
-    icon: (
-      <Text style={[styles.currencyIcon, { color: c.text, fontSize: fs(16) }]}>
-        {option.symbol || '—'}
-      </Text>
-    ),
-  }));
-  const formatOptions: Option<AmountFormat>[] = [
-    { label: labels.sep_plain, value: AMOUNT_FORMATS.plain },
-    { label: labels.sep_comma, value: AMOUNT_FORMATS.comma },
-    { label: labels.sep_dot, value: AMOUNT_FORMATS.dot },
-  ];
+  const currencyOptions: Option<CurrencyId>[] = buildCurrencyOptions(labels, c.text, fs(16));
+  const formatOptions: Option<AmountFormat>[] = buildFormatOptions(labels);
 
   const languageLabel =
     languageOptions.find(option => option.value === config.language)?.label ?? config.language;
@@ -120,9 +109,5 @@ export default function RegionalScreen() {
 const styles = StyleSheet.create({
   rows: {
     gap: 16,
-  },
-  currencyIcon: {
-    fontWeight: '600',
-    lineHeight: 20,
   },
 });

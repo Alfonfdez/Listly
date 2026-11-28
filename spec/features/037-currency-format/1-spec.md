@@ -30,7 +30,7 @@
 
 ### 4. Per-list overrides
 - `lists.currency` and `lists.amount_format`, both nullable: `NULL` = inherit the global setting; `none` = explicit no symbol.
-- Create/Edit list (numeric only) shows **Use global (…)** first, then None/currencies and Plain/Comma/Dot. The inherited options show the current global value; picking a concrete value stores an override.
+- Create/Edit list (numeric only) shows **Use global (…)** first, then None/currencies and Plain/Comma/Dot. The inherited options show the current global value; picking a concrete value stores an override. The picker options match Settings → Regional: currencies carry their symbol (or ISO code) and separators show a worked example (e.g. `Comma (1.234,56)`), built by one shared helper so the two screens cannot drift.
 - New lists and duplicates keep the inherited values unless the user changes them; switching a list to Standard hides the selectors and retains any override for a later switch back.
 - Duplicating a list carries its overrides; copy/merge (items only) keep the target list's format.
 - `SCHEMA_VERSION` 10 adds the two columns with an idempotent migration; backups round-trip them and schema-9 backups import with `null` (inherit).
@@ -60,6 +60,7 @@
 - [x] The amount input accepts and displays the configured decimal separator.
 - [x] The edit modal keeps three fields on one row at 375px; 3-letter codes use the Total label instead of squeezing Amount, and the grouped maximum (`999.999,99`) is never ellipsized, including with Android font scaling.
 - [x] Per-list currency/format overrides, with **Use global (…)** as the default.
+- [x] The per-list currency/format pickers show the same symbols and worked examples as Settings → Regional.
 - [x] `SCHEMA_VERSION` 10 migration and backup round-trip; schema-9 backups import as inherit.
 - [x] Duplicating a list carries its overrides; Standard lists hide the selectors and retain them.
 - [x] `npm run test:all` passes.

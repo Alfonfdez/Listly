@@ -133,11 +133,13 @@ describe('CreateListScreen', () => {
     expect(view.getByLabelText('Decimal separator: Use global (Plain)')).toBeTruthy();
 
     await user.press(view.getByLabelText('Currency: Use global (None)'));
+    expect(view.getByText('€')).toBeTruthy();
     await user.press(view.getByLabelText('Euro'));
     await user.press(view.getByLabelText('Select'));
 
     await user.press(view.getByLabelText('Decimal separator: Use global (Plain)'));
-    await user.press(view.getByLabelText('Comma'));
+    expect(view.getByText('Plain (1234.56)')).toBeTruthy();
+    await user.press(view.getByLabelText('Comma (1.234,56)'));
     await user.press(view.getByLabelText('Select'));
 
     await user.press(view.getByLabelText('Create'));

@@ -183,7 +183,7 @@ describe('EditListScreen', () => {
     const view = await render(<EditListScreen />);
 
     expect(view.getByLabelText('Currency: Swiss Franc')).toBeTruthy();
-    expect(view.getByLabelText('Decimal separator: Dot')).toBeTruthy();
+    expect(view.getByLabelText('Decimal separator: Dot (1,234.56)')).toBeTruthy();
 
     await user.press(view.getByLabelText('Currency: Swiss Franc'));
     await user.press(view.getByLabelText('Use global (None)'));
