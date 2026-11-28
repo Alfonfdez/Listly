@@ -23,7 +23,7 @@ describe('screenshot workflow', () => {
     const backup = parseBackup(readFileSync(FIXTURE_PATH, 'utf8'));
     const { collections, lists, items, vaults, config } = backup.data;
 
-    expect(backup.schema).toBe(9);
+    expect(backup.schema).toBe(10);
     expect(backup.app).toBe('Listly');
     expect(backup.kind).toBe('backup');
 
@@ -63,7 +63,7 @@ describe('screenshot workflow', () => {
 
   it('keeps the 9 READMEs on the exact ordered screenshot set', () => {
     expect(readmes).toHaveLength(9);
-    expect(SCREENS).toHaveLength(21);
+    expect(SCREENS).toHaveLength(22);
     expect(new Set(SCREENS.map(screen => screen.key)).size).toBe(SCREENS.length);
     for (const screen of SCREENS) {
       expect(screen.phase === 'empty' || screen.phase === 'fixture').toBe(true);

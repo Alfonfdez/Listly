@@ -1343,3 +1343,16 @@ pm run test:all green.
 
 [2026-11-28] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/CollectionSelectRow.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, spec/constitution/3-roadmap.md
 - Add fieldSurface(colors, invalid?) and use it for inputs and secondary buttons, replacing repeated inline background/border objects; move the modal cancel border into the StyleSheet.
+
+[2026-11-29] chore | ListlyApp/app.json, ListlyApp/package.json, ListlyApp/package-lock.json, ListlyApp/scripts/screenshots/manifest.mjs, ListlyApp/scripts/screenshots/fixture.json, ListlyApp/tests/tooling/screenshots.test.ts, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, images/screenshots/v1.2.0-*.png, docs/screenshots.md, docs/harnesses.md, docs/upgrade-testing.md, AGENTS.md, spec/constitution/3-roadmap.md
+- Bump to 1.2.0 (versionCode 3, buildNumber 1.2.0) across app.json, package.json/lock, the 9 READMEs and the screenshot SET.
+- Re-capture the 21 screenshots as v1.2.0 from a schema-10 fixture with a EUR + comma numeric list; remove the v1.1.0 set and update the screenshot docs.
+
+[2026-11-29] docs | ListlyApp/scripts/screenshots/manifest.mjs, ListlyApp/tests/tooling/screenshots.test.ts, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, images/screenshots/v1.2.0-10-g-currency-picker.png, docs/screenshots.md, AGENTS.md, spec/constitution/3-roadmap.md
+- Add the currency picker as the 22nd v1.2.0 screenshot (symbols + search), with translated README captions and the updated screen counts.
+
+[2026-11-29] chore | ListlyApp/eslint.config.mjs, ListlyApp/tests/tooling/noBom.test.ts, AGENTS.md
+- Reject UTF-8 BOMs: ESLint unicode-bom for linted files and tests/tooling/noBom.test.ts for source/config/docs, after PowerShell Set-Content -Encoding utf8 broke app.json/package.json for Expo.
+
+[2026-11-29] docs | ListlyApp/scripts/screenshots/manifest.mjs, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, images/screenshots/v1.2.0-10-e-currency-picker.png, images/screenshots/v1.2.0-10-f-personalization.png, images/screenshots/v1.2.0-10-g-data.png
+- Move the currency picker to 10-e (right after the language picker) and shift Personalization to 10-f and Data to 10-g in the manifest, READMEs and files, so the letter order matches the screen order.

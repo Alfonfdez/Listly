@@ -67,7 +67,7 @@ Verified 2026-11-27 against the EAS builds:
   it without uninstalling** (same EAS signing key).
 - The upgrade completed in place and the app works; the drawer shows v1.1.0 and
   the data/settings are preserved.
-- iOS simulator build: deferred to 1.1.1 (this release has no iOS artifact).
+- iOS simulator build: deferred to 1.2.0 (this release has no iOS artifact).
 
 ## Adding the next migration
 

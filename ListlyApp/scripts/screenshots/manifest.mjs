@@ -4,7 +4,7 @@
  * The filenames are `<set>-<key>.png`. The README screenshots section must
  * follow this order exactly; tests/tooling/screenshots.test.ts enforces it.
  */
-export const SET = 'v1.1.0';
+export const SET = 'v1.2.0';
 
 /** Passphrase used to create the vault for the two locked-list screens. */
 export const LOCK_PASSPHRASE = 'listly';
@@ -216,7 +216,18 @@ export const SCREENS = [
     },
   },
   {
-    key: '10-e-personalization',
+    key: '10-e-currency-picker',
+    phase: fixture,
+    run: async h => {
+      await h.reload();
+      await h.settings('Regional');
+      await h.page.getByLabel('Currency', { exact: true }).click();
+      await h.page.getByLabel('Euro', { exact: true }).waitFor();
+      await h.page.waitForTimeout(400);
+    },
+  },
+  {
+    key: '10-f-personalization',
     phase: fixture,
     run: async h => {
       await h.reload();
@@ -224,7 +235,7 @@ export const SCREENS = [
     },
   },
   {
-    key: '10-f-data',
+    key: '10-g-data',
     phase: fixture,
     run: async h => {
       await h.reload();
