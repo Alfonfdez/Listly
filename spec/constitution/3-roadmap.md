@@ -537,6 +537,16 @@ Quality pass over the last UI work, with no intended visual change:
 
 Spec: (refactor, no requirement changes).
 
+## List detail component split
+Status: done.
+
+- `CopyActions` + `CopyFeedback` (`ListHeaderActions`) and `BatchToolbar` now live in their own components and render from one spec array each, so the copied/active icon, tint and disabled logic exists once.
+- The transient notices are built as an array and mapped instead of duplicating the `Text` blocks.
+- No behavior change; test IDs, DOM order and visibility rules are unchanged. `ListDetailScreen` is 720 -> 539 lines.
+- Gate: `npm run test:all` green (87 files / 832 tests); 375px web check (header 200px, feedback slot, sort states, batch disabled states, keyboard hiding).
+
+Spec: spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
