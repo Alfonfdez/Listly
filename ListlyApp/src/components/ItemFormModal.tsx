@@ -11,8 +11,9 @@ import {
   fieldBorderColor,
 } from './componentStyles';
 import {
-  EDIT_ITEM_FIELD_LINE_HEIGHT,
-  EDIT_ITEM_FIELD_VERTICAL_PADDING,
+  FIELD_HEIGHT,
+  ITEM_FIELD_LINE_HEIGHT,
+  ITEM_FIELD_VERTICAL_PADDING,
   EDIT_ITEM_NAME_LINES,
   EDIT_ITEM_NOTE_LINES,
   LINE_TOTAL_SLOT_WIDTH,
@@ -84,11 +85,11 @@ export default function ItemFormModal({
     : labels.item_line_total_label;
   // Fixed 2-line name / 5-line note heights so longer text scrolls inside the
   // field instead of growing the modal.
-  const fieldLineHeight = fs(EDIT_ITEM_FIELD_LINE_HEIGHT);
+  const fieldLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const nameInputHeight =
-    fieldLineHeight * EDIT_ITEM_NAME_LINES + EDIT_ITEM_FIELD_VERTICAL_PADDING;
+    fieldLineHeight * EDIT_ITEM_NAME_LINES + ITEM_FIELD_VERTICAL_PADDING;
   const noteInputHeight =
-    fieldLineHeight * EDIT_ITEM_NOTE_LINES + EDIT_ITEM_FIELD_VERTICAL_PADDING;
+    fieldLineHeight * EDIT_ITEM_NOTE_LINES + ITEM_FIELD_VERTICAL_PADDING;
 
   const draft = useItemDraft({
     existingNames,
@@ -339,13 +340,13 @@ const styles = StyleSheet.create({
   },
   amountInput: {
     minWidth: 0,
-    height: 40,
+    height: FIELD_HEIGHT,
     paddingHorizontal: 6,
     paddingVertical: 0,
     textAlignVertical: 'center',
   },
   totalValueBox: {
-    height: 40,
+    height: FIELD_HEIGHT,
     justifyContent: 'center',
   },
   totalValue: {

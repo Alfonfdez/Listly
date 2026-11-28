@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, HIT_SLOP } from './componentStyles';
 import { MAX_QUANTITY } from '../constants/types';
+import { FIELD_HEIGHT } from '../constants/layout';
 
 interface Props {
   value: number;
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: 4,
-    height: 40,
+    height: FIELD_HEIGHT,
   },
   rowCompact: {
     paddingHorizontal: 2,

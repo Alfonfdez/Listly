@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { itemRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -9,7 +9,8 @@ import { useLabels } from '../hooks/useLabels';
 import { useItemDraft } from '../hooks/useItemDraft';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { useAmountFormat } from '../hooks/useAmountFormat';
-import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, EDIT_ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
+import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
+import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import { serializeItemPhotos } from '../utils/itemPhotos';
 import type { AmountFormatOptions } from '../utils/numeric';
@@ -57,7 +58,7 @@ export default function AddItemBar({
   const draft = useItemDraft({ existingNames, numeric, amountFormat: format.amountFormat });
   const [noteExpanded, setNoteExpanded] = useState(false);
   const canAddDetails = flags.showNotes || showPhotos;
-  const noteLineHeight = fs(EDIT_ITEM_FIELD_LINE_HEIGHT);
+  const noteLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
   // `maxLength` truncates input, so reaching the cap is the only "over" state.
   // The counters are hidden here to save height; instead the screen reader gets
@@ -65,22 +66,8 @@ export default function AddItemBar({
   // is valid and the item can still be added).
   const nameAtMax = draft.name.length >= MAX_ITEM_NAME_LENGTH;
   const noteAtMax = draft.note.length >= MAX_ITEM_NOTE_LENGTH;
-  const nameWasAtMax = useRef(false);
-  const noteWasAtMax = useRef(false);
-
-  useEffect(() => {
-    if (nameAtMax && !nameWasAtMax.current) {
-      AccessibilityInfo.announceForAccessibility(labels.item_max_length_reached);
-    }
-    nameWasAtMax.current = nameAtMax;
-  }, [nameAtMax, labels]);
-
-  useEffect(() => {
-    if (noteAtMax && !noteWasAtMax.current) {
-      AccessibilityInfo.announceForAccessibility(labels.item_max_length_reached);
-    }
-    noteWasAtMax.current = noteAtMax;
-  }, [noteAtMax, labels]);
+  useLimitAnnouncement(nameAtMax, labels.item_max_length_reached);
+  useLimitAnnouncement(noteAtMax, labels.item_max_length_reached);
 
   useEffect(() => {
     if (!canAddDetails) setNoteExpanded(false);
@@ -214,8 +201,6 @@ export default function AddItemBar({
   );
 }
 
-const ADD_ROW_HEIGHT = 40;
-
 const styles = StyleSheet.create({
   addRow: {
     borderTopWidth: 1,
@@ -233,14 +218,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   input: {
-    height: ADD_ROW_HEIGHT,
+    height: FIELD_HEIGHT,
     textAlignVertical: 'center',
   },
   // The shared input centers text for the single-line fields; the multiline note
   // must start at its top-left corner instead.
   noteInput: {
     textAlignVertical: 'top',
-    textAlign: 'left',
   },
   numericRow: {
     flexDirection: 'row',
@@ -257,7 +241,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   noteToggle: {
-    height: ADD_ROW_HEIGHT,
+    height: FIELD_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
@@ -268,7 +252,7 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '180deg' }],
   },
   addButton: {
-    height: ADD_ROW_HEIGHT,
+    height: FIELD_HEIGHT,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

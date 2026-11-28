@@ -525,6 +525,18 @@ Pasting a copied list into a name field (new list or collection) stored the line
 
 Spec: spec/features/003-list-detail-screen/, spec/features/004-create-list-screen/, spec/features/016-collections/.
 
+## Shared tokens and name helpers
+Status: done.
+
+Quality pass over the last UI work, with no intended visual change:
+- Layout tokens: `FORM_INPUT_HEIGHT` (44), `FEEDBACK_LINE_HEIGHT` (16) and `FIELD_HEIGHT` (40); `EDIT_ITEM_FIELD_*` renamed `ITEM_FIELD_*` because the add composer shares them with the edit modal.
+- Copy/batch icon names moved into `ICONS` and the clipboard action values into `COPY_ACTIONS`, replacing inline literals in the list header/toolbar.
+- `toSingleLine` moved to `utils/text.ts`; `EntityForm` and `useItemDraft` now normalize seeded names too, so rows saved with line breaks are cleaned when edited.
+- `useLimitAnnouncement` replaces the two duplicated max-length effects; removed a redundant `textAlign`, an unused test ID, and merged the batch row style.
+- Gate: `npm run test:all` green (87 files / 832 tests); 375px web check unchanged.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

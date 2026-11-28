@@ -3,11 +3,24 @@
 
 // Edit-item modal text areas: the name wraps and the note shows several lines,
 // both with internal vertical scrolling. Heights derive from the scaled line
-// height plus vertical padding (and border).
+// height plus vertical padding (and border). The add composer reuses the same
+// line height, so the names stay generic (`ITEM_FIELD_*`).
 export const EDIT_ITEM_NAME_LINES = 3;
 export const EDIT_ITEM_NOTE_LINES = 7;
-export const EDIT_ITEM_FIELD_LINE_HEIGHT = 20;
-export const EDIT_ITEM_FIELD_VERTICAL_PADDING = 24;
+export const ITEM_FIELD_LINE_HEIGHT = 20;
+export const ITEM_FIELD_VERTICAL_PADDING = 24;
+
+// Single-line field height shared by the add composer, the quantity stepper and
+// the item modal's amount row.
+export const FIELD_HEIGHT = 40;
+
+// List/collection form name input: single-line and fixed, so pasted content can
+// never grow the field.
+export const FORM_INPUT_HEIGHT = 44;
+
+// Copy-feedback line under the list header actions. The slot is always reserved
+// so showing or clearing a message never moves the buttons.
+export const FEEDBACK_LINE_HEIGHT = 16;
 
 // Compact add bar (list detail): the note reserves 3 lines by default and hugs
 // its top edge so typing starts at the top-left (8px inset, not the modal's 12).

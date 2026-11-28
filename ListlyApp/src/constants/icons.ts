@@ -10,6 +10,18 @@ export const ICONS: {
   lock: IconName;
   unlock: IconName;
   removeLock: IconName;
+  key: IconName;
+  copyNames: IconName;
+  copyNotes: IconName;
+  copyToList: IconName;
+  copied: IconName;
+  sort: IconName;
+  sortAsc: IconName;
+  sortDesc: IconName;
+  chevronDown: IconName;
+  completeAll: IconName;
+  uncompleteAll: IconName;
+  clearCompleted: IconName;
 } = {
   collection: 'albums-outline',
   list: 'list-outline',
@@ -20,4 +32,16 @@ export const ICONS: {
   lock: 'lock-closed-outline',
   unlock: 'lock-open-outline',
   removeLock: 'lock-open-outline',
+  key: 'key-outline',
+  copyNames: 'copy-outline',
+  copyNotes: 'reader-outline',
+  copyToList: 'duplicate-outline',
+  copied: 'checkmark',
+  sort: 'swap-vertical',
+  sortAsc: 'arrow-up',
+  sortDesc: 'arrow-down',
+  chevronDown: 'chevron-down',
+  completeAll: 'checkmark-done-outline',
+  uncompleteAll: 'square-outline',
+  clearCompleted: 'close-circle-outline',
 };
