@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS } from '../componentStyles';
+import { BUTTON_BORDER_RADIUS, fieldSurface } from '../componentStyles';
 import ConfirmModal from '../ConfirmModal';
 
 interface Props {
@@ -65,7 +65,8 @@ export default function ConfirmWithTextModal({
           placeholderTextColor={c.textSecondary}
           style={[
             styles.input,
-            { backgroundColor: c.background, borderColor: c.border, color: c.text, fontSize: fs(15) },
+            fieldSurface(c),
+            { color: c.text, fontSize: fs(15) },
           ]}
           accessibilityLabel={hint}
         />

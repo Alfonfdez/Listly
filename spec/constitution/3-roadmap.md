@@ -565,6 +565,15 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/.
 
+## Shared field surface
+Status: done.
+
+- New `fieldSurface(colors, invalid?)` in `componentStyles.ts` returns the screen-background fill + (error or normal) border used by inputs and secondary buttons.
+- Adopted in the add composer, item modal, quantity stepper, photo picker, chooser/footer buttons and the text-confirm input, replacing the repeated inline `{ backgroundColor, borderColor }` objects; the item modal's outlined cancel button keeps its `borderWidth` in the StyleSheet.
+- Gate: `npm run test:all` green (87 files / 836 tests); no visual change.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

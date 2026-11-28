@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 
 interface Props {
@@ -39,7 +39,7 @@ export default function ModalFooter({
     >
       {cancelLabel && onCancel ? (
         <TouchableOpacity
-          style={[styles.button, { backgroundColor: c.background, borderColor: c.border }]}
+          style={[styles.button, fieldSurface(c)]}
           onPress={onCancel}
           accessibilityRole="button"
           accessibilityLabel={cancelLabel}

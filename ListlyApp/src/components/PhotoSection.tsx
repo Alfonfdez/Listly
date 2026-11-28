@@ -9,7 +9,7 @@ import { PHOTO_METRICS } from '../constants/layout';
 import { isNative } from '../utils/platform';
 import ConfirmModal from './ConfirmModal';
 import ModalShell from './ModalShell';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 
 interface Props {
   photos: string[];
@@ -138,7 +138,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         <Pressable
           style={({ pressed }) => [
             styles.modalCancelButton,
-            { backgroundColor: c.background, borderColor: c.border, borderWidth: 1 },
+            { ...fieldSurface(c), borderWidth: 1 },
             pressed && styles.pressed,
           ]}
           onPress={() => setSourceModalVisible(false)}

@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS, HIT_SLOP } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, HIT_SLOP, fieldSurface } from './componentStyles';
 import { MAX_QUANTITY } from '../constants/types';
 import { FIELD_HEIGHT } from '../constants/layout';
 
@@ -30,7 +30,7 @@ export default function QuantityStepper({
   const set = (next: number) => onChange(Math.min(MAX_QUANTITY, Math.max(0, Math.trunc(next))));
 
   return (
-    <View style={[styles.row, compact && styles.rowCompact, { backgroundColor: c.background, borderColor: c.border }]}>
+    <View style={[styles.row, compact && styles.rowCompact, fieldSurface(c)]}>
       <TouchableOpacity
         onPress={() => set(value - 1)}
         disabled={value <= 0}

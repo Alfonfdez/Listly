@@ -17,7 +17,7 @@ import type { AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import FieldError from './FieldError';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 
 interface Props {
   listId: number;
@@ -113,16 +113,13 @@ export default function AddItemBar({
             onSubmitEditing={() => void submit()}
             showCounter={false}
             accessibilityHint={nameAtMax ? labels.item_max_length_reached : undefined}
-            style={[
-              styles.input,
-              { backgroundColor: c.background, borderColor: fieldBorderColor(c, draft.error !== null) },
-            ]}
+            style={[styles.input, fieldSurface(c, draft.error !== null)]}
           />
         </View>
         {canAddDetails ? (
           <TouchableOpacity
             onPress={() => setNoteExpanded(prev => !prev)}
-            style={[styles.noteToggle, { backgroundColor: c.background, borderColor: c.border }]}
+            style={[styles.noteToggle, fieldSurface(c)]}
             accessibilityRole="button"
             accessibilityLabel={labels.item_add_note_toggle}
           >
@@ -151,7 +148,7 @@ export default function AddItemBar({
             onChangeText={draft.onAmountChange}
             onFocus={draft.onAmountFocus}
             onBlur={draft.onAmountBlur}
-            style={[styles.input, styles.amountInput, { backgroundColor: c.background, borderColor: c.border }]}
+            style={[styles.input, styles.amountInput, fieldSurface(c)]}
           />
           <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
           <ItemLineTotal
@@ -176,12 +173,11 @@ export default function AddItemBar({
               style={[
                 styles.input,
                 styles.noteInput,
+                fieldSurface(c),
                 {
                   height: noteInputHeight,
                   lineHeight: noteLineHeight,
                   paddingVertical: ADD_ITEM_NOTE_VERTICAL_PADDING,
-                  backgroundColor: c.background,
-                  borderColor: c.border,
                 },
               ]}
             />

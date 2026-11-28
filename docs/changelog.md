@@ -1340,3 +1340,6 @@ pm run test:all green.
 [2026-11-28] refactor | ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/database/schemas.ts, ListlyApp/tests/database/schemas.test.ts, spec/constitution/3-roadmap.md
 - Extract ItemList and ListDetailModals from ListDetailScreen (539 to 457 lines), keeping the same test IDs and DOM order.
 - Normalize list/collection/item names at the schema boundary so imported backups cannot reintroduce line breaks.
+
+[2026-11-28] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/CollectionSelectRow.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, spec/constitution/3-roadmap.md
+- Add fieldSurface(colors, invalid?) and use it for inputs and secondary buttons, replacing repeated inline background/border objects; move the modal cancel border into the StyleSheet.
