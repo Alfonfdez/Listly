@@ -556,6 +556,15 @@ Status: done.
 
 Spec: spec/features/037-currency-format/.
 
+## List detail list and modals split
+Status: done.
+
+- Extracted `ItemList` (scroll view + empty/no-results states + `Sortable.Grid` + auto-scroll config) and `ListDetailModals` (edit form, delete/clear confirms, sort and copy pickers, lock and info modals) from `ListDetailScreen`; 539 -> 457 lines with the same test IDs and DOM order.
+- List/collection/item `name` fields now normalize through `toSingleLine` in `database/schemas.ts`, so backups (and reads) can't reintroduce line breaks the inputs already prevent.
+- Gate: `npm run test:all` green (87 files / 836 tests); 375px web smoke: items render, edit modal, sort picker and copy picker open/close, no overflow.
+
+Spec: spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

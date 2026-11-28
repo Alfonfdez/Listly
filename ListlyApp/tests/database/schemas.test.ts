@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { itemSchema, listSchema, configSchema } from '../../src/database/schemas';
+import { collectionSchema, itemSchema, listSchema, configSchema } from '../../src/database/schemas';
 import { DEFAULT_CONFIG, sanitizeConfig } from '../../src/database/configDefaults';
 import { LANGUAGES } from '../../src/constants/languages';
 import { AMOUNT_FORMATS, LIST_LAYOUTS, TEXT_SIZES, THEMES } from '../../src/constants/types';
@@ -10,6 +10,10 @@ describe('schemas', () => {
   describe('listSchema', () => {
     it('accepts a fully valid row', () => {
       expect(listSchema.parse(VALID_LIST)).toEqual(VALID_LIST);
+    });
+
+    it('normalizes pasted line breaks in the name', () => {
+      expect(listSchema.parse({ ...VALID_LIST, name: 'Milk\n  Eggs\nBread' }).name).toBe('Milk Eggs Bread');
     });
 
     it('rejects a non-integer id', () => {
@@ -49,6 +53,10 @@ describe('schemas', () => {
       expect(itemSchema.parse({ ...VALID_ITEM, checked: 1 })).toEqual({ ...VALID_ITEM, checked: 1 });
     });
 
+    it('normalizes pasted line breaks in the name', () => {
+      expect(itemSchema.parse({ ...VALID_ITEM, name: 'Milk\nEggs' }).name).toBe('Milk Eggs');
+    });
+
     it('rejects checked values outside 0/1', () => {
       expect(() => itemSchema.parse({ ...VALID_ITEM, checked: 2 })).toThrow();
       expect(() => itemSchema.parse({ ...VALID_ITEM, checked: -1 })).toThrow();
@@ -62,6 +70,18 @@ describe('schemas', () => {
     it('rejects a missing updated_at', () => {
       const { updated_at: _removed, ...withoutUpdatedAt } = VALID_ITEM;
       expect(() => itemSchema.parse(withoutUpdatedAt)).toThrow();
+    });
+  });
+
+  describe('collectionSchema', () => {
+    const VALID_COLLECTION = { id: 2, name: 'Home', color: '#22D3EE', icon: 'albums-outline', created_at: 'x', position: 0, pinned: 0 };
+
+    it('accepts a fully valid row', () => {
+      expect(collectionSchema.parse(VALID_COLLECTION)).toEqual(VALID_COLLECTION);
+    });
+
+    it('normalizes pasted line breaks in the name', () => {
+      expect(collectionSchema.parse({ ...VALID_COLLECTION, name: 'Home\n  To-do' }).name).toBe('Home To-do');
     });
   });
 

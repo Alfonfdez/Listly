@@ -1336,3 +1336,7 @@ pm run test:all green.
 
 [2026-11-28] refactor | ListlyApp/src/components/settings/regionalOptions.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/tests/screens/CreateListScreen.test.tsx, ListlyApp/tests/screens/EditListScreen.test.tsx, spec/features/037-currency-format/1-spec.md, spec/constitution/3-roadmap.md
 - Share the currency/separator option builders between Settings and the per-list numeric fields, so the list pickers show currency symbols and worked separator examples instead of bare names.
+
+[2026-11-28] refactor | ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/database/schemas.ts, ListlyApp/tests/database/schemas.test.ts, spec/constitution/3-roadmap.md
+- Extract ItemList and ListDetailModals from ListDetailScreen (539 to 457 lines), keeping the same test IDs and DOM order.
+- Normalize list/collection/item names at the schema boundary so imported backups cannot reintroduce line breaks.

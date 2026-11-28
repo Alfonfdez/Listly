@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LANGUAGES } from '../constants/languages';
 import { CURRENCY_IDS } from '../constants/currencies';
 import { AMOUNT_FORMATS, LIST_KINDS, LIST_LAYOUTS, TEXT_SIZES, THEMES } from '../constants/types';
+import { toSingleLine } from '../utils/text';
 
 const themeSchema = z.enum([THEMES.dark, THEMES.light, THEMES.system]);
 const textSizeSchema = z.enum([TEXT_SIZES.small, TEXT_SIZES.medium, TEXT_SIZES.large]);
@@ -21,10 +22,13 @@ const languageSchema = z.enum([
 ]);
 const layoutSchema = z.enum([LIST_LAYOUTS.grid, LIST_LAYOUTS.list]);
 const listKindSchema = z.enum([LIST_KINDS.standard, LIST_KINDS.numeric]);
+// Names are single-line everywhere: normalize at the storage/backup boundary so
+// imported data can't reintroduce line breaks the inputs already prevent.
+const nameSchema = z.string().transform(value => toSingleLine(value));
 
 export const listSchema = z.object({
   id: z.number().int(),
-  name: z.string(),
+  name: nameSchema,
   color: z.string(),
   icon: z.string(),
   created_at: z.string(),
@@ -38,7 +42,7 @@ export const listSchema = z.object({
 
 export const collectionSchema = z.object({
   id: z.number().int(),
-  name: z.string(),
+  name: nameSchema,
   color: z.string(),
   icon: z.string(),
   created_at: z.string(),
@@ -49,7 +53,7 @@ export const collectionSchema = z.object({
 export const itemSchema = z.object({
   id: z.number().int(),
   list_id: z.number().int(),
-  name: z.string(),
+  name: nameSchema,
   checked: z.union([z.literal(0), z.literal(1)]),
   note: z.string().nullable(),
   position: z.number().int(),
