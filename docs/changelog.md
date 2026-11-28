@@ -1329,3 +1329,7 @@ pm run test:all green.
 - Add FORM_INPUT_HEIGHT, FEEDBACK_LINE_HEIGHT and FIELD_HEIGHT; rename the edit-item field tokens to ITEM_FIELD_* now that the composer shares them.
 - Centralize copy/batch icon names in ICONS and clipboard action values in COPY_ACTIONS; move toSingleLine to utils/text.ts and normalize seeded names.
 - Extract useLimitAnnouncement, drop a redundant text alignment and an unused test ID, and merge the batch row style.
+
+[2026-11-28] refactor | ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, spec/constitution/3-roadmap.md
+- Extract CopyActions/CopyFeedback and BatchToolbar, each rendering from one spec array, so the active-icon, tint and disabled logic lives in one place.
+- Map the transient list notices instead of duplicating the Text blocks; ListDetailScreen drops from 720 to 539 lines with no behavior change.

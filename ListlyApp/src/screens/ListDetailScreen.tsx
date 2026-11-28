@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, type ScrollView } from 'react-native';
+import { StyleSheet, Text, View, type ScrollView } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
 import Sortable, { type SortableGridRenderItem } from 'react-native-sortables';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { LIST_KINDS, COPY_ACTIONS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS, AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS, AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY } from '../constants/types';
 import type { Item } from '../database/types';
 import { vaultRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -21,12 +19,12 @@ import { filterItemsByQuery } from '../utils/search';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { isOn } from '../utils/flags';
 import { sumTotals, formatAmount, formatPercent2, resolveListAmountFormat, valueProgressPercent } from '../utils/numeric';
-import { HIT_SLOP, ALPHA_SELECTED } from '../components/componentStyles';
-import { withAlpha } from '../utils/color';
 import ScreenShell from '../components/ScreenShell';
 import EmptyState from '../components/EmptyState';
 import NotFoundScreen from '../components/NotFoundScreen';
 import DetailHeader from '../components/DetailHeader';
+import BatchToolbar from '../components/BatchToolbar';
+import { CopyActions, CopyFeedback } from '../components/ListHeaderActions';
 import SearchBar from '../components/SearchBar';
 import ItemRow from '../components/ItemRow';
 import ItemFormModal from '../components/ItemFormModal';
@@ -282,84 +280,30 @@ export default function ListDetailScreen() {
       valueProgress={valueProgress}
       trailing={
         keyboardOpen ? undefined : (
-          <View style={styles.copyGroup}>
-            {!locked && items.length > 0 ? (
-              <>
-                <TouchableOpacity
-                  onPress={() => copyList(false)}
-                  style={styles.copyButton}
-                  accessibilityRole="button"
-                  accessibilityLabel={labels.list_copy_names}
-                  hitSlop={HIT_SLOP}
-                >
-                  <Ionicons
-                    name={copiedAction === COPY_ACTIONS.names ? ICONS.copied : ICONS.copyNames}
-                    size={20}
-                    color={copiedAction === COPY_ACTIONS.names ? c.green : c.text}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => copyList(true)}
-                  style={styles.copyButton}
-                  accessibilityRole="button"
-                  accessibilityLabel={labels.list_copy_all}
-                  hitSlop={HIT_SLOP}
-                >
-                  <Ionicons
-                    name={copiedAction === COPY_ACTIONS.all ? ICONS.copied : ICONS.copyNotes}
-                    size={20}
-                    color={copiedAction === COPY_ACTIONS.all ? c.green : c.text}
-                  />
-                </TouchableOpacity>
-                {hasOtherLists && !locked ? (
-                  <TouchableOpacity
-                    onPress={openCopyPicker}
-                    style={styles.copyButton}
-                    accessibilityRole="button"
-                    accessibilityLabel={labels.list_copy_to}
-                    accessibilityHint={labels.list_picker_hint}
-                    hitSlop={HIT_SLOP}
-                  >
-                    <Ionicons
-                      name={copiedAction === COPY_ACTIONS.toList ? ICONS.copied : ICONS.copyToList}
-                      size={20}
-                      color={copiedAction === COPY_ACTIONS.toList ? c.green : c.text}
-                    />
-                  </TouchableOpacity>
-                ) : null}
-              </>
-            ) : null}
-            <TouchableOpacity
-              onPress={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
-              style={styles.copyButton}
-              accessibilityRole="button"
-              accessibilityLabel={locked ? labels.list_change_passphrase : labels.list_lock_action}
-              hitSlop={HIT_SLOP}
-            >
-              <Ionicons name={locked ? ICONS.key : ICONS.lock} size={20} color={c.text} />
-            </TouchableOpacity>
-          </View>
+          <CopyActions
+            locked={locked}
+            hasItems={items.length > 0}
+            hasOtherLists={hasOtherLists}
+            copiedAction={copiedAction}
+            onCopyNames={() => copyList(false)}
+            onCopyNotes={() => copyList(true)}
+            onCopyToList={openCopyPicker}
+            onLock={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
+          />
         )
       }
       feedback={
-        copiedAction ? (
-          <Text
-            numberOfLines={1}
-            accessibilityLiveRegion="polite"
-            style={[styles.copiedLabel, { color: c.green, fontSize: fs(12), lineHeight: fs(16) }]}
-          >
-            {copiedAction === COPY_ACTIONS.toList && copiedToName
-              ? labels.list_copied_to(copiedToName)
-              : copiedAction === COPY_ACTIONS.all
-                ? labels.list_copied_notes
-                : labels.list_copied_names}
-          </Text>
-        ) : null
+        keyboardOpen ? null : <CopyFeedback copiedAction={copiedAction} copiedToName={copiedToName} />
       }
     />
   );
 
   const noResults = searchActive && items.length > 0 && filteredItems.length === 0;
+
+  const notices = [
+    mergeNoticeVisible && list ? labels.list_merged(list.name) : null,
+    passphraseChanged ? labels.vault_passphrase_changed : null,
+  ].filter((notice): notice is string => notice !== null);
 
   return (
     <ScreenShell>
@@ -384,98 +328,28 @@ export default function ListDetailScreen() {
             style={[styles.headerSurface, { backgroundColor: c.surface, borderBottomColor: c.border }]}
           >
             {header}
-            {mergeNoticeVisible && list ? (
+            {notices.map(notice => (
               <Text
+                key={notice}
                 style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
                 accessibilityLiveRegion="polite"
               >
-                {labels.list_merged(list.name)}
+                {notice}
               </Text>
-            ) : null}
-            {passphraseChanged ? (
-              <Text
-                style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
-                accessibilityLiveRegion="polite"
-              >
-                {labels.vault_passphrase_changed}
-              </Text>
-            ) : null}
+            ))}
           </View>
           {items.length > 0 && !selectMode && !searchActive && !keyboardOpen ? (
-            <View testID="list-batch-area" style={styles.batchArea}>
-              <View style={styles.batchRow}>
-                <TouchableOpacity
-                  testID="sort-chip"
-                  onPress={openSortModal}
-                  style={[
-                    styles.batchButton,
-                    styles.batchButtonCompact,
-                    {
-                      borderColor: sortActive ? c.primary : c.border,
-                      // Filled chip: sorting is a setting, not a bulk action.
-                      backgroundColor: sortActive ? withAlpha(c.primary, ALPHA_SELECTED) : c.surface,
-                    },
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={sortLabel}
-                >
-                  <Ionicons name={ICONS.sort} size={16} color={sortActive ? c.primary : c.textSecondary} />
-                  {sortActive ? (
-                    <Ionicons
-                      name={sortDirection === 'asc' ? ICONS.sortAsc : ICONS.sortDesc}
-                      size={14}
-                      color={c.primary}
-                    />
-                  ) : null}
-                  <Ionicons name={ICONS.chevronDown} size={14} color={c.textSecondary} />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => void completeAll()}
-                  disabled={done === total}
-                  style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={labels.item_complete_all_a11y}
-                >
-                  <Ionicons name={ICONS.completeAll} size={16} color={done === total ? c.textSecondary : c.primary} />
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.batchText, { color: done === total ? c.textSecondary : c.primary, fontSize: fs(13) }]}
-                  >
-                    {labels.item_complete_all}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => void uncompleteAll()}
-                  disabled={done === 0}
-                  style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={labels.item_uncomplete_all_a11y}
-                >
-                  <Ionicons name={ICONS.uncompleteAll} size={16} color={done === 0 ? c.textSecondary : c.primary} />
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.primary, fontSize: fs(13) }]}
-                  >
-                    {labels.item_uncomplete_all}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={openClearCompleted}
-                  disabled={done === 0}
-                  style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={labels.item_clear_completed_a11y}
-                >
-                  <Ionicons name={ICONS.clearCompleted} size={16} color={done === 0 ? c.textSecondary : c.red} />
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.red, fontSize: fs(13) }]}
-                  >
-                    {labels.item_clear_completed}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+            <BatchToolbar
+              sortLabel={sortLabel}
+              sortActive={sortActive}
+              sortDirection={sortDirection}
+              done={done}
+              total={total}
+              onOpenSort={openSortModal}
+              onCompleteAll={() => void completeAll()}
+              onUncompleteAll={() => void uncompleteAll()}
+              onClearCompleted={openClearCompleted}
+            />
           ) : null}
         </View>
 
@@ -644,11 +518,6 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
     borderBottomWidth: 1,
   },
-  batchArea: {
-    paddingHorizontal: 12,
-    paddingTop: 6,
-    paddingBottom: 8,
-  },
   topPad: {
     paddingHorizontal: 12,
     paddingTop: 12,
@@ -661,56 +530,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 12,
   },
-  copyGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    flexShrink: 1,
-    gap: 8,
-  },
-  copyButton: {
-    padding: 4,
-  },
-  copiedLabel: {
-    flexShrink: 1,
-    fontWeight: '600',
-  },
   mergeNotice: {
     fontWeight: '600',
     textAlign: 'center',
     paddingVertical: 4,
     marginBottom: 8,
-  },
-  // Sort + All/None/Clear on a single line: no wrapping, tighter gap, and the
-  // three label pills share the remaining width evenly (`flex: 1`), so the row
-  // never spills to a second line at 375px in any language.
-  batchRow: {
-    flexDirection: 'row',
-    flexWrap: 'nowrap',
-    gap: 6,
-    marginBottom: 0,
-    paddingHorizontal: 0,
-  },
-  batchButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  batchButtonCompact: {
-    paddingHorizontal: 10,
-  },
-  batchButtonFill: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    minWidth: 0,
-  },
-  batchText: {
-    fontWeight: '600',
-    flexShrink: 1,
   },
 });
