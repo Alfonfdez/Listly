@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_LIST_NAME_LENGTH } from '../../src/constants/types';
-import { uniqueNormalizedNames, validateItemName, validateListName } from '../../src/utils/validation';
+import { toSingleLine, uniqueNormalizedNames, validateItemName, validateListName } from '../../src/utils/validation';
 
 describe('validateItemName', () => {
   const existing = new Set(['milk', 'coffee beans']);
@@ -34,6 +34,23 @@ describe('validateItemName', () => {
   it('uses a custom max length when provided', () => {
     expect(validateItemName('abcdef', existing, 5)).toBe('item_name_max');
     expect(validateItemName('Milk', existing, 5)).toBe('item_name_duplicate');
+  });
+});
+
+describe('toSingleLine', () => {
+  it('collapses line breaks and tabs into single spaces', () => {
+    expect(toSingleLine('Milk\nEggs\nBread')).toBe('Milk Eggs Bread');
+    expect(toSingleLine('Milk\r\nEggs\rBread')).toBe('Milk Eggs Bread');
+    expect(toSingleLine('Milk\tEggs')).toBe('Milk Eggs');
+    expect(toSingleLine('Milk\u2028Eggs\u2029Bread')).toBe('Milk Eggs Bread');
+  });
+
+  it('collapses runs and indentation without touching normal spacing', () => {
+    expect(toSingleLine('Milk\n\n\nEggs\n ')).toBe('Milk Eggs ');
+    expect(toSingleLine('Milk\n   Eggs')).toBe('Milk Eggs');
+    expect(toSingleLine('Milk  \t  Eggs')).toBe('Milk Eggs');
+    expect(toSingleLine('  Ice  cream  ')).toBe('  Ice  cream  ');
+    expect(toSingleLine('')).toBe('');
   });
 });
 

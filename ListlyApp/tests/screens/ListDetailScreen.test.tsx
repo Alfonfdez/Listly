@@ -19,6 +19,8 @@ import { fireGridDragEnd, lastGrid } from '../mocks/react-native-sortables';
 import type { Item, ListWithCounts } from '../../src/database/types';
 import type { UnlockedItems } from '../../src/database/repositories/vaultRepo';
 import { darkColors } from '../../src/constants/themes';
+import { ALPHA_SELECTED } from '../../src/components/componentStyles';
+import { withAlpha } from '../../src/utils/color';
 
 const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks, nav, routeParams, photoMocks, clipboardMock } = vi.hoisted(() => ({
   itemRepositoryMock: {
@@ -871,6 +873,28 @@ describe('ListDetailScreen', () => {
     const sortPill = view.getByLabelText('Sort items: Name Ascending');
     expect(sortPill).toBeTruthy();
     expect(view.queryByText('Name')).toBeNull();
+  });
+
+  it('fills the sort chip so it reads as a control, not a bulk action', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const manual = flattenStyle(view.getByTestId('sort-chip').props.style);
+    expect(manual.backgroundColor).toBe(darkColors.surface);
+    expect(manual.borderColor).toBe(darkColors.border);
+
+    await user.press(view.getByLabelText('Sort items: Manual'));
+    await user.press(await view.findByLabelText('Name Ascending'));
+    await user.press(await view.findByLabelText('Select'));
+
+    await waitFor(() => expect(view.getByLabelText('Sort items: Name Ascending')).toBeTruthy());
+    const active = flattenStyle(view.getByTestId('sort-chip').props.style);
+    expect(active.backgroundColor).toBe(withAlpha(darkColors.primary, ALPHA_SELECTED));
+    expect(active.borderColor).toBe(darkColors.primary);
+
+    // The bulk actions stay transparent outline pills.
+    expect(flattenStyle(view.getByLabelText('Complete all').props.style).backgroundColor).toBeUndefined();
   });
 
   it('sorts items by created descending from the picker', async () => {

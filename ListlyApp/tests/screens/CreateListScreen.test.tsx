@@ -113,6 +113,15 @@ describe('CreateListScreen', () => {
     expect(view.getByLabelText(colorLabel(QUICK_COLORS[0])).props.accessibilityState.selected).toBe(true);
   });
 
+  it('keeps a fixed height and strips pasted line breaks from the name', async () => {
+    const view = await render(<CreateListScreen />);
+    const input = () => view.getByLabelText('Name');
+    expect(flattenStyle(input().props.style).height).toBe(44);
+
+    fireEvent.changeText(input(), 'Milk\nEggs\nBread');
+    await waitFor(() => expect(input().props.value).toBe('Milk Eggs Bread'));
+  });
+
   it('shows numeric format fields and sends the overrides on create', async () => {
     const user = userEvent.setup();
     const view = await render(<CreateListScreen />);

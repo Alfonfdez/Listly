@@ -20,7 +20,8 @@ import { filterItemsByQuery } from '../utils/search';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { isOn } from '../utils/flags';
 import { sumTotals, formatAmount, formatPercent2, resolveListAmountFormat, valueProgressPercent } from '../utils/numeric';
-import { HIT_SLOP } from '../components/componentStyles';
+import { HIT_SLOP, ALPHA_SELECTED } from '../components/componentStyles';
+import { withAlpha } from '../utils/color';
 import ScreenShell from '../components/ScreenShell';
 import EmptyState from '../components/EmptyState';
 import NotFoundScreen from '../components/NotFoundScreen';
@@ -403,8 +404,17 @@ export default function ListDetailScreen() {
             <View testID="list-batch-area" style={styles.batchArea}>
               <View style={[styles.batchRow, styles.batchRowSingle]}>
                 <TouchableOpacity
+                  testID="sort-chip"
                   onPress={openSortModal}
-                  style={[styles.batchButton, styles.batchButtonCompact, { borderColor: sortActive ? c.primary : c.border }]}
+                  style={[
+                    styles.batchButton,
+                    styles.batchButtonCompact,
+                    {
+                      borderColor: sortActive ? c.primary : c.border,
+                      // Filled chip: sorting is a setting, not a bulk action.
+                      backgroundColor: sortActive ? withAlpha(c.primary, ALPHA_SELECTED) : c.surface,
+                    },
+                  ]}
                   accessibilityRole="button"
                   accessibilityLabel={sortLabel}
                 >

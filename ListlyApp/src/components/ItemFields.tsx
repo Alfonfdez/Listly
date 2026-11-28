@@ -9,6 +9,7 @@ import { EDIT_ITEM_NAME_LINES, LINE_TOTAL_SLOT_WIDTH } from '../constants/layout
 import { CURRENCY_NONE, currencySuffixWidth, type CurrencyId } from '../constants/currencies';
 import CharCounter from './CharCounter';
 import QuantityStepper from './QuantityStepper';
+import { toSingleLine } from '../utils/validation';
 
 interface ItemNameFieldProps {
   value: string;
@@ -48,7 +49,7 @@ export function ItemNameField({
     <>
       <TextInput
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={text => onChangeText(toSingleLine(text))}
         maxLength={MAX_ITEM_NAME_LENGTH}
         placeholder={placeholder}
         placeholderTextColor={c.textSecondary}

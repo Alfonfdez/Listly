@@ -505,6 +505,26 @@ The green copy confirmation rendered inside the actions row and pushed the icons
 
 Spec: spec/features/003-list-detail-screen/.
 
+## Filled sort chip
+Status: done.
+
+- The sort chip in the batch toolbar is filled with `c.surface` (dark `#1E293B` on `#0F172A`, light `#F1F5F9` on white), so it reads as a setting next to the three bulk actions.
+- When a non-manual order is active it switches to `withAlpha(c.primary, ALPHA_SELECTED)` + primary border, matching the app's selected-state tint (`IconGrid`, `SelectorInline`, selected rows). The bulk pills stay transparent with the normal border.
+- Tests: surface fill in Manual, primary tint + border when sorted, bulk pill stays transparent. Gate: `npm run test:all` green (86 files / 828 tests); web 375px checked in light and dark.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Single-line names
+Status: done.
+
+Pasting a copied list into a name field (new list or collection) stored the line breaks in the value, and Android sized the single-line box to its content, so the field grew ~3 lines and shrank again as characters were deleted:
+- New `toSingleLine()` (`utils/validation.ts`) collapses line breaks, tabs and their indentation into a single space; used by the shared `EntityForm` name input (list + collection, create + edit) and by `ItemNameField` (add composer + edit modal).
+- The `EntityForm` name input gets a fixed 44px height, so no content can grow the box; the text scrolls horizontally instead.
+- Notes keep their line breaks (multiline by design).
+- Tests: `toSingleLine` unit cases (CRLF, tabs, U+2028/9, indentation) and screen/component checks (fixed height, pasted breaks normalized). Gate: `npm run test:all` green (86 files / 832 tests); web 375px checked. The paste behaviour is Android-specific and is confirmed with the APK.
+
+Spec: spec/features/003-list-detail-screen/, spec/features/004-create-list-screen/, spec/features/016-collections/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

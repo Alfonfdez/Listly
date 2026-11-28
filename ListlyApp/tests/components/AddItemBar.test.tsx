@@ -79,6 +79,14 @@ describe('AddItemBar', () => {
     expect(view.queryByText('0/2000')).toBeNull();
   });
 
+  it('strips pasted line breaks from the item name', async () => {
+    const view = await render(<AddItemBar {...baseProps} />);
+    const input = () => view.getByLabelText('Add an item...');
+
+    fireEvent.changeText(input(), 'Tea\nCoffee\tMilk');
+    await waitFor(() => expect(input().props.value).toBe('Tea Coffee Milk'));
+  });
+
   it('hints at the limit without error styling when a field reaches its maximum length', async () => {
     const user = userEvent.setup();
     const view = await render(<AddItemBar {...baseProps} />);

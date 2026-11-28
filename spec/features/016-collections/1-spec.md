@@ -45,7 +45,7 @@
 - FAB inside a collection navigates to Create List with `collectionId`, so the new list is added to this collection (not Home).
 
 ### 7. Create / Edit collection
-- Shared `CollectionForm`: name (validation via `validateCollectionName` — required / max `MAX_COLLECTION_NAME_LENGTH` / duplicate — with a debounced `existsByName` check that excludes the edited collection), icon grid, and the quick/custom color picker.
+- Shared `CollectionForm`: name (validation via `validateCollectionName` — required / max `MAX_COLLECTION_NAME_LENGTH` / duplicate — with a debounced `existsByName` check that excludes the edited collection), icon grid, and the quick/custom color picker. The name input is single-line with a fixed height and collapses pasted line breaks/tabs to spaces (`toSingleLine`), like the list form.
 - Create Collection seeds the default icon/color and persists through `collectionRepo.create`; Edit Collection prefills and saves through `collectionRepo.update`; both refresh and go back on success.
 - Edit Collection also renders an outlined-red *Delete collection* button above *Save*: empty collection → single confirmation; non-empty → the shared chooser (*Move lists to Lists* / *Delete lists too*); deleting returns to the overview.
 

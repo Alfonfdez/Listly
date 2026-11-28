@@ -1317,3 +1317,10 @@ pm run test:all green.
 
 [2026-11-28] fix | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
 - Stop turning the add-field border red at the maximum length: the value is valid and the item can still be added, so red wrongly read as an error. Keep the accessibility hint and announcement.
+
+[2026-11-28] style | ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Fill the sort chip with the card surface and switch it to the primary tint when a non-manual order is active, so it reads as a setting next to the three outline bulk pills.
+
+[2026-11-28] fix | ListlyApp/src/utils/validation.ts, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/tests/utils/validation.test.ts, ListlyApp/tests/screens/CreateListScreen.test.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/004-create-list-screen/1-spec.md, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Add toSingleLine(): pasted line breaks, tabs and their indentation become spaces in name inputs, so lists, collections and items keep valid single-line names.
+- Give the shared EntityForm name input a fixed height so pasted text can no longer grow the field.
