@@ -1,6 +1,6 @@
 import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { render, fireEvent, userEvent, waitFor, act } from '@testing-library/react-native';
+import { render, fireEvent, userEvent, waitFor, act, within } from '@testing-library/react-native';
 import type { ReactElement, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -504,6 +504,23 @@ describe('ListDetailScreen', () => {
     expect(view.getByLabelText('Clear completed')).toBeTruthy();
   });
 
+  it('colors None like the active All action when something is completed', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const none = within(view.getByLabelText('Uncomplete all')).getByText('None');
+    expect(flattenStyle(none.props.style).color).toBe(darkColors.primary);
+  });
+
+  it('colors None as secondary when nothing is completed', async () => {
+    setItemsByListId(new Map([[1, [{ ...ITEMS[0], checked: 0 }, ITEMS[1]]]]));
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const none = within(view.getByLabelText('Uncomplete all')).getByText('None');
+    expect(flattenStyle(none.props.style).color).toBe(darkColors.textSecondary);
+  });
+
   it('hides the batch toolbar when the list has no items', async () => {
     setItemsByListId(new Map([[1, []]]));
     const view = await render(<ListDetailScreen />);
@@ -921,6 +938,7 @@ describe('ListDetailScreen', () => {
     expect(view.getByText('2,50 € × 2')).toBeTruthy();
     expect(view.getByLabelText('Total: 5,00 €')).toBeTruthy();
     expect(view.getByText('5,00 € / 6,00 €')).toBeTruthy();
+    expect(view.getByText('50,00 %')).toBeTruthy();
     expect(view.getByText('83,33 %')).toBeTruthy();
     expect(view.getByLabelText('Total: 0,00 €')).toBeTruthy();
   });

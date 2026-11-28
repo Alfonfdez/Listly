@@ -1,7 +1,10 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { render } from '@testing-library/react-native';
+import { Text } from 'react-native';
+import { render, within } from '@testing-library/react-native';
 import DetailHeader from '../../src/components/DetailHeader';
 import { resetStub } from '../helpers/configStub';
+import { flattenStyle } from '../helpers/style';
+import { darkColors } from '../../src/constants/themes';
 
 function renderHeader(overrides: Partial<Parameters<typeof DetailHeader>[0]> = {}) {
   const props = {
@@ -12,6 +15,7 @@ function renderHeader(overrides: Partial<Parameters<typeof DetailHeader>[0]> = {
     onEdit: () => {},
     editAccessibilityLabel: 'Edit list',
     progressPercent: 40,
+    progressPercentText: '40.00',
     ...overrides,
   };
   return render(<DetailHeader {...props} />);
@@ -25,6 +29,28 @@ describe('DetailHeader', () => {
     expect(view.getByText('2/5')).toBeTruthy();
     expect(view.queryByText('3.20 / 22.93')).toBeNull();
     expect(view.queryByTestId('value-bar-slot')).toBeNull();
+  });
+
+  it('gives the name two lines and puts actions, counters and percentages in their rows', async () => {
+    const longName = 'A very long list name that should be ellipsized at the end of the row';
+    const view = await renderHeader({
+      name: longName,
+      trailing: <Text>Actions</Text>,
+    });
+
+    const name = view.getByText(longName);
+    const nameStyle = flattenStyle(name.props.style);
+    expect(nameStyle.color).toBe(darkColors.text);
+    expect(nameStyle.flex).toBe(1);
+    expect(name.props.numberOfLines).toBe(2);
+    expect(name.props.ellipsizeMode).toBe('tail');
+
+    const actionsRow = view.getByTestId('header-actions-row');
+    expect(within(actionsRow).getByText('Actions')).toBeTruthy();
+
+    const countRow = view.getByTestId('header-count-row');
+    expect(within(countRow).getByText('2/5')).toBeTruthy();
+    expect(within(countRow).getByText('40.00 %')).toBeTruthy();
   });
 
   it('renders the value bar with done/total numbers, a percentage and a combined a11y label', async () => {

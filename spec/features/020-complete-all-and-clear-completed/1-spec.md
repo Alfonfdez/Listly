@@ -10,7 +10,7 @@
 ### 1. Batch toolbar (List detail only)
 - When the list has at least one item and neither select mode nor search is active, a **single non-wrapping row** of bounded chip buttons appears between the header and the items grid: the icon-only sort pill (feature 022) followed by **All**, **None**, and **Clear** (short visible labels; the full names *Complete all* / *Uncomplete all* / *Clear completed* are kept as accessibility labels). The three label pills share the row width evenly (`flex: 1`) so the row fits one line at 375px in every language. (*Merge into…*, feature 025, moved to the Edit List screen.)
 - **All** is disabled when every item is already checked; on press runs `itemRepo.setAllChecked(listId, true)` (checks every item of the list) and refreshes.
-- **None** is disabled when no item is checked; on press runs `itemRepo.setAllChecked(listId, false)` (unchecks every item of the list) and refreshes — an undo for an accidental "All".
+- **None** is disabled when no item is checked; on press runs `itemRepo.setAllChecked(listId, false)` (unchecks every item of the list) and refreshes — an undo for an accidental "All". When enabled it uses the same primary color as **All**; when disabled it uses the secondary text color.
 - **Clear** is disabled when no item is checked; on press opens a `ConfirmModal` titled `item_clear_completed_confirm(done)` ("Delete N completed item(s)?") with the `item_clear_completed_message` body and a destructive confirm button.
 - Confirming runs `itemRepo.deleteCompleted(listId)` (deletes the checked items of the list only) and refreshes.
 - The toolbar is absent from the empty state, while searching, and while in select mode.
@@ -39,6 +39,7 @@
 - [x] **Complete all** is inert (disabled) when every item is already checked.
 - [x] **Uncomplete all** unchecks every item of the list at once.
 - [x] **Uncomplete all** is inert (disabled) when no item is checked.
+- [x] **Uncomplete all** uses the primary color when enabled (matching **All**) and the secondary text color when disabled.
 - [x] **Clear completed** asks for confirmation showing the number of completed items, then deletes only those items.
 - [x] **Clear completed** is inert (disabled) when no item is checked.
 - [x] The toolbar is hidden when the list is empty, while searching, and in select mode.
