@@ -1,6 +1,6 @@
 # Release screenshots
 
-The `v1.1.0` set (21 screens) in `images/screenshots/` is generated from a committed mock backup, so every release can be re-shot with the same data and layout.
+The `v1.2.0` set (22 screens) in `images/screenshots/` is generated from a committed mock backup, so every release can be re-shot with the same data and layout.
 
 ## Run it
 
@@ -17,7 +17,7 @@ The script:
 3. opens a fresh browser context (new IndexedDB) at `375x812`, DPR 1, English, dark theme, `Europe/Madrid`;
 4. loads the app twice (warm-up) so Metro has finished rebuilding after any code/config change;
 5. captures the empty-state screen first, imports `scripts/screenshots/fixture.json` through Settings -> Data -> Import, then captures the populated screens in manifest order; the locked-list screens lock a list through the UI with the passphrase `listly`;
-6. writes `images/screenshots/v1.1.0-*.png` and fails on unexpected console errors.
+6. writes `images/screenshots/v1.2.0-*.png` and fails on unexpected console errors.
 
 Options:
 
@@ -39,7 +39,7 @@ The drawer footer renders the app version, so bump it **before** capturing:
 
 ## Fixture
 
-`ListlyApp/scripts/screenshots/fixture.json` is a real Listly backup (`app: "Listly"`, `kind: "backup"`, `formatVersion: 1`, `schema: 9`):
+`ListlyApp/scripts/screenshots/fixture.json` is a real Listly backup (`app: "Listly"`, `kind: "backup"`, `formatVersion: 1`, `schema: 10`):
 
 - two collections (Home, Work), one of them pinned in the UI by the lists it holds;
 - five lists: a pinned standard list with checked items and notes, a numeric list with amounts and quantities, one per collection, and two standalone lists;
@@ -56,8 +56,8 @@ Rules:
 
 ## Naming and versioning
 
-- Every file is `<set>-<key>.png`, e.g. `v1.1.0-01-b-home.png`; sub-screens use `<index><letter>` (`04-a`, `04-b`, ...).
-- A set is tied to a release (`v1.1.0`); bump `SET` in `manifest.mjs` for the next release so every image gets a new name.
+- Every file is `<set>-<key>.png`, e.g. `v1.2.0-01-b-home.png`; sub-screens use `<index><letter>` (`04-a`, `04-b`, ...).
+- A set is tied to a release (`v1.2.0`); bump `SET` in `manifest.mjs` for the next release so every image gets a new name.
 - The README screenshot order must match `SCREENS` exactly; the tooling test enforces it in all 9 languages.
 - Old sets stay in the repo for history; the READMEs point at the current one.
 
@@ -74,4 +74,4 @@ Rules:
 - English, dark theme, medium text.
 - No focus caret, no clipped content, no browser scrollbars.
 - No console errors during the run.
-- All 9 READMEs reference the same 21 files in manifest order and every path exists.
+- All 9 READMEs reference the same 22 files in manifest order and every path exists.

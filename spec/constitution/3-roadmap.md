@@ -574,6 +574,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Release 1.2.0
+Status: prep done; EAS build/release pending.
+
+- Version bumped to **1.2.0** (`app.json` version + `ios.buildNumber`, `android.versionCode 3`, `package.json`, `package-lock.json`); the 9 READMEs show `1.2.0`.
+- Screenshot set re-captured as `v1.2.0-*` (22 screens, 375x812, English, dark) from a **schema-10** fixture whose numeric list now carries a EUR + comma override, so the money-format feature is visible; the set adds the **currency picker** (symbols + search). The previous `v1.1.0` set was removed and `SET`, docs and AGENTS updated.
+- Release contents since 1.1.0: money-format settings + per-list overrides, list-detail redesign (framed header, batch toolbar outside the card), keyboard-safe composer, copy feedback slot, filled sort chip, single-line name guarantees.
+- Gate: `npm run test:all` green (88 files / 837 tests); pending EAS preview APK, `v1.2.0` GitHub release and the iOS simulator build.
+
+Spec: spec/features/037-currency-format/, spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

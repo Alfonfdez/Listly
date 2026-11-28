@@ -9,7 +9,7 @@ Tutto funziona **sul dispositivo**: i tuoi dati vivono in un database SQLite loc
 | | |
 |---|---|
 | **Piattaforme** | iOS, Android e Web |
-| **Versione** | 1.1.0 |
+| **Versione** | 1.2.0 |
 | **Lingue** | Inglese, Spagnolo, Catalano, Galiziano, Basco, Francese, Tedesco, Portoghese, Italiano |
 | **Dati** | 100 % locali (SQLite su nativo, sql.js + IndexedDB sul web) |
 | **Temi** | Scuro, Chiaro e Automatico (segue il sistema) |
@@ -31,27 +31,28 @@ Tutto funziona **sul dispositivo**: i tuoi dati vivono in un database SQLite loc
 
 ## Screenshot
 
-![Schermata Home](images/screenshots/v1.1.0-01-a-home-empty.png)<br>*La schermata Home prima che esista qualsiasi raccolta o lista.*<br><br>
-![Home con dati](images/screenshots/v1.1.0-01-b-home.png)<br>*Home con due raccolte e liste indipendenti, con il progresso di ogni raccolta.*<br><br>
-![Menu laterale](images/screenshots/v1.1.0-02-hamburger.png)<br>*Menu laterale con Home, Raccolte, Liste e Impostazioni — e la versione dell'app in basso.*<br><br>
-![Crea lista](images/screenshots/v1.1.0-03-create-list-v2.png)<br>*Crea una lista: nome, tipo (Standard o Numerica), icona e colore.*<br><br>
-![Dettaglio lista](images/screenshots/v1.1.0-04-a-list-detail.png)<br>*Una lista standard con elementi spuntati, note, una foto, il controllo di ordinamento e le azioni in blocco — l'intestazione resta fissa durante lo scorrimento.*<br><br>
-![Lista numerica](images/screenshots/v1.1.0-04-b-numeric-list.png)<br>*Una lista numerica con una barra di avanzamento per valore, i totali di riga e la riga importo/quantità.*<br><br>
-![Modifica lista](images/screenshots/v1.1.0-05-edit-list-v2.png)<br>*La schermata Modifica lista: rinominare, cambiare tipo, icona e colore, spostare la lista in una raccolta e Duplicare, Unire o Eliminare la lista.*<br><br>
-![Aggiungi elemento espanso](images/screenshots/v1.1.0-06-a-add-item-expanded-v2.png)<br>*La barra di aggiunta espansa per allegare una nota e foto al nuovo elemento.*<br><br>
-![Modifica elemento](images/screenshots/v1.1.0-06-b-item-edit-v2.png)<br>*Modifica di un elemento: nome su due righe, nota e foto.*<br><br>
-![Liste](images/screenshots/v1.1.0-07-a-lists.png)<br>*La schermata Liste, con l'appartenenza alle raccolte e il progresso per lista.*<br><br>
-![Raccolte](images/screenshots/v1.1.0-07-b-collections.png)<br>*La schermata Raccolte.*<br><br>
-![Dettaglio raccolta](images/screenshots/v1.1.0-07-c-collection-detail.png)<br>*Una raccolta con le sue liste membro.*<br><br>
-![Blocca lista](images/screenshots/v1.1.0-08-a-lock-list.png)<br>*Bloccare una lista con una passphrase.*<br><br>
-![Lista bloccata](images/screenshots/v1.1.0-08-b-locked-list.png)<br>*Una lista bloccata, in attesa della passphrase.*<br><br>
-![Modalità selezione](images/screenshots/v1.1.0-09-select-mode.png)<br>*Modalità selezione con la barra delle azioni inferiore.*<br><br>
-![Impostazioni](images/screenshots/v1.1.0-10-a-settings.png)<br>*Impostazioni: Aspetto, Regionale, Personalizzazione e Dati.*<br><br>
-![Impostazioni aspetto](images/screenshots/v1.1.0-10-b-appearance.png)<br>*Aspetto: tema e dimensione del testo.*<br><br>
-![Impostazioni regionali](images/screenshots/v1.1.0-10-c-regional.png)<br>*Impostazioni regionali: lingua.*<br><br>
-![Selettore lingua](images/screenshots/v1.1.0-10-d-language.png)<br>*Il selettore della lingua con le nove lingue e le loro bandiere.*<br><br>
-![Impostazioni personalizzazione](images/screenshots/v1.1.0-10-e-personalization.png)<br>*Personalizzazione: layout per schermata e campi opzionali per tipo di lista.*<br><br>
-![Impostazioni dati](images/screenshots/v1.1.0-10-f-data.png)<br>*Dati: esporta/importa e le azioni protette di eliminazione e ripristino.*<br><br>
+![Schermata Home](images/screenshots/v1.2.0-01-a-home-empty.png)<br>*La schermata Home prima che esista qualsiasi raccolta o lista.*<br><br>
+![Home con dati](images/screenshots/v1.2.0-01-b-home.png)<br>*Home con due raccolte e liste indipendenti, con il progresso di ogni raccolta.*<br><br>
+![Menu laterale](images/screenshots/v1.2.0-02-hamburger.png)<br>*Menu laterale con Home, Raccolte, Liste e Impostazioni — e la versione dell'app in basso.*<br><br>
+![Crea lista](images/screenshots/v1.2.0-03-create-list-v2.png)<br>*Crea una lista: nome, tipo (Standard o Numerica), icona e colore.*<br><br>
+![Dettaglio lista](images/screenshots/v1.2.0-04-a-list-detail.png)<br>*Una lista standard con elementi spuntati, note, una foto, il controllo di ordinamento e le azioni in blocco — l'intestazione resta fissa durante lo scorrimento.*<br><br>
+![Lista numerica](images/screenshots/v1.2.0-04-b-numeric-list.png)<br>*Una lista numerica con una barra di avanzamento per valore, i totali di riga e la riga importo/quantità.*<br><br>
+![Modifica lista](images/screenshots/v1.2.0-05-edit-list-v2.png)<br>*La schermata Modifica lista: rinominare, cambiare tipo, icona e colore, spostare la lista in una raccolta e Duplicare, Unire o Eliminare la lista.*<br><br>
+![Aggiungi elemento espanso](images/screenshots/v1.2.0-06-a-add-item-expanded-v2.png)<br>*La barra di aggiunta espansa per allegare una nota e foto al nuovo elemento.*<br><br>
+![Modifica elemento](images/screenshots/v1.2.0-06-b-item-edit-v2.png)<br>*Modifica di un elemento: nome su due righe, nota e foto.*<br><br>
+![Liste](images/screenshots/v1.2.0-07-a-lists.png)<br>*La schermata Liste, con l'appartenenza alle raccolte e il progresso per lista.*<br><br>
+![Raccolte](images/screenshots/v1.2.0-07-b-collections.png)<br>*La schermata Raccolte.*<br><br>
+![Dettaglio raccolta](images/screenshots/v1.2.0-07-c-collection-detail.png)<br>*Una raccolta con le sue liste membro.*<br><br>
+![Blocca lista](images/screenshots/v1.2.0-08-a-lock-list.png)<br>*Bloccare una lista con una passphrase.*<br><br>
+![Lista bloccata](images/screenshots/v1.2.0-08-b-locked-list.png)<br>*Una lista bloccata, in attesa della passphrase.*<br><br>
+![Modalità selezione](images/screenshots/v1.2.0-09-select-mode.png)<br>*Modalità selezione con la barra delle azioni inferiore.*<br><br>
+![Impostazioni](images/screenshots/v1.2.0-10-a-settings.png)<br>*Impostazioni: Aspetto, Regionale, Personalizzazione e Dati.*<br><br>
+![Impostazioni aspetto](images/screenshots/v1.2.0-10-b-appearance.png)<br>*Aspetto: tema e dimensione del testo.*<br><br>
+![Impostazioni regionali](images/screenshots/v1.2.0-10-c-regional.png)<br>*Impostazioni regionali: lingua.*<br><br>
+![Selettore lingua](images/screenshots/v1.2.0-10-d-language.png)<br>*Il selettore della lingua con le nove lingue e le loro bandiere.*<br><br>
+![Selettore di valuta](images/screenshots/v1.2.0-10-e-currency-picker.png)<br>*Il selettore di valuta: tutte le valute disponibili con il loro simbolo, con ricerca.*<br><br>
+![Impostazioni personalizzazione](images/screenshots/v1.2.0-10-f-personalization.png)<br>*Personalizzazione: layout per schermata e campi opzionali per tipo di lista.*<br><br>
+![Impostazioni dati](images/screenshots/v1.2.0-10-g-data.png)<br>*Dati: esporta/importa e le azioni protette di eliminazione e ripristino.*<br><br>
 
 ## Tecnologie
 

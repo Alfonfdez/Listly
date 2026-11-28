@@ -23,6 +23,7 @@
 ## ENVIRONMENT
 - Host: Windows, PowerShell 5.1 shell. There is NO ripgrep in the shell — use the grep/glob/read tools for searching.
 - **Never write non-ASCII text through the shell**: PowerShell here-strings, pipes and `>` redirects re-encode with the console codepage and turn accents/dashes into `?` or mojibake. Write such files with the Write/Edit tools (UTF-8), or put the text in a JSON/values file written with Write and let a script read it. `scripts/i18n.mjs` only edits `src/i18n/*.ts` — never the READMEs or other files.
+- **Never rewrite JSON/config files through PowerShell either**: PS 5.1 `Set-Content -Encoding utf8` prepends a BOM (EF BB BF), and Expo then fails with `JsonFileError: Error parsing JSON`. Use the Write/Edit tools or Node. `npm run lint` (ESLint `unicode-bom`) and `tests/tooling/noBom.test.ts` reject BOMs across source, config and docs.
 - `opencode.jsonc` is gitignored (it contains the Context7 API key). A secret-free `opencode.example.jsonc` is committed as a template.
 - Web verification uses the Playwright MCP browser against the Expo web dev server at `http://localhost:8081`.
 - Dev-server lifecycle: start `npx expo start --web` (port 8081) in the background, poll the URL until it serves HTML, and always terminate it when done (free port 8081). Concrete commands are in `docs/harnesses.md` and the `verification-loop` skill.
@@ -102,14 +103,14 @@ npm run lint:fix   # the same with --fix (indent, quotes, commas, EOL)
 ## SCREENSHOTS
 ```bash
 cd ListlyApp
-npm run screenshots                        # full v1.1.0 set into images/screenshots/
+npm run screenshots                        # full v1.2.0 set into images/screenshots/
 npm run screenshots -- --only 03-create-list   # one screen (imports the fixture when needed)
 npm run screenshots -- --no-server             # reuse a dev server already on :8081
 ```
-- The harness (`scripts/screenshots/capture.mjs` + `manifest.mjs` + `fixture.json`) starts Expo web on 8081 with `--clear`, imports the fixture through Settings -> Data -> Import, captures 21 screens at 375x812 (DPR 1, English, dark) and always stops the server it started.
+- The harness (`scripts/screenshots/capture.mjs` + `manifest.mjs` + `fixture.json`) starts Expo web on 8081 with `--clear`, imports the fixture through Settings -> Data -> Import, captures 22 screens at 375x812 (DPR 1, English, dark) and always stops the server it started.
 - **Bump the version first** (`app.json` `version` / `ios.buildNumber` / `android.versionCode`, `package.json`, the 9 README version rows) **and** `SET` in `manifest.mjs`: the drawer footer renders the app version, so a capture taken before the bump shows the old one.
-- Filenames are `<set>-<key>.png` (`v1.1.0-01-a-home-empty.png`). The 9 READMEs must reference the same files in manifest order; `tests/tooling/screenshots.test.ts` enforces it and validates the fixture.
-- `scripts/screenshots/fixture.json` is a real Listly backup (schema 9) with fixed dates and a data-URI photo; keep ids/FKs/config keys consistent. See `docs/screenshots.md`.
+- Filenames are `<set>-<key>.png` (`v1.2.0-01-a-home-empty.png`). The 9 READMEs must reference the same files in manifest order; `tests/tooling/screenshots.test.ts` enforces it and validates the fixture.
+- `scripts/screenshots/fixture.json` is a real Listly backup (schema 10) with fixed dates and a data-URI photo; keep ids/FKs/config keys consistent. See `docs/screenshots.md`.
 
 ## VERIFICATION
 - A change is only "done" when `npm run test:all` passes (typecheck + lint + tests).
