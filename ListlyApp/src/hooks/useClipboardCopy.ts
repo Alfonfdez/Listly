@@ -6,7 +6,7 @@ import { buildListCopyText } from '../utils/copyList';
 import { resolveListAmountFormat } from '../utils/numeric';
 import { useLabels } from './useLabels';
 import { useAmountFormat } from './useAmountFormat';
-import { LIST_KINDS, COPY_FEEDBACK_MS } from '../constants/types';
+import { LIST_KINDS, COPY_FEEDBACK_MS, type CopyAction } from '../constants/types';
 import type { Item, ListWithCounts } from '../database/types';
 
 interface Options {
@@ -18,12 +18,12 @@ interface Options {
 export function useClipboardCopy({ list, items, refresh }: Options) {
   const labels = useLabels();
   const globalFormat = useAmountFormat();
-  const [copiedAction, setCopiedAction] = useState<'all' | 'names' | 'to-list' | null>(null);
+  const [copiedAction, setCopiedAction] = useState<CopyAction | null>(null);
   const [copiedToName, setCopiedToName] = useState<string | null>(null);
   const [copyPickerVisible, setCopyPickerVisible] = useState(false);
   const copyTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const startFeedback = useCallback((action: 'all' | 'names' | 'to-list', targetName: string | null = null) => {
+  const startFeedback = useCallback((action: CopyAction, targetName: string | null = null) => {
     setCopiedAction(action);
     setCopiedToName(targetName);
     if (copyTimeout.current) clearTimeout(copyTimeout.current);

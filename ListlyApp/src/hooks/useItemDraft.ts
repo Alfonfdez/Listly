@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useItemPhotos } from './useItemPhotos';
 import { validateItemName, type ItemNameError } from '../utils/validation';
+import { toSingleLine } from '../utils/text';
 import { clampQuantity, formatMinor, lineTotalMinor, parseAmountInput, sanitizeAmountText, toDisplayAmount } from '../utils/numeric';
 import { AMOUNT_FORMATS, DEFAULT_QUANTITY, type AmountFormat } from '../constants/types';
 
@@ -89,7 +90,7 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
 
   const applySeed = useCallback(
     (seed: ItemDraftSeed) => {
-      setName(seed.name);
+      setName(toSingleLine(seed.name));
       setNote(seed.note);
       setPhotos(seed.photos);
       setAmount(seed.amountMinor === null ? '' : formatMinor(seed.amountMinor));

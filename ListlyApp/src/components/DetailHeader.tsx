@@ -7,6 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, ALPHA_TRACK, HIT_SLOP } from './componentStyles';
 import { ICONS } from '../constants/icons';
+import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import type { IconName } from '../constants/types';
 
 interface Props {
@@ -112,7 +113,7 @@ export default function DetailHeader({
           <View testID="header-actions-row" style={styles.actionsRow}>
             {trailing}
           </View>
-          <View testID="header-feedback" style={[styles.feedbackRow, { minHeight: fs(16) }]}>
+          <View testID="header-feedback" style={[styles.feedbackRow, { minHeight: fs(FEEDBACK_LINE_HEIGHT) }]}>
             {feedback}
           </View>
         </View>

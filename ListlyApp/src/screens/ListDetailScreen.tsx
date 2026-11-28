@@ -4,7 +4,8 @@ import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import Sortable, { type SortableGridRenderItem } from 'react-native-sortables';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS, AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY } from '../constants/types';
+import { LIST_KINDS, COPY_ACTIONS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS, AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import type { Item } from '../database/types';
 import { vaultRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -59,6 +60,7 @@ export default function ListDetailScreen() {
   const fs = useFontSize();
   const labels = useLabels();
   const keyboardHeight = useKeyboardHeight();
+  const keyboardOpen = keyboardHeight > 0;
   // Animated ref to the items scroll container so the sortable grid can
   // auto-scroll while an item is dragged near the top/bottom edge.
   const itemsScrollRef = useAnimatedRef<ScrollView>();
@@ -279,7 +281,7 @@ export default function ListDetailScreen() {
       progressPercentText={countPercentText}
       valueProgress={valueProgress}
       trailing={
-        keyboardHeight === 0 ? (
+        keyboardOpen ? undefined : (
           <View style={styles.copyGroup}>
             {!locked && items.length > 0 ? (
               <>
@@ -291,9 +293,9 @@ export default function ListDetailScreen() {
                   hitSlop={HIT_SLOP}
                 >
                   <Ionicons
-                    name={copiedAction === 'names' ? 'checkmark' : 'copy-outline'}
+                    name={copiedAction === COPY_ACTIONS.names ? ICONS.copied : ICONS.copyNames}
                     size={20}
-                    color={copiedAction === 'names' ? c.green : c.text}
+                    color={copiedAction === COPY_ACTIONS.names ? c.green : c.text}
                   />
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -304,9 +306,9 @@ export default function ListDetailScreen() {
                   hitSlop={HIT_SLOP}
                 >
                   <Ionicons
-                    name={copiedAction === 'all' ? 'checkmark' : 'reader-outline'}
+                    name={copiedAction === COPY_ACTIONS.all ? ICONS.copied : ICONS.copyNotes}
                     size={20}
-                    color={copiedAction === 'all' ? c.green : c.text}
+                    color={copiedAction === COPY_ACTIONS.all ? c.green : c.text}
                   />
                 </TouchableOpacity>
                 {hasOtherLists && !locked ? (
@@ -319,9 +321,9 @@ export default function ListDetailScreen() {
                     hitSlop={HIT_SLOP}
                   >
                     <Ionicons
-                      name={copiedAction === 'to-list' ? 'checkmark' : 'duplicate-outline'}
+                      name={copiedAction === COPY_ACTIONS.toList ? ICONS.copied : ICONS.copyToList}
                       size={20}
-                      color={copiedAction === 'to-list' ? c.green : c.text}
+                      color={copiedAction === COPY_ACTIONS.toList ? c.green : c.text}
                     />
                   </TouchableOpacity>
                 ) : null}
@@ -334,22 +336,21 @@ export default function ListDetailScreen() {
               accessibilityLabel={locked ? labels.list_change_passphrase : labels.list_lock_action}
               hitSlop={HIT_SLOP}
             >
-              <Ionicons name={locked ? 'key-outline' : 'lock-closed-outline'} size={20} color={c.text} />
+              <Ionicons name={locked ? ICONS.key : ICONS.lock} size={20} color={c.text} />
             </TouchableOpacity>
           </View>
-        ) : undefined
+        )
       }
       feedback={
         copiedAction ? (
           <Text
-            testID="header-feedback-text"
             numberOfLines={1}
             accessibilityLiveRegion="polite"
             style={[styles.copiedLabel, { color: c.green, fontSize: fs(12), lineHeight: fs(16) }]}
           >
-            {copiedAction === 'to-list' && copiedToName
+            {copiedAction === COPY_ACTIONS.toList && copiedToName
               ? labels.list_copied_to(copiedToName)
-              : copiedAction === 'all'
+              : copiedAction === COPY_ACTIONS.all
                 ? labels.list_copied_notes
                 : labels.list_copied_names}
           </Text>
@@ -362,7 +363,7 @@ export default function ListDetailScreen() {
 
   return (
     <ScreenShell>
-      <View testID="list-body" style={[styles.body, keyboardHeight > 0 && { paddingBottom: keyboardHeight }]}>
+      <View testID="list-body" style={[styles.body, keyboardOpen && { paddingBottom: keyboardHeight }]}>
         {searchActive && !selectMode ? (
           <View style={styles.topPad}>
             <SearchBar
@@ -400,9 +401,9 @@ export default function ListDetailScreen() {
               </Text>
             ) : null}
           </View>
-          {items.length > 0 && !selectMode && !searchActive && keyboardHeight === 0 ? (
+          {items.length > 0 && !selectMode && !searchActive && !keyboardOpen ? (
             <View testID="list-batch-area" style={styles.batchArea}>
-              <View style={[styles.batchRow, styles.batchRowSingle]}>
+              <View style={styles.batchRow}>
                 <TouchableOpacity
                   testID="sort-chip"
                   onPress={openSortModal}
@@ -418,15 +419,15 @@ export default function ListDetailScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={sortLabel}
                 >
-                  <Ionicons name="swap-vertical" size={16} color={sortActive ? c.primary : c.textSecondary} />
+                  <Ionicons name={ICONS.sort} size={16} color={sortActive ? c.primary : c.textSecondary} />
                   {sortActive ? (
                     <Ionicons
-                      name={sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'}
+                      name={sortDirection === 'asc' ? ICONS.sortAsc : ICONS.sortDesc}
                       size={14}
                       color={c.primary}
                     />
                   ) : null}
-                  <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
+                  <Ionicons name={ICONS.chevronDown} size={14} color={c.textSecondary} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => void completeAll()}
@@ -435,7 +436,7 @@ export default function ListDetailScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={labels.item_complete_all_a11y}
                 >
-                  <Ionicons name="checkmark-done-outline" size={16} color={done === total ? c.textSecondary : c.primary} />
+                  <Ionicons name={ICONS.completeAll} size={16} color={done === total ? c.textSecondary : c.primary} />
                   <Text
                     numberOfLines={1}
                     style={[styles.batchText, { color: done === total ? c.textSecondary : c.primary, fontSize: fs(13) }]}
@@ -450,7 +451,7 @@ export default function ListDetailScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={labels.item_uncomplete_all_a11y}
                 >
-                  <Ionicons name="square-outline" size={16} color={done === 0 ? c.textSecondary : c.primary} />
+                  <Ionicons name={ICONS.uncompleteAll} size={16} color={done === 0 ? c.textSecondary : c.primary} />
                   <Text
                     numberOfLines={1}
                     style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.primary, fontSize: fs(13) }]}
@@ -465,7 +466,7 @@ export default function ListDetailScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={labels.item_clear_completed_a11y}
                 >
-                  <Ionicons name="close-circle-outline" size={16} color={done === 0 ? c.textSecondary : c.red} />
+                  <Ionicons name={ICONS.clearCompleted} size={16} color={done === 0 ? c.textSecondary : c.red} />
                   <Text
                     numberOfLines={1}
                     style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.red, fontSize: fs(13) }]}
@@ -680,19 +681,14 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     marginBottom: 8,
   },
-  batchRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 0,
-    paddingHorizontal: 0,
-  },
   // Sort + All/None/Clear on a single line: no wrapping, tighter gap, and the
   // three label pills share the remaining width evenly (`flex: 1`), so the row
   // never spills to a second line at 375px in any language.
-  batchRowSingle: {
+  batchRow: {
+    flexDirection: 'row',
     flexWrap: 'nowrap',
     gap: 6,
+    marginBottom: 0,
     paddingHorizontal: 0,
   },
   batchButton: {

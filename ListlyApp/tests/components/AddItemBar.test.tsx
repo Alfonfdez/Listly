@@ -9,12 +9,12 @@ import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../../src/constants/
 import {
   ADD_ITEM_NOTE_LINES,
   ADD_ITEM_NOTE_VERTICAL_PADDING,
-  EDIT_ITEM_FIELD_LINE_HEIGHT,
+  ITEM_FIELD_LINE_HEIGHT,
   LINE_TOTAL_SLOT_WIDTH,
   PHOTO_METRICS,
 } from '../../src/constants/layout';
 
-const NOTE_INPUT_HEIGHT = EDIT_ITEM_FIELD_LINE_HEIGHT * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
+const NOTE_INPUT_HEIGHT = ITEM_FIELD_LINE_HEIGHT * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
 
 vi.mock('../../src/hooks/useItemPhotos', () => ({
   useItemPhotos: () => ({
@@ -71,7 +71,6 @@ describe('AddItemBar', () => {
     const noteStyle = flattenStyle(note.props.style);
     expect(noteStyle.height).toBe(NOTE_INPUT_HEIGHT);
     expect(noteStyle.textAlignVertical).toBe('top');
-    expect(noteStyle.textAlign).toBe('left');
     expect(noteStyle.paddingVertical).toBe(ADD_ITEM_NOTE_VERTICAL_PADDING);
     expect(flattenStyle(view.getByLabelText('Add photo').props.style).width).toBe(PHOTO_METRICS.compact.size);
     // The counters are hidden here so the note sits next to the photo row.

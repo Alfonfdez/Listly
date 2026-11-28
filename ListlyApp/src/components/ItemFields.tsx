@@ -9,7 +9,7 @@ import { EDIT_ITEM_NAME_LINES, LINE_TOTAL_SLOT_WIDTH } from '../constants/layout
 import { CURRENCY_NONE, currencySuffixWidth, type CurrencyId } from '../constants/currencies';
 import CharCounter from './CharCounter';
 import QuantityStepper from './QuantityStepper';
-import { toSingleLine } from '../utils/validation';
+import { toSingleLine } from '../utils/text';
 
 interface ItemNameFieldProps {
   value: string;
