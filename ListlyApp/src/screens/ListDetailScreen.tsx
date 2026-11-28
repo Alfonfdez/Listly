@@ -183,7 +183,9 @@ export default function ListDetailScreen() {
 
   const done = items.filter(i => isOn(i.checked)).length;
   const total = items.length;
-  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const countPercent = total > 0 ? (done / total) * 100 : 0;
+  const pct = Math.round(countPercent);
+  const countPercentText = formatPercent2(countPercent, listFormat.amountFormat);
   const numeric = list?.kind === LIST_KINDS.numeric;
   const totals = useMemo(
     () =>
@@ -273,6 +275,7 @@ export default function ListDetailScreen() {
       onEdit={() => navigation.navigate('EditList', { listId })}
       editAccessibilityLabel={labels.list_edit_label}
       progressPercent={pct}
+      progressPercentText={countPercentText}
       valueProgress={valueProgress}
       trailing={
         <View style={styles.copyGroup}>
@@ -288,7 +291,7 @@ export default function ListDetailScreen() {
                 <Ionicons
                   name={copiedAction === 'names' ? 'checkmark' : 'copy-outline'}
                   size={20}
-                  color={copiedAction === 'names' ? c.green : list.color}
+                  color={copiedAction === 'names' ? c.green : c.text}
                 />
               </TouchableOpacity>
               <TouchableOpacity
@@ -301,7 +304,7 @@ export default function ListDetailScreen() {
                 <Ionicons
                   name={copiedAction === 'all' ? 'checkmark' : 'reader-outline'}
                   size={20}
-                  color={copiedAction === 'all' ? c.green : list.color}
+                  color={copiedAction === 'all' ? c.green : c.text}
                 />
               </TouchableOpacity>
               {hasOtherLists && !locked ? (
@@ -316,7 +319,7 @@ export default function ListDetailScreen() {
                   <Ionicons
                     name={copiedAction === 'to-list' ? 'checkmark' : 'duplicate-outline'}
                     size={20}
-                    color={copiedAction === 'to-list' ? c.green : list.color}
+                    color={copiedAction === 'to-list' ? c.green : c.text}
                   />
                 </TouchableOpacity>
               ) : null}
@@ -329,10 +332,13 @@ export default function ListDetailScreen() {
             accessibilityLabel={locked ? labels.list_change_passphrase : labels.list_lock_action}
             hitSlop={HIT_SLOP}
           >
-            <Ionicons name={locked ? 'key-outline' : 'lock-closed-outline'} size={20} color={list.color} />
+            <Ionicons name={locked ? 'key-outline' : 'lock-closed-outline'} size={20} color={c.text} />
           </TouchableOpacity>
           {copiedAction ? (
-            <Text style={[styles.copiedLabel, { color: c.green, fontSize: fs(12) }]}>
+            <Text
+              numberOfLines={1}
+              style={[styles.copiedLabel, { color: c.green, fontSize: fs(12) }]}
+            >
               {copiedAction === 'to-list' && copiedToName
                 ? labels.list_copied_to(copiedToName)
                 : copiedAction === 'all'
@@ -422,10 +428,10 @@ export default function ListDetailScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={labels.item_uncomplete_all_a11y}
               >
-                <Ionicons name="square-outline" size={16} color={done === 0 ? c.textSecondary : list.color} />
+                <Ionicons name="square-outline" size={16} color={done === 0 ? c.textSecondary : c.primary} />
                 <Text
                   numberOfLines={1}
-                  style={[styles.batchText, { color: done === 0 ? c.textSecondary : list.color, fontSize: fs(13) }]}
+                  style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.primary, fontSize: fs(13) }]}
                 >
                   {labels.item_uncomplete_all}
                 </Text>
@@ -631,12 +637,15 @@ const styles = StyleSheet.create({
   copyGroup: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
+    flexShrink: 1,
     gap: 4,
   },
   copyButton: {
     padding: 4,
   },
   copiedLabel: {
+    flexShrink: 1,
     fontWeight: '600',
   },
   mergeNotice: {

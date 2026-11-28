@@ -1279,3 +1279,12 @@ pm run test:all green.
 [2026-11-28] fix | ListlyApp/src/constants/currencies.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/utils/copyList.ts, ListlyApp/tests/utils/copyList.test.ts, ListlyApp/tests/utils/numeric.test.ts, spec/features/032-numeric-copy-amounts/1-spec.md, spec/features/037-currency-format/1-spec.md, spec/constitution/3-roadmap.md
 - Clipboard copies of numeric lists now use ISO currency codes (USD, EUR) instead of symbols, so a `$...$` pair no longer makes Samsung Notes paste the line as a formula; the UI keeps the symbols.
 - Added tests for USD (no `$`), EUR and no-currency copy text; spec 032/037 and roadmap updated.
+
+[2026-11-28] style | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/DetailHeader.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/020-complete-all-and-clear-completed/1-spec.md, spec/constitution/3-roadmap.md
+- List-detail header: the name now takes its own row (one line, tail ellipsis) with the edit pencil, and the count plus copy/copy-with-notes/copy-to-list/lock actions moved to a second row; the copied feedback shrinks instead of pushing the count.
+- The list name and header action icons use the theme text color instead of the list color (icon badge and bars keep the list color).
+- The batch None action now uses the primary color when enabled (matching All) and the secondary text color when disabled.
+
+[2026-11-28] style | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/DetailHeader.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- List-detail header: the name now uses up to two lines with tail ellipsis, the copy/lock actions moved to their own right-aligned row, and the count row gained a right-aligned percentage (2 decimals, list separator) aligned with the numeric amount percentage.
+- The item count and amount counters now share the same full-width left edge; the count row uses the same font size as the value row.

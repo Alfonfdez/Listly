@@ -8,7 +8,14 @@
 ## Functional requirements
 
 ### 1. Header
-- In-screen header with the list's icon, name (colored with the list color), and a progress bar showing "N/total" (`home_progress`, computed from `items` with `checked = 1`).
+- In-screen header with:
+  - **Title row:** the list icon, the list name (theme text color, up to **2 lines**, ellipsizing at the tail), and the circular edit button.
+  - **Actions row:** the copy / copy-with-notes / copy-to-list / lock actions, right-aligned under the title.
+  - **Item count row:** the `N/total` counter (`home_progress`, computed from `items` with `checked = 1`) on the left and its percentage on the right (2 decimals, list separator), followed by the count bar.
+  - **Value row (numeric lists):** the done/all amount on the left and its percentage on the right, followed by the value bar.
+- Both counter rows start at the same left edge (full header width) and their percentages align at the same right edge.
+- The item count percentage uses the active decimal format (list override or global) for every list; the value percentage does the same on numeric lists.
+- The icon badge, progress bars and empty-state icon keep the list color; the name and action icons use the theme text color (`c.text`) so long names and buttons stay readable with any list color in both themes.
 - Native stack header stays "Listly" (default); the list identity lives in the screen body.
 
 ### 1b. Sticky top area
@@ -57,6 +64,9 @@
 ## Acceptance criteria
 
 - [x] Opening a list from Home shows its icon, name, color, and "N/total" progress.
+- [x] The name wraps to two lines with tail ellipsis; the copy/lock actions sit in a row under the title.
+- [x] The item count and amount counters start at the same left edge and both show a right-aligned percentage.
+- [x] The name and action icons use the theme text color (not the list color), while the icon badge and bars keep the list color.
 - [x] The header, progress bars, notices, and batch toolbar stay pinned while the items scroll; on Android the pinned area stays above the bottom bar when the keyboard is open.
 - [x] Item rows show a checkbox, the name (secondary color + faint green tint when done, no strikethrough), a tappable note preview (up to 3 lines), and a circular edit button.
 - [x] Tapping a row toggles the item and updates the progress bar.

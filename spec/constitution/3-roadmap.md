@@ -441,6 +441,18 @@ Numeric amounts can now carry a currency and a decimal/grouping style:
 
 Spec: spec/features/037-currency-format/.
 
+## List header actions
+Status: done.
+
+The list-detail header made long names and low-contrast list colors hard to read:
+- The title row has the icon, the name with the full remaining width (**2 lines**, tail ellipsis) and the edit pencil; the copy / copy-with-notes / copy-to-list / lock actions sit in their own right-aligned row below it. The copied feedback label stays in that action group, shrinks and truncates.
+- The `N/total` count and the numeric done/all amount now start at the same full-width left edge and both show a right-aligned percentage (2 decimals, list separator); the count percentage was added, and each is followed by its bar.
+- The name and action icons use the theme text color (`c.text`) instead of the list color; the icon badge, progress bars and empty-state icon keep the list color.
+- The batch **None** action now uses `c.primary` when enabled (matching **All**) and `c.textSecondary` when disabled, instead of the list color.
+- Tests: `DetailHeader` (theme name color, two-line ellipsis, actions/count/percentage rows) and `ListDetailScreen` (None primary/secondary states and the formatted count percentage). Gate: `npm run test:all` green (86 files / 821 tests); web 375px verified with a 100-char name and all actions, 0 console errors.
+
+Spec: spec/features/003-list-detail-screen/, spec/features/020-complete-all-and-clear-completed/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
