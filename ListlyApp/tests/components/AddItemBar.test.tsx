@@ -79,28 +79,26 @@ describe('AddItemBar', () => {
     expect(view.queryByText('0/2000')).toBeNull();
   });
 
-  it('turns the border red and hints at the limit when a field reaches its maximum length', async () => {
+  it('hints at the limit without error styling when a field reaches its maximum length', async () => {
     const user = userEvent.setup();
     const view = await render(<AddItemBar {...baseProps} />);
 
     const nameInput = () => view.getByLabelText('Add an item...');
     fireEvent.changeText(nameInput(), 'a'.repeat(MAX_ITEM_NAME_LENGTH));
     await waitFor(() => {
-      expect(flattenStyle(nameInput().props.style).borderColor).toBe(darkColors.red);
+      // The name is still valid, so the border must not read as an error.
+      expect(flattenStyle(nameInput().props.style).borderColor).toBe(darkColors.border);
       expect(nameInput().props.accessibilityHint).toBe('Maximum length reached');
     });
 
     fireEvent.changeText(nameInput(), 'a'.repeat(MAX_ITEM_NAME_LENGTH - 1));
-    await waitFor(() => {
-      expect(flattenStyle(nameInput().props.style).borderColor).toBe(darkColors.border);
-      expect(nameInput().props.accessibilityHint).toBeUndefined();
-    });
+    await waitFor(() => expect(nameInput().props.accessibilityHint).toBeUndefined());
 
     await user.press(view.getByLabelText('Toggle details'));
     const noteInput = () => view.getByLabelText('Note');
     fireEvent.changeText(noteInput(), 'b'.repeat(MAX_ITEM_NOTE_LENGTH));
     await waitFor(() => {
-      expect(flattenStyle(noteInput().props.style).borderColor).toBe(darkColors.red);
+      expect(flattenStyle(noteInput().props.style).borderColor).toBe(darkColors.border);
       expect(noteInput().props.accessibilityHint).toBe('Maximum length reached');
     });
   });

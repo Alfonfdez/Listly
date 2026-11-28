@@ -489,8 +489,19 @@ Spec: spec/features/003-list-detail-screen/.
 Status: done.
 
 - Action icons are back to 20px with 8px between buttons; the header-to-batch gap was trimmed (header margin 8, card bottom padding 8, batch top padding 6) so the bigger buttons still read as a separate group.
-- The name/note counters are hidden in the composer, which closes the note-photo gap and removes about 34px. Reaching the max length turns that field's border red and adds an `accessibilityHint` plus an announcement (`item_max_length_reached`, 9 languages); the edit modal keeps its counters.
-- Tests: red border + hint at max for both fields and no counters in the composer. Gate: `npm run test:all` green (86 files / 825 tests); web 375px checked.
+- The name/note counters are hidden in the composer, which closes the note-photo gap and removes about 34px. At the max length the field keeps its normal border (red would read as "cannot add", but the value is valid) and exposes an `accessibilityHint` plus an announcement (`item_max_length_reached`, 9 languages); the edit modal keeps its counters.
+- Tests: hint at max for both fields, normal border at max, and no counters in the composer. Gate: `npm run test:all` green (86 files / 825 tests); web 375px checked.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Copy feedback under the actions
+Status: done.
+
+The green copy confirmation rendered inside the actions row and pushed the icons sideways when it appeared:
+- `DetailHeader` now takes a `feedback` node and renders it in a fixed-height slot directly under the actions row, right-aligned; the actions row keeps only the copy/lock buttons.
+- The slot is always present when the actions are visible (hidden with them while the keyboard is open), so showing or clearing the message moves nothing. The header grows ~10px once (190 -> 200) to make room.
+- The message keeps its 2s auto-clear, ellipsizes on one line, uses a 16px line height that matches the slot and is announced with `accessibilityLiveRegion="polite"`.
+- Tests: `DetailHeader` feedback slot (outside the actions row) and the screen-level copy confirmation. Gate: `npm run test:all` green (86 files / 827 tests); web 375px: button positions identical before/after copying, header 200px, no overflow.
 
 Spec: spec/features/003-list-detail-screen/.
 

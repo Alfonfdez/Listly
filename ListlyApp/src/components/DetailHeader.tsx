@@ -17,6 +17,8 @@ interface Props {
   onEdit: () => void;
   editAccessibilityLabel: string;
   trailing?: ReactNode;
+  /** Right-aligned line under the actions; its slot is always reserved. */
+  feedback?: ReactNode;
   progressPercent?: number;
   /** Formatted with the list's decimal separator, e.g. `40,00`. */
   progressPercentText?: string;
@@ -34,6 +36,7 @@ export default function DetailHeader({
   onEdit,
   editAccessibilityLabel,
   trailing,
+  feedback,
   progressPercent,
   progressPercentText,
   valueProgress,
@@ -105,8 +108,13 @@ export default function DetailHeader({
         </View>
       ) : null}
       {trailing ? (
-        <View testID="header-actions-row" style={styles.actionsRow}>
-          {trailing}
+        <View style={styles.actionsBlock}>
+          <View testID="header-actions-row" style={styles.actionsRow}>
+            {trailing}
+          </View>
+          <View testID="header-feedback" style={[styles.feedbackRow, { minHeight: fs(16) }]}>
+            {feedback}
+          </View>
         </View>
       ) : null}
     </View>
@@ -121,7 +129,7 @@ const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + 4 + PROGRESS_BAR_HEIGHT;
 
 const styles = StyleSheet.create({
   headerBlock: {
-    marginBottom: 8,
+    marginBottom: 0,
     gap: 6,
   },
   titleRow: {
@@ -152,6 +160,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
     flexShrink: 1,
+  },
+  // The feedback line reserves its height so a copy message never moves the
+  // buttons (or anything below them).
+  actionsBlock: {
+    gap: 2,
+  },
+  feedbackRow: {
+    justifyContent: 'center',
+    alignItems: 'flex-end',
   },
   editButton: {
     padding: 6,

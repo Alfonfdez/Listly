@@ -1310,3 +1310,10 @@ pm run test:all green.
 - Hide the add composer char counters and turn the field border red at the max length, with an accessibility hint/announcement instead of an extra row.
 - Restore the 20px copy/lock icons, widen their spacing to 8px, and trim the header-to-batch gap.
 - Add the item_max_length_reached string in all nine languages.
+
+[2026-11-28] fix | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/DetailHeader.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Move the copy confirmation into a fixed-height slot under the actions row so the buttons no longer shift sideways when it appears.
+- Reserve the slot's height and match its line height, so showing and clearing the message moves nothing.
+
+[2026-11-28] fix | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Stop turning the add-field border red at the maximum length: the value is valid and the item can still be added, so red wrongly read as an error. Keep the accessibility hint and announcement.

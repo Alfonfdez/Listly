@@ -335,20 +335,24 @@ export default function ListDetailScreen() {
             >
               <Ionicons name={locked ? 'key-outline' : 'lock-closed-outline'} size={20} color={c.text} />
             </TouchableOpacity>
-            {copiedAction ? (
-              <Text
-                numberOfLines={1}
-                style={[styles.copiedLabel, { color: c.green, fontSize: fs(12) }]}
-              >
-                {copiedAction === 'to-list' && copiedToName
-                  ? labels.list_copied_to(copiedToName)
-                  : copiedAction === 'all'
-                    ? labels.list_copied_notes
-                    : labels.list_copied_names}
-              </Text>
-            ) : null}
           </View>
         ) : undefined
+      }
+      feedback={
+        copiedAction ? (
+          <Text
+            testID="header-feedback-text"
+            numberOfLines={1}
+            accessibilityLiveRegion="polite"
+            style={[styles.copiedLabel, { color: c.green, fontSize: fs(12), lineHeight: fs(16) }]}
+          >
+            {copiedAction === 'to-list' && copiedToName
+              ? labels.list_copied_to(copiedToName)
+              : copiedAction === 'all'
+                ? labels.list_copied_notes
+                : labels.list_copied_names}
+          </Text>
+        ) : null
       }
     />
   );
@@ -626,7 +630,7 @@ const styles = StyleSheet.create({
   headerSurface: {
     paddingHorizontal: 12,
     paddingTop: 10,
-    paddingBottom: 8,
+    paddingBottom: 6,
     borderBottomWidth: 1,
   },
   batchArea: {
