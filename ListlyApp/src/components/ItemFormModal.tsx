@@ -8,7 +8,7 @@ import {
   BUTTON_BORDER_RADIUS,
   PRESSED_OPACITY,
   DISABLED_OPACITY,
-  fieldBorderColor,
+  fieldSurface,
 } from './componentStyles';
 import {
   FIELD_HEIGHT,
@@ -167,11 +167,10 @@ export default function ItemFormModal({
             showCounter={false}
             style={[
               styles.input,
+              fieldSurface(c, draft.error !== null),
               {
                 height: nameInputHeight,
                 lineHeight: fieldLineHeight,
-                backgroundColor: c.background,
-                borderColor: fieldBorderColor(c, draft.error !== null),
               },
             ]}
           />
@@ -185,7 +184,7 @@ export default function ItemFormModal({
                 onChangeText={draft.onAmountChange}
                 onFocus={draft.onAmountFocus}
                 onBlur={draft.onAmountBlur}
-                style={[styles.input, styles.amountInput, { backgroundColor: c.background, borderColor: c.border }]}
+                style={[styles.input, styles.amountInput, fieldSurface(c)]}
               />
             </FormField>
             <FormField label={labels.item_quantity_label}>
@@ -224,11 +223,10 @@ export default function ItemFormModal({
               showCounter={false}
               style={[
                 styles.input,
+                fieldSurface(c),
                 {
                   height: noteInputHeight,
                   lineHeight: fieldLineHeight,
-                  backgroundColor: c.background,
-                  borderColor: c.border,
                 },
               ]}
             />
@@ -252,7 +250,7 @@ export default function ItemFormModal({
           <Text style={[styles.title, { color: c.text, fontSize: fs(15) }]}>{labels.item_confirm_delete}</Text>
           <View style={styles.buttonRow}>
             <Pressable
-              style={({ pressed }) => [styles.button, { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1 }, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.button, styles.outlinedButton, { backgroundColor: c.surface, borderColor: c.border }, pressed && styles.pressed]}
               onPress={() => setConfirmDelete(false)}
               accessibilityRole="button"
               accessibilityLabel={labels.common_cancel}
@@ -380,6 +378,9 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontWeight: '600',
+  },
+  outlinedButton: {
+    borderWidth: 1,
   },
   destructiveText: {
     fontWeight: '600',

@@ -5,7 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
-import { CARD_BORDER_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
@@ -28,7 +28,7 @@ export default function AddChooserModal({ visible, onClose, onAddList, onAddColl
       accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [
         styles.option,
-        { backgroundColor: c.background, borderColor: c.border },
+        fieldSurface(c),
         pressed && styles.pressed,
       ]}
     >
