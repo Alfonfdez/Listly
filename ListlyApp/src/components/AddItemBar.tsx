@@ -60,8 +60,9 @@ export default function AddItemBar({
   const noteLineHeight = fs(EDIT_ITEM_FIELD_LINE_HEIGHT);
   const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
   // `maxLength` truncates input, so reaching the cap is the only "over" state.
-  // The counters are hidden here to save height; the border turns red instead
-  // and the screen reader gets a hint, without adding a visible row.
+  // The counters are hidden here to save height; instead the screen reader gets
+  // a hint and a one-time announcement, with no visible error styling (the value
+  // is valid and the item can still be added).
   const nameAtMax = draft.name.length >= MAX_ITEM_NAME_LENGTH;
   const noteAtMax = draft.note.length >= MAX_ITEM_NOTE_LENGTH;
   const nameWasAtMax = useRef(false);
@@ -127,7 +128,7 @@ export default function AddItemBar({
             accessibilityHint={nameAtMax ? labels.item_max_length_reached : undefined}
             style={[
               styles.input,
-              { backgroundColor: c.background, borderColor: fieldBorderColor(c, draft.error !== null || nameAtMax) },
+              { backgroundColor: c.background, borderColor: fieldBorderColor(c, draft.error !== null) },
             ]}
           />
         </View>
@@ -193,7 +194,7 @@ export default function AddItemBar({
                   lineHeight: noteLineHeight,
                   paddingVertical: ADD_ITEM_NOTE_VERTICAL_PADDING,
                   backgroundColor: c.background,
-                  borderColor: noteAtMax ? c.red : c.border,
+                  borderColor: c.border,
                 },
               ]}
             />

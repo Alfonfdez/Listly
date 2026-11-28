@@ -53,6 +53,18 @@ describe('DetailHeader', () => {
     expect(within(countRow).getByText('40.00 %')).toBeTruthy();
   });
 
+  it('reserves a feedback slot under the actions and keeps it out of that row', async () => {
+    const view = await renderHeader({
+      trailing: <Text>Actions</Text>,
+      feedback: <Text>Copied 7 items</Text>,
+    });
+
+    const actionsRow = view.getByTestId('header-actions-row');
+    expect(within(actionsRow).queryByText('Copied 7 items')).toBeNull();
+    expect(within(view.getByTestId('header-feedback')).getByText('Copied 7 items')).toBeTruthy();
+    expect(within(view.getByTestId('header-feedback')).queryByText('Actions')).toBeNull();
+  });
+
   it('renders the value bar with done/total numbers, a percentage and a combined a11y label', async () => {
     const view = await renderHeader({
       valueProgress: { percent: 13.956, percentText: '13.96', doneText: '3.20', totalText: '22.93' },

@@ -334,14 +334,14 @@ describe('ListDetailScreen', () => {
     expect(view.queryByText('0/2000')).toBeNull();
   });
 
-  it('marks the add name field when it reaches its max length', async () => {
+  it('hints at the add name limit without error styling at the max length', async () => {
     const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
 
     await user.type(view.getByLabelText('Add an item...'), 'a'.repeat(200));
     const input = view.getByLabelText('Add an item...');
-    expect(flattenStyle(input.props.style).borderColor).toBe(darkColors.red);
+    expect(flattenStyle(input.props.style).borderColor).toBe(darkColors.border);
     expect(input.props.accessibilityHint).toBe('Maximum length reached');
   });
 
@@ -687,6 +687,21 @@ describe('ListDetailScreen', () => {
     await view.findByText('Milk');
     await user.press(view.getByLabelText('Copy list with notes'));
     expect(await view.findByText('List + notes copied')).toBeTruthy();
+  });
+
+  it('shows the copy confirmation in a reserved slot under the actions', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    // The slot is reserved before any message, so its height never changes.
+    expect(view.getByTestId('header-feedback')).toBeTruthy();
+    expect(within(view.getByTestId('header-actions-row')).queryByText('List copied')).toBeNull();
+
+    await user.press(view.getByLabelText('Copy list'));
+    expect(await view.findByText('List copied')).toBeTruthy();
+    expect(within(view.getByTestId('header-feedback')).getByText('List copied')).toBeTruthy();
+    expect(within(view.getByTestId('header-actions-row')).queryByText('List copied')).toBeNull();
   });
 
   it('opens the list picker excluding the current list when copy-to-list is pressed', async () => {
