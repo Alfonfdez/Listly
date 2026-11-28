@@ -1,0 +1,81 @@
+import { StyleSheet, type ScrollView } from 'react-native';
+import Animated, { type AnimatedRef } from 'react-native-reanimated';
+import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
+import { useLabels } from '../hooks/useLabels';
+import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, type IconName } from '../constants/types';
+import type { Item } from '../database/types';
+import EmptyState from './EmptyState';
+
+interface Props {
+  /** Items in display order (already filtered and sorted). */
+  displayItems: Item[];
+  renderItem: SortableGridRenderItem<Item>;
+  sortEnabled: boolean;
+  onDragEnd: SortableGridDragEndCallback<Item>;
+  noResults: boolean;
+  emptyIcon: IconName;
+  emptyColor: string;
+  scrollRef: AnimatedRef<ScrollView>;
+}
+
+/** Scrolling item list with the empty / no-results states and drag reordering. */
+export default function ItemList({
+  displayItems,
+  renderItem,
+  sortEnabled,
+  onDragEnd,
+  noResults,
+  emptyIcon,
+  emptyColor,
+  scrollRef,
+}: Props) {
+  const labels = useLabels();
+
+  return (
+    <Animated.ScrollView
+      ref={scrollRef}
+      style={styles.list}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      {displayItems.length === 0 ? (
+        noResults ? (
+          <EmptyState icon="search-outline" message={labels.home_no_results} />
+        ) : (
+          <EmptyState
+            icon={emptyIcon}
+            message={labels.item_empty}
+            hint={labels.item_empty_hint}
+            color={emptyColor}
+          />
+        )
+      ) : (
+        <Sortable.Grid
+          data={displayItems}
+          keyExtractor={item => String(item.id)}
+          renderItem={renderItem}
+          columns={1}
+          sortEnabled={sortEnabled}
+          rowGap={8}
+          scrollableRef={scrollRef}
+          autoScrollDirection="vertical"
+          autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
+          autoScrollMaxVelocity={AUTO_SCROLL_MAX_VELOCITY}
+          onDragEnd={onDragEnd}
+        />
+      )}
+    </Animated.ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: {
+    flex: 1,
+  },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+  },
+});

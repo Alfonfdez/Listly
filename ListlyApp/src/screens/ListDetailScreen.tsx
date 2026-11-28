@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, type ScrollView } from 'react-native';
-import Animated, { useAnimatedRef } from 'react-native-reanimated';
-import Sortable, { type SortableGridRenderItem } from 'react-native-sortables';
+import { useAnimatedRef } from 'react-native-reanimated';
+import type { SortableGridRenderItem } from 'react-native-sortables';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS, AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY } from '../constants/types';
+import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
 import type { Item } from '../database/types';
-import { vaultRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
@@ -27,25 +26,21 @@ import BatchToolbar from '../components/BatchToolbar';
 import { CopyActions, CopyFeedback } from '../components/ListHeaderActions';
 import SearchBar from '../components/SearchBar';
 import ItemRow from '../components/ItemRow';
-import ItemFormModal from '../components/ItemFormModal';
+import ItemList from '../components/ItemList';
+import ListDetailModals from '../components/ListDetailModals';
 import AddItemBar from '../components/AddItemBar';
 import SelectionActionBar from '../components/SelectionActionBar';
-import ConfirmModal from '../components/ConfirmModal';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { useItemSort } from '../hooks/useItemSort';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import { useMergeNotice } from '../hooks/useMergeNotice';
 import { useItemEditing } from '../hooks/useItemEditing';
 import { useBatchItemActions } from '../hooks/useBatchItemActions';
-import OptionPickerModal from '../components/settings/OptionPickerModal';
-import ListPickerModal from '../components/ListPickerModal';
-import LockListModal from '../components/LockListModal';
 import VaultUnlockView from '../components/VaultUnlockView';
-import InfoModal from '../components/InfoModal';
 import { useVaultSession } from '../hooks/useVaultSession';
 import { useItemStore } from '../hooks/useItemStore';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
-import { isVaultAvailable, isWrongPassphrase } from '../utils/vaultCrypto';
+import { isVaultAvailable } from '../utils/vaultCrypto';
 
 export default function ListDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'ListDetail'>>();
@@ -353,35 +348,16 @@ export default function ListDetailScreen() {
           ) : null}
         </View>
 
-        <Animated.ScrollView
-          ref={itemsScrollRef}
-          style={styles.list}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {displayItems.length === 0 ? (
-            noResults ? (
-              <EmptyState icon="search-outline" message={labels.home_no_results} />
-            ) : (
-              <EmptyState icon={list.icon as IconName} message={labels.item_empty} hint={labels.item_empty_hint} color={list.color} />
-            )
-          ) : (
-            <Sortable.Grid
-              data={displayItems}
-              keyExtractor={item => String(item.id)}
-              renderItem={renderItem}
-              columns={1}
-              sortEnabled={!selectMode && query === '' && items.length > 1 && !sortActive}
-              rowGap={8}
-              scrollableRef={itemsScrollRef}
-              autoScrollDirection="vertical"
-              autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
-              autoScrollMaxVelocity={AUTO_SCROLL_MAX_VELOCITY}
-              onDragEnd={handleDragEnd}
-            />
-          )}
-        </Animated.ScrollView>
+        <ItemList
+          displayItems={displayItems}
+          renderItem={renderItem}
+          sortEnabled={!selectMode && query === '' && items.length > 1 && !sortActive}
+          onDragEnd={handleDragEnd}
+          noResults={noResults}
+          emptyIcon={list.icon as IconName}
+          emptyColor={list.color}
+          scrollRef={itemsScrollRef}
+        />
 
         {!selectMode ? (
           <AddItemBar
@@ -408,101 +384,51 @@ export default function ListDetailScreen() {
         )}
       </View>
 
-      <ItemFormModal
-        visible={editing !== null}
-        title={labels.item_edit_title}
-        initialName={editing?.name ?? ''}
-        initialNote={editing?.note ?? ''}
-        initialPhotos={parseItemPhotos(editing?.pictures ?? null)}
-        existingNames={editingExclusiveNames}
-        allowDelete
+      <ListDetailModals
+        listId={listId}
         numeric={numeric}
-        photosAllowed={!locked}
-        amountFormat={listFormat}
-        initialAmountMinor={editing?.amount_minor ?? null}
-        initialQuantity={editing?.quantity ?? 0}
-        onCancel={() => setEditing(null)}
-        onSave={(name, note, photos, amountMinor, quantity) =>
-          void saveEdit(name, note, photos, amountMinor, quantity)
-        }
-        onDelete={() => void deleteItem()}
-      />
-
-      <ConfirmModal
-        visible={deleteConfirmVisible}
-        title={labels.select_delete_items_confirm(selectedIds.size)}
-        message={labels.select_delete_items_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.select_delete}
-        onCancel={closeDeleteConfirm}
-        onConfirm={confirmDelete}
-        destructive
-      />
-
-      <ConfirmModal
-        visible={clearCompletedVisible}
-        title={labels.item_clear_completed_confirm(done)}
-        message={labels.item_clear_completed_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.item_delete}
-        onCancel={closeClearCompleted}
-        onConfirm={() => void clearCompleted()}
-        destructive
-      />
-
-      <OptionPickerModal
-        visible={sortModalVisible}
-        title={labels.item_sort}
-        options={sortOptions}
-        selected={sortValue}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.common_select}
-        onSelect={selectSort}
-        onClose={closeSortModal}
-      />
-
-      <ListPickerModal
-        visible={copyPickerVisible}
-        title={labels.list_copy_to}
-        subtitle={labels.list_copy_picker_subtitle}
-        options={lists}
-        excludeListId={listId}
-        cancelLabel={labels.common_cancel}
-        onSelect={copyToList}
-        onClose={closeCopyPicker}
-      />
-
-      <LockListModal
-        visible={lockModalVisible}
+        locked={locked}
         hasPhotos={hasPhotos}
-        mode={locked ? 'change' : 'lock'}
-        onCancel={() => setLockModalVisible(false)}
-        onConfirm={async (passphrase, currentPassphrase) => {
-          try {
-            if (locked) {
-              await vault.changePassphrase(currentPassphrase, passphrase);
-              setLockModalVisible(false);
-              setPassphraseChanged(true);
-              return;
-            }
-            await vaultRepo.lock(listId, passphrase, await vaultRepo.readPlainItems(listId));
-            setLockModalVisible(false);
-            await refresh();
-          } catch (error) {
-            if (!isWrongPassphrase(error)) {
-              logError(locked ? ERROR_SCOPE.changePassphrase : ERROR_SCOPE.lockList, error);
-            }
-            throw error;
-          }
+        amountFormat={listFormat}
+        edit={{
+          item: editing,
+          names: editingExclusiveNames,
+          onCancel: () => setEditing(null),
+          onSave: (name, note, photos, amountMinor, quantity) =>
+            void saveEdit(name, note, photos, amountMinor, quantity),
+          onDelete: () => void deleteItem(),
         }}
-      />
-
-      <InfoModal
-        visible={vaultInfoVisible}
-        title={labels.vault_unsupported_title}
-        message={labels.vault_unsupported_message}
-        closeLabel={labels.common_close}
-        onClose={() => setVaultInfoVisible(false)}
+        selection={{
+          visible: deleteConfirmVisible,
+          count: selectedIds.size,
+          onCancel: closeDeleteConfirm,
+          onConfirm: confirmDelete,
+        }}
+        clearCompleted={{
+          visible: clearCompletedVisible,
+          done,
+          onCancel: closeClearCompleted,
+          onConfirm: () => void clearCompleted(),
+        }}
+        sort={{
+          visible: sortModalVisible,
+          options: sortOptions,
+          value: sortValue,
+          onSelect: selectSort,
+          onClose: closeSortModal,
+        }}
+        copyPicker={{
+          visible: copyPickerVisible,
+          onSelect: copyToList,
+          onClose: closeCopyPicker,
+        }}
+        lock={{
+          visible: lockModalVisible,
+          onClose: () => setLockModalVisible(false),
+          onChanged: () => setPassphraseChanged(true),
+          session: vault,
+        }}
+        info={{ visible: vaultInfoVisible, onClose: () => setVaultInfoVisible(false) }}
       />
     </ScreenShell>
   );
@@ -521,14 +447,6 @@ const styles = StyleSheet.create({
   topPad: {
     paddingHorizontal: 12,
     paddingTop: 12,
-  },
-  list: {
-    flex: 1,
-  },
-  listContent: {
-    flexGrow: 1,
-    paddingHorizontal: 12,
-    paddingBottom: 12,
   },
   mergeNotice: {
     fontWeight: '600',
