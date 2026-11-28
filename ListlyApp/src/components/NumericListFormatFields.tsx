@@ -10,6 +10,7 @@ import { AMOUNT_FORMATS, type AmountFormat } from '../constants/types';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
+import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
 
 type CurrencyChoice = 'inherit' | CurrencyId;
@@ -29,12 +30,15 @@ export default function NumericListFormatFields({
   onChangeAmountFormat,
 }: Props) {
   const labels = useLabels();
+  const { activeColors: c } = useConfig();
+  const fs = useFontSize();
   const globalFormat = useAmountFormat();
   const [picker, setPicker] = useState<'currency' | 'format' | null>(null);
 
   const currencyLabel = (value: CurrencyId) =>
     labels[CURRENCY_OPTIONS.find(option => option.id === value)?.labelKey ?? 'currency_none'];
-  const formatLabel = (value: AmountFormat) => {
+  // Bare names for "Use global (…)" so the parentheses don't nest.
+  const formatName = (value: AmountFormat) => {
     switch (value) {
       case AMOUNT_FORMATS.comma:
         return labels.format_comma;
@@ -50,22 +54,21 @@ export default function NumericListFormatFields({
   const currencyText = currency === null
     ? labels.list_use_global(currencyLabel(effectiveCurrency))
     : currencyLabel(currency);
+
+  const separatorOptions: Option<AmountFormat>[] = buildFormatOptions(labels);
+  const separatorLabel = (value: AmountFormat) =>
+    separatorOptions.find(option => option.value === value)?.label ?? labels.sep_plain;
   const formatText = amountFormat === null
-    ? labels.list_use_global(formatLabel(effectiveFormat))
-    : formatLabel(amountFormat);
+    ? labels.list_use_global(formatName(effectiveFormat))
+    : separatorLabel(amountFormat);
 
   const currencyOptions: Option<CurrencyChoice>[] = [
     { label: labels.list_use_global(currencyLabel(globalFormat.currency)), value: 'inherit' },
-    ...CURRENCY_OPTIONS.map(option => ({
-      label: labels[option.labelKey],
-      value: option.id,
-    })),
+    ...buildCurrencyOptions(labels, c.text, fs(16)),
   ];
   const formatOptions: Option<FormatChoice>[] = [
-    { label: labels.list_use_global(formatLabel(globalFormat.amountFormat)), value: 'inherit' },
-    { label: labels.format_plain, value: AMOUNT_FORMATS.plain },
-    { label: labels.format_comma, value: AMOUNT_FORMATS.comma },
-    { label: labels.format_dot, value: AMOUNT_FORMATS.dot },
+    { label: labels.list_use_global(formatName(globalFormat.amountFormat)), value: 'inherit' },
+    ...separatorOptions,
   ];
 
   return (

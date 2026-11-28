@@ -547,6 +547,15 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/.
 
+## Shared regional options
+Status: done.
+
+- New `components/settings/regionalOptions.tsx` builds the currency (symbol/ISO icon) and separator (`Plain (1234.56)`, …) options once; Settings → Regional and the per-list Create/Edit selectors both use it.
+- The per-list pickers now show the currency symbols and the worked separator examples; the “Use global (…)” text keeps the bare name to avoid double parentheses.
+- Gate: `npm run test:all` green (87 files / 832 tests); 375px web check of both screens.
+
+Spec: spec/features/037-currency-format/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
