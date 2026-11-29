@@ -44,6 +44,7 @@
 - Factory reset uses a second modal that requires typing `DELETE` (`FACTORY_RESET_CONFIRMATION`); the confirm button stays disabled until the input matches exactly. Modals lift above the keyboard (shared `ModalShell` avoidance) so the input and both buttons stay visible while typing.
 - While a destructive action (or an import) runs, the confirm button shows a spinner, Cancel is disabled, the modal cannot be dismissed and the typed input is read-only. **No success dialog is shown after deleting/resetting** - the empty data is the feedback, and it avoids the alert fighting the keyboard dismissal; errors still alert.
 - Both wipes collect the item photo URIs first and delete the files only after the row deletion commits (`database/wipe.ts`), so a failed wipe never leaves rows pointing at missing files.
+- `refresh()` and `reload()` report whether they succeeded; if the refresh after an import fails, the app says the data was imported but the screen could not reload (`settings_import_refresh_error_*`) instead of claiming a clean import, because a retried import would duplicate the data.
 
 ### 7. Personalization effects
 - `HomeScreen` renders `ListsScreenBase` with `homeLayout`; `ListsScreen` uses `listsLayout`.
@@ -80,4 +81,5 @@
 - [x] The typed-confirmation modals lift above the keyboard so the input and buttons stay visible.
 - [x] Destructive actions buffer the confirm button (spinner, Cancel disabled) and show no success dialog afterwards; import uses the same busy state.
 - [x] Photo files are removed only after the wipe commits, so a failed delete-all/reset leaves no broken photo references.
+- [x] A failed refresh after an import reports "import finished, reload failed" instead of a clean import.
 - [x] `npm run test:all` passes.

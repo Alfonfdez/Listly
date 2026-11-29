@@ -192,6 +192,24 @@ describe('DataScreen', () => {
       expect(alertSpy).toHaveBeenCalledWith('Import complete', 'Your data has been restored from the backup.'));
   });
 
+  it('reports a failed refresh instead of a clean import', async () => {
+    ioMocks.pickBackupFile.mockResolvedValue('{"app":"Listly"}');
+    backupMocks.importBackup.mockResolvedValue(undefined);
+    getAppStub().refresh.mockResolvedValueOnce(false);
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Import data'));
+    await user.press(view.getByLabelText('Import'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Import finished',
+        'Your data was imported, but the app could not refresh. Restart Listly to see it.',
+      ));
+    expect(alertSpy).not.toHaveBeenCalledWith('Import complete', expect.anything());
+  });
+
   it('reports an invalid backup file', async () => {
     ioMocks.pickBackupFile.mockResolvedValue('{"app":"Other"}');
     backupMocks.importBackup.mockRejectedValue(

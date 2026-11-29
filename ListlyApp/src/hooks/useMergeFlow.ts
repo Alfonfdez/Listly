@@ -5,7 +5,7 @@ import type { ListWithCounts } from '../database/types';
 
 interface Options {
   list: ListWithCounts | undefined;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
   // Invoked after a successful merge (the source list no longer exists), so the
   // caller can navigate to the target list with its own stack semantics.
   onMerged: (target: ListWithCounts) => void;

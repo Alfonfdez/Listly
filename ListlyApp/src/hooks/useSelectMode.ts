@@ -4,7 +4,8 @@ import { logError, ERROR_SCOPE } from '../utils/errors';
 
 interface Options {
   deleteMany: (ids: number[]) => Promise<void>;
-  afterDelete?: () => void | Promise<void>;
+  /** Runs after a successful delete; its result is ignored. */
+  afterDelete?: () => void | Promise<unknown>;
 }
 
 export function useSelectMode({ deleteMany, afterDelete }: Options) {

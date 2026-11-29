@@ -39,7 +39,7 @@ describe('useListsDrag', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('reorders lists on drag end when there is no zone interaction', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsDrag({ refresh, inCollectionDetail: false, filteredLists: [list(1), list(2)] }));
 
@@ -52,7 +52,7 @@ describe('useListsDrag', () => {
   });
 
   it('exposes the drop-zone state and handlers', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsDrag({ refresh, inCollectionDetail: true, filteredLists: [list(1)] }));
 
@@ -69,7 +69,7 @@ describe('useListsDrag', () => {
   });
 
   it('removes a list from its collection via the remove zone', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsDrag({ refresh, inCollectionDetail: true, filteredLists: [list(3)] }));
 
@@ -82,7 +82,7 @@ describe('useListsDrag', () => {
   });
 
   it('keeps the optimistic display order after a drag', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsDrag({ refresh, inCollectionDetail: false, filteredLists: [list(1), list(2)] }));
 

@@ -87,9 +87,15 @@ export default function DataScreen() {
     setBusy(true);
     try {
       await importBackup(pendingImport);
-      await refresh();
-      await reload();
-      Alert.alert(labels.settings_import_success_title, labels.settings_import_success_message);
+      // The data is already applied: a failed reload must not be reported as a
+      // failed import, or the user retries an import that actually landed.
+      const refreshed = await refresh();
+      const reloaded = await reload();
+      if (refreshed === false || reloaded === false) {
+        Alert.alert(labels.settings_import_refresh_error_title, labels.settings_import_refresh_error_message);
+      } else {
+        Alert.alert(labels.settings_import_success_title, labels.settings_import_success_message);
+      }
     } catch (error) {
       if (error instanceof BackupValidationError) {
         const [title, message] =

@@ -599,7 +599,7 @@ Status: done.
 
 - `ModalFooter` gained `confirmLoading` (spinner + `accessibilityState.busy`) and `cancelDisabled`; `ConfirmModal` gained `busy` (spinner, Cancel disabled, dismissal blocked) and `ConfirmWithTextModal` passes it through with a read-only input while running.
 - Data screen: Delete all lists, Factory reset and Import now buffer their confirm buttons; the two post-delete success alerts were removed (they fought the keyboard dismissal and Finly doesn't show them either) and their i18n keys dropped.
-- Compared with Finly: export/import logic is equivalent (same backup service and share/download flow); the missing pieces were the busy feedback and the success alerts. Finly's `alertInfo` helpers and import-refresh error message were left out of scope.
+- Compared with Finly: export/import logic is equivalent (same backup service and share/download flow); the missing pieces were the busy feedback and the success alerts. Finly's `alertInfo` helpers were left out of scope (the import-refresh message landed later, see `## Data hardening`).
 - Tests: deferred deletion asserts the confirm is `busy`, Cancel disabled and the input read-only; success-alert assertions replaced with "no alert". Gate: `npm run test:all` green (89 files / 840 tests).
 
 Spec: spec/features/015-settings-sections/.
@@ -609,7 +609,8 @@ Status: done.
 
 - Wipes moved to `src/database/wipe.ts`: both Delete all lists and Factory reset collect the item photo URIs first, delete the rows in one transaction and remove the photo files only after it commits. Deleting the files first (the previous order) could leave rows pointing at missing files when the wipe failed.
 - The item add composer ignores a second tap (or a second keyboard return) while the insert is running, so a double tap can no longer create the same item twice; the edit-item modal does the same for a slow save.
-- Tests: `tests/database/wipe.test.ts` proves the files survive a failed wipe and are removed after a successful one, and `AddItemBar` asserts a double press inserts once. Gate: `npm run test:all` green (90 files / 844 tests).
+- `refresh()` (AppContext) and `reload()` (ConfigContext) now return `boolean`; the import reports `settings_import_refresh_error_*` when the data landed but the screen could not reload, instead of a clean-import dialog that invites a duplicating retry. Same idea as Finly's `resetAll` return value.
+- Tests: `tests/database/wipe.test.ts` proves the files survive a failed wipe and are removed after a successful one; `AddItemBar` asserts a double press inserts once; the Data screen asserts the refresh-failure alert with a `false` stub. Gate: `npm run test:all` green (90 files / 845 tests).
 
 Spec: spec/features/003-list-detail-screen/, spec/features/015-settings-sections/.
 

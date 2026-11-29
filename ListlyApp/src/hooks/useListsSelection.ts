@@ -9,7 +9,7 @@ interface Options {
   collections: CollectionWithCounts[];
   selectedIds: ReadonlySet<number>;
   selectedCollectionIds: ReadonlySet<number>;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
 }
 
 export function useListsSelection({

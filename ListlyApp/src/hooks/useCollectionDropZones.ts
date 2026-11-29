@@ -12,7 +12,7 @@ interface PinnableItem {
 }
 
 interface Options {
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
   inCollectionDetail: boolean;
   // Pre-drop display order (pinned-first) of the section's items — used to
   // resolve a cross-boundary pin toggle on drop (spec 021 "A2"). Optional so
