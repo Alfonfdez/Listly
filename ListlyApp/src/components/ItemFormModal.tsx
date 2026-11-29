@@ -114,7 +114,7 @@ export default function ItemFormModal({
     validateOnChange: true,
     amountFormat: format.amountFormat,
   });
-  const { applySeed } = draft;
+  const { applySeed, finalizePhotos, discardPhotos } = draft;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -155,9 +155,18 @@ export default function ItemFormModal({
         payload.amountMinor,
         payload.quantity,
       );
+      await finalizePhotos();
     } finally {
       setSaving(false);
     }
+  };
+
+  // A saved photo removed in this form must survive a cancel: the row still
+  // references it, so only the files created here are discarded.
+  const cancel = () => {
+    if (saving) return;
+    void discardPhotos();
+    onCancel();
   };
 
   const canSave = draft.error === null && draft.name.trim().length > 0 && !saving;
@@ -165,7 +174,7 @@ export default function ItemFormModal({
   return (
     <ModalShell
       visible={visible}
-      onClose={onCancel}
+      onClose={cancel}
       maxWidth={400}
       padding={16}
       overlayPadding={24}
@@ -316,7 +325,7 @@ export default function ItemFormModal({
             <View style={styles.buttonRowRight}>
               <Pressable
                 style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
-                onPress={onCancel}
+                onPress={cancel}
                 accessibilityRole="button"
                 accessibilityLabel={labels.common_cancel}
               >

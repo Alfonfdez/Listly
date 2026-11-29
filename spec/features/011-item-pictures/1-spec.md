@@ -31,6 +31,9 @@
 - Native: picked photos are copied to the app document directory and stored as file URIs; removing a photo or deleting the owning item/list deletes the files.
 - Web: photos are stored as base64 data URLs inline in the DB (persisted via IndexedDB); no file cleanup is needed.
 - `itemRepo.delete` / `deleteMany` and `listRepo.delete` / `deleteMany` gather the affected `pictures` before the row deletion and clean up files after (no-op on web / empty lists).
+- **Photo files follow the row, not the form.** Removing a saved photo only marks it: the file is deleted when the edit commits (`finalizePhotos`), so cancelling an edit never leaves the stored row pointing at a deleted file. Files added in the form but never saved are deleted as soon as they are removed, when the edit is cancelled and when the form unmounts.
+- **Only app-owned files can be deleted** (`isAppPhotoUri`): a `file://` URI under the app documents directory whose basename is an `item_photo_<timestamp>_<counter>.<jpg|png|webp>`. Data URIs, foreign paths and hand-edited backups are ignored.
+- **Import validates photos** (`isImportablePhotoUri`): each entry must be a base64 image data URI or an app photo file name, at most 3 per item and at most 8 MB each; otherwise the backup is rejected as invalid and the database is untouched (the storage schema stays permissive so existing rows keep loading).
 
 ---
 
@@ -52,6 +55,8 @@
 - [x] The edit modal shows the photo section under the Note field, pre-loaded with the item's photos, and saving changes (including removing all) persists.
 - [x] Item rows with pictures render a thumbnail strip under the name; tapping a thumbnail opens a full-screen viewer with a close button (and tap-outside-to-close).
 - [x] Removing a photo requires confirmation; web photos are data URLs stored inline; native file cleanup is wired in item/list delete paths.
+- [x] Removing a saved photo and cancelling the edit keeps the file (the thumbnail still shows); committing the edit deletes it, and photos added but never saved are cleaned up on remove, cancel and unmount.
+- [x] File deletion only touches app-owned photos, and an import whose pictures are not app photos (or exceed 3 / 8 MB) is rejected as invalid.
 - [x] All new UI respects theme tokens and `fs()` scaling; all visible text exists in en and es.
 - [x] All tests pass (repo contract tests, util tests, component tests, typecheck, lint).
 

@@ -43,7 +43,16 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
   const [amount, setAmount] = useState('');
   const [quantity, setQuantity] = useState(DEFAULT_QUANTITY);
   const [error, setError] = useState<ItemNameError | null>(null);
-  const { photos, setPhotos, handleTakePhoto, handlePickFromGallery, handleRemovePhoto } = useItemPhotos();
+  const {
+    photos,
+    setPhotos,
+    handleTakePhoto,
+    handlePickFromGallery,
+    handleRemovePhoto,
+    finalizePhotos,
+    discardPhotos,
+    syncBaseline,
+  } = useItemPhotos();
   const amountBeforeFocus = useRef('');
   const amountTouched = useRef(false);
 
@@ -93,13 +102,14 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
       setName(toSingleLine(seed.name));
       setNote(seed.note);
       setPhotos(seed.photos);
+      syncBaseline(seed.photos);
       setAmount(seed.amountMinor === null ? '' : formatMinor(seed.amountMinor));
       setQuantity(seed.quantity);
       setError(null);
       amountBeforeFocus.current = '';
       amountTouched.current = false;
     },
-    [setPhotos],
+    [setPhotos, syncBaseline],
   );
 
   const reset = useCallback(() => applySeed(EMPTY_ITEM_DRAFT), [applySeed]);
@@ -136,6 +146,8 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
     handleTakePhoto,
     handlePickFromGallery,
     handleRemovePhoto,
+    finalizePhotos,
+    discardPhotos,
     validate,
     applySeed,
     reset,

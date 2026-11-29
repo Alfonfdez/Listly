@@ -99,6 +99,7 @@ export default function AddItemBar({
         } else {
           await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
         }
+        await draft.finalizePhotos();
         draft.reset();
         setNoteExpanded(false);
       } catch (err) {

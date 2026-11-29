@@ -7,14 +7,26 @@ import { darkColors } from '../../src/constants/themes';
 import { EDIT_ITEM_NAME_LINES, EDIT_ITEM_NOTE_LINES } from '../../src/constants/layout';
 
 const setPhotosMock = vi.fn();
+const photoMocks = vi.hoisted(() => ({
+  photos: [] as string[],
+  handleTakePhoto: vi.fn(),
+  handlePickFromGallery: vi.fn(),
+  handleRemovePhoto: vi.fn(),
+  finalizePhotos: vi.fn(async () => {}),
+  discardPhotos: vi.fn(async () => {}),
+  syncBaseline: vi.fn(),
+}));
 
 vi.mock('../../src/hooks/useItemPhotos', () => ({
   useItemPhotos: () => ({
-    photos: [],
+    photos: photoMocks.photos,
     setPhotos: setPhotosMock,
-    handleTakePhoto: vi.fn(),
-    handlePickFromGallery: vi.fn(),
-    handleRemovePhoto: vi.fn(),
+    handleTakePhoto: photoMocks.handleTakePhoto,
+    handlePickFromGallery: photoMocks.handlePickFromGallery,
+    handleRemovePhoto: photoMocks.handleRemovePhoto,
+    finalizePhotos: photoMocks.finalizePhotos,
+    discardPhotos: photoMocks.discardPhotos,
+    syncBaseline: photoMocks.syncBaseline,
   }),
 }));
 

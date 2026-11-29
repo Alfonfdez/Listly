@@ -614,6 +614,16 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/, spec/features/015-settings-sections/.
 
+## Photo lifecycle
+Status: done.
+
+- `useItemPhotos` tracks the row's photos, the files created in the form and the saved photos removed in it: removing a saved photo only marks it, `finalizePhotos()` deletes it once the row is written, and `discardPhotos()` (cancel/unmount) drops only the files that were never saved. Cancelling an edit can no longer leave a thumbnail pointing at a deleted file, and photos added to the add composer without saving no longer leak files.
+- Deletion is limited to app-owned photos: `isAppPhotoUri` (app documents directory + `item_photo_<timestamp>_<counter>.<ext>`) so an imported or hand-edited URI cannot make the app delete an arbitrary file.
+- Backup import validates `pictures` with `isImportablePhotoUri`: data URI or app photo name, at most 3 and 8 MB each. The storage schema stays permissive so existing rows keep loading.
+- Tests: `tests/utils/photoUri.test.ts`, the extended `itemPhotos` tests, `useItemPhotos` lifecycle tests and two backup cases. Gate: `npm run test:all` green (91 files / 869 tests).
+
+Spec: spec/features/011-item-pictures/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
