@@ -584,6 +584,16 @@ Status: prep done; EAS build/release pending.
 
 Spec: spec/features/037-currency-format/, spec/features/003-list-detail-screen/.
 
+## Keyboard-aware modals
+Status: done.
+
+- New `useKeyboardInset()` reports the keyboard height on Android and iOS (0 when hidden); `ModalShell` pads the overlay by it (plus the Android navigation-bar inset, which RN excludes from the keyboard height) and clamps the card to `windowHeight − lift − 2 × overlayPadding`, so modals lift above the keyboard instead of being covered.
+- The item edit modal scrolls its fields to the note on focus (after the keyboard settles), so the whole 7-line note is visible; the Data DELETE / factory-reset confirmations use the same avoidance.
+- Corrected the stale 2-line/5-line notes: the modal has used 3 name lines and 7 note lines since `07e1dd6`; specs 003/015 updated.
+- Tests: ModalShell keyboard padding + clamped height with a mocked inset. Gate: `npm run test:all` green (89 files / 839 tests); device check via the local APK.
+
+Spec: spec/features/003-list-detail-screen/, spec/features/015-settings-sections/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

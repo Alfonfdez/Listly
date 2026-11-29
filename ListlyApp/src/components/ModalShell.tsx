@@ -1,7 +1,9 @@
 import { type ReactNode } from 'react';
 import { Modal, View, StyleSheet, useWindowDimensions, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConfig } from '../context/ConfigContext';
-import { isWeb } from '../utils/platform';
+import { useKeyboardInset } from '../hooks/useKeyboardInset';
+import { isAndroid, isWeb } from '../utils/platform';
 import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_SHADOW_COLOR } from './componentStyles';
 
 interface Props {
@@ -31,18 +33,38 @@ export default function ModalShell({
 }: Props) {
   const { activeColors: c } = useConfig();
   const { height: windowHeight } = useWindowDimensions();
-  const boundedMaxHeight =
+  const insets = useSafeAreaInsets();
+  const keyboardInset = useKeyboardInset();
+  // RN's Android keyboard height excludes the system navigation bar; with
+  // edge-to-edge drawing the keyboard visually extends behind it, so add that
+  // inset back or the bottom of the card stays tucked under the keyboard.
+  const keyboardLift = keyboardInset + (isAndroid && keyboardInset > 0 ? insets.bottom : 0);
+  const requestedMaxHeight =
     typeof maxHeight === 'number'
       ? maxHeight
       : Math.round(windowHeight * (parseFloat(String(maxHeight)) / 100));
+  // Keep the card inside the area the keyboard leaves free; taller content
+  // (item form, lock modal) scrolls internally instead of hiding behind it.
+  const availableHeight = Math.max(0, windowHeight - keyboardLift);
+  const boundedMaxHeight = Math.min(
+    requestedMaxHeight,
+    Math.max(0, availableHeight - overlayPadding * 2),
+  );
   const shadowStyle = isWeb
     ? { boxShadow: `0 8px 32px ${MODAL_SHADOW_COLOR}` }
     : { elevation: 10 };
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.overlay, { padding: overlayPadding }]}>
+      <View
+        testID="modal-overlay"
+        style={[
+          styles.overlay,
+          { padding: overlayPadding, paddingBottom: overlayPadding + keyboardLift },
+        ]}
+      >
         <View
+          testID="modal-card"
           style={[
             styles.modal,
             { backgroundColor: backgroundColor ?? c.surface, maxWidth, padding, maxHeight: boundedMaxHeight },

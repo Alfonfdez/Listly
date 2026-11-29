@@ -127,6 +127,8 @@ interface ItemNoteFieldProps {
   showCounter?: boolean;
   /** Read by screen readers after the label; not rendered. */
   accessibilityHint?: string;
+  /** Fired when the field gains focus (used to scroll it above the keyboard). */
+  onFocus?: () => void;
 }
 
 export function ItemNoteField({
@@ -136,6 +138,7 @@ export function ItemNoteField({
   numberOfLines,
   showCounter = true,
   accessibilityHint,
+  onFocus,
 }: ItemNoteFieldProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -152,6 +155,7 @@ export function ItemNoteField({
         multiline
         numberOfLines={numberOfLines}
         textAlignVertical="top"
+        onFocus={onFocus}
         style={[styles.input, { color: c.text, fontSize: fs(15) }, style]}
         accessibilityLabel={labels.item_note_label}
         accessibilityHint={accessibilityHint}

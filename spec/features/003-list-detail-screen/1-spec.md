@@ -47,7 +47,8 @@
 
 ### 4. Edit / delete
 - Tapping the row's circular edit button opens the item form modal (`item_edit_title`) with name + note fields.
-- The modal's **name** is a 2-line multiline field and the **note** shows 5 lines, both with internal vertical scrolling (fixed heights) so long text doesn't grow the dialog. The field area scrolls while the Delete/Cancel/Save buttons stay fixed. The name still normalizes pasted line breaks/tabs to spaces; only the note keeps them.
+- The modal's **name** is a 3-line multiline field and the **note** shows 7 lines, both with internal vertical scrolling (fixed heights) so long text doesn't grow the dialog. The field area scrolls while the Delete/Cancel/Save buttons stay fixed. The name still normalizes pasted line breaks/tabs to spaces; only the note keeps them.
+- Modals lift above the keyboard (shared `ModalShell` avoidance) and their card height is clamped to the visible area; focusing the note scrolls the fields area so the whole note stays visible.
 - Save applies `itemRepo.update` with the same validations as add.
 - The modal shows a Delete action (`item_delete`) that asks for confirmation (`item_confirm_delete`) before `itemRepo.delete`.
 
@@ -86,6 +87,7 @@
 - [x] The copy confirmation shows under the actions in a reserved slot, so neither the buttons nor the list move.
 - [x] The sort chip is filled (surface, primary tint when active) and the three bulk actions stay transparent outline pills.
 - [x] Editing an item updates its name and note; deleting removes it after confirmation.
-- [x] The edit modal's name wraps to 2 lines and its note shows 5 lines, both scrolling internally while the action buttons stay fixed.
+- [x] The edit modal's name wraps to 3 lines and its note shows 7 lines, both scrolling internally while the action buttons stay fixed.
+- [x] Modals lift above the keyboard and clamp their height; focusing the item note scrolls the whole field into view.
 - [x] A list with no items shows the empty-state message and keeps the add input visible.
 - [x] All texts are multilingual and respect theme + text size.
