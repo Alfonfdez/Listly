@@ -69,6 +69,29 @@ Verified 2026-11-27 against the EAS builds:
   the data/settings are preserved.
 - iOS simulator build: deferred to 1.2.0 (this release has no iOS artifact).
 
+## 1.2.0 verification result
+
+Verified 2026-11-29 against the EAS builds (tag `v1.2.0`, commit `72bca07`):
+
+- Android `preview` (versionCode 3, build
+  `1335b16c-1949-41b6-a320-42c54c58889e`): APK 140.4 MB, SHA-256
+  `FBF885C4C9F5456779290786A07195FD9DD235696A2AB150B9F8A704093B8548`.
+  Installed and exercised on a device: lists, items, notes and photos render;
+  removing a saved photo from the edit modal and cancelling keeps it, saving
+  deletes it; Delete all lists and Factory reset run with the buffered confirm
+  and no success dialog; importing a backup reports "Import complete"; a fast
+  double tap on Add creates a single item.
+- iOS `preview-simulator` (build `1ea6ec6e-e0b2-45a4-a56a-042ad7a58543`):
+  `.tar.gz`, 30.7 MB, SHA-256
+  `6486315FCE9CE79CBC176AD85D1975BC76E48FF786A6384B65122E50B29CFD98`;
+  compiles cleanly (not signed for devices).
+- Upgrade over the 1.1.0 APK: the EAS 1.1.0 build (versionCode 2) was installed
+  with real data (lists, a pinned list, a numeric list, notes, photos and changed
+  settings) and the 1.2.0 preview (versionCode 3) was installed **over it without
+  uninstalling** (same EAS signing key). The app upgraded in place and lists,
+  items, notes, photos, the vault and the settings were all preserved; the schema
+  stays at 10, so no migration runs on top of the released baseline.
+
 ## Adding the next migration
 
 1. Append one step to `MIGRATIONS` in
