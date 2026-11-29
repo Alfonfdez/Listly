@@ -92,7 +92,7 @@ export default function DataScreen() {
       const refreshed = await refresh();
       const reloaded = await reload();
       if (refreshed === false || reloaded === false) {
-        Alert.alert(labels.settings_import_refresh_error_title, labels.settings_import_refresh_error_message);
+        Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
       } else {
         Alert.alert(labels.settings_import_success_title, labels.settings_import_success_message);
       }
@@ -118,11 +118,18 @@ export default function DataScreen() {
     if (busy) return;
     setBusy(true);
     try {
-      await clearDataKeepSettings();
-      await refresh();
-    } catch (error) {
-      logError(ERROR_SCOPE.deleteAllData, error);
-      Alert.alert(labels.settings_delete_all_error);
+      try {
+        await clearDataKeepSettings();
+      } catch (error) {
+        // The wipe itself failed: nothing changed, so the data error is the truth.
+        logError(ERROR_SCOPE.deleteAllData, error);
+        Alert.alert(labels.settings_delete_all_error);
+        return;
+      }
+      // The rows are gone; a failed read only means the screen is stale.
+      if ((await refresh()) === false) {
+        Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
+      }
     } finally {
       setConfirmAction(null);
       setTypedDeleteAllVisible(false);
@@ -134,12 +141,18 @@ export default function DataScreen() {
     if (busy) return;
     setBusy(true);
     try {
-      await resetDatabase();
-      await refresh();
-      await reload();
-    } catch (error) {
-      logError(ERROR_SCOPE.factoryReset, error);
-      Alert.alert(labels.settings_factory_reset_error);
+      try {
+        await resetDatabase();
+      } catch (error) {
+        logError(ERROR_SCOPE.factoryReset, error);
+        Alert.alert(labels.settings_factory_reset_error);
+        return;
+      }
+      const refreshed = await refresh();
+      const reloaded = await reload();
+      if (refreshed === false || reloaded === false) {
+        Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
+      }
     } finally {
       setTypedResetVisible(false);
       setBusy(false);
