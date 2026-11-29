@@ -594,6 +594,16 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/, spec/features/015-settings-sections/.
 
+## Buffered destructive data actions
+Status: done.
+
+- `ModalFooter` gained `confirmLoading` (spinner + `accessibilityState.busy`) and `cancelDisabled`; `ConfirmModal` gained `busy` (spinner, Cancel disabled, dismissal blocked) and `ConfirmWithTextModal` passes it through with a read-only input while running.
+- Data screen: Delete all lists, Factory reset and Import now buffer their confirm buttons; the two post-delete success alerts were removed (they fought the keyboard dismissal and Finly doesn't show them either) and their i18n keys dropped.
+- Compared with Finly: export/import logic is equivalent (same backup service and share/download flow); the missing pieces were the busy feedback and the success alerts. Finly's `alertInfo` helpers and import-refresh error message were left out of scope.
+- Tests: deferred deletion asserts the confirm is `busy`, Cancel disabled and the input read-only; success-alert assertions replaced with "no alert". Gate: `npm run test:all` green (89 files / 840 tests).
+
+Spec: spec/features/015-settings-sections/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
