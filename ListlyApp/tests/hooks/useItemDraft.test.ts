@@ -11,6 +11,9 @@ vi.mock('../../src/hooks/useItemPhotos', () => ({
     handleTakePhoto: vi.fn(),
     handlePickFromGallery: vi.fn(),
     handleRemovePhoto: vi.fn(),
+    finalizePhotos: vi.fn(async () => {}),
+    discardPhotos: vi.fn(async () => {}),
+    syncBaseline: vi.fn(),
   }),
 }));
 

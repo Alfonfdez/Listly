@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react-native';
+import { renderHook, act, waitFor } from '@testing-library/react-native';
 
 import { useItemPhotos } from '../../src/hooks/useItemPhotos';
 
@@ -18,16 +18,27 @@ vi.mock('expo-image-picker', () => ({
   launchImageLibraryAsync,
 }));
 
-vi.mock('../../src/utils/itemPhotos', async () => {
-  const actual = await vi.importActual<typeof import('../../src/utils/itemPhotos')>('../../src/utils/itemPhotos');
-  return { ...actual, deleteItemPhotos: vi.fn(async () => {}) };
-});
+const itemPhotoMocks = vi.hoisted(() => ({
+  deleteItemPhotos: vi.fn(),
+  copyItemPhotoToStorage: vi.fn(),
+}));
 
-describe('useItemPhotos error handling', () => {
+vi.mock('../../src/utils/itemPhotos', () => ({
+  deleteItemPhotos: itemPhotoMocks.deleteItemPhotos,
+  copyItemPhotoToStorage: itemPhotoMocks.copyItemPhotoToStorage,
+}));
+
+const SAVED = 'file:///docs/item_photo_1700000000000_1.jpg';
+const SAVED_2 = 'file:///docs/item_photo_1700000000001_2.jpg';
+const CREATED = 'file:///docs/item_photo_1700000000002_3.jpg';
+
+describe('useItemPhotos', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    itemPhotoMocks.deleteItemPhotos.mockResolvedValue(undefined);
+    itemPhotoMocks.copyItemPhotoToStorage.mockResolvedValue(CREATED);
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -35,38 +46,155 @@ describe('useItemPhotos error handling', () => {
     errorSpy.mockRestore();
   });
 
-  it('logs and does not throw when requesting the camera permission rejects', async () => {
-    requestCameraPermissionsAsync.mockRejectedValue(new Error('no camera'));
-    const { result } = await renderHook(() => useItemPhotos());
+  describe('error handling', () => {
+    it('logs and does not throw when requesting the camera permission rejects', async () => {
+      requestCameraPermissionsAsync.mockRejectedValue(new Error('no camera'));
+      const { result } = await renderHook(() => useItemPhotos());
 
-    await act(async () => {
-      await result.current.handleTakePhoto();
+      await act(async () => {
+        await result.current.handleTakePhoto();
+      });
+
+      expect(errorSpy).toHaveBeenCalled();
     });
 
-    expect(errorSpy).toHaveBeenCalled();
+    it('logs and does not throw when the gallery launch rejects', async () => {
+      requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' });
+      launchImageLibraryAsync.mockRejectedValue(new Error('boom'));
+      const { result } = await renderHook(() => useItemPhotos());
+
+      await act(async () => {
+        await result.current.handlePickFromGallery();
+      });
+
+      expect(errorSpy).toHaveBeenCalled();
+    });
+
+    it('does not launch the camera when permission is denied', async () => {
+      requestCameraPermissionsAsync.mockResolvedValue({ status: 'denied' });
+      const { result } = await renderHook(() => useItemPhotos());
+
+      await act(async () => {
+        await result.current.handleTakePhoto();
+      });
+
+      expect(launchCameraAsync).not.toHaveBeenCalled();
+      expect(errorSpy).not.toHaveBeenCalled();
+    });
   });
 
-  it('logs and does not throw when the gallery launch rejects', async () => {
-    requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' });
-    launchImageLibraryAsync.mockRejectedValue(new Error('boom'));
-    const { result } = await renderHook(() => useItemPhotos());
+  describe('saved photos survive a cancelled edit', () => {
+    async function seeded() {
+      const hook = await renderHook(() => useItemPhotos());
+      await act(async () => {
+        hook.result.current.setPhotos([SAVED, SAVED_2]);
+        hook.result.current.syncBaseline([SAVED, SAVED_2]);
+      });
+      return hook;
+    }
 
-    await act(async () => {
-      await result.current.handlePickFromGallery();
+    it('does not delete a saved photo when it is removed from the form', async () => {
+      const { result } = await seeded();
+
+      await act(async () => {
+        await result.current.handleRemovePhoto(SAVED);
+      });
+
+      expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+      expect(result.current.photos).toEqual([SAVED_2]);
     });
 
-    expect(errorSpy).toHaveBeenCalled();
+    it('deletes the saved photo only once the edit commits', async () => {
+      const { result } = await seeded();
+
+      await act(async () => {
+        await result.current.handleRemovePhoto(SAVED);
+      });
+      await act(async () => {
+        await result.current.finalizePhotos();
+      });
+
+      expect(itemPhotoMocks.deleteItemPhotos).toHaveBeenCalledTimes(1);
+      expect(itemPhotoMocks.deleteItemPhotos).toHaveBeenCalledWith([SAVED]);
+    });
+
+    it('keeps the file on discard because the row still references it', async () => {
+      const { result } = await seeded();
+
+      await act(async () => {
+        await result.current.handleRemovePhoto(SAVED);
+      });
+      await act(async () => {
+        await result.current.discardPhotos();
+      });
+
+      expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+    });
+
+    it('does not delete a saved photo again after it is committed', async () => {
+      const { result } = await seeded();
+
+      await act(async () => {
+        await result.current.handleRemovePhoto(SAVED);
+        await result.current.finalizePhotos();
+      });
+      itemPhotoMocks.deleteItemPhotos.mockClear();
+
+      await act(async () => {
+        await result.current.discardPhotos();
+      });
+
+      expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+    });
   });
 
-  it('does not launch the camera when permission is denied', async () => {
-    requestCameraPermissionsAsync.mockResolvedValue({ status: 'denied' });
-    const { result } = await renderHook(() => useItemPhotos());
+  describe('unsaved photos are cleaned up', () => {
+    async function withCreatedPhoto() {
+      requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' });
+      launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/new.jpg' }] });
+      const hook = await renderHook(() => useItemPhotos());
+      await act(async () => {
+        await hook.result.current.handlePickFromGallery();
+      });
+      return hook;
+    }
 
-    await act(async () => {
-      await result.current.handleTakePhoto();
+    it('deletes a brand new photo as soon as it is removed', async () => {
+      const { result } = await withCreatedPhoto();
+
+      await act(async () => {
+        await result.current.handleRemovePhoto(CREATED);
+      });
+
+      expect(itemPhotoMocks.deleteItemPhotos).toHaveBeenCalledWith([CREATED]);
     });
 
-    expect(launchCameraAsync).not.toHaveBeenCalled();
-    expect(errorSpy).not.toHaveBeenCalled();
+    it('discards photos that were never saved', async () => {
+      const { result } = await withCreatedPhoto();
+
+      await act(async () => {
+        await result.current.discardPhotos();
+      });
+
+      expect(itemPhotoMocks.deleteItemPhotos).toHaveBeenCalledWith([CREATED]);
+    });
+
+    it('keeps them when the form commits them', async () => {
+      const { result } = await withCreatedPhoto();
+
+      await act(async () => {
+        await result.current.finalizePhotos();
+      });
+
+      expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+    });
+
+    it('cleans them up on unmount', async () => {
+      const { unmount } = await withCreatedPhoto();
+
+      unmount();
+
+      await waitFor(() => expect(itemPhotoMocks.deleteItemPhotos).toHaveBeenCalledWith([CREATED]));
+    });
   });
 });

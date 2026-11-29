@@ -61,6 +61,9 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     handleTakePhoto: vi.fn(),
     handlePickFromGallery: vi.fn(),
     handleRemovePhoto: vi.fn(),
+    finalizePhotos: vi.fn(async () => {}),
+    discardPhotos: vi.fn(async () => {}),
+    syncBaseline: vi.fn(),
   },
   nav: {
     setOptions: vi.fn(),
@@ -98,6 +101,9 @@ vi.mock('../../src/hooks/useItemPhotos', () => ({
     handleTakePhoto: photoMocks.handleTakePhoto,
     handlePickFromGallery: photoMocks.handlePickFromGallery,
     handleRemovePhoto: photoMocks.handleRemovePhoto,
+    finalizePhotos: photoMocks.finalizePhotos,
+    discardPhotos: photoMocks.discardPhotos,
+    syncBaseline: photoMocks.syncBaseline,
   }),
 }));
 

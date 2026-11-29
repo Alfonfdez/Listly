@@ -466,6 +466,49 @@ describe('backup service', () => {
     await expect(importBackup('{ broken')).rejects.toMatchObject({ code: 'invalid_json' });
     expect((await listRepo.list()).map(l => l.name)).toEqual(['Keep Me']);
   });
+
+  it('accepts app photos and web data urls in an imported item', () => {
+    const snapshot = makeSnapshot({
+      data: {
+        ...makeSnapshot().data,
+        items: [
+          {
+            ...ITEM_ROW,
+            pictures: JSON.stringify([
+              'file:///data/user/0/com.listly.app/files/item_photo_1700000000000_1.jpg',
+              'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+            ]),
+          },
+        ],
+      },
+    });
+
+    expect(() => parseBackup(serializeBackup(snapshot))).not.toThrow();
+  });
+
+  it('rejects imported pictures that are not app photos', () => {
+    const base = makeSnapshot();
+    const withPictures = (pictures: string) =>
+      serializeBackup({
+        ...base,
+        data: { ...base.data, items: [{ ...ITEM_ROW, pictures }] },
+      });
+
+    // An arbitrary path the app must not be able to touch later.
+    expect(() => parseBackup(withPictures(JSON.stringify(['file:///data/user/0/com.listly.app/databases/listly.db']))))
+      .toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+    expect(() => parseBackup(withPictures(JSON.stringify(['not-a-uri']))))
+      .toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+    // More photos than the UI can create.
+    expect(() =>
+      parseBackup(withPictures(JSON.stringify([
+        'data:image/jpeg;base64,AA',
+        'data:image/jpeg;base64,BB',
+        'data:image/jpeg;base64,CC',
+        'data:image/jpeg;base64,DD',
+      ]))))
+      .toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+  });
 });
 
 describe('database reset helpers', () => {
