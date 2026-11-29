@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { itemRepo } from '../database';
@@ -8,12 +8,16 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemDraft } from '../hooks/useItemDraft';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
-import { ADD_ITEM_NOTE_LINES, EDIT_ITEM_FIELD_LINE_HEIGHT, EDIT_ITEM_FIELD_VERTICAL_PADDING } from '../constants/layout';
+import { useAmountFormat } from '../hooks/useAmountFormat';
+import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
+import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import { serializeItemPhotos } from '../utils/itemPhotos';
+import type { AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import FieldError from './FieldError';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 
 interface Props {
   listId: number;
@@ -21,6 +25,8 @@ interface Props {
   position: number;
   numeric?: boolean;
   photosAllowed?: boolean;
+  /** Resolved per-list display format; falls back to the global config. */
+  amountFormat?: Required<AmountFormatOptions>;
   onAdded: () => void | Promise<void>;
   onSubmitOverride?: (data: {
     name: string;
@@ -37,6 +43,7 @@ export default function AddItemBar({
   position,
   numeric = false,
   photosAllowed = true,
+  amountFormat,
   onAdded,
   onSubmitOverride,
 }: Props) {
@@ -45,44 +52,68 @@ export default function AddItemBar({
   const labels = useLabels();
   const flags = useItemDisplayFlags(numeric);
   const showPhotos = flags.showPhotos && photosAllowed;
+  const globalFormat = useAmountFormat();
+  const format = amountFormat ?? globalFormat;
 
-  const draft = useItemDraft({ existingNames, numeric });
+  const draft = useItemDraft({ existingNames, numeric, amountFormat: format.amountFormat });
   const [noteExpanded, setNoteExpanded] = useState(false);
+  const [adding, setAdding] = useState(false);
+  // The ref blocks a second press landing in the same tick, before the state
+  // update that disables the button has rendered.
+  const addingRef = useRef(false);
   const canAddDetails = flags.showNotes || showPhotos;
-  const noteLineHeight = fs(EDIT_ITEM_FIELD_LINE_HEIGHT);
-  const notePaddingVertical = EDIT_ITEM_FIELD_VERTICAL_PADDING / 2;
-  const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + EDIT_ITEM_FIELD_VERTICAL_PADDING;
+  const noteLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
+  const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
+  // `maxLength` truncates input, so reaching the cap is the only "over" state.
+  // The counters are hidden here to save height; instead the screen reader gets
+  // a hint and a one-time announcement, with no visible error styling (the value
+  // is valid and the item can still be added).
+  const nameAtMax = draft.name.length >= MAX_ITEM_NAME_LENGTH;
+  const noteAtMax = draft.note.length >= MAX_ITEM_NOTE_LENGTH;
+  useLimitAnnouncement(nameAtMax, labels.item_max_length_reached);
+  useLimitAnnouncement(noteAtMax, labels.item_max_length_reached);
 
   useEffect(() => {
     if (!canAddDetails) setNoteExpanded(false);
   }, [canAddDetails]);
 
   const submit = async () => {
+    // The draft is only cleared after the insert resolves, so a second tap (or
+    // Enter) while it runs would add the same item twice.
+    if (addingRef.current) return;
     if (draft.validate()) return;
     const payload = draft.buildPayload();
+    addingRef.current = true;
+    setAdding(true);
     try {
-      const data = {
-        name: payload.name,
-        note: payload.note,
-        pictures: photosAllowed ? serializeItemPhotos(payload.photos) : null,
-        amount_minor: payload.amountMinor,
-        quantity: payload.quantity,
-      };
-      if (onSubmitOverride) {
-        await onSubmitOverride(data);
-      } else {
-        await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
+      try {
+        const data = {
+          name: payload.name,
+          note: payload.note,
+          pictures: photosAllowed ? serializeItemPhotos(payload.photos) : null,
+          amount_minor: payload.amountMinor,
+          quantity: payload.quantity,
+        };
+        if (onSubmitOverride) {
+          await onSubmitOverride(data);
+        } else {
+          await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
+        }
+        await draft.finalizePhotos();
+        draft.reset();
+        setNoteExpanded(false);
+      } catch (err) {
+        logError(ERROR_SCOPE.addItem, err);
       }
-      draft.reset();
-      setNoteExpanded(false);
-    } catch (err) {
-      logError(ERROR_SCOPE.addItem, err);
+      await onAdded();
+    } finally {
+      addingRef.current = false;
+      setAdding(false);
     }
-    await onAdded();
   };
 
   return (
-    <View style={styles.addRow}>
+    <View testID="add-item-bar" style={[styles.addRow, { backgroundColor: c.surface, borderTopColor: c.border }]}>
       {draft.error ? (
         <FieldError message={labels[draft.error]} style={styles.errorText} />
       ) : null}
@@ -95,13 +126,15 @@ export default function AddItemBar({
             accessibilityLabel={labels.item_add_placeholder}
             returnKeyType="done"
             onSubmitEditing={() => void submit()}
-            style={[styles.input, { backgroundColor: c.surface, borderColor: fieldBorderColor(c, draft.error !== null) }]}
+            showCounter={false}
+            accessibilityHint={nameAtMax ? labels.item_max_length_reached : undefined}
+            style={[styles.input, fieldSurface(c, draft.error !== null)]}
           />
         </View>
         {canAddDetails ? (
           <TouchableOpacity
             onPress={() => setNoteExpanded(prev => !prev)}
-            style={[styles.noteToggle, { backgroundColor: c.surface, borderColor: c.border }]}
+            style={[styles.noteToggle, fieldSurface(c)]}
             accessibilityRole="button"
             accessibilityLabel={labels.item_add_note_toggle}
           >
@@ -114,10 +147,17 @@ export default function AddItemBar({
           </TouchableOpacity>
         ) : null}
         <Pressable
-          style={({ pressed }) => [styles.addButton, { backgroundColor: c.primary }, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.addButton,
+            { backgroundColor: c.primary },
+            pressed && styles.pressed,
+            adding && styles.disabled,
+          ]}
           onPress={() => void submit()}
+          disabled={adding}
           accessibilityRole="button"
           accessibilityLabel={labels.item_add}
+          accessibilityState={{ disabled: adding }}
         >
           <Ionicons name="add" size={20} color={c.background} />
           <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(15) }]}>{labels.item_add}</Text>
@@ -126,17 +166,19 @@ export default function AddItemBar({
       {numeric ? (
         <View style={styles.numericRow}>
           <ItemAmountField
-            value={draft.amount}
+            value={draft.amountDisplay}
             onChangeText={draft.onAmountChange}
             onFocus={draft.onAmountFocus}
             onBlur={draft.onAmountBlur}
-            style={[styles.input, styles.amountInput, { backgroundColor: c.surface, borderColor: c.border }]}
+            style={[styles.input, styles.amountInput, fieldSurface(c)]}
           />
           <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
           <ItemLineTotal
             amountMinor={draft.amountMinor}
             quantity={draft.quantity}
             fontSize={fs(15)}
+            currency={format.currency}
+            amountFormat={format.amountFormat}
             style={styles.lineTotal}
           />
         </View>
@@ -148,14 +190,16 @@ export default function AddItemBar({
               value={draft.note}
               onChangeText={draft.setNote}
               numberOfLines={ADD_ITEM_NOTE_LINES}
+              showCounter={false}
+              accessibilityHint={noteAtMax ? labels.item_max_length_reached : undefined}
               style={[
                 styles.input,
+                styles.noteInput,
+                fieldSurface(c),
                 {
                   height: noteInputHeight,
                   lineHeight: noteLineHeight,
-                  paddingVertical: notePaddingVertical,
-                  backgroundColor: c.surface,
-                  borderColor: c.border,
+                  paddingVertical: ADD_ITEM_NOTE_VERTICAL_PADDING,
                 },
               ]}
             />
@@ -175,13 +219,12 @@ export default function AddItemBar({
   );
 }
 
-const ADD_ROW_HEIGHT = 40;
-
 const styles = StyleSheet.create({
   addRow: {
+    borderTopWidth: 1,
     paddingHorizontal: 12,
-    paddingTop: 8,
-    paddingBottom: 12,
+    paddingTop: 6,
+    paddingBottom: 8,
     gap: 4,
   },
   inputRow: {
@@ -193,14 +236,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   input: {
-    height: ADD_ROW_HEIGHT,
+    height: FIELD_HEIGHT,
     textAlignVertical: 'center',
+  },
+  // The shared input centers text for the single-line fields; the multiline note
+  // must start at its top-left corner instead.
+  noteInput: {
+    textAlignVertical: 'top',
   },
   numericRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 8,
+    marginTop: 4,
   },
   amountInput: {
     flex: 1,
@@ -209,11 +257,9 @@ const styles = StyleSheet.create({
   },
   lineTotal: {
     fontWeight: '700',
-    minWidth: 56,
-    textAlign: 'right',
   },
   noteToggle: {
-    height: ADD_ROW_HEIGHT,
+    height: FIELD_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
@@ -224,7 +270,7 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '180deg' }],
   },
   addButton: {
-    height: ADD_ROW_HEIGHT,
+    height: FIELD_HEIGHT,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -240,5 +286,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: PRESSED_OPACITY,
+  },
+  disabled: {
+    opacity: DISABLED_OPACITY,
   },
 });

@@ -5,9 +5,9 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { withAlpha } from '../utils/color';
-import { formatPercent2 } from '../utils/numeric';
 import { ALPHA_TINT, ALPHA_TRACK, HIT_SLOP } from './componentStyles';
 import { ICONS } from '../constants/icons';
+import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import type { IconName } from '../constants/types';
 
 interface Props {
@@ -18,11 +18,15 @@ interface Props {
   onEdit: () => void;
   editAccessibilityLabel: string;
   trailing?: ReactNode;
+  /** Right-aligned line under the actions; its slot is always reserved. */
+  feedback?: ReactNode;
   progressPercent?: number;
+  /** Formatted with the list's decimal separator, e.g. `40,00`. */
+  progressPercentText?: string;
   // Value-weighted progress for numeric lists (spec 034). Always present on a
   // numeric list (even 0.00 / 0.00 · 0.00 %), so the second bar never reflows;
   // absent only on standard lists.
-  valueProgress?: { percent: number; doneText: string; totalText: string };
+  valueProgress?: { percent: number; percentText: string; doneText: string; totalText: string };
 }
 
 export default function DetailHeader({
@@ -33,7 +37,9 @@ export default function DetailHeader({
   onEdit,
   editAccessibilityLabel,
   trailing,
+  feedback,
   progressPercent,
+  progressPercentText,
   valueProgress,
 }: Props) {
   const { activeColors: c } = useConfig();
@@ -42,17 +48,17 @@ export default function DetailHeader({
 
   return (
     <View style={styles.headerBlock}>
-      <View style={styles.headerRow}>
+      <View style={styles.titleRow}>
         <View style={[styles.iconBadge, { backgroundColor: withAlpha(color, ALPHA_TINT) }]}>
           <Ionicons name={icon} size={24} color={color} />
         </View>
-        <View style={styles.headerText}>
-          <Text style={[styles.name, { color, fontSize: fs(18) }]} numberOfLines={1}>
-            {name}
-          </Text>
-          <Text style={{ color: c.textSecondary, fontSize: fs(13) }}>{progressLabel}</Text>
-        </View>
-        {trailing}
+        <Text
+          style={[styles.name, { color: c.text, fontSize: fs(18) }]}
+          numberOfLines={2}
+          ellipsizeMode="tail"
+        >
+          {name}
+        </Text>
         <Pressable
           onPress={onEdit}
           style={styles.editButton}
@@ -60,31 +66,55 @@ export default function DetailHeader({
           accessibilityLabel={editAccessibilityLabel}
           hitSlop={HIT_SLOP}
         >
-          <Ionicons name={ICONS.edit} size={20} color={color} />
+          <Ionicons name={ICONS.edit} size={20} color={c.text} />
         </Pressable>
       </View>
-      {progressPercent !== undefined ? (
-        <View style={[styles.progressTrack, { backgroundColor: withAlpha(color, ALPHA_TRACK) }]}>
-          <View style={[styles.progressFill, { backgroundColor: color, width: `${progressPercent}%` }]} />
+      {progressLabel ? (
+        <View style={styles.counterBlock}>
+          <View testID="header-count-row" style={styles.counterRow}>
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+              {progressLabel}
+            </Text>
+            {progressPercentText ? (
+              <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+                {progressPercentText} %
+              </Text>
+            ) : null}
+          </View>
+          {progressPercent !== undefined ? (
+            <View style={[styles.progressTrack, { backgroundColor: withAlpha(color, ALPHA_TRACK) }]}>
+              <View style={[styles.progressFill, { backgroundColor: color, width: `${progressPercent}%` }]} />
+            </View>
+          ) : null}
         </View>
       ) : null}
       {valueProgress ? (
         <View testID="value-bar-slot" style={styles.valueBarSlot}>
           <View
-            style={styles.valueRow}
-            accessibilityLabel={`${labels.list_value_progress_label}: ${valueProgress.doneText} / ${valueProgress.totalText}, ${formatPercent2(valueProgress.percent)} %`}
+            style={styles.counterRow}
+            accessibilityLabel={`${labels.list_value_progress_label}: ${valueProgress.doneText} / ${valueProgress.totalText}, ${valueProgress.percentText} %`}
           >
-            <Text style={[styles.valueNumbers, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
               {valueProgress.doneText} / {valueProgress.totalText}
             </Text>
-            <Text style={[styles.valueNumbers, { color: c.textSecondary, fontSize: fs(12) }]}>
-              {formatPercent2(valueProgress.percent)} %
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+              {valueProgress.percentText} %
             </Text>
           </View>
           <View style={[styles.progressTrack, { backgroundColor: withAlpha(color, ALPHA_TRACK) }]}>
             <View
               style={[styles.progressFill, { backgroundColor: color, width: `${valueProgress.percent}%` }]}
             />
+          </View>
+        </View>
+      ) : null}
+      {trailing ? (
+        <View style={styles.actionsBlock}>
+          <View testID="header-actions-row" style={styles.actionsRow}>
+            {trailing}
+          </View>
+          <View testID="header-feedback" style={[styles.feedbackRow, { minHeight: fs(FEEDBACK_LINE_HEIGHT) }]}>
+            {feedback}
           </View>
         </View>
       ) : null}
@@ -100,10 +130,10 @@ const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + 4 + PROGRESS_BAR_HEIGHT;
 
 const styles = StyleSheet.create({
   headerBlock: {
-    marginBottom: 16,
-    gap: 12,
+    marginBottom: 0,
+    gap: 6,
   },
-  headerRow: {
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -115,15 +145,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerText: {
-    flex: 1,
-    gap: 2,
-  },
   name: {
+    flex: 1,
     fontWeight: '700',
   },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingLeft: ICON_BADGE_SIZE + 12,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    flexShrink: 1,
+  },
+  // The feedback line reserves its height so a copy message never moves the
+  // buttons (or anything below them).
+  actionsBlock: {
+    gap: 2,
+  },
+  feedbackRow: {
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
   editButton: {
-    marginLeft: 'auto',
     padding: 6,
   },
   progressTrack: {
@@ -135,17 +183,21 @@ const styles = StyleSheet.create({
     height: PROGRESS_BAR_HEIGHT,
     borderRadius: PROGRESS_BAR_HEIGHT / 2,
   },
+  counterBlock: {
+    gap: 4,
+  },
+  counterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  counterText: {
+    fontWeight: '500',
+  },
   valueBarSlot: {
     minHeight: VALUE_BAR_SLOT_HEIGHT,
     gap: 4,
     justifyContent: 'flex-end',
-  },
-  valueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  valueNumbers: {
-    fontWeight: '500',
   },
 });

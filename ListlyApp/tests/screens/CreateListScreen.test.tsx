@@ -113,6 +113,49 @@ describe('CreateListScreen', () => {
     expect(view.getByLabelText(colorLabel(QUICK_COLORS[0])).props.accessibilityState.selected).toBe(true);
   });
 
+  it('keeps a fixed height and strips pasted line breaks from the name', async () => {
+    const view = await render(<CreateListScreen />);
+    const input = () => view.getByLabelText('Name');
+    expect(flattenStyle(input().props.style).height).toBe(44);
+
+    fireEvent.changeText(input(), 'Milk\nEggs\nBread');
+    await waitFor(() => expect(input().props.value).toBe('Milk Eggs Bread'));
+  });
+
+  it('shows numeric format fields and sends the overrides on create', async () => {
+    const user = userEvent.setup();
+    const view = await render(<CreateListScreen />);
+
+    await user.type(view.getByLabelText('Name'), 'Weekend');
+    await user.press(view.getByLabelText('Numeric'));
+
+    expect(view.getByLabelText('Currency: Use global (None)')).toBeTruthy();
+    expect(view.getByLabelText('Decimal separator: Use global (Plain)')).toBeTruthy();
+
+    await user.press(view.getByLabelText('Currency: Use global (None)'));
+    expect(view.getByText('€')).toBeTruthy();
+    await user.press(view.getByLabelText('Euro'));
+    await user.press(view.getByLabelText('Select'));
+
+    await user.press(view.getByLabelText('Decimal separator: Use global (Plain)'));
+    expect(view.getByText('Plain (1234.56)')).toBeTruthy();
+    await user.press(view.getByLabelText('Comma (1.234,56)'));
+    await user.press(view.getByLabelText('Select'));
+
+    await user.press(view.getByLabelText('Create'));
+
+    await waitFor(() =>
+      expect(listRepositoryMock.create).toHaveBeenCalledWith({
+        name: 'Weekend',
+        icon: LIST_ICONS[0],
+        color: QUICK_COLORS[0],
+        collection_id: undefined,
+        kind: 'numeric',
+        currency: 'currency_euro',
+        amount_format: 'comma',
+      }));
+  });
+
   it('does not greet an untouched form with the required hint', async () => {
     const view = await render(<CreateListScreen />);
     expect(view.queryByText('Name is required')).toBeNull();

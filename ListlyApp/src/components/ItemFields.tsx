@@ -1,13 +1,15 @@
-import { TextInput, Text, StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+import { TextInput, Text, StyleSheet, useWindowDimensions, type StyleProp, type TextStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
-import { formatMinor, lineTotalMinor } from '../utils/numeric';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
-import { EDIT_ITEM_NAME_LINES } from '../constants/layout';
+import { formatAmount, lineTotalMinor, type AmountFormatOptions } from '../utils/numeric';
+import { AMOUNT_FORMATS, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, type AmountFormat } from '../constants/types';
+import { EDIT_ITEM_NAME_LINES, LINE_TOTAL_SLOT_WIDTH } from '../constants/layout';
+import { CURRENCY_NONE, currencySuffixWidth, type CurrencyId } from '../constants/currencies';
 import CharCounter from './CharCounter';
 import QuantityStepper from './QuantityStepper';
+import { toSingleLine } from '../utils/text';
 
 interface ItemNameFieldProps {
   value: string;
@@ -23,6 +25,8 @@ interface ItemNameFieldProps {
   multiline?: boolean;
   /** The label row can host the counter instead (FormField `right`). */
   showCounter?: boolean;
+  /** Read by screen readers after the label; not rendered. */
+  accessibilityHint?: string;
 }
 
 export function ItemNameField({
@@ -36,6 +40,7 @@ export function ItemNameField({
   autoFocus,
   multiline = false,
   showCounter = true,
+  accessibilityHint,
 }: ItemNameFieldProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -44,7 +49,7 @@ export function ItemNameField({
     <>
       <TextInput
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={text => onChangeText(toSingleLine(text))}
         maxLength={MAX_ITEM_NAME_LENGTH}
         placeholder={placeholder}
         placeholderTextColor={c.textSecondary}
@@ -57,6 +62,7 @@ export function ItemNameField({
         scrollEnabled={multiline ? true : undefined}
         style={[styles.input, { color: c.text, fontSize: fs(15) }, style]}
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
       />
       {showCounter ? <CharCounter current={value.length} max={MAX_ITEM_NAME_LENGTH} /> : null}
     </>
@@ -94,15 +100,17 @@ export function ItemAmountField({ value, onChangeText, onFocus, onBlur, style }:
 interface ItemQuantityFieldProps {
   value: number;
   onChange: (value: number) => void;
+  compact?: boolean;
 }
 
-export function ItemQuantityField({ value, onChange }: ItemQuantityFieldProps) {
+export function ItemQuantityField({ value, onChange, compact }: ItemQuantityFieldProps) {
   const labels = useLabels();
 
   return (
     <QuantityStepper
       value={value}
       onChange={onChange}
+      compact={compact}
       label={labels.item_quantity_label}
       decrementLabel={`${labels.item_quantity_label} -`}
       incrementLabel={`${labels.item_quantity_label} +`}
@@ -117,6 +125,10 @@ interface ItemNoteFieldProps {
   numberOfLines?: number;
   /** The label row can host the counter instead (FormField `right`). */
   showCounter?: boolean;
+  /** Read by screen readers after the label; not rendered. */
+  accessibilityHint?: string;
+  /** Fired when the field gains focus (used to scroll it above the keyboard). */
+  onFocus?: () => void;
 }
 
 export function ItemNoteField({
@@ -125,6 +137,8 @@ export function ItemNoteField({
   style,
   numberOfLines,
   showCounter = true,
+  accessibilityHint,
+  onFocus,
 }: ItemNoteFieldProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -141,8 +155,10 @@ export function ItemNoteField({
         multiline
         numberOfLines={numberOfLines}
         textAlignVertical="top"
+        onFocus={onFocus}
         style={[styles.input, { color: c.text, fontSize: fs(15) }, style]}
         accessibilityLabel={labels.item_note_label}
+        accessibilityHint={accessibilityHint}
       />
       {showCounter ? <CharCounter current={value.length} max={MAX_ITEM_NOTE_LENGTH} /> : null}
     </>
@@ -153,17 +169,45 @@ interface ItemLineTotalProps {
   amountMinor: number | null;
   quantity: number;
   fontSize: number;
+  currency?: CurrencyId;
+  amountFormat?: AmountFormat;
+  /** Keep a fixed slot so a long total never squeezes neighbouring fields. */
+  fixedSlot?: boolean;
   style?: StyleProp<TextStyle>;
 }
 
-export function ItemLineTotal({ amountMinor, quantity, fontSize, style }: ItemLineTotalProps) {
+export function ItemLineTotal({
+  amountMinor,
+  quantity,
+  fontSize,
+  currency = CURRENCY_NONE,
+  amountFormat,
+  fixedSlot = true,
+  style,
+}: ItemLineTotalProps) {
   const { activeColors: c } = useConfig();
+  const { fontScale } = useWindowDimensions();
+  const fs = useFontSize();
   const labels = useLabels();
-  const total = formatMinor(lineTotalMinor(amountMinor, quantity));
+  const format: Required<AmountFormatOptions> = {
+    currency,
+    amountFormat: amountFormat ?? AMOUNT_FORMATS.plain,
+  };
+  const total = formatAmount(lineTotalMinor(amountMinor, quantity), format);
+  const slotStyle: TextStyle | null = fixedSlot
+    ? {
+      // `fontScale` covers the OS text scaling applied to Text on Android.
+      width: (fs(LINE_TOTAL_SLOT_WIDTH) + fs(currencySuffixWidth(currency))) * fontScale,
+      flexShrink: 0,
+      textAlign: 'right',
+      fontVariant: ['tabular-nums'],
+    }
+    : null;
 
   return (
     <Text
-      style={[{ color: c.text, fontSize }, style]}
+      numberOfLines={fixedSlot ? 1 : undefined}
+      style={[{ color: c.text, fontSize }, slotStyle, style]}
       accessibilityLabel={`${labels.item_line_total_label}: ${total}`}
     >
       {total}

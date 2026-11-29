@@ -42,7 +42,7 @@ describe('useListsViewData', () => {
     baseLists: [list(1, 'Groceries')],
     itemsByListId: noItems,
     query: '',
-    refresh: vi.fn(async () => {}),
+    refresh: vi.fn(async () => true),
   };
 
   it('scopes base lists on Home', async () => {
@@ -73,7 +73,7 @@ describe('useListsViewData', () => {
   });
 
   it('reorders collections and refreshes', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsViewData({ ...base, mode: LIST_VIEW_MODES.home, refresh }));
 

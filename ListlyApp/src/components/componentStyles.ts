@@ -39,3 +39,14 @@ export const ZONE_MIN_ACTIVATION_DISTANCE = 8;
 export function fieldBorderColor(colors: Pick<ColorPalette, 'border' | 'red'>, invalid: boolean): string {
   return invalid ? colors.red : colors.border;
 }
+
+/**
+ * Screen-background fill + normal (or error) border, shared by inputs and
+ * secondary buttons that sit on a surface (composer, modals).
+ */
+export function fieldSurface(
+  colors: Pick<ColorPalette, 'background' | 'border' | 'red'>,
+  invalid = false,
+): { backgroundColor: string; borderColor: string } {
+  return { backgroundColor: colors.background, borderColor: fieldBorderColor(colors, invalid) };
+}

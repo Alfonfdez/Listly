@@ -9,7 +9,7 @@ import { PHOTO_METRICS } from '../constants/layout';
 import { isNative } from '../utils/platform';
 import ConfirmModal from './ConfirmModal';
 import ModalShell from './ModalShell';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 
 interface Props {
   photos: string[];
@@ -27,6 +27,9 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
   const fs = useFontSize();
   const labels = useLabels();
   const metrics = PHOTO_METRICS[compact ? 'compact' : 'regular'];
+  // In the add bar the composer uses `surface`, so the empty tile needs the
+  // screen background to stay visible; the edit modal keeps the surface.
+  const tileBackground = compact ? c.background : c.surface;
 
   const handleSourceOption = (action: () => void) => {
     setSourceModalVisible(false);
@@ -60,7 +63,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             <View
               style={[
                 styles.photoButton,
-                { width: metrics.size, height: metrics.size, backgroundColor: c.surface },
+                { width: metrics.size, height: metrics.size, backgroundColor: tileBackground },
               ]}
             >
               <Image source={{ uri }} style={styles.photoThumbnail} />
@@ -90,7 +93,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             style={({ pressed }) => [
               styles.photoButton,
               styles.addButton,
-              { width: metrics.size, height: metrics.size, backgroundColor: c.surface, borderColor: c.border },
+              { width: metrics.size, height: metrics.size, backgroundColor: tileBackground, borderColor: c.border },
               pressed && styles.pressed,
             ]}
             onPress={() => setSourceModalVisible(true)}
@@ -135,7 +138,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         <Pressable
           style={({ pressed }) => [
             styles.modalCancelButton,
-            { backgroundColor: c.background, borderColor: c.border, borderWidth: 1 },
+            { ...fieldSurface(c), borderWidth: 1 },
             pressed && styles.pressed,
           ]}
           onPress={() => setSourceModalVisible(false)}

@@ -1,8 +1,7 @@
 import type { DatabaseHandle } from './types';
 import { openEngine } from './engine';
 import { migrateDatabase, SCHEMA_VERSION } from './migrations';
-import { runExclusive } from './transaction';
-import { deleteItemPhotos, parseItemPhotos } from '../utils/itemPhotos';
+import { wipeRows } from './wipe';
 import { DATABASE_NAME } from './constants';
 
 export { SCHEMA_VERSION };
@@ -38,34 +37,10 @@ export function initDatabase(): Promise<DatabaseHandle> {
   return initPromise;
 }
 
-async function deleteAllPhotos(database: DatabaseHandle): Promise<void> {
-  const rows = await database.getAllAsync<{ pictures: string | null }>('SELECT pictures FROM items');
-  const uris: string[] = [];
-  for (const row of rows) {
-    uris.push(...parseItemPhotos(row.pictures));
-  }
-  await deleteItemPhotos(uris);
-}
-
 export async function clearDataKeepSettings(): Promise<void> {
-  const database = await getDatabase();
-  await deleteAllPhotos(database);
-  await runExclusive(database, async () => {
-    await database.runAsync('DELETE FROM items');
-    await database.runAsync('DELETE FROM lists');
-    await database.runAsync('DELETE FROM collections');
-    await database.runAsync('DELETE FROM vaults');
-  });
+  await wipeRows(await getDatabase(), { keepSettings: true });
 }
 
 export async function resetDatabase(): Promise<void> {
-  const database = await getDatabase();
-  await deleteAllPhotos(database);
-  await runExclusive(database, async () => {
-    await database.runAsync('DELETE FROM items');
-    await database.runAsync('DELETE FROM lists');
-    await database.runAsync('DELETE FROM collections');
-    await database.runAsync('DELETE FROM config');
-    await database.runAsync('DELETE FROM vaults');
-  });
+  await wipeRows(await getDatabase(), { keepSettings: false });
 }

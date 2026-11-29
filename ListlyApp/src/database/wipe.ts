@@ -1,0 +1,38 @@
+import type { DatabaseHandle } from './types';
+import { runExclusive } from './transaction';
+import { deleteItemPhotos, parseItemPhotos } from '../utils/itemPhotos';
+
+async function collectAllPhotoUris(database: DatabaseHandle): Promise<string[]> {
+  const rows = await database.getAllAsync<{ pictures: string | null }>('SELECT pictures FROM items');
+  const uris: string[] = [];
+  for (const row of rows) {
+    uris.push(...parseItemPhotos(row.pictures));
+  }
+  return uris;
+}
+
+interface WipeOptions {
+  /** Keep the config row (delete all lists) instead of resetting it. */
+  keepSettings: boolean;
+}
+
+/**
+ * Empties the database. The photo files are collected before the wipe and
+ * removed only after it commits: deleting them first would leave rows pointing
+ * at files that are already gone if the wipe failed.
+ */
+export async function wipeRows(database: DatabaseHandle, { keepSettings }: WipeOptions): Promise<void> {
+  const uris = await collectAllPhotoUris(database);
+  await runExclusive(database, async () => {
+    await database.runAsync('DELETE FROM items');
+    await database.runAsync('DELETE FROM lists');
+    await database.runAsync('DELETE FROM collections');
+    if (!keepSettings) {
+      await database.runAsync('DELETE FROM config');
+    }
+    await database.runAsync('DELETE FROM vaults');
+  });
+  if (uris.length > 0) {
+    await deleteItemPhotos(uris);
+  }
+}

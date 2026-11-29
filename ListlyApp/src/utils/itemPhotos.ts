@@ -1,15 +1,11 @@
 import { File, Paths } from './fileIo';
+import { isWeb } from './platform';
+import { fileUriPath, parsePhotoFilePath, parsePhotoField } from './photoUri';
 
 let photoCounter = 0;
 
 export function parseItemPhotos(pictures: string | null | undefined): string[] {
-  if (!pictures) return [];
-  try {
-    const parsed = JSON.parse(pictures);
-    return Array.isArray(parsed) ? parsed : [pictures];
-  } catch {
-    return [pictures];
-  }
+  return parsePhotoField(pictures);
 }
 
 export function serializeItemPhotos(photos: string[]): string | null {
@@ -21,10 +17,30 @@ export function itemPhotoFileName(): string {
   return `item_photo_${Date.now()}_${photoCounter}.jpg`;
 }
 
+/**
+ * Only files the app created, inside its own documents directory, are ever
+ * deleted: a photo URI coming from an imported backup must not be able to
+ * remove an arbitrary file. Web photos are data URIs and have no file.
+ */
+export function isAppPhotoUri(uri: string): boolean {
+  if (isWeb) return false;
+  const parsed = parsePhotoFilePath(uri);
+  if (!parsed) return false;
+  try {
+    const root = Paths.document.uri;
+    const rootPath = fileUriPath(root.endsWith('/') ? root : `${root}/`);
+    if (!rootPath) return false;
+    const rootWithSlash = rootPath.endsWith('/') ? rootPath : `${rootPath}/`;
+    return parsed.path === `${rootWithSlash}${parsed.name}`;
+  } catch {
+    return false;
+  }
+}
+
 export async function deleteItemPhotos(photos: string[]): Promise<void> {
   if (photos.length === 0) return;
   for (const uri of photos) {
-    if (uri.startsWith('data:')) continue;
+    if (!isAppPhotoUri(uri)) continue;
     try {
       const file = new File(uri);
       if (file.exists) file.delete();

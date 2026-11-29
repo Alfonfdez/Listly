@@ -418,8 +418,213 @@ Small, behaviour-neutral refactors before v1.1.0:
 
 Spec: spec/constitution/4-design-system.md.
 
+## Stable numeric line totals
+Status: done.
+
+Long line totals used to stretch the numeric rows and squeeze the Amount/Quantity fields on the list detail:
+- Every line total (item row, add bar, edit modal) now renders in a fixed, right-aligned slot sized for the grouped clamped maximum (`999.999,99` / `999,999.99`, scaled by the OS font scale) plus the active currency suffix (0 when currency is None); the old 16px placeholder gap is gone. It scales with the text size, shows one line with tabular digits, and never resizes the row (`LINE_TOTAL_SLOT_WIDTH` + `currencySuffixWidth()`).
+- The Edit item modal adds a read-only **Total** as a third column in the same row and height as Amount/Quantity, right of Quantity; it is plain right-aligned text (no input chrome, like the compact add bar) and updates live while editing. The modal's Quantity stepper uses a compact variant (26px buttons, 5-digit value width) so the three columns fit at 375px. The item-row `amount × quantity` detail can shrink (single line) but the total keeps its slot.
+- Tests: `ItemFields` (max value fits the slot, one line, right aligned), `AddItemBar` (slot survives typing the max) and `ItemFormModal` (live total, not an input). Gate: `npm run test:all` green (86 files / 788 tests); web 375px verified with 0 console errors.
+
+Spec: spec/features/026-numeric-lists/1-spec.md.
+
+## Currency and number format
+Status: done.
+
+Numeric amounts can now carry a currency and a decimal/grouping style:
+- Settings → Regional → Money format: Currency (None + 30, searchable) and Plain (1234.56) / Comma (1.234,56) / Dot (1,234.56). Defaults are None + Plain, so existing lists look unchanged. Stored as config `currency` / `amount_format`; older backups fall back to the defaults.
+- `formatAmount` appends the symbol (`12.34 €`) and applies grouping; it is used by the add bar, item rows, value bar, edit Total and the value-bar percentage. Clipboard copies use `formatAmountCode` (ISO codes such as `USD`) so `$...$` never becomes a formula in Notes apps. Inputs accept both separators and display the configured one; storage stays integer minor units.
+- The fixed total slot fits the grouped maximum (`999.999,99` / `999,999.99`) plus `currencySuffixWidth()` and scales with the OS font scale; 1–2 character symbols stay inline in the edit modal, while 3-letter codes (CHF/AED/SAR) move to the Total label so the Amount input keeps its width.
+- **Per-list overrides:** `lists.currency` / `lists.amount_format` (nullable, schema 10) with **Use global (…)** as the first option; a concrete value overrides the global setting, `none` disables the symbol. Create/Edit list shows the two selectors only for numeric lists; Standard hides and retains them. Duplicate carries the overrides; copy/merge keep the target format.
+- Migration 10 is idempotent; backups round-trip both fields and schema-9 backups import as inherit.
+- Tests: numeric formatting/parsing, slot widths, Regional screen search/apply, add bar/modal/row rendering, clipboard, config/list schemas, per-list resolution and UI, migration 9→10, backup round-trip/legacy import. Gate: `npm run test:all` green (86 files / 818 tests); web 375px verified with global and per-list formats, 0 console errors.
+
+Spec: spec/features/037-currency-format/.
+
+## List header actions
+Status: done.
+
+The list-detail header made long names and low-contrast list colors hard to read:
+- The title row has the icon, the name with the full remaining width (**2 lines**, tail ellipsis) and the edit pencil; the copy / copy-with-notes / copy-to-list / lock actions sit in their own right-aligned row below it. The copied feedback label stays in that action group, shrinks and truncates.
+- The `N/total` count and the numeric done/all amount now start at the same full-width left edge and both show a right-aligned percentage (2 decimals, list separator); the count percentage was added, and each is followed by its bar.
+- The name and action icons use the theme text color (`c.text`) instead of the list color; the icon badge, progress bars and empty-state icon keep the list color.
+- The batch **None** action now uses `c.primary` when enabled (matching **All**) and `c.textSecondary` when disabled, instead of the list color.
+- Tests: `DetailHeader` (theme name color, two-line ellipsis, actions/count/percentage rows) and `ListDetailScreen` (None primary/secondary states and the formatted count percentage). Gate: `npm run test:all` green (86 files / 821 tests); web 375px verified with a 100-char name and all actions, 0 console errors.
+
+Spec: spec/features/003-list-detail-screen/, spec/features/020-complete-all-and-clear-completed/.
+
+## Distinct add-item composer
+Status: done.
+
+The bottom add area blended into the list because both used the screen background:
+- The composer now uses the card surface (`c.surface`) with a 1px top border (`c.border`), matching the select-mode action bar.
+- Its name/amount/note inputs, details toggle, quantity stepper and compact photo tiles use the screen background (`c.background`), so they stay visible on the surface; the edit modal keeps its regular surface tiles.
+- Tests: add-bar background/border/field colors and compact/regular photo tile backgrounds. Gate: `npm run test:all` green (86 files / 823 tests); web 375px verified in light and dark themes, 0 console errors.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Framed list top area
+Status: done.
+
+The top of the list detail now matches the bottom composer and reads top-down:
+- Order is title (two-line name) → item count row/bar → numeric value row/bar → copy/lock actions row → batch toolbar.
+- The header card (title, counters, bars, copy/lock actions) and notices use the card surface (`c.surface`) with a 1px bottom border (`c.border`), so the list content is clearly separated while the top and bottom bars frame it.
+- The item-level batch toolbar (sort, complete all, uncomplete all, clear completed) sits outside that card on the screen background, separated by the card's bottom border, because it acts on items rather than on the list.
+- Tests: header-surface background/border, batch toolbar outside the card, and the ordered header content. Gate: `npm run test:all` green (86 files / 824 tests); web 375px verified with a long name and both counters, light/dark, 0 console errors.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Composer height for the keyboard
+Status: done.
+
+Opening the details area and typing a note left the last rows behind the soft keyboard. The composer and header were tightened, and the non-essential rows hide while typing:
+- Note input: own style with `textAlignVertical: 'top'`/`textAlign: 'left'` (the shared centered input style was overriding it), 8px vertical padding, height 76; the amount row sits 8px below the name row.
+- Compact photo tiles 48px, 6px gap, no extra bottom margin; composer padding 6/8.
+- While the keyboard is visible the copy/lock actions row and the item batch toolbar are hidden, freeing about 80px; the title, counters and bars stay and everything returns when it closes.
+- Tests: note top-left alignment and 48px tiles; keyboard mode hides the actions row and batch toolbar. Gate: `npm run test:all` green (86 files / 825 tests); web 375px checked for layout and overflow. The keyboard behaviour itself needs a device check (APK).
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Composer limits and action row
+Status: done.
+
+- Action icons are back to 20px with 8px between buttons; the header-to-batch gap was trimmed (header margin 8, card bottom padding 8, batch top padding 6) so the bigger buttons still read as a separate group.
+- The name/note counters are hidden in the composer, which closes the note-photo gap and removes about 34px. At the max length the field keeps its normal border (red would read as "cannot add", but the value is valid) and exposes an `accessibilityHint` plus an announcement (`item_max_length_reached`, 9 languages); the edit modal keeps its counters.
+- Tests: hint at max for both fields, normal border at max, and no counters in the composer. Gate: `npm run test:all` green (86 files / 825 tests); web 375px checked.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Copy feedback under the actions
+Status: done.
+
+The green copy confirmation rendered inside the actions row and pushed the icons sideways when it appeared:
+- `DetailHeader` now takes a `feedback` node and renders it in a fixed-height slot directly under the actions row, right-aligned; the actions row keeps only the copy/lock buttons.
+- The slot is always present when the actions are visible (hidden with them while the keyboard is open), so showing or clearing the message moves nothing. The header grows ~10px once (190 -> 200) to make room.
+- The message keeps its 2s auto-clear, ellipsizes on one line, uses a 16px line height that matches the slot and is announced with `accessibilityLiveRegion="polite"`.
+- Tests: `DetailHeader` feedback slot (outside the actions row) and the screen-level copy confirmation. Gate: `npm run test:all` green (86 files / 827 tests); web 375px: button positions identical before/after copying, header 200px, no overflow.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Filled sort chip
+Status: done.
+
+- The sort chip in the batch toolbar is filled with `c.surface` (dark `#1E293B` on `#0F172A`, light `#F1F5F9` on white), so it reads as a setting next to the three bulk actions.
+- When a non-manual order is active it switches to `withAlpha(c.primary, ALPHA_SELECTED)` + primary border, matching the app's selected-state tint (`IconGrid`, `SelectorInline`, selected rows). The bulk pills stay transparent with the normal border.
+- Tests: surface fill in Manual, primary tint + border when sorted, bulk pill stays transparent. Gate: `npm run test:all` green (86 files / 828 tests); web 375px checked in light and dark.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Single-line names
+Status: done.
+
+Pasting a copied list into a name field (new list or collection) stored the line breaks in the value, and Android sized the single-line box to its content, so the field grew ~3 lines and shrank again as characters were deleted:
+- New `toSingleLine()` (`utils/validation.ts`) collapses line breaks, tabs and their indentation into a single space; used by the shared `EntityForm` name input (list + collection, create + edit) and by `ItemNameField` (add composer + edit modal).
+- The `EntityForm` name input gets a fixed 44px height, so no content can grow the box; the text scrolls horizontally instead.
+- Notes keep their line breaks (multiline by design).
+- Tests: `toSingleLine` unit cases (CRLF, tabs, U+2028/9, indentation) and screen/component checks (fixed height, pasted breaks normalized). Gate: `npm run test:all` green (86 files / 832 tests); web 375px checked. The paste behaviour is Android-specific and is confirmed with the APK.
+
+Spec: spec/features/003-list-detail-screen/, spec/features/004-create-list-screen/, spec/features/016-collections/.
+
+## Shared tokens and name helpers
+Status: done.
+
+Quality pass over the last UI work, with no intended visual change:
+- Layout tokens: `FORM_INPUT_HEIGHT` (44), `FEEDBACK_LINE_HEIGHT` (16) and `FIELD_HEIGHT` (40); `EDIT_ITEM_FIELD_*` renamed `ITEM_FIELD_*` because the add composer shares them with the edit modal.
+- Copy/batch icon names moved into `ICONS` and the clipboard action values into `COPY_ACTIONS`, replacing inline literals in the list header/toolbar.
+- `toSingleLine` moved to `utils/text.ts`; `EntityForm` and `useItemDraft` now normalize seeded names too, so rows saved with line breaks are cleaned when edited.
+- `useLimitAnnouncement` replaces the two duplicated max-length effects; removed a redundant `textAlign`, an unused test ID, and merged the batch row style.
+- Gate: `npm run test:all` green (87 files / 832 tests); 375px web check unchanged.
+
+Spec: (refactor, no requirement changes).
+
+## List detail component split
+Status: done.
+
+- `CopyActions` + `CopyFeedback` (`ListHeaderActions`) and `BatchToolbar` now live in their own components and render from one spec array each, so the copied/active icon, tint and disabled logic exists once.
+- The transient notices are built as an array and mapped instead of duplicating the `Text` blocks.
+- No behavior change; test IDs, DOM order and visibility rules are unchanged. `ListDetailScreen` is 720 -> 539 lines.
+- Gate: `npm run test:all` green (87 files / 832 tests); 375px web check (header 200px, feedback slot, sort states, batch disabled states, keyboard hiding).
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Shared regional options
+Status: done.
+
+- New `components/settings/regionalOptions.tsx` builds the currency (symbol/ISO icon) and separator (`Plain (1234.56)`, …) options once; Settings → Regional and the per-list Create/Edit selectors both use it.
+- The per-list pickers now show the currency symbols and the worked separator examples; the “Use global (…)” text keeps the bare name to avoid double parentheses.
+- Gate: `npm run test:all` green (87 files / 832 tests); 375px web check of both screens.
+
+Spec: spec/features/037-currency-format/.
+
+## List detail list and modals split
+Status: done.
+
+- Extracted `ItemList` (scroll view + empty/no-results states + `Sortable.Grid` + auto-scroll config) and `ListDetailModals` (edit form, delete/clear confirms, sort and copy pickers, lock and info modals) from `ListDetailScreen`; 539 -> 457 lines with the same test IDs and DOM order.
+- List/collection/item `name` fields now normalize through `toSingleLine` in `database/schemas.ts`, so backups (and reads) can't reintroduce line breaks the inputs already prevent.
+- Gate: `npm run test:all` green (87 files / 836 tests); 375px web smoke: items render, edit modal, sort picker and copy picker open/close, no overflow.
+
+Spec: spec/features/003-list-detail-screen/.
+
+## Shared field surface
+Status: done.
+
+- New `fieldSurface(colors, invalid?)` in `componentStyles.ts` returns the screen-background fill + (error or normal) border used by inputs and secondary buttons.
+- Adopted in the add composer, item modal, quantity stepper, photo picker, chooser/footer buttons and the text-confirm input, replacing the repeated inline `{ backgroundColor, borderColor }` objects; the item modal's outlined cancel button keeps its `borderWidth` in the StyleSheet.
+- Gate: `npm run test:all` green (87 files / 836 tests); no visual change.
+
+Spec: (refactor, no requirement changes).
+
+## Release 1.2.0
+Status: prep done; EAS build/release pending.
+
+- Version bumped to **1.2.0** (`app.json` version + `ios.buildNumber`, `android.versionCode 3`, `package.json`, `package-lock.json`); the 9 READMEs show `1.2.0`.
+- Screenshot set re-captured as `v1.2.0-*` (22 screens, 375x812, English, dark) from a **schema-10** fixture whose numeric list now carries a EUR + comma override, so the money-format feature is visible; the set adds the **currency picker** (symbols + search). The previous `v1.1.0` set was removed and `SET`, docs and AGENTS updated.
+- Release contents since 1.1.0: money-format settings + per-list overrides, list-detail redesign (framed header, batch toolbar outside the card), keyboard-safe composer, copy feedback slot, filled sort chip, single-line name guarantees.
+- Gate: `npm run test:all` green (88 files / 837 tests); pending EAS preview APK, `v1.2.0` GitHub release and the iOS simulator build.
+
+Spec: spec/features/037-currency-format/, spec/features/003-list-detail-screen/.
+
+## Keyboard-aware modals
+Status: done.
+
+- New `useKeyboardInset()` reports the keyboard height on Android and iOS (0 when hidden); `ModalShell` pads the overlay by it (plus the Android navigation-bar inset, which RN excludes from the keyboard height) and clamps the card to `windowHeight − lift − 2 × overlayPadding`, so modals lift above the keyboard instead of being covered.
+- The item edit modal scrolls its fields to the note on focus (after the keyboard settles), so the whole 7-line note is visible; the Data DELETE / factory-reset confirmations use the same avoidance.
+- Corrected the stale 2-line/5-line notes: the modal has used 3 name lines and 7 note lines since `07e1dd6`; specs 003/015 updated.
+- Tests: ModalShell keyboard padding + clamped height with a mocked inset. Gate: `npm run test:all` green (89 files / 839 tests); device check via the local APK.
+
+Spec: spec/features/003-list-detail-screen/, spec/features/015-settings-sections/.
+
+## Buffered destructive data actions
+Status: done.
+
+- `ModalFooter` gained `confirmLoading` (spinner + `accessibilityState.busy`) and `cancelDisabled`; `ConfirmModal` gained `busy` (spinner, Cancel disabled, dismissal blocked) and `ConfirmWithTextModal` passes it through with a read-only input while running.
+- Data screen: Delete all lists, Factory reset and Import now buffer their confirm buttons; the two post-delete success alerts were removed (they fought the keyboard dismissal and Finly doesn't show them either) and their i18n keys dropped.
+- Compared with Finly: export/import logic is equivalent (same backup service and share/download flow); the missing pieces were the busy feedback and the success alerts. Finly's `alertInfo` helpers were left out of scope (the import-refresh message landed later, see `## Data hardening`).
+- Tests: deferred deletion asserts the confirm is `busy`, Cancel disabled and the input read-only; success-alert assertions replaced with "no alert". Gate: `npm run test:all` green (89 files / 840 tests).
+
+Spec: spec/features/015-settings-sections/.
+
+## Data hardening
+Status: done.
+
+- Wipes moved to `src/database/wipe.ts`: both Delete all lists and Factory reset collect the item photo URIs first, delete the rows in one transaction and remove the photo files only after it commits. Deleting the files first (the previous order) could leave rows pointing at missing files when the wipe failed.
+- The item add composer ignores a second tap (or a second keyboard return) while the insert is running, so a double tap can no longer create the same item twice; the edit-item modal does the same for a slow save.
+- `refresh()` (AppContext) and `reload()` (ConfigContext) now return `boolean`; import, delete all lists and factory reset report `settings_refresh_error_*` ("Change saved" + restart hint) when the change landed but the screen could not reload, instead of a clean-import dialog (which invites a duplicating retry) or a silently stale screen. A wipe that throws keeps its own error. Same idea as Finly's `resetAll` return value.
+- Tests: `tests/database/wipe.test.ts` proves the files survive a failed wipe and are removed after a successful one; `AddItemBar` asserts a double press inserts once; the Data screen asserts the refresh-failure alert with a `false` stub. Gate: `npm run test:all` green (90 files / 845 tests).
+
+Spec: spec/features/003-list-detail-screen/, spec/features/015-settings-sections/.
+
+## Photo lifecycle
+Status: done.
+
+- `useItemPhotos` tracks the row's photos, the files created in the form and the saved photos removed in it: removing a saved photo only marks it, `finalizePhotos()` deletes it once the row is written, and `discardPhotos()` (cancel/unmount) drops only the files that were never saved. Cancelling an edit can no longer leave a thumbnail pointing at a deleted file, and photos added to the add composer without saving no longer leak files.
+- Deletion is limited to app-owned photos: `isAppPhotoUri` (app documents directory + `item_photo_<timestamp>_<counter>.<ext>`) so an imported or hand-edited URI cannot make the app delete an arbitrary file.
+- Backup import validates `pictures` with `isImportablePhotoUri`: data URI or app photo name, at most 3 and 8 MB each. The storage schema stays permissive so existing rows keep loading.
+- Tests: `tests/utils/photoUri.test.ts`, the extended `itemPhotos` tests, `useItemPhotos` lifecycle tests and two backup cases. Gate: `npm run test:all` green (91 files / 869 tests).
+
+Spec: spec/features/011-item-pictures/.
+
 ## Future scope (not scheduled)
-- Per-list currency symbol (the numeric list is currency-agnostic for now).
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
 - List templates and sharing.

@@ -8,13 +8,25 @@
 ## Functional requirements
 
 ### 1. Header
-- In-screen header with the list's icon, name (colored with the list color), and a progress bar showing "N/total" (`home_progress`, computed from `items` with `checked = 1`).
+- In-screen header with:
+  - **Title row:** the list icon, the list name (theme text color, up to **2 lines**, ellipsizing at the tail), and the circular edit button.
+  - **Item count row:** the `N/total` counter (`home_progress`, computed from `items` with `checked = 1`) on the left and its percentage on the right (2 decimals, list separator), followed by the count bar.
+  - **Value row (numeric lists):** the done/all amount on the left and its percentage on the right, followed by the value bar.
+  - **Actions row:** the copy / copy-with-notes / copy-to-list / lock actions (20px icons with a 44px touch target and 8px between them), right-aligned below the bars.
+- Both counter rows start at the same left edge (full header width) and their percentages align at the same right edge.
+- The item count percentage uses the active decimal format (list override or global) for every list; the value percentage does the same on numeric lists.
+- The list header card (title row, counters, bars, actions row) and the transient notices use the card surface (`c.surface`) with a 1px bottom border (`c.border`), mirroring the bottom composer so the list content is clearly separate.
+- The item-level batch toolbar (sort, complete all, uncomplete all, clear completed) sits **outside** that card, on the screen background, because it acts on items rather than on the list.
+- Inside that toolbar, the sort chip is **filled** with the card surface (`c.surface`) and switches to the primary tint + primary border when a non-manual order is active; the three bulk actions stay transparent outline pills, so the control reads differently from the actions.
+- Copy feedback (`List copied`, `List + notes copied`, `Items copied into "…"`) appears in a reserved line **under** the actions row, right-aligned, so the buttons and the content below never move; it clears automatically and is announced politely.
+- The icon badge, progress bars and empty-state icon keep the list color; the name and action icons use the theme text color (`c.text`) so long names and buttons stay readable with any list color in both themes.
 - Native stack header stays "Listly" (default); the list identity lives in the screen body.
 
 ### 1b. Sticky top area
 - The header (icon, name, count bar, and — on numeric lists — the value bar), the transient notices, and the batch toolbar stay **fixed** above the scrolling item list, so tapping items always keeps the list identity, progress bars, and batch actions in view.
 - The area sits **above** the pinned add/selection bar. On Android, while the keyboard is open, the whole body keeps its `paddingBottom = keyboard height` (feature added with the add bar), so the sticky area is pushed up and stays above the bottom bar, never hidden behind the keyboard.
 - Always visible (no collapsing header); the item list scrolls in the remaining space below it.
+- **While the keyboard is open**, the copy/lock actions row and the item batch toolbar are hidden: neither is usable mid-typing, and hiding them frees the height the composer needs so the note and photo rows stay above the keyboard. The title, counters and bars stay visible and return with the actions when the keyboard closes.
 
 ### 2. Item list
 - Items ordered by `position`.
@@ -23,8 +35,12 @@
 - Tapping a row toggles the item (check/uncheck) via `itemRepo.toggle`; progress updates on refresh.
 
 ### 3. Add item
-- Inline input at the bottom of the screen (placeholder `item_add_placeholder`, submit via "Add" button or keyboard return).
+- The bottom add composer uses the card surface (`c.surface`) with a 1px top border (`c.border`), so it reads as a distinct bottom area; its inputs, details toggle, quantity stepper and compact photo tiles use the screen background (`c.background`). The select-mode action bar already used the same surface/border treatment.
+- The details area stays compact: the note is a 3-line field whose text starts at the **top-left** (8px inset, top vertical alignment) so typing begins on line 1, the amount row sits 8px below the name row, and the compact photo tiles are 48px with a 6px gap and no extra bottom margin.
+- The composer hides the name/note character counters to save height. At `MAX_ITEM_NAME_LENGTH` / `MAX_ITEM_NOTE_LENGTH` the fields stop accepting input and expose a screen-reader hint plus a one-time announcement; the border keeps its normal color because the value is still valid and the item can be added. The edit modal keeps its visible counters.
+- Inline input at the bottom of the screen (placeholder `item_add_placeholder`, submit via "Add" button or keyboard return). Item names are single-line: pasted line breaks/tabs collapse to spaces (`toSingleLine`), so the composer height never changes.
 - New items are appended at the end: `position = max(existing positions) + 1`, `checked = 0`, note `null`.
+- The insert is awaited before the composer clears, so a second tap on "Add" (or a second keyboard return) while it runs is ignored instead of inserting the same item twice.
 - Validation (`item_name_*` messages, per constitution 5-validations):
   - Trimmed name non-empty after trim.
   - Max `MAX_ITEM_NAME_LENGTH = 200`.
@@ -32,7 +48,8 @@
 
 ### 4. Edit / delete
 - Tapping the row's circular edit button opens the item form modal (`item_edit_title`) with name + note fields.
-- The modal's **name** is a 2-line multiline field and the **note** shows 5 lines, both with internal vertical scrolling (fixed heights) so long text doesn't grow the dialog. The field area scrolls while the Delete/Cancel/Save buttons stay fixed.
+- The modal's **name** is a 3-line multiline field and the **note** shows 7 lines, both with internal vertical scrolling (fixed heights) so long text doesn't grow the dialog. The field area scrolls while the Delete/Cancel/Save buttons stay fixed. The name still normalizes pasted line breaks/tabs to spaces; only the note keeps them.
+- Modals lift above the keyboard (shared `ModalShell` avoidance) and their card height is clamped to the visible area; focusing the note scrolls the fields area so the whole note stays visible.
 - Save applies `itemRepo.update` with the same validations as add.
 - The modal shows a Delete action (`item_delete`) that asks for confirmation (`item_confirm_delete`) before `itemRepo.delete`.
 
@@ -57,11 +74,22 @@
 ## Acceptance criteria
 
 - [x] Opening a list from Home shows its icon, name, color, and "N/total" progress.
+- [x] The name wraps to two lines with tail ellipsis; the copy/lock actions sit after the counters and bars.
+- [x] The item count and amount counters start at the same left edge and both show a right-aligned percentage.
+- [x] The header card uses the card surface with a bottom border, and the item batch toolbar sits outside it on the screen background.
+- [x] The name and action icons use the theme text color (not the list color), while the icon badge and bars keep the list color.
 - [x] The header, progress bars, notices, and batch toolbar stay pinned while the items scroll; on Android the pinned area stays above the bottom bar when the keyboard is open.
 - [x] Item rows show a checkbox, the name (secondary color + faint green tint when done, no strikethrough), a tappable note preview (up to 3 lines), and a circular edit button.
 - [x] Tapping a row toggles the item and updates the progress bar.
 - [x] Typing in the add input creates the item at the end of the list; empty and duplicate names are rejected with a message.
+- [x] A second tap on Add while the insert is running is ignored, so the item is never created twice.
+- [x] The add composer has a surface background + top border, with its fields/tiles on the screen background.
+- [x] The note field starts typing at the top-left, and the composer's details rows fit above the keyboard (actions row and batch toolbar hide while it is open).
+- [x] The composer hides the char counters; at the maximum length the field keeps its normal border (the value is still valid) and screen readers get a hint, without adding a visible row.
+- [x] The copy confirmation shows under the actions in a reserved slot, so neither the buttons nor the list move.
+- [x] The sort chip is filled (surface, primary tint when active) and the three bulk actions stay transparent outline pills.
 - [x] Editing an item updates its name and note; deleting removes it after confirmation.
-- [x] The edit modal's name wraps to 2 lines and its note shows 5 lines, both scrolling internally while the action buttons stay fixed.
+- [x] The edit modal's name wraps to 3 lines and its note shows 7 lines, both scrolling internally while the action buttons stay fixed.
+- [x] Modals lift above the keyboard and clamp their height; focusing the item note scrolls the whole field into view.
 - [x] A list with no items shows the empty-state message and keeps the add input visible.
 - [x] All texts are multilingual and respect theme + text size.

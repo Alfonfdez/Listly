@@ -8,6 +8,8 @@ const configTemplate: Config = {
   theme: 'system',
   language: 'en',
   textSize: 'medium',
+  currency: 'none',
+  amountFormat: 'plain',
   homeCollectionsLayout: 'grid',
   homeListsLayout: 'grid',
   collectionsLayout: 'grid',
@@ -41,7 +43,7 @@ function createStub(): ConfigStubState {
     config: { ...configTemplate },
     activeColors: { ...darkColors },
     updateConfig: vi.fn(async () => {}),
-    reload: vi.fn(async () => {}),
+    reload: vi.fn(async () => true),
     loading: false,
     reset: () => {
       state.config = { ...configTemplate };

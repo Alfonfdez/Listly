@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, type ScrollView } from 'react-native';
-import Animated, { useAnimatedRef } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
-import Sortable, { type SortableGridRenderItem } from 'react-native-sortables';
+import { StyleSheet, Text, View, type ScrollView } from 'react-native';
+import { useAnimatedRef } from 'react-native-reanimated';
+import type { SortableGridRenderItem } from 'react-native-sortables';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS, AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY } from '../constants/types';
+import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
 import type { Item } from '../database/types';
-import { vaultRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
@@ -14,37 +12,35 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useDragOrder } from '../hooks/useDragOrder';
 import { useLabels } from '../hooks/useLabels';
+import { useAmountFormat } from '../hooks/useAmountFormat';
 import { uniqueNormalizedNames } from '../utils/validation';
 import { filterItemsByQuery } from '../utils/search';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { isOn } from '../utils/flags';
-import { sumTotals, formatMinor, valueProgressPercent } from '../utils/numeric';
-import { HIT_SLOP } from '../components/componentStyles';
+import { sumTotals, formatAmount, formatPercent2, resolveListAmountFormat, valueProgressPercent } from '../utils/numeric';
 import ScreenShell from '../components/ScreenShell';
 import EmptyState from '../components/EmptyState';
 import NotFoundScreen from '../components/NotFoundScreen';
 import DetailHeader from '../components/DetailHeader';
+import BatchToolbar from '../components/BatchToolbar';
+import { CopyActions, CopyFeedback } from '../components/ListHeaderActions';
 import SearchBar from '../components/SearchBar';
 import ItemRow from '../components/ItemRow';
-import ItemFormModal from '../components/ItemFormModal';
+import ItemList from '../components/ItemList';
+import ListDetailModals from '../components/ListDetailModals';
 import AddItemBar from '../components/AddItemBar';
 import SelectionActionBar from '../components/SelectionActionBar';
-import ConfirmModal from '../components/ConfirmModal';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { useItemSort } from '../hooks/useItemSort';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import { useMergeNotice } from '../hooks/useMergeNotice';
 import { useItemEditing } from '../hooks/useItemEditing';
 import { useBatchItemActions } from '../hooks/useBatchItemActions';
-import OptionPickerModal from '../components/settings/OptionPickerModal';
-import ListPickerModal from '../components/ListPickerModal';
-import LockListModal from '../components/LockListModal';
 import VaultUnlockView from '../components/VaultUnlockView';
-import InfoModal from '../components/InfoModal';
 import { useVaultSession } from '../hooks/useVaultSession';
 import { useItemStore } from '../hooks/useItemStore';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
-import { isVaultAvailable, isWrongPassphrase } from '../utils/vaultCrypto';
+import { isVaultAvailable } from '../utils/vaultCrypto';
 
 export default function ListDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'ListDetail'>>();
@@ -53,14 +49,20 @@ export default function ListDetailScreen() {
 
   const { lists, itemsByListId, refresh, lockedListIds } = useApp();
   const { activeColors: c } = useConfig();
+  const globalFormat = useAmountFormat();
   const fs = useFontSize();
   const labels = useLabels();
   const keyboardHeight = useKeyboardHeight();
+  const keyboardOpen = keyboardHeight > 0;
   // Animated ref to the items scroll container so the sortable grid can
   // auto-scroll while an item is dragged near the top/bottom edge.
   const itemsScrollRef = useAnimatedRef<ScrollView>();
 
   const list = useMemo(() => lists.find(l => l.id === listId), [lists, listId]);
+  const listFormat = useMemo(
+    () => resolveListAmountFormat(list, globalFormat),
+    [list, globalFormat],
+  );
   const locked = lockedListIds.has(listId);
   const vault = useVaultSession(listId);
   const [lockModalVisible, setLockModalVisible] = useState(false);
@@ -177,7 +179,9 @@ export default function ListDetailScreen() {
 
   const done = items.filter(i => isOn(i.checked)).length;
   const total = items.length;
-  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const countPercent = total > 0 ? (done / total) * 100 : 0;
+  const pct = Math.round(countPercent);
+  const countPercentText = formatPercent2(countPercent, listFormat.amountFormat);
   const numeric = list?.kind === LIST_KINDS.numeric;
   const totals = useMemo(
     () =>
@@ -191,12 +195,14 @@ export default function ListDetailScreen() {
   // numeric list, including the zero state (0.00 / 0.00 · 0.00 %).
   const valueProgress = useMemo(() => {
     if (!totals) return undefined;
+    const percent = valueProgressPercent(totals.all, totals.done);
     return {
-      percent: valueProgressPercent(totals.all, totals.done),
-      doneText: formatMinor(totals.done),
-      totalText: formatMinor(totals.all),
+      percent,
+      percentText: formatPercent2(percent, listFormat.amountFormat),
+      doneText: formatAmount(totals.done, listFormat),
+      totalText: formatAmount(totals.all, listFormat),
     };
-  }, [totals]);
+  }, [totals, listFormat]);
 
   const renderItem = useCallback<SortableGridRenderItem<Item>>(
     ({ item }) => (
@@ -205,11 +211,12 @@ export default function ListDetailScreen() {
         selectMode={selectMode}
         selected={selectedIds.has(item.id)}
         numeric={numeric}
+        amountFormat={listFormat}
         onToggle={() => (selectMode ? toggleItem(item.id) : void toggle(item.id))}
         onEdit={() => setEditing(item)}
       />
     ),
-    [selectMode, selectedIds, toggleItem, toggle, setEditing, numeric],
+    [selectMode, selectedIds, toggleItem, toggle, setEditing, numeric, listFormat],
   );
 
   if (!list) {
@@ -264,83 +271,38 @@ export default function ListDetailScreen() {
       onEdit={() => navigation.navigate('EditList', { listId })}
       editAccessibilityLabel={labels.list_edit_label}
       progressPercent={pct}
+      progressPercentText={countPercentText}
       valueProgress={valueProgress}
       trailing={
-        <View style={styles.copyGroup}>
-          {!locked && items.length > 0 ? (
-            <>
-              <TouchableOpacity
-                onPress={() => copyList(false)}
-                style={styles.copyButton}
-                accessibilityRole="button"
-                accessibilityLabel={labels.list_copy_names}
-                hitSlop={HIT_SLOP}
-              >
-                <Ionicons
-                  name={copiedAction === 'names' ? 'checkmark' : 'copy-outline'}
-                  size={20}
-                  color={copiedAction === 'names' ? c.green : list.color}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => copyList(true)}
-                style={styles.copyButton}
-                accessibilityRole="button"
-                accessibilityLabel={labels.list_copy_all}
-                hitSlop={HIT_SLOP}
-              >
-                <Ionicons
-                  name={copiedAction === 'all' ? 'checkmark' : 'reader-outline'}
-                  size={20}
-                  color={copiedAction === 'all' ? c.green : list.color}
-                />
-              </TouchableOpacity>
-              {hasOtherLists && !locked ? (
-                <TouchableOpacity
-                  onPress={openCopyPicker}
-                  style={styles.copyButton}
-                  accessibilityRole="button"
-                  accessibilityLabel={labels.list_copy_to}
-                  accessibilityHint={labels.list_picker_hint}
-                  hitSlop={HIT_SLOP}
-                >
-                  <Ionicons
-                    name={copiedAction === 'to-list' ? 'checkmark' : 'duplicate-outline'}
-                    size={20}
-                    color={copiedAction === 'to-list' ? c.green : list.color}
-                  />
-                </TouchableOpacity>
-              ) : null}
-            </>
-          ) : null}
-          <TouchableOpacity
-            onPress={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
-            style={styles.copyButton}
-            accessibilityRole="button"
-            accessibilityLabel={locked ? labels.list_change_passphrase : labels.list_lock_action}
-            hitSlop={HIT_SLOP}
-          >
-            <Ionicons name={locked ? 'key-outline' : 'lock-closed-outline'} size={20} color={list.color} />
-          </TouchableOpacity>
-          {copiedAction ? (
-            <Text style={[styles.copiedLabel, { color: c.green, fontSize: fs(12) }]}>
-              {copiedAction === 'to-list' && copiedToName
-                ? labels.list_copied_to(copiedToName)
-                : copiedAction === 'all'
-                  ? labels.list_copied_notes
-                  : labels.list_copied_names}
-            </Text>
-          ) : null}
-        </View>
+        keyboardOpen ? undefined : (
+          <CopyActions
+            locked={locked}
+            hasItems={items.length > 0}
+            hasOtherLists={hasOtherLists}
+            copiedAction={copiedAction}
+            onCopyNames={() => copyList(false)}
+            onCopyNotes={() => copyList(true)}
+            onCopyToList={openCopyPicker}
+            onLock={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
+          />
+        )
+      }
+      feedback={
+        keyboardOpen ? null : <CopyFeedback copiedAction={copiedAction} copiedToName={copiedToName} />
       }
     />
   );
 
   const noResults = searchActive && items.length > 0 && filteredItems.length === 0;
 
+  const notices = [
+    mergeNoticeVisible && list ? labels.list_merged(list.name) : null,
+    passphraseChanged ? labels.vault_passphrase_changed : null,
+  ].filter((notice): notice is string => notice !== null);
+
   return (
     <ScreenShell>
-      <View testID="list-body" style={[styles.body, keyboardHeight > 0 && { paddingBottom: keyboardHeight }]}>
+      <View testID="list-body" style={[styles.body, keyboardOpen && { paddingBottom: keyboardHeight }]}>
         {searchActive && !selectMode ? (
           <View style={styles.topPad}>
             <SearchBar
@@ -355,120 +317,47 @@ export default function ListDetailScreen() {
         {/* Sticky top area: header (icon/name/buttons + count bar + value bar),
             the transient notices, and the batch toolbar. It stays fixed above the
             scrolling items, and above the bottom bar while the keyboard is open. */}
-        <View testID="list-sticky" style={styles.sticky}>
-          {header}
-          {mergeNoticeVisible && list ? (
-            <Text
-              style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
-              accessibilityLiveRegion="polite"
-            >
-              {labels.list_merged(list.name)}
-            </Text>
-          ) : null}
-          {passphraseChanged ? (
-            <Text
-              style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
-              accessibilityLiveRegion="polite"
-            >
-              {labels.vault_passphrase_changed}
-            </Text>
-          ) : null}
-          {items.length > 0 && !selectMode && !searchActive ? (
-            <View style={[styles.batchRow, styles.batchRowSingle]}>
-              <TouchableOpacity
-                onPress={openSortModal}
-                style={[styles.batchButton, styles.batchButtonCompact, { borderColor: sortActive ? c.primary : c.border }]}
-                accessibilityRole="button"
-                accessibilityLabel={sortLabel}
+        <View testID="list-sticky">
+          <View
+            testID="list-header-surface"
+            style={[styles.headerSurface, { backgroundColor: c.surface, borderBottomColor: c.border }]}
+          >
+            {header}
+            {notices.map(notice => (
+              <Text
+                key={notice}
+                style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
+                accessibilityLiveRegion="polite"
               >
-                <Ionicons name="swap-vertical" size={16} color={sortActive ? c.primary : c.textSecondary} />
-                {sortActive ? (
-                  <Ionicons
-                    name={sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'}
-                    size={14}
-                    color={c.primary}
-                  />
-                ) : null}
-                <Ionicons name="chevron-down" size={14} color={c.textSecondary} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => void completeAll()}
-                disabled={done === total}
-                style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                accessibilityRole="button"
-                accessibilityLabel={labels.item_complete_all_a11y}
-              >
-                <Ionicons name="checkmark-done-outline" size={16} color={done === total ? c.textSecondary : c.primary} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.batchText, { color: done === total ? c.textSecondary : c.primary, fontSize: fs(13) }]}
-                >
-                  {labels.item_complete_all}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => void uncompleteAll()}
-                disabled={done === 0}
-                style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                accessibilityRole="button"
-                accessibilityLabel={labels.item_uncomplete_all_a11y}
-              >
-                <Ionicons name="square-outline" size={16} color={done === 0 ? c.textSecondary : list.color} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.batchText, { color: done === 0 ? c.textSecondary : list.color, fontSize: fs(13) }]}
-                >
-                  {labels.item_uncomplete_all}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={openClearCompleted}
-                disabled={done === 0}
-                style={[styles.batchButton, styles.batchButtonFill, { borderColor: c.border }]}
-                accessibilityRole="button"
-                accessibilityLabel={labels.item_clear_completed_a11y}
-              >
-                <Ionicons name="close-circle-outline" size={16} color={done === 0 ? c.textSecondary : c.red} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.batchText, { color: done === 0 ? c.textSecondary : c.red, fontSize: fs(13) }]}
-                >
-                  {labels.item_clear_completed}
-                </Text>
-              </TouchableOpacity>
-            </View>
+                {notice}
+              </Text>
+            ))}
+          </View>
+          {items.length > 0 && !selectMode && !searchActive && !keyboardOpen ? (
+            <BatchToolbar
+              sortLabel={sortLabel}
+              sortActive={sortActive}
+              sortDirection={sortDirection}
+              done={done}
+              total={total}
+              onOpenSort={openSortModal}
+              onCompleteAll={() => void completeAll()}
+              onUncompleteAll={() => void uncompleteAll()}
+              onClearCompleted={openClearCompleted}
+            />
           ) : null}
         </View>
 
-        <Animated.ScrollView
-          ref={itemsScrollRef}
-          style={styles.list}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {displayItems.length === 0 ? (
-            noResults ? (
-              <EmptyState icon="search-outline" message={labels.home_no_results} />
-            ) : (
-              <EmptyState icon={list.icon as IconName} message={labels.item_empty} hint={labels.item_empty_hint} color={list.color} />
-            )
-          ) : (
-            <Sortable.Grid
-              data={displayItems}
-              keyExtractor={item => String(item.id)}
-              renderItem={renderItem}
-              columns={1}
-              sortEnabled={!selectMode && query === '' && items.length > 1 && !sortActive}
-              rowGap={8}
-              scrollableRef={itemsScrollRef}
-              autoScrollDirection="vertical"
-              autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
-              autoScrollMaxVelocity={AUTO_SCROLL_MAX_VELOCITY}
-              onDragEnd={handleDragEnd}
-            />
-          )}
-        </Animated.ScrollView>
+        <ItemList
+          displayItems={displayItems}
+          renderItem={renderItem}
+          sortEnabled={!selectMode && query === '' && items.length > 1 && !sortActive}
+          onDragEnd={handleDragEnd}
+          noResults={noResults}
+          emptyIcon={list.icon as IconName}
+          emptyColor={list.color}
+          scrollRef={itemsScrollRef}
+        />
 
         {!selectMode ? (
           <AddItemBar
@@ -477,6 +366,7 @@ export default function ListDetailScreen() {
             position={maxPosition}
             numeric={numeric}
             photosAllowed={!locked}
+            amountFormat={listFormat}
             onAdded={() => undefined}
             onSubmitOverride={store.add}
           />
@@ -494,100 +384,51 @@ export default function ListDetailScreen() {
         )}
       </View>
 
-      <ItemFormModal
-        visible={editing !== null}
-        title={labels.item_edit_title}
-        initialName={editing?.name ?? ''}
-        initialNote={editing?.note ?? ''}
-        initialPhotos={parseItemPhotos(editing?.pictures ?? null)}
-        existingNames={editingExclusiveNames}
-        allowDelete
+      <ListDetailModals
+        listId={listId}
         numeric={numeric}
-        photosAllowed={!locked}
-        initialAmountMinor={editing?.amount_minor ?? null}
-        initialQuantity={editing?.quantity ?? 0}
-        onCancel={() => setEditing(null)}
-        onSave={(name, note, photos, amountMinor, quantity) =>
-          void saveEdit(name, note, photos, amountMinor, quantity)
-        }
-        onDelete={() => void deleteItem()}
-      />
-
-      <ConfirmModal
-        visible={deleteConfirmVisible}
-        title={labels.select_delete_items_confirm(selectedIds.size)}
-        message={labels.select_delete_items_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.select_delete}
-        onCancel={closeDeleteConfirm}
-        onConfirm={confirmDelete}
-        destructive
-      />
-
-      <ConfirmModal
-        visible={clearCompletedVisible}
-        title={labels.item_clear_completed_confirm(done)}
-        message={labels.item_clear_completed_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.item_delete}
-        onCancel={closeClearCompleted}
-        onConfirm={() => void clearCompleted()}
-        destructive
-      />
-
-      <OptionPickerModal
-        visible={sortModalVisible}
-        title={labels.item_sort}
-        options={sortOptions}
-        selected={sortValue}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.common_select}
-        onSelect={selectSort}
-        onClose={closeSortModal}
-      />
-
-      <ListPickerModal
-        visible={copyPickerVisible}
-        title={labels.list_copy_to}
-        subtitle={labels.list_copy_picker_subtitle}
-        options={lists}
-        excludeListId={listId}
-        cancelLabel={labels.common_cancel}
-        onSelect={copyToList}
-        onClose={closeCopyPicker}
-      />
-
-      <LockListModal
-        visible={lockModalVisible}
+        locked={locked}
         hasPhotos={hasPhotos}
-        mode={locked ? 'change' : 'lock'}
-        onCancel={() => setLockModalVisible(false)}
-        onConfirm={async (passphrase, currentPassphrase) => {
-          try {
-            if (locked) {
-              await vault.changePassphrase(currentPassphrase, passphrase);
-              setLockModalVisible(false);
-              setPassphraseChanged(true);
-              return;
-            }
-            await vaultRepo.lock(listId, passphrase, await vaultRepo.readPlainItems(listId));
-            setLockModalVisible(false);
-            await refresh();
-          } catch (error) {
-            if (!isWrongPassphrase(error)) {
-              logError(locked ? ERROR_SCOPE.changePassphrase : ERROR_SCOPE.lockList, error);
-            }
-            throw error;
-          }
+        amountFormat={listFormat}
+        edit={{
+          item: editing,
+          names: editingExclusiveNames,
+          onCancel: () => setEditing(null),
+          onSave: (name, note, photos, amountMinor, quantity) =>
+            saveEdit(name, note, photos, amountMinor, quantity),
+          onDelete: () => void deleteItem(),
         }}
-      />
-
-      <InfoModal
-        visible={vaultInfoVisible}
-        title={labels.vault_unsupported_title}
-        message={labels.vault_unsupported_message}
-        closeLabel={labels.common_close}
-        onClose={() => setVaultInfoVisible(false)}
+        selection={{
+          visible: deleteConfirmVisible,
+          count: selectedIds.size,
+          onCancel: closeDeleteConfirm,
+          onConfirm: confirmDelete,
+        }}
+        clearCompleted={{
+          visible: clearCompletedVisible,
+          done,
+          onCancel: closeClearCompleted,
+          onConfirm: () => void clearCompleted(),
+        }}
+        sort={{
+          visible: sortModalVisible,
+          options: sortOptions,
+          value: sortValue,
+          onSelect: selectSort,
+          onClose: closeSortModal,
+        }}
+        copyPicker={{
+          visible: copyPickerVisible,
+          onSelect: copyToList,
+          onClose: closeCopyPicker,
+        }}
+        lock={{
+          visible: lockModalVisible,
+          onClose: () => setLockModalVisible(false),
+          onChanged: () => setPassphraseChanged(true),
+          session: vault,
+        }}
+        info={{ visible: vaultInfoVisible, onClose: () => setVaultInfoVisible(false) }}
       />
     </ScreenShell>
   );
@@ -597,78 +438,20 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
   },
-  // Non-scrolling top area (header + notices + toolbar). Sits above the items
-  // ScrollView and above the bottom bar/keyboard because it is earlier in the
-  // flex column.
-  sticky: {
+  headerSurface: {
     paddingHorizontal: 12,
-    paddingTop: 12,
-    paddingBottom: 12,
+    paddingTop: 10,
+    paddingBottom: 6,
+    borderBottomWidth: 1,
   },
   topPad: {
     paddingHorizontal: 12,
     paddingTop: 12,
-  },
-  list: {
-    flex: 1,
-  },
-  listContent: {
-    flexGrow: 1,
-    paddingHorizontal: 12,
-    paddingBottom: 12,
-  },
-  copyGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  copyButton: {
-    padding: 4,
-  },
-  copiedLabel: {
-    fontWeight: '600',
   },
   mergeNotice: {
     fontWeight: '600',
     textAlign: 'center',
     paddingVertical: 4,
     marginBottom: 8,
-  },
-  batchRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 12,
-    paddingHorizontal: 4,
-  },
-  // Sort + All/None/Clear on a single line: no wrapping, tighter gap, and the
-  // three label pills share the remaining width evenly (`flex: 1`), so the row
-  // never spills to a second line at 375px in any language.
-  batchRowSingle: {
-    flexWrap: 'nowrap',
-    gap: 6,
-    paddingHorizontal: 0,
-  },
-  batchButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  batchButtonCompact: {
-    paddingHorizontal: 10,
-  },
-  batchButtonFill: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    minWidth: 0,
-  },
-  batchText: {
-    fontWeight: '600',
-    flexShrink: 1,
   },
 });

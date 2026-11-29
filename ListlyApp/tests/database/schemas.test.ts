@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { itemSchema, listSchema, configSchema } from '../../src/database/schemas';
+import { collectionSchema, itemSchema, listSchema, configSchema } from '../../src/database/schemas';
 import { DEFAULT_CONFIG, sanitizeConfig } from '../../src/database/configDefaults';
 import { LANGUAGES } from '../../src/constants/languages';
-import { LIST_LAYOUTS, TEXT_SIZES, THEMES } from '../../src/constants/types';
+import { AMOUNT_FORMATS, LIST_LAYOUTS, TEXT_SIZES, THEMES } from '../../src/constants/types';
 
-const VALID_LIST = { id: 1, name: 'Work Tasks', color: '#22D3EE', icon: 'briefcase-outline', created_at: '2026-09-05 08:00:00', position: 0, collection_id: null, pinned: 0, kind: 'standard' };
+const VALID_LIST = { id: 1, name: 'Work Tasks', color: '#22D3EE', icon: 'briefcase-outline', created_at: '2026-09-05 08:00:00', position: 0, collection_id: null, pinned: 0, kind: 'standard', currency: null, amount_format: null };
 
 describe('schemas', () => {
   describe('listSchema', () => {
@@ -12,9 +12,26 @@ describe('schemas', () => {
       expect(listSchema.parse(VALID_LIST)).toEqual(VALID_LIST);
     });
 
+    it('normalizes pasted line breaks in the name', () => {
+      expect(listSchema.parse({ ...VALID_LIST, name: 'Milk\n  Eggs\nBread' }).name).toBe('Milk Eggs Bread');
+    });
+
     it('rejects a non-integer id', () => {
       expect(() => listSchema.parse({ ...VALID_LIST, id: 1.5 })).toThrow();
       expect(() => listSchema.parse({ ...VALID_LIST, id: '1' })).toThrow();
+    });
+
+    it('accepts nullable and explicit numeric format overrides', () => {
+      expect(listSchema.parse({ ...VALID_LIST, currency: 'currency_euro', amount_format: 'comma' })).toMatchObject({
+        currency: 'currency_euro',
+        amount_format: 'comma',
+      });
+      expect(listSchema.parse({ ...VALID_LIST, currency: null, amount_format: null })).toMatchObject({
+        currency: null,
+        amount_format: null,
+      });
+      expect(() => listSchema.parse({ ...VALID_LIST, currency: 'currency_xyz' })).toThrow();
+      expect(() => listSchema.parse({ ...VALID_LIST, amount_format: 'space' })).toThrow();
     });
 
     it('rejects a missing required field', () => {
@@ -36,6 +53,10 @@ describe('schemas', () => {
       expect(itemSchema.parse({ ...VALID_ITEM, checked: 1 })).toEqual({ ...VALID_ITEM, checked: 1 });
     });
 
+    it('normalizes pasted line breaks in the name', () => {
+      expect(itemSchema.parse({ ...VALID_ITEM, name: 'Milk\nEggs' }).name).toBe('Milk Eggs');
+    });
+
     it('rejects checked values outside 0/1', () => {
       expect(() => itemSchema.parse({ ...VALID_ITEM, checked: 2 })).toThrow();
       expect(() => itemSchema.parse({ ...VALID_ITEM, checked: -1 })).toThrow();
@@ -52,6 +73,18 @@ describe('schemas', () => {
     });
   });
 
+  describe('collectionSchema', () => {
+    const VALID_COLLECTION = { id: 2, name: 'Home', color: '#22D3EE', icon: 'albums-outline', created_at: 'x', position: 0, pinned: 0 };
+
+    it('accepts a fully valid row', () => {
+      expect(collectionSchema.parse(VALID_COLLECTION)).toEqual(VALID_COLLECTION);
+    });
+
+    it('normalizes pasted line breaks in the name', () => {
+      expect(collectionSchema.parse({ ...VALID_COLLECTION, name: 'Home\n  To-do' }).name).toBe('Home To-do');
+    });
+  });
+
   describe('configSchema', () => {
     it('accepts the full default config', () => {
       expect(configSchema.parse(DEFAULT_CONFIG)).toEqual(DEFAULT_CONFIG);
@@ -63,6 +96,8 @@ describe('schemas', () => {
           theme: THEMES.dark,
           language: LANGUAGES.es,
           textSize: TEXT_SIZES.large,
+          currency: 'currency_euro',
+          amountFormat: AMOUNT_FORMATS.comma,
           homeCollectionsLayout: LIST_LAYOUTS.list,
           homeListsLayout: LIST_LAYOUTS.grid,
           collectionsLayout: LIST_LAYOUTS.list,
@@ -81,6 +116,8 @@ describe('schemas', () => {
         theme: THEMES.dark,
         language: LANGUAGES.es,
         textSize: TEXT_SIZES.large,
+        currency: 'currency_euro',
+        amountFormat: AMOUNT_FORMATS.comma,
         homeCollectionsLayout: LIST_LAYOUTS.list,
         homeListsLayout: LIST_LAYOUTS.grid,
         collectionsLayout: LIST_LAYOUTS.list,
@@ -106,6 +143,8 @@ describe('schemas', () => {
       expect(() => configSchema.parse({ ...DEFAULT_CONFIG, showPhotosNumeric: 1 })).toThrow();
       expect(() => configSchema.parse({ ...DEFAULT_CONFIG, editShowNotesNumeric: 'no' })).toThrow();
       expect(() => configSchema.parse({ ...DEFAULT_CONFIG, editShowPhotosNumeric: 0 })).toThrow();
+      expect(() => configSchema.parse({ ...DEFAULT_CONFIG, currency: 'currency_xyz' })).toThrow();
+      expect(() => configSchema.parse({ ...DEFAULT_CONFIG, amountFormat: 'space' })).toThrow();
     });
 
     it('rejects an invalid list layout', () => {

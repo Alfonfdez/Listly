@@ -1,7 +1,7 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 
 interface Props {
@@ -10,6 +10,10 @@ interface Props {
   onCancel?: () => void;
   onConfirm: () => void;
   confirmDisabled?: boolean;
+  /** The action started by the confirm button is running: spinner, no second press. */
+  confirmLoading?: boolean;
+  /** Block cancelling while the action is in flight. */
+  cancelDisabled?: boolean;
   borderTop?: boolean;
   destructive?: boolean;
 }
@@ -20,6 +24,8 @@ export default function ModalFooter({
   onCancel,
   onConfirm,
   confirmDisabled = false,
+  confirmLoading = false,
+  cancelDisabled = false,
   borderTop = false,
   destructive = false,
 }: Props) {
@@ -28,6 +34,7 @@ export default function ModalFooter({
 
   const confirmBg = confirmDisabled ? c.surface : destructive ? c.red : c.primary;
   const confirmFg = confirmDisabled ? c.textSecondary : c.background;
+  const confirmInactive = confirmDisabled || confirmLoading;
 
   return (
     <View
@@ -39,10 +46,12 @@ export default function ModalFooter({
     >
       {cancelLabel && onCancel ? (
         <TouchableOpacity
-          style={[styles.button, { backgroundColor: c.background, borderColor: c.border }]}
+          style={[styles.button, fieldSurface(c), cancelDisabled && styles.disabled]}
           onPress={onCancel}
+          disabled={cancelDisabled}
           accessibilityRole="button"
           accessibilityLabel={cancelLabel}
+          accessibilityState={{ disabled: cancelDisabled }}
         >
           <Text style={[styles.buttonText, { color: c.text, fontSize: fs(14) }]}>{cancelLabel}</Text>
         </TouchableOpacity>
@@ -51,11 +60,15 @@ export default function ModalFooter({
         <TouchableOpacity
           style={[styles.button, { backgroundColor: confirmBg }]}
           onPress={onConfirm}
-          disabled={confirmDisabled}
+          disabled={confirmInactive}
           accessibilityRole="button"
           accessibilityLabel={confirmLabel}
+          accessibilityState={{ disabled: confirmInactive, busy: confirmLoading }}
         >
-          <Text style={[styles.buttonText, { color: confirmFg, fontSize: fs(14) }]}>{confirmLabel}</Text>
+          <View style={styles.confirmContent}>
+            {confirmLoading ? <ActivityIndicator size="small" color={confirmFg} /> : null}
+            <Text style={[styles.buttonText, { color: confirmFg, fontSize: fs(14) }]}>{confirmLabel}</Text>
+          </View>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -85,5 +98,14 @@ const styles = StyleSheet.create({
   buttonText: {
     fontWeight: '600',
     textAlign: 'center',
+  },
+  confirmContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  disabled: {
+    opacity: DISABLED_OPACITY,
   },
 });

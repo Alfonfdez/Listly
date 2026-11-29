@@ -3,24 +3,27 @@ import * as Clipboard from 'expo-clipboard';
 import { itemRepo } from '../database';
 import { logError, runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
 import { buildListCopyText } from '../utils/copyList';
+import { resolveListAmountFormat } from '../utils/numeric';
 import { useLabels } from './useLabels';
-import { LIST_KINDS, COPY_FEEDBACK_MS } from '../constants/types';
+import { useAmountFormat } from './useAmountFormat';
+import { LIST_KINDS, COPY_FEEDBACK_MS, type CopyAction } from '../constants/types';
 import type { Item, ListWithCounts } from '../database/types';
 
 interface Options {
   list: ListWithCounts | undefined;
   items: Item[];
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
 }
 
 export function useClipboardCopy({ list, items, refresh }: Options) {
   const labels = useLabels();
-  const [copiedAction, setCopiedAction] = useState<'all' | 'names' | 'to-list' | null>(null);
+  const globalFormat = useAmountFormat();
+  const [copiedAction, setCopiedAction] = useState<CopyAction | null>(null);
   const [copiedToName, setCopiedToName] = useState<string | null>(null);
   const [copyPickerVisible, setCopyPickerVisible] = useState(false);
   const copyTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const startFeedback = useCallback((action: 'all' | 'names' | 'to-list', targetName: string | null = null) => {
+  const startFeedback = useCallback((action: CopyAction, targetName: string | null = null) => {
     setCopiedAction(action);
     setCopiedToName(targetName);
     if (copyTimeout.current) clearTimeout(copyTimeout.current);
@@ -34,11 +37,12 @@ export function useClipboardCopy({ list, items, refresh }: Options) {
         withNotes,
         numeric: list.kind === LIST_KINDS.numeric,
         labels: { total: labels.list_total_label, done: labels.list_done_total_label },
+        format: resolveListAmountFormat(list, globalFormat),
       });
       void Clipboard.setStringAsync(text).catch(error => logError(ERROR_SCOPE.copyToClipboard, error));
       startFeedback(withNotes ? 'all' : 'names');
     },
-    [list, items, labels, startFeedback],
+    [list, items, labels, globalFormat, startFeedback],
   );
 
   const copyToList = useCallback(

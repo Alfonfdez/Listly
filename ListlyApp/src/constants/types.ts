@@ -50,10 +50,25 @@ export const LIST_KINDS = {
 
 export type ListKind = keyof typeof LIST_KINDS;
 
+export const AMOUNT_FORMATS = {
+  plain: 'plain',
+  dot: 'dot',
+  comma: 'comma',
+} as const;
+
+export type AmountFormat = keyof typeof AMOUNT_FORMATS;
+
 export const DESTRUCTIVE_CONFIRMATION = 'DELETE';
 
 export const DEBOUNCE_MS = 300;
 export const COPY_FEEDBACK_MS = 1500;
+/** The three clipboard actions that can show a header confirmation. */
+export const COPY_ACTIONS = {
+  names: 'names',
+  all: 'all',
+  toList: 'to-list',
+} as const;
+export type CopyAction = (typeof COPY_ACTIONS)[keyof typeof COPY_ACTIONS];
 export const PHOTO_QUALITY = 0.7;
 export const TOAST_DURATION_MS = 3000;
 export const MIN_PASSPHRASE_LENGTH = 6;

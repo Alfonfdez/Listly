@@ -23,6 +23,7 @@
 ## ENVIRONMENT
 - Host: Windows, PowerShell 5.1 shell. There is NO ripgrep in the shell — use the grep/glob/read tools for searching.
 - **Never write non-ASCII text through the shell**: PowerShell here-strings, pipes and `>` redirects re-encode with the console codepage and turn accents/dashes into `?` or mojibake. Write such files with the Write/Edit tools (UTF-8), or put the text in a JSON/values file written with Write and let a script read it. `scripts/i18n.mjs` only edits `src/i18n/*.ts` — never the READMEs or other files.
+- **Never rewrite JSON/config files through PowerShell either**: PS 5.1 `Set-Content -Encoding utf8` prepends a BOM (EF BB BF), and Expo then fails with `JsonFileError: Error parsing JSON`. Use the Write/Edit tools or Node. `npm run lint` (ESLint `unicode-bom`) and `tests/tooling/noBom.test.ts` reject BOMs across source, config and docs.
 - `opencode.jsonc` is gitignored (it contains the Context7 API key). A secret-free `opencode.example.jsonc` is committed as a template.
 - Web verification uses the Playwright MCP browser against the Expo web dev server at `http://localhost:8081`.
 - Dev-server lifecycle: start `npx expo start --web` (port 8081) in the background, poll the URL until it serves HTML, and always terminate it when done (free port 8081). Concrete commands are in `docs/harnesses.md` and the `verification-loop` skill.
@@ -60,8 +61,8 @@ cd ListlyApp
 npx expo start
 ```
 
-## ANDROID BUILD & RELEASE (EAS)
-The **official** artifact is an EAS Build; local `gradlew` is a dev smoke-test path only.
+## BUILD & RELEASE (EAS)
+The **official Android artifact** is an EAS Build; local `gradlew` is a dev smoke-test path only. iOS gets a **simulator** build for compile verification (not device-signed).
 
 ```bash
 cd ListlyApp
@@ -69,11 +70,14 @@ npx eas-cli login                     # once
 npx eas-cli init                      # once — writes extra.eas.projectId into app.json
 npx eas-cli build --platform android --profile preview   # installable APK (internal)
 npx eas-cli build --platform android --profile production --no-wait  # store AAB
+npx eas-cli build --platform ios --profile preview-simulator         # simulator .tar.gz (compile check only)
 ```
-- `ListlyApp/eas.json` defines three profiles (`development`, `preview`, `production`) with `cli.appVersionSource: "local"` — EAS reads `version` / `android.versionCode` / `ios.buildNumber` straight from `app.json`.
+- `ListlyApp/eas.json` defines four profiles (`development`, `preview`, `preview-simulator`, `production`) with `cli.appVersionSource: "local"` — EAS reads `version` / `android.versionCode` / `ios.buildNumber` straight from `app.json`.
+- **Simulator builds are a profile, not a flag**: `preview-simulator` extends `preview` with `ios.simulator: true`. The artifact is a `.tar.gz` for the iOS Simulator; it is not signed for devices and cannot be installed on an iPhone.
 - **Bump `android.versionCode` (and `ios.buildNumber`) for every release**: `versionCode` must strictly increase or Google Play rejects the upload; it is what makes an update install *over* the previous one.
 - **Signing keys are managed by EAS** (generated on the first production build and stored on Expo's servers for the project's `projectId`), so consecutive releases share one signature and update in place — no uninstall. Keep an offline backup: `npx eas-cli credentials` → Android → download the keystore + passwords. Never commit a keystore (`.jks`/`.p12`/`.key` are gitignored; `.easignore` also excludes them).
 - A locally built `gradlew assembleRelease` APK is signed with the **debug** keystore (`app/build.gradle` uses `signingConfigs.debug`), so it has a different signature than the EAS release — use it only for local smoke tests, and expect to uninstall the debug APK before installing an EAS build.
+- **No Google Play production AAB** unless the developer explicitly asks: the GitHub release APK (EAS `preview`) is the distribution path.
 - **Android auto-backup stays off** (`expo.android.allowBackup: false` in `app.json` → `android:allowBackup="false"` in the packaged manifest). The SQLite database is app-private, so with Android's default `true` the OS cloud backup copied it and **restored it on reinstall**, which brought a previous install's data back into a fresh install (and could undo an in-app factory reset). With it off a reinstall starts empty; data moves only through Settings → Data → Export/Import. Changing the flag needs `npx expo prebuild --platform android` (the generated `android/` is gitignored) and a new build.
 
 ### Local dev build (icons/splash regeneration)
@@ -99,14 +103,14 @@ npm run lint:fix   # the same with --fix (indent, quotes, commas, EOL)
 ## SCREENSHOTS
 ```bash
 cd ListlyApp
-npm run screenshots                        # full v1.1.0 set into images/screenshots/
+npm run screenshots                        # full v1.2.0 set into images/screenshots/
 npm run screenshots -- --only 03-create-list   # one screen (imports the fixture when needed)
 npm run screenshots -- --no-server             # reuse a dev server already on :8081
 ```
-- The harness (`scripts/screenshots/capture.mjs` + `manifest.mjs` + `fixture.json`) starts Expo web on 8081 with `--clear`, imports the fixture through Settings -> Data -> Import, captures 21 screens at 375x812 (DPR 1, English, dark) and always stops the server it started.
+- The harness (`scripts/screenshots/capture.mjs` + `manifest.mjs` + `fixture.json`) starts Expo web on 8081 with `--clear`, imports the fixture through Settings -> Data -> Import, captures 22 screens at 375x812 (DPR 1, English, dark) and always stops the server it started.
 - **Bump the version first** (`app.json` `version` / `ios.buildNumber` / `android.versionCode`, `package.json`, the 9 README version rows) **and** `SET` in `manifest.mjs`: the drawer footer renders the app version, so a capture taken before the bump shows the old one.
-- Filenames are `<set>-<key>.png` (`v1.1.0-01-a-home-empty.png`). The 9 READMEs must reference the same files in manifest order; `tests/tooling/screenshots.test.ts` enforces it and validates the fixture.
-- `scripts/screenshots/fixture.json` is a real Listly backup (schema 9) with fixed dates and a data-URI photo; keep ids/FKs/config keys consistent. See `docs/screenshots.md`.
+- Filenames are `<set>-<key>.png` (`v1.2.0-01-a-home-empty.png`). The 9 READMEs must reference the same files in manifest order; `tests/tooling/screenshots.test.ts` enforces it and validates the fixture.
+- `scripts/screenshots/fixture.json` is a real Listly backup (schema 10) with fixed dates and a data-URI photo; keep ids/FKs/config keys consistent. See `docs/screenshots.md`.
 
 ## VERIFICATION
 - A change is only "done" when `npm run test:all` passes (typecheck + lint + tests).
@@ -117,7 +121,7 @@ npm run screenshots -- --no-server             # reuse a dev server already on :
 
 ## DATABASE
 - One `DatabaseHandle` interface on all platforms (`src/database/types.ts`); `engine.ts` (native) / `engine.web.ts` (web) select the engine.
-- The migration chain lives in `src/database/migrations/index.ts`: `MIGRATIONS` is an ordered list of `{ version, run }` steps and `SCHEMA_VERSION` (9 since v1.0.0) is the version this build writes to `PRAGMA user_version`.
+- The migration chain lives in `src/database/migrations/index.ts`: `MIGRATIONS` is an ordered list of `{ version, run }` steps and `SCHEMA_VERSION` (10 since the currency feature; 9 was v1.0.0) is the version this build writes to `PRAGMA user_version`.
 - **Never drop a database at or above `RELEASED_BASELINE` (9).** Bumping `SCHEMA_VERSION` means appending one idempotent step to `MIGRATIONS`; `tests/database/migrations.test.ts` fails if the chain does not end at `SCHEMA_VERSION`. Only pre-release databases (`1..8`) are rebuilt.
 - `tests/fixtures/upgrade/v1.0.0.sql` is a frozen v9 snapshot; `tests/database/upgrade.test.ts` proves an upgrade keeps every row. See `docs/upgrade-testing.md`.
 - Drizzle schema in `src/database/drizzle/schema.ts`; repositories written with the Drizzle query builder.

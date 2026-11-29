@@ -1,6 +1,6 @@
 import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { render, fireEvent, userEvent, waitFor, act } from '@testing-library/react-native';
+import { render, fireEvent, userEvent, waitFor, act, within } from '@testing-library/react-native';
 import type { ReactElement, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -19,6 +19,8 @@ import { fireGridDragEnd, lastGrid } from '../mocks/react-native-sortables';
 import type { Item, ListWithCounts } from '../../src/database/types';
 import type { UnlockedItems } from '../../src/database/repositories/vaultRepo';
 import { darkColors } from '../../src/constants/themes';
+import { ALPHA_SELECTED } from '../../src/components/componentStyles';
+import { withAlpha } from '../../src/utils/color';
 
 const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks, nav, routeParams, photoMocks, clipboardMock } = vi.hoisted(() => ({
   itemRepositoryMock: {
@@ -59,6 +61,9 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     handleTakePhoto: vi.fn(),
     handlePickFromGallery: vi.fn(),
     handleRemovePhoto: vi.fn(),
+    finalizePhotos: vi.fn(async () => {}),
+    discardPhotos: vi.fn(async () => {}),
+    syncBaseline: vi.fn(),
   },
   nav: {
     setOptions: vi.fn(),
@@ -96,6 +101,9 @@ vi.mock('../../src/hooks/useItemPhotos', () => ({
     handleTakePhoto: photoMocks.handleTakePhoto,
     handlePickFromGallery: photoMocks.handlePickFromGallery,
     handleRemovePhoto: photoMocks.handleRemovePhoto,
+    finalizePhotos: photoMocks.finalizePhotos,
+    discardPhotos: photoMocks.discardPhotos,
+    syncBaseline: photoMocks.syncBaseline,
   }),
 }));
 
@@ -321,34 +329,28 @@ describe('ListDetailScreen', () => {
     expect(view.queryByLabelText('Note')).toBeNull();
   });
 
-  it('shows a char counter under the add name input and updates as it is typed', async () => {
+  it('hides the char counters in the add composer', async () => {
     const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
-    expect(view.getByText('0/200')).toBeTruthy();
+    expect(view.queryByText('0/200')).toBeNull();
 
     await user.type(view.getByLabelText('Add an item...'), 'Tea');
-    expect(view.getByText('3/200')).toBeTruthy();
+    expect(view.queryByText('3/200')).toBeNull();
+
+    await user.press(view.getByLabelText('Toggle details'));
+    expect(view.queryByText('0/2000')).toBeNull();
   });
 
-  it('turns the name counter red when the max length is reached', async () => {
+  it('hints at the add name limit without error styling at the max length', async () => {
     const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
 
     await user.type(view.getByLabelText('Add an item...'), 'a'.repeat(200));
-    const counter = view.getByText('200/200');
-    const styles = flattenStyle(counter.props.style);
-    expect(styles.color).toBe(darkColors.red);
-  });
-
-  it('shows a char counter under the note input inside the details area', async () => {
-    const view = await render(<ListDetailScreen />);
-    await view.findByText('Milk');
-    expect(view.queryByText('0/2000')).toBeNull();
-
-    fireEvent.press(view.getByLabelText('Toggle details'));
-    expect(await view.findByText('0/2000')).toBeTruthy();
+    const input = view.getByLabelText('Add an item...');
+    expect(flattenStyle(input.props.style).borderColor).toBe(darkColors.border);
+    expect(input.props.accessibilityHint).toBe('Maximum length reached');
   });
 
   it('shows char counters in the edit modal', async () => {
@@ -496,12 +498,53 @@ describe('ListDetailScreen', () => {
     expect(view.getByText('0/0')).toBeTruthy();
   });
 
+  it('hides the header actions and batch toolbar while the keyboard is open', async () => {
+    keyboardHeight.value = 300;
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    expect(view.queryByTestId('header-actions-row')).toBeNull();
+    expect(view.queryByTestId('list-batch-area')).toBeNull();
+    expect(view.getByTestId('add-item-bar')).toBeTruthy();
+    expect(view.getByTestId('list-header-surface')).toBeTruthy();
+  });
+
+  it('keeps the item batch toolbar outside the header surface card', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const header = view.getByTestId('list-header-surface');
+    const style = flattenStyle(header.props.style);
+    expect(style.backgroundColor).toBe(darkColors.surface);
+    expect(style.borderBottomWidth).toBe(1);
+    expect(style.borderBottomColor).toBe(darkColors.border);
+    expect(within(header).queryByLabelText('Complete all')).toBeNull();
+    expect(within(view.getByTestId('list-batch-area')).getByLabelText('Complete all')).toBeTruthy();
+  });
+
   it('shows complete all, uncomplete all and clear completed buttons when the list has items', async () => {
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
     expect(view.getByLabelText('Complete all')).toBeTruthy();
     expect(view.getByLabelText('Uncomplete all')).toBeTruthy();
     expect(view.getByLabelText('Clear completed')).toBeTruthy();
+  });
+
+  it('colors None like the active All action when something is completed', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const none = within(view.getByLabelText('Uncomplete all')).getByText('None');
+    expect(flattenStyle(none.props.style).color).toBe(darkColors.primary);
+  });
+
+  it('colors None as secondary when nothing is completed', async () => {
+    setItemsByListId(new Map([[1, [{ ...ITEMS[0], checked: 0 }, ITEMS[1]]]]));
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const none = within(view.getByLabelText('Uncomplete all')).getByText('None');
+    expect(flattenStyle(none.props.style).color).toBe(darkColors.textSecondary);
   });
 
   it('hides the batch toolbar when the list has no items', async () => {
@@ -652,6 +695,21 @@ describe('ListDetailScreen', () => {
     await view.findByText('Milk');
     await user.press(view.getByLabelText('Copy list with notes'));
     expect(await view.findByText('List + notes copied')).toBeTruthy();
+  });
+
+  it('shows the copy confirmation in a reserved slot under the actions', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    // The slot is reserved before any message, so its height never changes.
+    expect(view.getByTestId('header-feedback')).toBeTruthy();
+    expect(within(view.getByTestId('header-actions-row')).queryByText('List copied')).toBeNull();
+
+    await user.press(view.getByLabelText('Copy list'));
+    expect(await view.findByText('List copied')).toBeTruthy();
+    expect(within(view.getByTestId('header-feedback')).getByText('List copied')).toBeTruthy();
+    expect(within(view.getByTestId('header-actions-row')).queryByText('List copied')).toBeNull();
   });
 
   it('opens the list picker excluding the current list when copy-to-list is pressed', async () => {
@@ -823,6 +881,28 @@ describe('ListDetailScreen', () => {
     expect(view.queryByText('Name')).toBeNull();
   });
 
+  it('fills the sort chip so it reads as a control, not a bulk action', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const manual = flattenStyle(view.getByTestId('sort-chip').props.style);
+    expect(manual.backgroundColor).toBe(darkColors.surface);
+    expect(manual.borderColor).toBe(darkColors.border);
+
+    await user.press(view.getByLabelText('Sort items: Manual'));
+    await user.press(await view.findByLabelText('Name Ascending'));
+    await user.press(await view.findByLabelText('Select'));
+
+    await waitFor(() => expect(view.getByLabelText('Sort items: Name Ascending')).toBeTruthy());
+    const active = flattenStyle(view.getByTestId('sort-chip').props.style);
+    expect(active.backgroundColor).toBe(withAlpha(darkColors.primary, ALPHA_SELECTED));
+    expect(active.borderColor).toBe(darkColors.primary);
+
+    // The bulk actions stay transparent outline pills.
+    expect(flattenStyle(view.getByLabelText('Complete all').props.style).backgroundColor).toBeUndefined();
+  });
+
   it('sorts items by created descending from the picker', async () => {
     const orderedItems: Item[] = [
       { ...ITEMS[0], name: 'Old', created_at: '2020-01-01 00:00:00' },
@@ -905,6 +985,25 @@ describe('ListDetailScreen', () => {
     // Header value bar carries the sums: done = 5.00, total = 6.00
     expect(view.getByText('5.00 / 6.00')).toBeTruthy();
     expect(view.getByText('83.33 %')).toBeTruthy();
+  });
+
+  it('uses per-list currency and format overrides on every numeric surface', async () => {
+    setLists([{ ...LIST, kind: 'numeric', currency: 'currency_euro', amount_format: 'comma' }]);
+    setItemsByListId(
+      new Map([[1, [
+        { ...ITEMS[0], amount_minor: 250, quantity: 2, checked: 1 },
+        { ...ITEMS[1], amount_minor: 100, quantity: 1, checked: 0 },
+      ]]]),
+    );
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    expect(view.getByText('2,50 € × 2')).toBeTruthy();
+    expect(view.getByLabelText('Total: 5,00 €')).toBeTruthy();
+    expect(view.getByText('5,00 € / 6,00 €')).toBeTruthy();
+    expect(view.getByText('50,00 %')).toBeTruthy();
+    expect(view.getByText('83,33 %')).toBeTruthy();
+    expect(view.getByLabelText('Total: 0,00 €')).toBeTruthy();
   });
 
   it('shows the value progress bar for a numeric list with checked value', async () => {

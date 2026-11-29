@@ -16,6 +16,9 @@ export default defineConfig([
   },
   {
     rules: {
+      // A BOM at the start of a source file breaks Expo's JSON readers and
+      // confuses tooling; editors must save plain UTF-8.
+      'unicode-bom': ['error', 'never'],
       'react-hooks/refs': 'off',
       'react-hooks/immutability': 'off',
       'react-hooks/preserve-manual-memoization': 'off',

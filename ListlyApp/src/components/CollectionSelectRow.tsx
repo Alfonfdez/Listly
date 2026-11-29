@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { ALPHA_TINT, BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import FormField from './FormField';
 import type { CollectionWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
@@ -38,7 +38,7 @@ export default function CollectionSelectRow({ label, noneLabel, selectedCollecti
             styles.iconBadge,
             selectedCollection
               ? { backgroundColor: withAlpha(selectedCollection.color, ALPHA_TINT) }
-              : { backgroundColor: c.background, borderColor: c.border, borderWidth: 1 },
+              : { ...fieldSurface(c), borderWidth: 1 },
           ]}
         >
           <Ionicons

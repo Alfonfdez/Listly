@@ -1,0 +1,193 @@
+import { useApp } from '../context/AppContext';
+import { useLabels } from '../hooks/useLabels';
+import { vaultRepo } from '../database';
+import { logError, ERROR_SCOPE } from '../utils/errors';
+import { isWrongPassphrase } from '../utils/vaultCrypto';
+import { parseItemPhotos } from '../utils/itemPhotos';
+import type { AmountFormatOptions } from '../utils/numeric';
+import type { Item, ListWithCounts } from '../database/types';
+import type { ItemSortValue } from '../utils/itemSort';
+import type { Option } from './settings/SelectorInline';
+import type { useVaultSession } from '../hooks/useVaultSession';
+import InfoModal from './InfoModal';
+import ItemFormModal from './ItemFormModal';
+import ConfirmModal from './ConfirmModal';
+import ListPickerModal from './ListPickerModal';
+import LockListModal from './LockListModal';
+import OptionPickerModal from './settings/OptionPickerModal';
+
+interface EditState {
+  /** The item being edited; the modal is visible while it is non-null. */
+  item: Item | null;
+  names: ReadonlySet<string>;
+  onCancel: () => void;
+  onSave: (
+    name: string,
+    note: string | null,
+    photos: string[],
+    amountMinor: number | null,
+    quantity: number,
+  ) => Promise<void>;
+  onDelete: () => void;
+}
+
+interface ConfirmState {
+  visible: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+interface SortState {
+  visible: boolean;
+  options: Option<ItemSortValue>[];
+  value: ItemSortValue;
+  onSelect: (value: ItemSortValue) => void;
+  onClose: () => void;
+}
+
+interface CopyPickerState {
+  visible: boolean;
+  onSelect: (list: ListWithCounts) => void;
+  onClose: () => void;
+}
+
+interface LockState {
+  visible: boolean;
+  onClose: () => void;
+  /** Called after a passphrase change so the screen can show its notice. */
+  onChanged: () => void;
+  session: ReturnType<typeof useVaultSession>;
+}
+
+interface Props {
+  listId: number;
+  numeric: boolean;
+  locked: boolean;
+  hasPhotos: boolean;
+  amountFormat: Required<AmountFormatOptions>;
+  edit: EditState;
+  selection: ConfirmState & { count: number };
+  clearCompleted: ConfirmState & { done: number };
+  sort: SortState;
+  copyPicker: CopyPickerState;
+  lock: LockState;
+  info: { visible: boolean; onClose: () => void };
+}
+
+/** Edit / confirmation / picker / lock modals used by the list detail screen. */
+export default function ListDetailModals({
+  listId,
+  numeric,
+  locked,
+  hasPhotos,
+  amountFormat,
+  edit,
+  selection,
+  clearCompleted,
+  sort,
+  copyPicker,
+  lock,
+  info,
+}: Props) {
+  const { lists, refresh } = useApp();
+  const labels = useLabels();
+
+  return (
+    <>
+      <ItemFormModal
+        visible={edit.item !== null}
+        title={labels.item_edit_title}
+        initialName={edit.item?.name ?? ''}
+        initialNote={edit.item?.note ?? ''}
+        initialPhotos={parseItemPhotos(edit.item?.pictures ?? null)}
+        existingNames={edit.names}
+        allowDelete
+        numeric={numeric}
+        photosAllowed={!locked}
+        amountFormat={amountFormat}
+        initialAmountMinor={edit.item?.amount_minor ?? null}
+        initialQuantity={edit.item?.quantity ?? 0}
+        onCancel={edit.onCancel}
+        onSave={edit.onSave}
+        onDelete={edit.onDelete}
+      />
+
+      <ConfirmModal
+        visible={selection.visible}
+        title={labels.select_delete_items_confirm(selection.count)}
+        message={labels.select_delete_items_message}
+        cancelLabel={labels.common_cancel}
+        confirmLabel={labels.select_delete}
+        onCancel={selection.onCancel}
+        onConfirm={selection.onConfirm}
+        destructive
+      />
+
+      <ConfirmModal
+        visible={clearCompleted.visible}
+        title={labels.item_clear_completed_confirm(clearCompleted.done)}
+        message={labels.item_clear_completed_message}
+        cancelLabel={labels.common_cancel}
+        confirmLabel={labels.item_delete}
+        onCancel={clearCompleted.onCancel}
+        onConfirm={clearCompleted.onConfirm}
+        destructive
+      />
+
+      <OptionPickerModal
+        visible={sort.visible}
+        title={labels.item_sort}
+        options={sort.options}
+        selected={sort.value}
+        cancelLabel={labels.common_cancel}
+        confirmLabel={labels.common_select}
+        onSelect={sort.onSelect}
+        onClose={sort.onClose}
+      />
+
+      <ListPickerModal
+        visible={copyPicker.visible}
+        title={labels.list_copy_to}
+        subtitle={labels.list_copy_picker_subtitle}
+        options={lists}
+        excludeListId={listId}
+        cancelLabel={labels.common_cancel}
+        onSelect={copyPicker.onSelect}
+        onClose={copyPicker.onClose}
+      />
+
+      <LockListModal
+        visible={lock.visible}
+        hasPhotos={hasPhotos}
+        mode={locked ? 'change' : 'lock'}
+        onCancel={lock.onClose}
+        onConfirm={async (passphrase, currentPassphrase) => {
+          try {
+            if (locked) {
+              await lock.session.changePassphrase(currentPassphrase, passphrase);
+              lock.onClose();
+              lock.onChanged();
+              return;
+            }
+            await vaultRepo.lock(listId, passphrase, await vaultRepo.readPlainItems(listId));
+            lock.onClose();
+            await refresh();
+          } catch (error) {
+            if (!isWrongPassphrase(error)) {
+              logError(locked ? ERROR_SCOPE.changePassphrase : ERROR_SCOPE.lockList, error);
+            }
+            throw error;
+          }
+        }}
+      />
+
+      <InfoModal
+        visible={info.visible}
+        title={labels.vault_unsupported_title}
+        message={labels.vault_unsupported_message}
+        closeLabel={labels.common_close}
+        onClose={info.onClose}
+      />
+    </>
+  );
+}

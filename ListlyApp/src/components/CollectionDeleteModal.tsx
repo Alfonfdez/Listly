@@ -7,7 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 
@@ -82,7 +82,7 @@ export default function CollectionDeleteModal({
             accessibilityLabel={option.label}
             style={({ pressed }) => [
               styles.option,
-              { backgroundColor: c.background, borderColor: c.border },
+              fieldSurface(c),
               pressed && styles.pressed,
             ]}
           >

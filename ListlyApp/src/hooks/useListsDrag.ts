@@ -3,7 +3,7 @@ import { useDragOrder } from './useDragOrder';
 import type { ListWithCounts } from '../database/types';
 
 interface Options {
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
   inCollectionDetail: boolean;
   filteredLists: ListWithCounts[];
 }

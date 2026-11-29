@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
@@ -8,20 +8,25 @@ import {
   BUTTON_BORDER_RADIUS,
   PRESSED_OPACITY,
   DISABLED_OPACITY,
-  fieldBorderColor,
+  fieldSurface,
 } from './componentStyles';
 import {
-  EDIT_ITEM_FIELD_LINE_HEIGHT,
-  EDIT_ITEM_FIELD_VERTICAL_PADDING,
+  FIELD_HEIGHT,
+  ITEM_FIELD_LINE_HEIGHT,
+  ITEM_FIELD_VERTICAL_PADDING,
   EDIT_ITEM_NAME_LINES,
   EDIT_ITEM_NOTE_LINES,
+  LINE_TOTAL_SLOT_WIDTH,
 } from '../constants/layout';
 import {
   MAX_ITEM_NAME_LENGTH,
   MAX_ITEM_NOTE_LENGTH,
 } from '../constants/types';
 import { useItemDraft, type ItemDraftSeed } from '../hooks/useItemDraft';
-import { ItemAmountField, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
+import { useAmountFormat } from '../hooks/useAmountFormat';
+import { currencySuffixWidth, getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
+import type { AmountFormatOptions } from '../utils/numeric';
+import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import ModalShell from './ModalShell';
 import FormField from './FormField';
@@ -37,12 +42,23 @@ interface Props {
   allowDelete: boolean;
   numeric?: boolean;
   photosAllowed?: boolean;
+  /** Resolved per-list display format; falls back to the global config. */
+  amountFormat?: Required<AmountFormatOptions>;
   initialAmountMinor?: number | null;
   initialQuantity?: number;
   onCancel: () => void;
-  onSave: (name: string, note: string | null, photos: string[], amountMinor: number | null, quantity: number) => void;
+  onSave: (
+    name: string,
+    note: string | null,
+    photos: string[],
+    amountMinor: number | null,
+    quantity: number,
+  ) => Promise<void>;
   onDelete: () => void;
 }
+
+// Wait for the keyboard animation before scrolling the focused field into view.
+const KEYBOARD_SETTLE_MS = 300;
 
 export default function ItemFormModal({
   visible,
@@ -54,6 +70,7 @@ export default function ItemFormModal({
   allowDelete,
   numeric = false,
   photosAllowed = true,
+  amountFormat,
   initialAmountMinor = null,
   initialQuantity = 0,
   onCancel,
@@ -62,20 +79,44 @@ export default function ItemFormModal({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
+  const { fontScale } = useWindowDimensions();
   const labels = useLabels();
   const flags = useItemDisplayFlags(numeric);
   const showPhotos = flags.editShowPhotos && photosAllowed;
-  // Fixed 2-line name / 5-line note heights so longer text scrolls inside the
+  const globalFormat = useAmountFormat();
+  const format = amountFormat ?? globalFormat;
+  // The modal scrolls its fields; focusing the note lifts it into view once the
+  // keyboard has finished resizing the layout.
+  const fieldsRef = useRef<ScrollView>(null);
+  const noteBlockY = useRef(0);
+  const focusNote = () => {
+    const y = Math.max(0, noteBlockY.current - 8);
+    setTimeout(() => fieldsRef.current?.scrollTo({ y, animated: true }), KEYBOARD_SETTLE_MS);
+  };
+  // The modal row has room for 1-2 character symbols inline; a 3-letter code
+  // moves to the Total label so the Amount input keeps a usable width.
+  const totalHasCode = usesCurrencyCode(format.currency);
+  const totalCurrency = totalHasCode ? 'none' : format.currency;
+  const totalLabel = totalHasCode
+    ? `${labels.item_line_total_label} (${getCurrencySymbol(format.currency)})`
+    : labels.item_line_total_label;
+  // Fixed 3-line name / 7-line note heights so longer text scrolls inside the
   // field instead of growing the modal.
-  const fieldLineHeight = fs(EDIT_ITEM_FIELD_LINE_HEIGHT);
+  const fieldLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const nameInputHeight =
-    fieldLineHeight * EDIT_ITEM_NAME_LINES + EDIT_ITEM_FIELD_VERTICAL_PADDING;
+    fieldLineHeight * EDIT_ITEM_NAME_LINES + ITEM_FIELD_VERTICAL_PADDING;
   const noteInputHeight =
-    fieldLineHeight * EDIT_ITEM_NOTE_LINES + EDIT_ITEM_FIELD_VERTICAL_PADDING;
+    fieldLineHeight * EDIT_ITEM_NOTE_LINES + ITEM_FIELD_VERTICAL_PADDING;
 
-  const draft = useItemDraft({ existingNames, numeric, validateOnChange: true });
-  const { applySeed } = draft;
+  const draft = useItemDraft({
+    existingNames,
+    numeric,
+    validateOnChange: true,
+    amountFormat: format.amountFormat,
+  });
+  const { applySeed, finalizePhotos, discardPhotos } = draft;
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const initialRef = useRef<ItemDraftSeed>({
     name: initialName,
@@ -96,26 +137,44 @@ export default function ItemFormModal({
     if (!visible) return;
     applySeed(initialRef.current);
     setConfirmDelete(false);
+    setSaving(false);
   }, [visible, applySeed]);
 
-  const submit = () => {
+  const submit = async () => {
+    // The update is awaited by the caller; the modal only closes once it lands,
+    // so a second press would save twice.
+    if (saving) return;
     if (draft.validate()) return;
     const payload = draft.buildPayload();
-    onSave(
-      payload.name,
-      payload.note,
-      photosAllowed ? payload.photos : [],
-      payload.amountMinor,
-      payload.quantity,
-    );
+    setSaving(true);
+    try {
+      await onSave(
+        payload.name,
+        payload.note,
+        photosAllowed ? payload.photos : [],
+        payload.amountMinor,
+        payload.quantity,
+      );
+      await finalizePhotos();
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const canSave = draft.error === null && draft.name.trim().length > 0;
+  // A saved photo removed in this form must survive a cancel: the row still
+  // references it, so only the files created here are discarded.
+  const cancel = () => {
+    if (saving) return;
+    void discardPhotos();
+    onCancel();
+  };
+
+  const canSave = draft.error === null && draft.name.trim().length > 0 && !saving;
 
   return (
     <ModalShell
       visible={visible}
-      onClose={onCancel}
+      onClose={cancel}
       maxWidth={400}
       padding={16}
       overlayPadding={24}
@@ -125,6 +184,7 @@ export default function ItemFormModal({
       <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>{title}</Text>
 
       <ScrollView
+        ref={fieldsRef}
         style={styles.fields}
         contentContainerStyle={styles.fieldsContent}
         keyboardShouldPersistTaps="handled"
@@ -144,11 +204,10 @@ export default function ItemFormModal({
             showCounter={false}
             style={[
               styles.input,
+              fieldSurface(c, draft.error !== null),
               {
                 height: nameInputHeight,
                 lineHeight: fieldLineHeight,
-                backgroundColor: c.background,
-                borderColor: fieldBorderColor(c, draft.error !== null),
               },
             ]}
           />
@@ -156,42 +215,62 @@ export default function ItemFormModal({
 
         {numeric ? (
           <View style={styles.numericRow}>
-            <FormField label={labels.item_amount_label}>
+            <FormField label={labels.item_amount_label} style={styles.amountField}>
               <ItemAmountField
-                value={draft.amount}
+                value={draft.amountDisplay}
                 onChangeText={draft.onAmountChange}
                 onFocus={draft.onAmountFocus}
                 onBlur={draft.onAmountBlur}
-                style={[styles.input, styles.amountInput, { backgroundColor: c.background, borderColor: c.border }]}
+                style={[styles.input, styles.amountInput, fieldSurface(c)]}
               />
             </FormField>
             <FormField label={labels.item_quantity_label}>
-              <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
+              <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} compact />
+            </FormField>
+            <FormField
+              label={totalLabel}
+              style={{
+                width: (fs(LINE_TOTAL_SLOT_WIDTH) + fs(currencySuffixWidth(totalCurrency))) * fontScale,
+                flexShrink: 0,
+              }}
+            >
+              <View style={styles.totalValueBox}>
+                <ItemLineTotal
+                  amountMinor={draft.amountMinor}
+                  quantity={draft.quantity}
+                  fontSize={fs(15)}
+                  currency={totalCurrency}
+                  amountFormat={format.amountFormat}
+                  style={styles.totalValue}
+                />
+              </View>
             </FormField>
           </View>
         ) : null}
 
         {flags.editShowNotes ? (
-          <FormField
-            label={labels.item_note_label}
-            right={<CharCounter current={draft.note.length} max={MAX_ITEM_NOTE_LENGTH} />}
-          >
-            <ItemNoteField
-              value={draft.note}
-              onChangeText={draft.setNote}
-              numberOfLines={EDIT_ITEM_NOTE_LINES}
-              showCounter={false}
-              style={[
-                styles.input,
-                {
-                  height: noteInputHeight,
-                  lineHeight: fieldLineHeight,
-                  backgroundColor: c.background,
-                  borderColor: c.border,
-                },
-              ]}
-            />
-          </FormField>
+          <View onLayout={event => { noteBlockY.current = event.nativeEvent.layout.y; }}>
+            <FormField
+              label={labels.item_note_label}
+              right={<CharCounter current={draft.note.length} max={MAX_ITEM_NOTE_LENGTH} />}
+            >
+              <ItemNoteField
+                value={draft.note}
+                onChangeText={draft.setNote}
+                onFocus={focusNote}
+                numberOfLines={EDIT_ITEM_NOTE_LINES}
+                showCounter={false}
+                style={[
+                  styles.input,
+                  fieldSurface(c),
+                  {
+                    height: noteInputHeight,
+                    lineHeight: fieldLineHeight,
+                  },
+                ]}
+              />
+            </FormField>
+          </View>
         ) : null}
 
         {showPhotos ? (
@@ -211,7 +290,7 @@ export default function ItemFormModal({
           <Text style={[styles.title, { color: c.text, fontSize: fs(15) }]}>{labels.item_confirm_delete}</Text>
           <View style={styles.buttonRow}>
             <Pressable
-              style={({ pressed }) => [styles.button, { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1 }, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.button, styles.outlinedButton, { backgroundColor: c.surface, borderColor: c.border }, pressed && styles.pressed]}
               onPress={() => setConfirmDelete(false)}
               accessibilityRole="button"
               accessibilityLabel={labels.common_cancel}
@@ -246,7 +325,7 @@ export default function ItemFormModal({
             <View style={styles.buttonRowRight}>
               <Pressable
                 style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
-                onPress={onCancel}
+                onPress={cancel}
                 accessibilityRole="button"
                 accessibilityLabel={labels.common_cancel}
               >
@@ -255,9 +334,10 @@ export default function ItemFormModal({
               <Pressable
                 style={({ pressed }) => [styles.button, { backgroundColor: c.primary }, (!canSave || pressed) && styles.pressed, !canSave && styles.disabled]}
                 disabled={!canSave}
-                onPress={submit}
+                onPress={() => void submit()}
                 accessibilityRole="button"
                 accessibilityLabel={labels.item_save}
+                accessibilityState={{ disabled: !canSave }}
               >
                 <Text style={[styles.buttonText, { color: c.background, fontSize: fs(15) }]}>{labels.item_save}</Text>
               </Pressable>
@@ -291,10 +371,26 @@ const styles = StyleSheet.create({
   numericRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 12,
+    gap: 6,
+  },
+  amountField: {
+    flex: 1,
+    minWidth: 0,
   },
   amountInput: {
-    minWidth: 100,
+    minWidth: 0,
+    height: FIELD_HEIGHT,
+    paddingHorizontal: 6,
+    paddingVertical: 0,
+    textAlignVertical: 'center',
+  },
+  totalValueBox: {
+    height: FIELD_HEIGHT,
+    justifyContent: 'center',
+  },
+  totalValue: {
+    width: '100%',
+    fontWeight: '700',
   },
   photoSection: {
     marginTop: 0,
@@ -323,6 +419,9 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontWeight: '600',
+  },
+  outlinedButton: {
+    borderWidth: 1,
   },
   destructiveText: {
     fontWeight: '600',

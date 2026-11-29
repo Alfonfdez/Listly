@@ -4,8 +4,10 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { LIST_ICONS } from '../constants/listIcons';
+import { FORM_INPUT_HEIGHT } from '../constants/layout';
 import { DEBOUNCE_MS, type IconName } from '../constants/types';
 import { logError, ERROR_SCOPE } from '../utils/errors';
+import { toSingleLine } from '../utils/text';
 import type { Translations } from '../i18n/en';
 import { useColorSelection } from '../hooks/useColorSelection';
 import CharCounter from './CharCounter';
@@ -71,7 +73,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
   const fs = useFontSize();
   const labels = useLabels();
 
-  const [name, setName] = useState(initialName);
+  const [name, setName] = useState(() => toSingleLine(initialName));
   const [icon, setIcon] = useState<IconName>(initialIcon);
   const [pickerVisible, setPickerVisible] = useState(false);
   const { selectedColor, customColor, handleColorSelect } = useColorSelection(initialColor);
@@ -120,6 +122,8 @@ export default function EntityForm<TError extends StringTranslationKey>({
   };
 
   const inputStyle = {
+    // Single-line: a fixed height stops pasted multi-line text from growing it.
+    height: FORM_INPUT_HEIGHT,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: 12,
@@ -146,7 +150,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
           value={name}
           onChangeText={text => {
             setTouched(true);
-            setName(text);
+            setName(toSingleLine(text));
           }}
           onBlur={() => setTouched(true)}
           maxLength={maxNameLength}

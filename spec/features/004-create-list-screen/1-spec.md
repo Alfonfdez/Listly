@@ -11,6 +11,7 @@
 - No in-screen heading; the form body starts directly with the `Name` field (the native stack header shows `create_list_title`).
 - Field labels `Name` / `Icon` / `Color` use the shared section-title typography (`textStyles.sectionTitle`: `fs(15)`, weight 600, `text` color, 10px bottom margin), matching Finly's form section titles.
 - Name field (`list_name_label`) with `maxLength = MAX_LIST_NAME_LENGTH = 100`.
+- The name is a single-line field with a fixed height; pasted line breaks and tabs collapse to spaces on input (`toSingleLine`), so a pasted list never grows the box or stores a multi-line name.
 - Icon picker grid from the shared `LIST_ICONS` constant; color picker grid from `LIST_COLORS`. Both are single-select with a visible highlight on the selected option.
 - Sensible defaults preselected: the first icon and first color of each shared constant.
 
@@ -45,6 +46,7 @@
 
 - [x] Opening the Create List screen from Home's FAB shows the name field, icon picker, and color picker, with preselected defaults.
 - [x] Name validation rejects empty and too-long names with a message.
+- [x] Pasting multi-line text keeps the name field at its fixed height and stores the breaks as spaces.
 - [x] A duplicate name (case-insensitive, checked after the debounce) is rejected with a message.
 - [x] The Create button is disabled until the name is valid.
 - [x] Creating a list persists it, returns to Home, and the new list appears in the grid with the selected icon, color, and 0/0 progress.

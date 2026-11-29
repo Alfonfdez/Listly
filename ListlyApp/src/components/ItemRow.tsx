@@ -5,6 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
+import { useAmountFormat } from '../hooks/useAmountFormat';
 import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY, HIT_SLOP, HIT_SLOP_SMALL } from './componentStyles';
 import type { Item } from '../database/types';
 import { MAX_ITEM_PICTURES } from '../constants/types';
@@ -12,7 +13,7 @@ import { ICONS } from '../constants/icons';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { withAlpha } from '../utils/color';
 import { isOn } from '../utils/flags';
-import { formatMinor } from '../utils/numeric';
+import { formatAmount, type AmountFormatOptions } from '../utils/numeric';
 import SortablePressable from './SortablePressable';
 import SelectionCheck from './SelectionCheck';
 import NoteViewer from './NoteViewer';
@@ -24,15 +25,19 @@ interface Props {
   selectMode: boolean;
   selected: boolean;
   numeric?: boolean;
+  /** Resolved per-list display format; falls back to the global config. */
+  amountFormat?: Required<AmountFormatOptions>;
   onToggle: () => void;
   onEdit: () => void;
 }
 
-function ItemRowInner({ item, selectMode, selected, numeric = false, onToggle, onEdit }: Props) {
+function ItemRowInner({ item, selectMode, selected, numeric = false, amountFormat, onToggle, onEdit }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
   const flags = useItemDisplayFlags(numeric);
+  const globalFormat = useAmountFormat();
+  const format = amountFormat ?? globalFormat;
   const isDone = isOn(item.checked);
   const photos = parseItemPhotos(item.pictures);
   const showNote = flags.showNotes && Boolean(item.note);
@@ -95,13 +100,18 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, onToggle, o
         </View>
         {numeric && !selectMode ? (
           <View style={styles.numericRow}>
-            <Text style={[styles.numericDetail, { color: c.textSecondary, fontSize: fs(12) }]}>
-              {`${formatMinor(item.amount_minor)} × ${item.quantity}`}
+            <Text
+              numberOfLines={1}
+              style={[styles.numericDetail, { color: c.textSecondary, fontSize: fs(12) }]}
+            >
+              {`${formatAmount(item.amount_minor, format)} × ${item.quantity}`}
             </Text>
             <ItemLineTotal
               amountMinor={item.amount_minor}
               quantity={item.quantity}
               fontSize={fs(14)}
+              currency={format.currency}
+              amountFormat={format.amountFormat}
               style={[styles.numericTotal, { color: isDone ? c.textSecondary : c.text }]}
             />
           </View>
@@ -197,6 +207,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   numericDetail: {
+    flexShrink: 1,
     fontWeight: '500',
   },
   numericTotal: {

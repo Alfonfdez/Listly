@@ -3,14 +3,35 @@
 
 // Edit-item modal text areas: the name wraps and the note shows several lines,
 // both with internal vertical scrolling. Heights derive from the scaled line
-// height plus vertical padding (and border).
+// height plus vertical padding (and border). The add composer reuses the same
+// line height, so the names stay generic (`ITEM_FIELD_*`).
 export const EDIT_ITEM_NAME_LINES = 3;
 export const EDIT_ITEM_NOTE_LINES = 7;
-export const EDIT_ITEM_FIELD_LINE_HEIGHT = 20;
-export const EDIT_ITEM_FIELD_VERTICAL_PADDING = 24;
+export const ITEM_FIELD_LINE_HEIGHT = 20;
+export const ITEM_FIELD_VERTICAL_PADDING = 24;
 
-// Compact add bar (list detail): the note reserves 3 lines by default.
+// Single-line field height shared by the add composer, the quantity stepper and
+// the item modal's amount row.
+export const FIELD_HEIGHT = 40;
+
+// List/collection form name input: single-line and fixed, so pasted content can
+// never grow the field.
+export const FORM_INPUT_HEIGHT = 44;
+
+// Copy-feedback line under the list header actions. The slot is always reserved
+// so showing or clearing a message never moves the buttons.
+export const FEEDBACK_LINE_HEIGHT = 16;
+
+// Compact add bar (list detail): the note reserves 3 lines by default and hugs
+// its top edge so typing starts at the top-left (8px inset, not the modal's 12).
 export const ADD_ITEM_NOTE_LINES = 3;
+export const ADD_ITEM_NOTE_VERTICAL_PADDING = 8;
+
+// Numeric line totals render in a fixed slot so a long value never squeezes the
+// amount/quantity fields. `LINE_TOTAL_SLOT_WIDTH` fits the grouped clamped
+// maximum (`999.999,99` / `999,999.99`) at the total font sizes; the currency
+// suffix width comes from `currencySuffixWidth()` in constants/currencies.
+export const LINE_TOTAL_SLOT_WIDTH = 86;
 
 // Photo section tiles: the edit modal uses the regular size, the inline add
 // bar uses the compact one so the details area stays light.
@@ -28,7 +49,8 @@ export const PHOTO_METRICS = {
     bottomMargin: 0,
   },
   compact: {
-    size: 56,
+    // 48px keeps the tile a full tap target while leaving height for the note.
+    size: 48,
     addIcon: 'images-outline',
     addIconSize: 20,
     removeBadgeSize: 18,
@@ -37,7 +59,8 @@ export const PHOTO_METRICS = {
     // Compact hides the "Photos" title; the values stay for a shared shape.
     titleFontSize: 13,
     titleMarginBottom: 6,
-    rowGap: 8,
-    bottomMargin: 8,
+    rowGap: 6,
+    // The add bar's own bottom padding is the only space below the tiles.
+    bottomMargin: 0,
   },
 } as const;

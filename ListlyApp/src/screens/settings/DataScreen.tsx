@@ -87,9 +87,15 @@ export default function DataScreen() {
     setBusy(true);
     try {
       await importBackup(pendingImport);
-      await refresh();
-      await reload();
-      Alert.alert(labels.settings_import_success_title, labels.settings_import_success_message);
+      // The data is already applied: a failed reload must not be reported as a
+      // failed import, or the user retries an import that actually landed.
+      const refreshed = await refresh();
+      const reloaded = await reload();
+      if (refreshed === false || reloaded === false) {
+        Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
+      } else {
+        Alert.alert(labels.settings_import_success_title, labels.settings_import_success_message);
+      }
     } catch (error) {
       if (error instanceof BackupValidationError) {
         const [title, message] =
@@ -112,12 +118,18 @@ export default function DataScreen() {
     if (busy) return;
     setBusy(true);
     try {
-      await clearDataKeepSettings();
-      await refresh();
-      Alert.alert(labels.settings_delete_all_success);
-    } catch (error) {
-      logError(ERROR_SCOPE.deleteAllData, error);
-      Alert.alert(labels.settings_delete_all_error);
+      try {
+        await clearDataKeepSettings();
+      } catch (error) {
+        // The wipe itself failed: nothing changed, so the data error is the truth.
+        logError(ERROR_SCOPE.deleteAllData, error);
+        Alert.alert(labels.settings_delete_all_error);
+        return;
+      }
+      // The rows are gone; a failed read only means the screen is stale.
+      if ((await refresh()) === false) {
+        Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
+      }
     } finally {
       setConfirmAction(null);
       setTypedDeleteAllVisible(false);
@@ -129,13 +141,18 @@ export default function DataScreen() {
     if (busy) return;
     setBusy(true);
     try {
-      await resetDatabase();
-      await refresh();
-      await reload();
-      Alert.alert(labels.settings_factory_reset_success);
-    } catch (error) {
-      logError(ERROR_SCOPE.factoryReset, error);
-      Alert.alert(labels.settings_factory_reset_error);
+      try {
+        await resetDatabase();
+      } catch (error) {
+        logError(ERROR_SCOPE.factoryReset, error);
+        Alert.alert(labels.settings_factory_reset_error);
+        return;
+      }
+      const refreshed = await refresh();
+      const reloaded = await reload();
+      if (refreshed === false || reloaded === false) {
+        Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
+      }
     } finally {
       setTypedResetVisible(false);
       setBusy(false);
@@ -218,6 +235,7 @@ export default function DataScreen() {
           cancelLabel={labels.common_cancel}
           confirmLabel={confirmContent?.confirmLabel ?? ''}
           destructive={confirmContent?.destructive}
+          busy={busy}
           onCancel={() => {
             setConfirmAction(null);
             setPendingImport(null);
@@ -235,6 +253,7 @@ export default function DataScreen() {
           confirmationText={DESTRUCTIVE_CONFIRMATION}
           cancelLabel={labels.common_cancel}
           confirmLabel={labels.settings_delete_confirm}
+          busy={busy}
           onCancel={() => setTypedDeleteAllVisible(false)}
           onConfirm={() => void runDeleteAll()}
         />
@@ -249,6 +268,7 @@ export default function DataScreen() {
           confirmationText={DESTRUCTIVE_CONFIRMATION}
           cancelLabel={labels.common_cancel}
           confirmLabel={labels.settings_delete_confirm}
+          busy={busy}
           onCancel={() => setTypedResetVisible(false)}
           onConfirm={() => void runFactoryReset()}
         />

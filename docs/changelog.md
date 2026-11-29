@@ -1234,3 +1234,150 @@ pm run test:all green.
 [2026-11-27] chore | ListlyApp/package.json, ListlyApp/package-lock.json
 - Updated the Expo dependency set to the SDK 57 patch versions `expo-doctor` expects: `expo` 57.0.26 -> 57.0.34, `expo-constants` 57.0.20 -> 57.0.25, `expo-image-picker` 57.0.20 -> 57.0.22, `expo-sharing` 57.0.22 -> 57.0.27, `expo-splash-screen` 57.0.9 -> 57.0.12 and `expo-sqlite` 57.0.3 -> 57.0.7 (via `npx expo install`).
 - `npx expo-doctor` is back to 21/21 and `npm run test:all` stays green (86 files, 785 tests).
+
+[2026-11-27] docs | docs/upgrade-testing.md, AGENTS.md
+- Recorded the 1.1.0 in-place upgrade verification in `docs/upgrade-testing.md`: EAS 1.0.0 -> EAS 1.1.0 preview (versionCode 2, build 91cb518d-d0bd-4ee3-bf28-2e833c8925d7, commit 7f5ef41) without uninstalling; the app works, data/settings preserved and the drawer shows v1.1.0. iOS simulator build deferred to 1.1.1.
+- `AGENTS.md`: no Google Play production AAB unless explicitly asked - the GitHub release APK (EAS preview) is the distribution path.
+
+[2026-11-27] chore | ListlyApp/eas.json, AGENTS.md, docs/harnesses.md
+- Added the `preview-simulator` EAS profile (`extends: preview`, `ios.simulator: true`), matching Finly, so the iOS Simulator artifact is built with `npx eas-cli build --platform ios --profile preview-simulator` (a `.tar.gz` for compile verification, not device-signed).
+- Documented the four profiles and the simulator command in `AGENTS.md` and `docs/harnesses.md`.
+
+[2026-11-27] ~ | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemFields.test.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, spec/features/026-numeric-lists/1-spec.md, spec/constitution/3-roadmap.md
+- Numeric line totals render in a fixed, right-aligned slot that fits the clamped maximum (999999.99) plus a 16px right gap reserved for a future currency symbol, so a long total no longer squeezes the Amount/Quantity fields (add bar, item rows and edit modal).
+- The Edit item modal shows a read-only live Total under Amount/Quantity; the item-row detail can shrink to one line while the total keeps its slot.
+- Added tests for the fixed slot, the clamped maximum and the live modal total; web 375px verified with 0 console errors.
+
+[2026-11-28] ~ | ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/ItemFormModal.test.tsx, spec/features/026-numeric-lists/1-spec.md, spec/constitution/3-roadmap.md
+- Moved the edit-modal Total into the same row as Amount and Quantity: it is now a read-only bordered field to the right of Quantity, with the same 40px height and label row, while keeping the fixed right-aligned slot and 16px currency gap.
+- Fitted the three controls at 375px: narrower total slot (78px content), compact quantity stepper (26px buttons, 42px value), 6px gaps and a tighter amount input padding; 2-3 digit and 5-digit quantities no longer resize the row.
+
+[2026-11-28] ~ | ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, spec/features/026-numeric-lists/1-spec.md, spec/constitution/3-roadmap.md
+- The edit-modal Total is now plain right-aligned text with no input border/background (same as the compact add bar), still in the Amount/Quantity row with the same 40px cell height and the 16px currency gap.
+
+[2026-11-28] feat | ListlyApp/src/constants/currencies.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/layout.ts, ListlyApp/src/database/schemas.ts, ListlyApp/src/database/configDefaults.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/utils/copyList.ts, ListlyApp/src/hooks/useAmountFormat.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/src/hooks/useClipboardCopy.ts, ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/src/i18n, spec/features/037-currency-format, spec/constitution/3-roadmap.md
+- Added Settings -> Regional -> Money format: currency (None + 30, searchable) and Plain / Dot / Comma number formatting, stored in config and defaulting to None + Plain.
+- Added formatAmount/toDisplayAmount/formatAmountInput and separator-aware parsing; amounts, line totals, value bar, edit Total, clipboard and percentages now use the configured symbol and separator, and the amount input displays comma when selected.
+- Line totals reserve the active currency suffix (3-letter codes move to the edit-modal Total label) without shifting the Amount/Quantity fields.
+- Added 9-language currency/format keys, test coverage and 375px verification with EUR and CHF; per-list overrides remain for PR 2.
+
+[2026-11-28] fix | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/components/ItemFields.test.tsx, spec/features/037-currency-format/1-spec.md, spec/features/026-numeric-lists/1-spec.md, spec/constitution/3-roadmap.md
+- Fixed the edit-modal Total ellipsis with grouped values: the fixed slot now fits the grouped maximum (999.999,99 / 999,999.99) and scales with the OS font scale, so Android font scaling cannot truncate it.
+- The Amount input gives up the extra width (still scrolls internally at the maximum) and the total cell no longer flex-shrinks.
+
+[2026-11-28] style | ListlyApp/src/screens/settings/RegionalScreen.tsx, spec/features/037-currency-format/1-spec.md, spec/features/037-currency-format/2-plan.md, spec/constitution/3-roadmap.md
+- Reordered the Decimal separator options to Plain, Comma, Dot (matching Finly's Comma/Dot order) in the Regional money picker.
+
+[2026-11-28] feat | ListlyApp/src/database/migrations/010_list_amount_format.ts, ListlyApp/src/database/migrations/index.ts, ListlyApp/src/database/schemas.ts, ListlyApp/src/database/drizzle/schema.ts, ListlyApp/src/database/types.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/hooks/useClipboardCopy.ts, ListlyApp/src/components/ItemRow.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/screens/CreateListScreen.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n, spec/features/037-currency-format, spec/constitution/3-roadmap.md
+- Added per-list numeric format overrides: nullable lists.currency / lists.amount_format (null = inherit, none = no symbol), with Use global (…) / None / currency and Use global (…) / Plain / Comma / Dot selectors in Create/Edit list for numeric lists.
+- Added SCHEMA_VERSION 10 with an idempotent migration, Zod/Drizzle/listRepo/backup support, duplicate carry-over, and schema-9 backups importing as inherit; per-list formats now drive every numeric surface and clipboard.
+- Added tests for the migration, repos, backup/legacy import, resolver, list forms and a per-list detail screen; docs/roadmap updated.
+
+[2026-11-28] docs | AGENTS.md, docs/upgrade-testing.md
+- Updated the database notes for schema 10: AGENTS.md records the new SCHEMA_VERSION (9 was v1.0.0) and docs/upgrade-testing.md describes the 9→10 migration (new nullable per-list format columns).
+
+[2026-11-28] fix | ListlyApp/src/constants/currencies.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/utils/copyList.ts, ListlyApp/tests/utils/copyList.test.ts, ListlyApp/tests/utils/numeric.test.ts, spec/features/032-numeric-copy-amounts/1-spec.md, spec/features/037-currency-format/1-spec.md, spec/constitution/3-roadmap.md
+- Clipboard copies of numeric lists now use ISO currency codes (USD, EUR) instead of symbols, so a `$...$` pair no longer makes Samsung Notes paste the line as a formula; the UI keeps the symbols.
+- Added tests for USD (no `$`), EUR and no-currency copy text; spec 032/037 and roadmap updated.
+
+[2026-11-28] style | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/DetailHeader.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/020-complete-all-and-clear-completed/1-spec.md, spec/constitution/3-roadmap.md
+- List-detail header: the name now takes its own row (one line, tail ellipsis) with the edit pencil, and the count plus copy/copy-with-notes/copy-to-list/lock actions moved to a second row; the copied feedback shrinks instead of pushing the count.
+- The list name and header action icons use the theme text color instead of the list color (icon badge and bars keep the list color).
+- The batch None action now uses the primary color when enabled (matching All) and the secondary text color when disabled.
+
+[2026-11-28] style | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/DetailHeader.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- List-detail header: the name now uses up to two lines with tail ellipsis, the copy/lock actions moved to their own right-aligned row, and the count row gained a right-aligned percentage (2 decimals, list separator) aligned with the numeric amount percentage.
+- The item count and amount counters now share the same full-width left edge; the count row uses the same font size as the value row.
+
+[2026-11-28] style | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/PhotoSection.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- The list-detail add bar now uses the card surface with a 1px top border, matching the select-mode action bar, so the bottom composer is visually separate from the list.
+- Its inputs, details toggle, quantity stepper and compact photo tiles switch to the screen background; the edit modal keeps its regular surface tiles.
+
+[2026-11-28] style | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- List-detail top area: reordered to title, item/value counters and bars, then the copy/lock actions, with the batch toolbar last; the whole sticky area now uses the card surface with a 1px bottom border, mirroring the bottom composer.
+- The batch toolbar gap was tightened so the surface border sits closer to the chips.
+
+[2026-11-28] style | ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Split the list header card (title, counters, bars, copy/lock actions) from the item batch toolbar, which now sits outside it on the screen background.
+- Keep the 1px bottom border on the header card as the only divider, and align the batch chips with the card content.
+
+[2026-11-28] fix | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Make the add-bar note start at the top-left: its own style overrides the shared centered input, with 8px vertical padding.
+- Tighten the composer (8px amount gap, 48px compact photo tiles, 6px gap, padding 6/8) and the header (18px action icons, gap 6, card padding 10).
+- Hide the copy/lock actions row and the item batch toolbar while the keyboard is open so all composer rows fit above it.
+
+[2026-11-28] fix | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Hide the add composer char counters and turn the field border red at the max length, with an accessibility hint/announcement instead of an extra row.
+- Restore the 20px copy/lock icons, widen their spacing to 8px, and trim the header-to-batch gap.
+- Add the item_max_length_reached string in all nine languages.
+
+[2026-11-28] fix | ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/DetailHeader.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Move the copy confirmation into a fixed-height slot under the actions row so the buttons no longer shift sideways when it appears.
+- Reserve the slot's height and match its line height, so showing and clearing the message moves nothing.
+
+[2026-11-28] fix | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Stop turning the add-field border red at the maximum length: the value is valid and the item can still be added, so red wrongly read as an error. Keep the accessibility hint and announcement.
+
+[2026-11-28] style | ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Fill the sort chip with the card surface and switch it to the primary tint when a non-manual order is active, so it reads as a setting next to the three outline bulk pills.
+
+[2026-11-28] fix | ListlyApp/src/utils/validation.ts, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/tests/utils/validation.test.ts, ListlyApp/tests/screens/CreateListScreen.test.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/004-create-list-screen/1-spec.md, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Add toSingleLine(): pasted line breaks, tabs and their indentation become spaces in name inputs, so lists, collections and items keep valid single-line names.
+- Give the shared EntityForm name input a fixed height so pasted text can no longer grow the field.
+
+[2026-11-28] refactor | ListlyApp/src/constants/layout.ts, ListlyApp/src/constants/icons.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/utils/text.ts, ListlyApp/src/hooks/useLimitAnnouncement.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/utils/text.test.ts, ListlyApp/tests/utils/validation.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, spec/constitution/3-roadmap.md
+- Add FORM_INPUT_HEIGHT, FEEDBACK_LINE_HEIGHT and FIELD_HEIGHT; rename the edit-item field tokens to ITEM_FIELD_* now that the composer shares them.
+- Centralize copy/batch icon names in ICONS and clipboard action values in COPY_ACTIONS; move toSingleLine to utils/text.ts and normalize seeded names.
+- Extract useLimitAnnouncement, drop a redundant text alignment and an unused test ID, and merge the batch row style.
+
+[2026-11-28] refactor | ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, spec/constitution/3-roadmap.md
+- Extract CopyActions/CopyFeedback and BatchToolbar, each rendering from one spec array, so the active-icon, tint and disabled logic lives in one place.
+- Map the transient list notices instead of duplicating the Text blocks; ListDetailScreen drops from 720 to 539 lines with no behavior change.
+
+[2026-11-28] refactor | ListlyApp/src/components/settings/regionalOptions.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/tests/screens/CreateListScreen.test.tsx, ListlyApp/tests/screens/EditListScreen.test.tsx, spec/features/037-currency-format/1-spec.md, spec/constitution/3-roadmap.md
+- Share the currency/separator option builders between Settings and the per-list numeric fields, so the list pickers show currency symbols and worked separator examples instead of bare names.
+
+[2026-11-28] refactor | ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/database/schemas.ts, ListlyApp/tests/database/schemas.test.ts, spec/constitution/3-roadmap.md
+- Extract ItemList and ListDetailModals from ListDetailScreen (539 to 457 lines), keeping the same test IDs and DOM order.
+- Normalize list/collection/item names at the schema boundary so imported backups cannot reintroduce line breaks.
+
+[2026-11-28] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/CollectionSelectRow.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, spec/constitution/3-roadmap.md
+- Add fieldSurface(colors, invalid?) and use it for inputs and secondary buttons, replacing repeated inline background/border objects; move the modal cancel border into the StyleSheet.
+
+[2026-11-29] chore | ListlyApp/app.json, ListlyApp/package.json, ListlyApp/package-lock.json, ListlyApp/scripts/screenshots/manifest.mjs, ListlyApp/scripts/screenshots/fixture.json, ListlyApp/tests/tooling/screenshots.test.ts, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, images/screenshots/v1.2.0-*.png, docs/screenshots.md, docs/harnesses.md, docs/upgrade-testing.md, AGENTS.md, spec/constitution/3-roadmap.md
+- Bump to 1.2.0 (versionCode 3, buildNumber 1.2.0) across app.json, package.json/lock, the 9 READMEs and the screenshot SET.
+- Re-capture the 21 screenshots as v1.2.0 from a schema-10 fixture with a EUR + comma numeric list; remove the v1.1.0 set and update the screenshot docs.
+
+[2026-11-29] docs | ListlyApp/scripts/screenshots/manifest.mjs, ListlyApp/tests/tooling/screenshots.test.ts, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, images/screenshots/v1.2.0-10-g-currency-picker.png, docs/screenshots.md, AGENTS.md, spec/constitution/3-roadmap.md
+- Add the currency picker as the 22nd v1.2.0 screenshot (symbols + search), with translated README captions and the updated screen counts.
+
+[2026-11-29] chore | ListlyApp/eslint.config.mjs, ListlyApp/tests/tooling/noBom.test.ts, AGENTS.md
+- Reject UTF-8 BOMs: ESLint unicode-bom for linted files and tests/tooling/noBom.test.ts for source/config/docs, after PowerShell Set-Content -Encoding utf8 broke app.json/package.json for Expo.
+
+[2026-11-29] docs | ListlyApp/scripts/screenshots/manifest.mjs, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, images/screenshots/v1.2.0-10-e-currency-picker.png, images/screenshots/v1.2.0-10-f-personalization.png, images/screenshots/v1.2.0-10-g-data.png
+- Move the currency picker to 10-e (right after the language picker) and shift Personalization to 10-f and Data to 10-g in the manifest, READMEs and files, so the letter order matches the screen order.
+
+[2026-11-29] fix | ListlyApp/src/hooks/useKeyboardInset.ts, ListlyApp/src/components/ModalShell.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/tests/components/ModalShell.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
+- Lift every modal above the keyboard with a measured inset and clamp its card to the visible area, so the Data DELETE/factory-reset input and buttons stay visible.
+- Scroll the item edit modal to the note on focus so the whole 7-line field is visible; correct the stale 2/5-line docs to the actual 3/7 lines.
+
+[2026-11-29] fix | ListlyApp/src/components/ModalShell.tsx, ListlyApp/tests/components/ModalShell.test.tsx, spec/constitution/3-roadmap.md
+- Include the Android navigation-bar inset in the modal keyboard lift: RN's keyboard height excludes it, so the bottom button row stayed half covered even with the keyboard open.
+
+[2026-11-29] fix | ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
+- Buffer destructive data actions: the confirm button shows a spinner, Cancel is disabled, the modal cannot be dismissed and the typed input is read-only while deleting/resetting/importing.
+- Drop the post-delete/-reset success alerts (and their i18n keys): the emptied data is the feedback and the dialog fought the keyboard dismissal.
+
+[2026-11-29] fix | ListlyApp/src/database/wipe.ts, ListlyApp/src/database/database.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/database/wipe.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
+- Move the wipes to src/database/wipe.ts and delete the item photo files only after the row deletion commits, so a failed delete-all/reset cannot leave rows pointing at missing files.
+- Ignore a second Add press while the insert runs (ref + disabled button) and the same for the edit-item save, so a double tap no longer creates the item twice.
+
+[2026-11-29] fix | ListlyApp/src/context/AppContext.tsx, ListlyApp/src/context/ConfigContext.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/hooks/useClipboardCopy.ts, ListlyApp/src/hooks/useCollectionDropZones.ts, ListlyApp/src/hooks/useItemStore.ts, ListlyApp/src/hooks/useListsDrag.ts, ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/src/hooks/useMergeFlow.ts, ListlyApp/src/hooks/useSelectMode.ts, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/helpers/appStub.ts, ListlyApp/tests/helpers/configStub.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
+- refresh()/reload() now report success, and an import whose post-import refresh fails shows a dedicated 'import finished, could not refresh' dialog instead of claiming a clean import (which invited a duplicating retry).
+
+[2026-11-29] fix | ListlyApp/src/utils/photoUri.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/database/backup.ts, ListlyApp/tests/utils/photoUri.test.ts, ListlyApp/tests/utils/itemPhotos.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, ListlyApp/tests/hooks/useItemDraft.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/database/backup.test.ts, spec/features/011-item-pictures/1-spec.md, spec/constitution/3-roadmap.md
+- Keep saved photos until the edit commits: removing one only marks it, finalizePhotos() deletes it after the save, and cancelling or unmounting drops only the files that were never saved, so a cancel can no longer leave a broken thumbnail or leak files from the add composer.
+- Delete only app-owned photo files (isAppPhotoUri) and validate imported pictures (data URI or app file name, max 3, 8 MB) so a hand-edited backup cannot point the app at arbitrary files.
+
+[2026-11-29] fix | ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
+- Delete all lists and factory reset report a failed refresh/reload with one generic 'Change saved' dialog (settings_refresh_error_*, replacing the import-only keys), so a wipe that lands but cannot reload no longer leaves a silently stale screen; a wipe that throws keeps its own error.

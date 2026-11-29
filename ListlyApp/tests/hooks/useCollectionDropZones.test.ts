@@ -37,7 +37,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('reorders on drag end when there is no zone interaction', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false }));
 
     await act(async () => {
@@ -49,7 +49,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('sets removeTargetActive from inCollectionDetail on list drag start', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: true }));
 
     await act(() => result.current.handleListsDragStart(dragStart('1')));
@@ -60,7 +60,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('reports isDragging while a drag is active and clears it on drag end', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false }));
 
     expect(result.current.isDragging).toBe(false);
@@ -75,7 +75,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('clears isDragging when a list drag starts and a collections drag is not active', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false }));
 
     await act(() => result.current.handleCollectionsDragStart());
@@ -86,7 +86,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('clears the drag UI when the active item is dropped (drag end without a reorder)', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: true }));
 
     await act(() => result.current.handleListsDragStart(dragStart('1')));
@@ -103,7 +103,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('tracks the hovered collection only while dragging a list', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false }));
 
     await act(() => result.current.handleZoneEnter(10));
@@ -118,7 +118,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('moves the dragged list into a collection on zone drop', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false }));
 
     await act(() => result.current.handleListsDragStart(dragStart('5')));
@@ -133,7 +133,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('removes the dragged list from its collection on remove-zone drop', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: true }));
 
     await act(() => result.current.handleListsDragStart(dragStart('7')));
@@ -151,7 +151,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('does not reorder after a zone drop handled the drag', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false }));
 
     await act(() => result.current.handleListsDragStart(dragStart('5')));
@@ -169,7 +169,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('refreshes (without reordering) when the drag ended over a hovered collection', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false }));
 
     await act(() => result.current.handleListsDragStart(dragStart('5')));
@@ -185,7 +185,7 @@ describe('useCollectionDropZones', () => {
 
   it('logs move failures and still clears the pending move', async () => {
     moveToCollection.mockRejectedValueOnce(new Error('boom'));
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false }));
 
     await act(() => result.current.handleListsDragStart(dragStart('5')));
@@ -202,7 +202,7 @@ describe('useCollectionDropZones', () => {
 
   it('reorderFromDrag with a pin when an unpinned list is dropped above the block', async () => {
     const items = [{ id: 1, pinned: 1 as const }, { id: 2, pinned: 0 as const }, { id: 3, pinned: 0 as const }];
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useCollectionDropZones({ refresh, inCollectionDetail: false, items }));
 
@@ -224,7 +224,7 @@ describe('useCollectionDropZones', () => {
 
   it('reorderFromDrag with an unpin when a pinned list is dropped below the block', async () => {
     const items = [{ id: 1, pinned: 1 as const }, { id: 2, pinned: 0 as const }, { id: 3, pinned: 0 as const }];
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useCollectionDropZones({ refresh, inCollectionDetail: false, items }));
 
@@ -244,7 +244,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('falls back to a plain reorder when drag metadata is missing', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useCollectionDropZones({ refresh, inCollectionDetail: false, items: [{ id: 1, pinned: 0 }] }));
 
@@ -257,7 +257,7 @@ describe('useCollectionDropZones', () => {
   });
 
   it('exposes draggingId during a drag and clears it after', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useCollectionDropZones({ refresh, inCollectionDetail: false, items: [{ id: 1, pinned: 0 }] }));
 

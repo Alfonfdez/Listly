@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { Alert, type AlertButton } from 'react-native';
-import { render, userEvent, waitFor } from '@testing-library/react-native';
+import { render, userEvent, waitFor, act } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import DataScreen from '../../../src/screens/settings/DataScreen';
 import { ShareResult } from '../../../src/constants/shareResult';
@@ -192,6 +192,24 @@ describe('DataScreen', () => {
       expect(alertSpy).toHaveBeenCalledWith('Import complete', 'Your data has been restored from the backup.'));
   });
 
+  it('reports a failed refresh instead of a clean import', async () => {
+    ioMocks.pickBackupFile.mockResolvedValue('{"app":"Listly"}');
+    backupMocks.importBackup.mockResolvedValue(undefined);
+    getAppStub().refresh.mockResolvedValueOnce(false);
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Import data'));
+    await user.press(view.getByLabelText('Import'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Change saved',
+        'Your data changed, but the app could not refresh. Restart Listly to see it.',
+      ));
+    expect(alertSpy).not.toHaveBeenCalledWith('Import complete', expect.anything());
+  });
+
   it('reports an invalid backup file', async () => {
     ioMocks.pickBackupFile.mockResolvedValue('{"app":"Other"}');
     backupMocks.importBackup.mockRejectedValue(
@@ -251,7 +269,58 @@ describe('DataScreen', () => {
     await waitFor(() => expect(dbMocks.clearDataKeepSettings).toHaveBeenCalled());
     expect(getAppStub().refresh).toHaveBeenCalled();
     expect(getConfigStub().reload).not.toHaveBeenCalled();
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('All lists deleted.'));
+    // No success dialog: the emptied lists are the feedback (and it fought the keyboard).
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed refresh after deleting instead of pretending the screen is empty', async () => {
+    getAppStub().refresh.mockResolvedValueOnce(false);
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Delete all lists'));
+    await user.press(view.getByLabelText('Delete'));
+    await view.findByText('Type DELETE to confirm');
+    await user.type(view.getByLabelText('Type DELETE to confirm'), 'DELETE');
+    await user.press(view.getByLabelText('Delete'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Change saved',
+        'Your data changed, but the app could not refresh. Restart Listly to see it.',
+      ));
+    expect(dbMocks.clearDataKeepSettings).toHaveBeenCalled();
+  });
+
+  it('buffers the destructive confirm button until the deletion finishes', async () => {
+    let finish: () => void = () => {};
+    dbMocks.clearDataKeepSettings.mockImplementation(
+      () => new Promise<void>(resolve => {
+        finish = resolve;
+      }),
+    );
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Delete all lists'));
+    await user.press(view.getByLabelText('Delete'));
+    await view.findByText('Type DELETE to confirm');
+    const input = view.getByLabelText('Type DELETE to confirm');
+    await user.type(input, 'DELETE');
+    await user.press(view.getByLabelText('Delete'));
+
+    await waitFor(() => expect(dbMocks.clearDataKeepSettings).toHaveBeenCalled());
+    expect(view.getByLabelText('Delete').props.accessibilityState).toMatchObject({
+      disabled: true,
+      busy: true,
+    });
+    expect(view.getByLabelText('Cancel').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(input.props.editable).toBe(false);
+
+    await act(async () => {
+      finish();
+    });
+    await waitFor(() => expect(view.queryByText('Type DELETE to confirm')).toBeNull());
   });
 
   it('cancels the typed delete-all modal without deleting', async () => {
@@ -285,7 +354,27 @@ describe('DataScreen', () => {
     await waitFor(() => expect(dbMocks.resetDatabase).toHaveBeenCalled());
     expect(getAppStub().refresh).toHaveBeenCalled();
     expect(getConfigStub().reload).toHaveBeenCalled();
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('App reset to default settings.'));
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed reload after the factory reset instead of pretending it applied', async () => {
+    getConfigStub().reload.mockResolvedValueOnce(false);
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Factory reset'));
+    await user.press(view.getByLabelText('Delete'));
+    const input = await view.findByText('Type DELETE to confirm');
+    expect(input).toBeTruthy();
+    await user.type(view.getByLabelText('Type DELETE to confirm'), 'DELETE');
+    await user.press(view.getByLabelText('Delete'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Change saved',
+        'Your data changed, but the app could not refresh. Restart Listly to see it.',
+      ));
+    expect(dbMocks.resetDatabase).toHaveBeenCalled();
   });
 
   it('cancels the typed factory-reset modal without resetting', async () => {
