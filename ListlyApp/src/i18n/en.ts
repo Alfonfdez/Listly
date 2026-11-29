@@ -268,6 +268,8 @@ export const en = {
   settings_import_invalid_message: 'The selected file is not a valid Listly backup.',
   settings_import_newer_title: 'Newer backup',
   settings_import_newer_message: 'This backup was created with a newer version of Listly. Update the app to import it.',
+  settings_import_refresh_error_title: 'Import finished',
+  settings_import_refresh_error_message: 'Your data was imported, but the app could not refresh. Restart Listly to see it.',
   settings_delete_all_error: 'Could not delete the data.',
   settings_factory_reset_error: 'Could not reset the app.',
   common_search: 'Search',

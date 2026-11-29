@@ -19,7 +19,7 @@ type VaultSession = ReturnType<typeof useVaultSession>;
 interface Options {
   listId: number;
   repoItems: Item[];
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
   vault: VaultSession;
 }
 

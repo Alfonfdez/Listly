@@ -43,7 +43,7 @@ function createStub(): ConfigStubState {
     config: { ...configTemplate },
     activeColors: { ...darkColors },
     updateConfig: vi.fn(async () => {}),
-    reload: vi.fn(async () => {}),
+    reload: vi.fn(async () => true),
     loading: false,
     reset: () => {
       state.config = { ...configTemplate };

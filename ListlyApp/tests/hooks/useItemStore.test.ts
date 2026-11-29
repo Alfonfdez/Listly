@@ -59,7 +59,7 @@ describe('useItemStore', () => {
   it('exposes the repo items when the vault is locked', async () => {
     const repoItems = [item(1, 0), item(2, 1)];
     const { result } = await renderHook(() =>
-      useItemStore({ listId: 10, repoItems, refresh: vi.fn(async () => {}), vault: vaultStub(false) as unknown as Vault }));
+      useItemStore({ listId: 10, repoItems, refresh: vi.fn(async () => true), vault: vaultStub(false) as unknown as Vault }));
     expect(result.current.items).toBe(repoItems);
   });
 
@@ -67,12 +67,12 @@ describe('useItemStore', () => {
     const vaultItems = [item(5, 0)];
     const vault = vaultStub(true, vaultItems);
     const { result } = await renderHook(() =>
-      useItemStore({ listId: 10, repoItems: [item(1, 0)], refresh: vi.fn(async () => {}), vault: vault as unknown as Vault }));
+      useItemStore({ listId: 10, repoItems: [item(1, 0)], refresh: vi.fn(async () => true), vault: vault as unknown as Vault }));
     expect(result.current.items).toBe(vaultItems);
   });
 
   it('adds via the repo, computing the next position, then refreshes', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useItemStore({ listId: 10, repoItems: [item(1, 0), item(2, 1)], refresh, vault: vaultStub(false) as unknown as Vault }));
 
@@ -85,7 +85,7 @@ describe('useItemStore', () => {
   });
 
   it('dispatches every repo mutation and refreshes (except removeMany)', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useItemStore({ listId: 10, repoItems: [item(1, 0)], refresh, vault: vaultStub(false) as unknown as Vault }));
 
@@ -111,7 +111,7 @@ describe('useItemStore', () => {
 
   it('delegates every mutation to the vault when unlocked and never touches the repo', async () => {
     const vault = vaultStub(true, [item(1, 0)]);
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useItemStore({ listId: 10, repoItems: [], refresh, vault: vault as unknown as Vault }));
 

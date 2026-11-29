@@ -43,7 +43,7 @@ describe('useListsSelection', () => {
         collections: [collection(5)],
         selectedIds: new Set([2]),
         selectedCollectionIds: new Set([5]),
-        refresh: vi.fn(async () => {}),
+        refresh: vi.fn(async () => true),
       }));
 
     expect(result.current.selectedListItems.map(l => l.id)).toEqual([2]);
@@ -51,7 +51,7 @@ describe('useListsSelection', () => {
   });
 
   it('reports allSelectedPinned only when every selection is pinned', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsSelection({
         lists: [list(1, 1), list(2, 0)],
@@ -74,7 +74,7 @@ describe('useListsSelection', () => {
   });
 
   it('pins the selection when not all pinned', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsSelection({
         lists: [list(1, 0)],
@@ -94,7 +94,7 @@ describe('useListsSelection', () => {
   });
 
   it('unpins the selection when all pinned', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsSelection({
         lists: [list(1, 1)],
@@ -112,7 +112,7 @@ describe('useListsSelection', () => {
   });
 
   it('is a no-op when nothing is selected', async () => {
-    const refresh = vi.fn(async () => {});
+    const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsSelection({
         lists: [list(1)],

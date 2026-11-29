@@ -18,7 +18,7 @@ interface Options {
   listsByCollectionId: Map<number, ListWithCounts[]>;
   baseLists: ListWithCounts[];
   itemsByListId: Map<number, Item[]>;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
 }
 
 export function useListsViewData({

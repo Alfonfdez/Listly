@@ -12,7 +12,7 @@ import type { Item, ListWithCounts } from '../database/types';
 interface Options {
   list: ListWithCounts | undefined;
   items: Item[];
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
 }
 
 export function useClipboardCopy({ list, items, refresh }: Options) {

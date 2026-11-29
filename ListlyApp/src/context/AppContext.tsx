@@ -12,7 +12,8 @@ interface AppContextType {
   itemsByListId: Map<number, Item[]>;
   lockedListIds: Set<number>;
   loading: boolean;
-  refresh: () => Promise<void>;
+  /** Reloads lists/collections/items; `false` means the read failed and the UI kept old data. */
+  refresh: () => Promise<boolean>;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -56,11 +57,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, [applyData]);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<boolean> => {
     try {
       applyData(await loadAppData());
+      return true;
     } catch (error) {
       logError(ERROR_SCOPE.refreshLists, error);
+      return false;
     }
   }, [applyData]);
 

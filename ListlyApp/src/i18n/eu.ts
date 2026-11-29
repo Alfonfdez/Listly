@@ -270,6 +270,8 @@ export const eu: Translations = {
   settings_import_invalid_message: 'Hautatutako fitxategia ez da Listly babeskopia baliodun bat.',
   settings_import_newer_title: 'Babeskopia berriagoa',
   settings_import_newer_message: 'Babeskopia hau Listly bertsio berriago batekin sortu zen. Eguneratu aplikazioa inportatzeko.',
+  settings_import_refresh_error_title: 'Inportazioa amaituta',
+  settings_import_refresh_error_message: 'Zure datuak inportatu dira, baina aplikazioa ezin izan da eguneratu. Hasi berriro Listly datuak ikusteko.',
   settings_delete_all_error: 'Ezin izan dira datuak ezabatu.',
   settings_factory_reset_error: 'Ezin izan da aplikazioa berrezarri.',
   common_search: 'Bilatu',

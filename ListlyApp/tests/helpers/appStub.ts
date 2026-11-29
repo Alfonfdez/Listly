@@ -28,7 +28,7 @@ function createStub(): AppStubState {
     itemsByListId: EMPTY_MAP,
     lockedListIds: new Set<number>(),
     loading: false,
-    refresh: vi.fn(async () => {}),
+    refresh: vi.fn(async () => true),
     reset: () => {
       state.lists = [];
       state.collections = [];

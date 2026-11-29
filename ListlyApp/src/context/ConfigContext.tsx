@@ -13,7 +13,8 @@ interface ConfigContextType {
   config: Config;
   activeColors: ColorPalette;
   updateConfig: (partial: Partial<Config>) => Promise<void>;
-  reload: () => Promise<void>;
+  /** Re-reads the stored config; `false` means the read failed and the UI kept old values. */
+  reload: () => Promise<boolean>;
   loading: boolean;
 }
 
@@ -88,11 +89,13 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     }
   }, [applyConfig]);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (): Promise<boolean> => {
     try {
       applyConfig(await configRepo.get());
+      return true;
     } catch (error) {
       logError(ERROR_SCOPE.reloadConfig, error);
+      return false;
     }
   }, [applyConfig]);
 

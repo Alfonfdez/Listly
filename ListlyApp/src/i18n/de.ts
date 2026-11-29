@@ -270,6 +270,8 @@ export const de: Translations = {
   settings_import_invalid_message: 'Die ausgewählte Datei ist keine gültige Listly-Sicherung.',
   settings_import_newer_title: 'Neuere Sicherung',
   settings_import_newer_message: 'Diese Sicherung wurde mit einer neueren Version von Listly erstellt. Aktualisieren Sie die App, um sie zu importieren.',
+  settings_import_refresh_error_title: 'Import abgeschlossen',
+  settings_import_refresh_error_message: 'Ihre Daten wurden importiert, aber die App konnte nicht aktualisiert werden. Starten Sie Listly neu, um sie zu sehen.',
   settings_delete_all_error: 'Die Daten konnten nicht gelöscht werden.',
   settings_factory_reset_error: 'Die App konnte nicht zurückgesetzt werden.',
   common_search: 'Suchen',

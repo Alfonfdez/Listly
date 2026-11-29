@@ -270,6 +270,8 @@ export const gl: Translations = {
   settings_import_invalid_message: 'O ficheiro seleccionado non é unha copia de seguridade válida de Listly.',
   settings_import_newer_title: 'Copia máis recente',
   settings_import_newer_message: 'Esta copia creouse cunha versión máis recente de Listly. Actualiza a aplicación para importala.',
+  settings_import_refresh_error_title: 'Importación finalizada',
+  settings_import_refresh_error_message: 'Os teus datos importáronse, pero a aplicación non se puido actualizar. Reinicia Listly para velos.',
   settings_delete_all_error: 'Non se puideron eliminar os datos.',
   settings_factory_reset_error: 'Non se puido restablecer a aplicación.',
   common_search: 'Buscar',
