@@ -204,8 +204,8 @@ describe('DataScreen', () => {
 
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
-        'Import finished',
-        'Your data was imported, but the app could not refresh. Restart Listly to see it.',
+        'Change saved',
+        'Your data changed, but the app could not refresh. Restart Listly to see it.',
       ));
     expect(alertSpy).not.toHaveBeenCalledWith('Import complete', expect.anything());
   });
@@ -273,6 +273,25 @@ describe('DataScreen', () => {
     expect(alertSpy).not.toHaveBeenCalled();
   });
 
+  it('reports a failed refresh after deleting instead of pretending the screen is empty', async () => {
+    getAppStub().refresh.mockResolvedValueOnce(false);
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Delete all lists'));
+    await user.press(view.getByLabelText('Delete'));
+    await view.findByText('Type DELETE to confirm');
+    await user.type(view.getByLabelText('Type DELETE to confirm'), 'DELETE');
+    await user.press(view.getByLabelText('Delete'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Change saved',
+        'Your data changed, but the app could not refresh. Restart Listly to see it.',
+      ));
+    expect(dbMocks.clearDataKeepSettings).toHaveBeenCalled();
+  });
+
   it('buffers the destructive confirm button until the deletion finishes', async () => {
     let finish: () => void = () => {};
     dbMocks.clearDataKeepSettings.mockImplementation(
@@ -336,6 +355,26 @@ describe('DataScreen', () => {
     expect(getAppStub().refresh).toHaveBeenCalled();
     expect(getConfigStub().reload).toHaveBeenCalled();
     expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed reload after the factory reset instead of pretending it applied', async () => {
+    getConfigStub().reload.mockResolvedValueOnce(false);
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Factory reset'));
+    await user.press(view.getByLabelText('Delete'));
+    const input = await view.findByText('Type DELETE to confirm');
+    expect(input).toBeTruthy();
+    await user.type(view.getByLabelText('Type DELETE to confirm'), 'DELETE');
+    await user.press(view.getByLabelText('Delete'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Change saved',
+        'Your data changed, but the app could not refresh. Restart Listly to see it.',
+      ));
+    expect(dbMocks.resetDatabase).toHaveBeenCalled();
   });
 
   it('cancels the typed factory-reset modal without resetting', async () => {

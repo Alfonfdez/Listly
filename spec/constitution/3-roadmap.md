@@ -609,7 +609,7 @@ Status: done.
 
 - Wipes moved to `src/database/wipe.ts`: both Delete all lists and Factory reset collect the item photo URIs first, delete the rows in one transaction and remove the photo files only after it commits. Deleting the files first (the previous order) could leave rows pointing at missing files when the wipe failed.
 - The item add composer ignores a second tap (or a second keyboard return) while the insert is running, so a double tap can no longer create the same item twice; the edit-item modal does the same for a slow save.
-- `refresh()` (AppContext) and `reload()` (ConfigContext) now return `boolean`; the import reports `settings_import_refresh_error_*` when the data landed but the screen could not reload, instead of a clean-import dialog that invites a duplicating retry. Same idea as Finly's `resetAll` return value.
+- `refresh()` (AppContext) and `reload()` (ConfigContext) now return `boolean`; import, delete all lists and factory reset report `settings_refresh_error_*` ("Change saved" + restart hint) when the change landed but the screen could not reload, instead of a clean-import dialog (which invites a duplicating retry) or a silently stale screen. A wipe that throws keeps its own error. Same idea as Finly's `resetAll` return value.
 - Tests: `tests/database/wipe.test.ts` proves the files survive a failed wipe and are removed after a successful one; `AddItemBar` asserts a double press inserts once; the Data screen asserts the refresh-failure alert with a `false` stub. Gate: `npm run test:all` green (90 files / 845 tests).
 
 Spec: spec/features/003-list-detail-screen/, spec/features/015-settings-sections/.
