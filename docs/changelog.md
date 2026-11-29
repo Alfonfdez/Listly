@@ -1381,3 +1381,7 @@ pm run test:all green.
 
 [2026-11-29] fix | ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
 - Delete all lists and factory reset report a failed refresh/reload with one generic 'Change saved' dialog (settings_refresh_error_*, replacing the import-only keys), so a wipe that lands but cannot reload no longer leaves a silently stale screen; a wipe that throws keeps its own error.
+
+[2026-11-29] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
+- Record the 1.2.0 verification: Android preview build 1335b16c (versionCode 3, commit 72bca07, APK SHA-256), the iOS simulator build 1ea6ec6e, and the in-place upgrade over 1.1.0 with data, photos and settings preserved.
+- Mark Release 1.2.0 as released in the roadmap with the real gate (91 files / 871 tests), the fixes added before the tag and both artifact IDs.
