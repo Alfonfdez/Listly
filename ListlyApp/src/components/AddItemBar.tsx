@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { itemRepo } from '../database';
@@ -17,7 +17,7 @@ import type { AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import FieldError from './FieldError';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 
 interface Props {
   listId: number;
@@ -57,6 +57,10 @@ export default function AddItemBar({
 
   const draft = useItemDraft({ existingNames, numeric, amountFormat: format.amountFormat });
   const [noteExpanded, setNoteExpanded] = useState(false);
+  const [adding, setAdding] = useState(false);
+  // The ref blocks a second press landing in the same tick, before the state
+  // update that disables the button has rendered.
+  const addingRef = useRef(false);
   const canAddDetails = flags.showNotes || showPhotos;
   const noteLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
@@ -74,27 +78,37 @@ export default function AddItemBar({
   }, [canAddDetails]);
 
   const submit = async () => {
+    // The draft is only cleared after the insert resolves, so a second tap (or
+    // Enter) while it runs would add the same item twice.
+    if (addingRef.current) return;
     if (draft.validate()) return;
     const payload = draft.buildPayload();
+    addingRef.current = true;
+    setAdding(true);
     try {
-      const data = {
-        name: payload.name,
-        note: payload.note,
-        pictures: photosAllowed ? serializeItemPhotos(payload.photos) : null,
-        amount_minor: payload.amountMinor,
-        quantity: payload.quantity,
-      };
-      if (onSubmitOverride) {
-        await onSubmitOverride(data);
-      } else {
-        await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
+      try {
+        const data = {
+          name: payload.name,
+          note: payload.note,
+          pictures: photosAllowed ? serializeItemPhotos(payload.photos) : null,
+          amount_minor: payload.amountMinor,
+          quantity: payload.quantity,
+        };
+        if (onSubmitOverride) {
+          await onSubmitOverride(data);
+        } else {
+          await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
+        }
+        draft.reset();
+        setNoteExpanded(false);
+      } catch (err) {
+        logError(ERROR_SCOPE.addItem, err);
       }
-      draft.reset();
-      setNoteExpanded(false);
-    } catch (err) {
-      logError(ERROR_SCOPE.addItem, err);
+      await onAdded();
+    } finally {
+      addingRef.current = false;
+      setAdding(false);
     }
-    await onAdded();
   };
 
   return (
@@ -132,10 +146,17 @@ export default function AddItemBar({
           </TouchableOpacity>
         ) : null}
         <Pressable
-          style={({ pressed }) => [styles.addButton, { backgroundColor: c.primary }, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.addButton,
+            { backgroundColor: c.primary },
+            pressed && styles.pressed,
+            adding && styles.disabled,
+          ]}
           onPress={() => void submit()}
+          disabled={adding}
           accessibilityRole="button"
           accessibilityLabel={labels.item_add}
+          accessibilityState={{ disabled: adding }}
         >
           <Ionicons name="add" size={20} color={c.background} />
           <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(15) }]}>{labels.item_add}</Text>
@@ -264,5 +285,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: PRESSED_OPACITY,
+  },
+  disabled: {
+    opacity: DISABLED_OPACITY,
   },
 });

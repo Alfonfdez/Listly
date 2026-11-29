@@ -47,7 +47,13 @@ interface Props {
   initialAmountMinor?: number | null;
   initialQuantity?: number;
   onCancel: () => void;
-  onSave: (name: string, note: string | null, photos: string[], amountMinor: number | null, quantity: number) => void;
+  onSave: (
+    name: string,
+    note: string | null,
+    photos: string[],
+    amountMinor: number | null,
+    quantity: number,
+  ) => Promise<void>;
   onDelete: () => void;
 }
 
@@ -110,6 +116,7 @@ export default function ItemFormModal({
   });
   const { applySeed } = draft;
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const initialRef = useRef<ItemDraftSeed>({
     name: initialName,
@@ -130,21 +137,30 @@ export default function ItemFormModal({
     if (!visible) return;
     applySeed(initialRef.current);
     setConfirmDelete(false);
+    setSaving(false);
   }, [visible, applySeed]);
 
-  const submit = () => {
+  const submit = async () => {
+    // The update is awaited by the caller; the modal only closes once it lands,
+    // so a second press would save twice.
+    if (saving) return;
     if (draft.validate()) return;
     const payload = draft.buildPayload();
-    onSave(
-      payload.name,
-      payload.note,
-      photosAllowed ? payload.photos : [],
-      payload.amountMinor,
-      payload.quantity,
-    );
+    setSaving(true);
+    try {
+      await onSave(
+        payload.name,
+        payload.note,
+        photosAllowed ? payload.photos : [],
+        payload.amountMinor,
+        payload.quantity,
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const canSave = draft.error === null && draft.name.trim().length > 0;
+  const canSave = draft.error === null && draft.name.trim().length > 0 && !saving;
 
   return (
     <ModalShell
@@ -309,9 +325,10 @@ export default function ItemFormModal({
               <Pressable
                 style={({ pressed }) => [styles.button, { backgroundColor: c.primary }, (!canSave || pressed) && styles.pressed, !canSave && styles.disabled]}
                 disabled={!canSave}
-                onPress={submit}
+                onPress={() => void submit()}
                 accessibilityRole="button"
                 accessibilityLabel={labels.item_save}
+                accessibilityState={{ disabled: !canSave }}
               >
                 <Text style={[styles.buttonText, { color: c.background, fontSize: fs(15) }]}>{labels.item_save}</Text>
               </Pressable>

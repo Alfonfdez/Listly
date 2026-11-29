@@ -27,7 +27,7 @@ const baseProps = {
   existingNames: new Set<string>(),
   allowDelete: true,
   onCancel: () => {},
-  onSave: () => {},
+  onSave: async () => {},
   onDelete: () => {},
 };
 

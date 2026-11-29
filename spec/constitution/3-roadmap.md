@@ -604,6 +604,15 @@ Status: done.
 
 Spec: spec/features/015-settings-sections/.
 
+## Data hardening
+Status: done.
+
+- Wipes moved to `src/database/wipe.ts`: both Delete all lists and Factory reset collect the item photo URIs first, delete the rows in one transaction and remove the photo files only after it commits. Deleting the files first (the previous order) could leave rows pointing at missing files when the wipe failed.
+- The item add composer ignores a second tap (or a second keyboard return) while the insert is running, so a double tap can no longer create the same item twice; the edit-item modal does the same for a slow save.
+- Tests: `tests/database/wipe.test.ts` proves the files survive a failed wipe and are removed after a successful one, and `AddItemBar` asserts a double press inserts once. Gate: `npm run test:all` green (90 files / 844 tests).
+
+Spec: spec/features/003-list-detail-screen/, spec/features/015-settings-sections/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -40,6 +40,7 @@
 - The composer hides the name/note character counters to save height. At `MAX_ITEM_NAME_LENGTH` / `MAX_ITEM_NOTE_LENGTH` the fields stop accepting input and expose a screen-reader hint plus a one-time announcement; the border keeps its normal color because the value is still valid and the item can be added. The edit modal keeps its visible counters.
 - Inline input at the bottom of the screen (placeholder `item_add_placeholder`, submit via "Add" button or keyboard return). Item names are single-line: pasted line breaks/tabs collapse to spaces (`toSingleLine`), so the composer height never changes.
 - New items are appended at the end: `position = max(existing positions) + 1`, `checked = 0`, note `null`.
+- The insert is awaited before the composer clears, so a second tap on "Add" (or a second keyboard return) while it runs is ignored instead of inserting the same item twice.
 - Validation (`item_name_*` messages, per constitution 5-validations):
   - Trimmed name non-empty after trim.
   - Max `MAX_ITEM_NAME_LENGTH = 200`.
@@ -81,6 +82,7 @@
 - [x] Item rows show a checkbox, the name (secondary color + faint green tint when done, no strikethrough), a tappable note preview (up to 3 lines), and a circular edit button.
 - [x] Tapping a row toggles the item and updates the progress bar.
 - [x] Typing in the add input creates the item at the end of the list; empty and duplicate names are rejected with a message.
+- [x] A second tap on Add while the insert is running is ignored, so the item is never created twice.
 - [x] The add composer has a surface background + top border, with its fields/tiles on the screen background.
 - [x] The note field starts typing at the top-left, and the composer's details rows fit above the keyboard (actions row and batch toolbar hide while it is open).
 - [x] The composer hides the char counters; at the maximum length the field keeps its normal border (the value is still valid) and screen readers get a hint, without adding a visible row.

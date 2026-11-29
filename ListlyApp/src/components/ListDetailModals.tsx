@@ -27,7 +27,7 @@ interface EditState {
     photos: string[],
     amountMinor: number | null,
     quantity: number,
-  ) => void;
+  ) => Promise<void>;
   onDelete: () => void;
 }
 
