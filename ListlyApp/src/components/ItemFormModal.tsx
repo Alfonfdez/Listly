@@ -51,6 +51,9 @@ interface Props {
   onDelete: () => void;
 }
 
+// Wait for the keyboard animation before scrolling the focused field into view.
+const KEYBOARD_SETTLE_MS = 300;
+
 export default function ItemFormModal({
   visible,
   title,
@@ -76,6 +79,14 @@ export default function ItemFormModal({
   const showPhotos = flags.editShowPhotos && photosAllowed;
   const globalFormat = useAmountFormat();
   const format = amountFormat ?? globalFormat;
+  // The modal scrolls its fields; focusing the note lifts it into view once the
+  // keyboard has finished resizing the layout.
+  const fieldsRef = useRef<ScrollView>(null);
+  const noteBlockY = useRef(0);
+  const focusNote = () => {
+    const y = Math.max(0, noteBlockY.current - 8);
+    setTimeout(() => fieldsRef.current?.scrollTo({ y, animated: true }), KEYBOARD_SETTLE_MS);
+  };
   // The modal row has room for 1-2 character symbols inline; a 3-letter code
   // moves to the Total label so the Amount input keeps a usable width.
   const totalHasCode = usesCurrencyCode(format.currency);
@@ -83,7 +94,7 @@ export default function ItemFormModal({
   const totalLabel = totalHasCode
     ? `${labels.item_line_total_label} (${getCurrencySymbol(format.currency)})`
     : labels.item_line_total_label;
-  // Fixed 2-line name / 5-line note heights so longer text scrolls inside the
+  // Fixed 3-line name / 7-line note heights so longer text scrolls inside the
   // field instead of growing the modal.
   const fieldLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const nameInputHeight =
@@ -148,6 +159,7 @@ export default function ItemFormModal({
       <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>{title}</Text>
 
       <ScrollView
+        ref={fieldsRef}
         style={styles.fields}
         contentContainerStyle={styles.fieldsContent}
         keyboardShouldPersistTaps="handled"
@@ -212,25 +224,28 @@ export default function ItemFormModal({
         ) : null}
 
         {flags.editShowNotes ? (
-          <FormField
-            label={labels.item_note_label}
-            right={<CharCounter current={draft.note.length} max={MAX_ITEM_NOTE_LENGTH} />}
-          >
-            <ItemNoteField
-              value={draft.note}
-              onChangeText={draft.setNote}
-              numberOfLines={EDIT_ITEM_NOTE_LINES}
-              showCounter={false}
-              style={[
-                styles.input,
-                fieldSurface(c),
-                {
-                  height: noteInputHeight,
-                  lineHeight: fieldLineHeight,
-                },
-              ]}
-            />
-          </FormField>
+          <View onLayout={event => { noteBlockY.current = event.nativeEvent.layout.y; }}>
+            <FormField
+              label={labels.item_note_label}
+              right={<CharCounter current={draft.note.length} max={MAX_ITEM_NOTE_LENGTH} />}
+            >
+              <ItemNoteField
+                value={draft.note}
+                onChangeText={draft.setNote}
+                onFocus={focusNote}
+                numberOfLines={EDIT_ITEM_NOTE_LINES}
+                showCounter={false}
+                style={[
+                  styles.input,
+                  fieldSurface(c),
+                  {
+                    height: noteInputHeight,
+                    lineHeight: fieldLineHeight,
+                  },
+                ]}
+              />
+            </FormField>
+          </View>
         ) : null}
 
         {showPhotos ? (

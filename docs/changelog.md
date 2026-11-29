@@ -1356,3 +1356,10 @@ pm run test:all green.
 
 [2026-11-29] docs | ListlyApp/scripts/screenshots/manifest.mjs, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, images/screenshots/v1.2.0-10-e-currency-picker.png, images/screenshots/v1.2.0-10-f-personalization.png, images/screenshots/v1.2.0-10-g-data.png
 - Move the currency picker to 10-e (right after the language picker) and shift Personalization to 10-f and Data to 10-g in the manifest, READMEs and files, so the letter order matches the screen order.
+
+[2026-11-29] fix | ListlyApp/src/hooks/useKeyboardInset.ts, ListlyApp/src/components/ModalShell.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/tests/components/ModalShell.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
+- Lift every modal above the keyboard with a measured inset and clamp its card to the visible area, so the Data DELETE/factory-reset input and buttons stay visible.
+- Scroll the item edit modal to the note on focus so the whole 7-line field is visible; correct the stale 2/5-line docs to the actual 3/7 lines.
+
+[2026-11-29] fix | ListlyApp/src/components/ModalShell.tsx, ListlyApp/tests/components/ModalShell.test.tsx, spec/constitution/3-roadmap.md
+- Include the Android navigation-bar inset in the modal keyboard lift: RN's keyboard height excludes it, so the bottom button row stayed half covered even with the keyboard open.
