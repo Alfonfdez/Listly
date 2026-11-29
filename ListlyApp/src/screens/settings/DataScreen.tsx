@@ -114,7 +114,6 @@ export default function DataScreen() {
     try {
       await clearDataKeepSettings();
       await refresh();
-      Alert.alert(labels.settings_delete_all_success);
     } catch (error) {
       logError(ERROR_SCOPE.deleteAllData, error);
       Alert.alert(labels.settings_delete_all_error);
@@ -132,7 +131,6 @@ export default function DataScreen() {
       await resetDatabase();
       await refresh();
       await reload();
-      Alert.alert(labels.settings_factory_reset_success);
     } catch (error) {
       logError(ERROR_SCOPE.factoryReset, error);
       Alert.alert(labels.settings_factory_reset_error);
@@ -218,6 +216,7 @@ export default function DataScreen() {
           cancelLabel={labels.common_cancel}
           confirmLabel={confirmContent?.confirmLabel ?? ''}
           destructive={confirmContent?.destructive}
+          busy={busy}
           onCancel={() => {
             setConfirmAction(null);
             setPendingImport(null);
@@ -235,6 +234,7 @@ export default function DataScreen() {
           confirmationText={DESTRUCTIVE_CONFIRMATION}
           cancelLabel={labels.common_cancel}
           confirmLabel={labels.settings_delete_confirm}
+          busy={busy}
           onCancel={() => setTypedDeleteAllVisible(false)}
           onConfirm={() => void runDeleteAll()}
         />
@@ -249,6 +249,7 @@ export default function DataScreen() {
           confirmationText={DESTRUCTIVE_CONFIRMATION}
           cancelLabel={labels.common_cancel}
           confirmLabel={labels.settings_delete_confirm}
+          busy={busy}
           onCancel={() => setTypedResetVisible(false)}
           onConfirm={() => void runFactoryReset()}
         />

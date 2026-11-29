@@ -15,6 +15,8 @@ interface Props {
   confirmLabel: string;
   onCancel: () => void;
   onConfirm: () => void;
+  /** The deletion is running: spinner, no cancel, no dismiss. */
+  busy?: boolean;
 }
 
 export default function ConfirmWithTextModal({
@@ -27,6 +29,7 @@ export default function ConfirmWithTextModal({
   confirmLabel,
   onCancel,
   onConfirm,
+  busy = false,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -49,6 +52,7 @@ export default function ConfirmWithTextModal({
       confirmLabel={confirmLabel}
       destructive
       confirmDisabled={!matches}
+      busy={busy}
       onCancel={onCancel}
       onConfirm={() => {
         if (matches) onConfirm();
@@ -59,6 +63,7 @@ export default function ConfirmWithTextModal({
         <TextInput
           value={typed}
           onChangeText={setTyped}
+          editable={!busy}
           autoCapitalize="characters"
           autoCorrect={false}
           placeholder={confirmationText}

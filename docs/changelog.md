@@ -1363,3 +1363,7 @@ pm run test:all green.
 
 [2026-11-29] fix | ListlyApp/src/components/ModalShell.tsx, ListlyApp/tests/components/ModalShell.test.tsx, spec/constitution/3-roadmap.md
 - Include the Android navigation-bar inset in the modal keyboard lift: RN's keyboard height excludes it, so the bottom button row stayed half covered even with the keyboard open.
+
+[2026-11-29] fix | ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
+- Buffer destructive data actions: the confirm button shows a spinner, Cancel is disabled, the modal cannot be dismissed and the typed input is read-only while deleting/resetting/importing.
+- Drop the post-delete/-reset success alerts (and their i18n keys): the emptied data is the feedback and the dialog fought the keyboard dismissal.

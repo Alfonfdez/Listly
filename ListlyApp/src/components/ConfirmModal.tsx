@@ -15,6 +15,8 @@ interface Props {
   onConfirm: () => void;
   destructive?: boolean;
   confirmDisabled?: boolean;
+  /** An action started from this modal is running: spinner, no cancel, no dismiss. */
+  busy?: boolean;
   children?: ReactNode;
 }
 
@@ -28,13 +30,14 @@ export default function ConfirmModal({
   onConfirm,
   destructive = false,
   confirmDisabled = false,
+  busy = false,
   children,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
 
   return (
-    <ModalShell visible={visible} onClose={onCancel} maxWidth={380} padding={20}>
+    <ModalShell visible={visible} onClose={busy ? () => {} : onCancel} maxWidth={380} padding={20}>
       <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>{title}</Text>
       {message ? (
         <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(14) }]}>{message}</Text>
@@ -46,7 +49,9 @@ export default function ConfirmModal({
         onCancel={onCancel}
         onConfirm={onConfirm}
         destructive={destructive}
-        confirmDisabled={confirmDisabled}
+        confirmDisabled={confirmDisabled || busy}
+        confirmLoading={busy}
+        cancelDisabled={busy}
       />
     </ModalShell>
   );

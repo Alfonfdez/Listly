@@ -42,6 +42,7 @@
 - Export data / Import data / Delete all lists / Factory reset rows, inline status message, and the existing confirmation flows move from the old Settings screen.
 - Delete all lists keeps a single confirmation.
 - Factory reset uses a second modal that requires typing `DELETE` (`FACTORY_RESET_CONFIRMATION`); the confirm button stays disabled until the input matches exactly. Modals lift above the keyboard (shared `ModalShell` avoidance) so the input and both buttons stay visible while typing.
+- While a destructive action (or an import) runs, the confirm button shows a spinner, Cancel is disabled, the modal cannot be dismissed and the typed input is read-only. **No success dialog is shown after deleting/resetting** - the empty data is the feedback, and it avoids the alert fighting the keyboard dismissal; errors still alert.
 
 ### 7. Personalization effects
 - `HomeScreen` renders `ListsScreenBase` with `homeLayout`; `ListsScreen` uses `listsLayout`.
@@ -76,4 +77,5 @@
 - [x] Changing the language updates every visible label (Settings hub, headers, drawer, sub-screens) without reloading or reopening the app.
 - [x] Data keeps export/import/delete-all, and factory reset requires typing DELETE in a second modal.
 - [x] The typed-confirmation modals lift above the keyboard so the input and buttons stay visible.
+- [x] Destructive actions buffer the confirm button (spinner, Cancel disabled) and show no success dialog afterwards; import uses the same busy state.
 - [x] `npm run test:all` passes.
