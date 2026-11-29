@@ -395,7 +395,7 @@ export default function ListDetailScreen() {
           names: editingExclusiveNames,
           onCancel: () => setEditing(null),
           onSave: (name, note, photos, amountMinor, quantity) =>
-            void saveEdit(name, note, photos, amountMinor, quantity),
+            saveEdit(name, note, photos, amountMinor, quantity),
           onDelete: () => void deleteItem(),
         }}
         selection={{

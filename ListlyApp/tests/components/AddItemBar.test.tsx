@@ -1,9 +1,10 @@
 import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, userEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, userEvent, waitFor } from '@testing-library/react-native';
 import { resetStub, setConfig } from '../helpers/configStub';
 import { darkColors } from '../../src/constants/themes';
 import AddItemBar from '../../src/components/AddItemBar';
+import { itemRepo } from '../../src/database';
 import { currencySuffixWidth } from '../../src/constants/currencies';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../../src/constants/types';
 import {
@@ -228,5 +229,33 @@ describe('AddItemBar', () => {
     await user.press(view.getByLabelText('Toggle details'));
 
     expect(view.queryByLabelText('Note')).toBeNull();
+  });
+
+  it('ignores a second Add press while the insert is still running', async () => {
+    let finish: () => void = () => {};
+    const create = vi.mocked(itemRepo.create);
+    create.mockImplementation(
+      () =>
+        new Promise<void>(resolve => {
+          finish = () => resolve();
+        }) as unknown as ReturnType<typeof itemRepo.create>,
+    );
+    const onAdded = vi.fn();
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} onAdded={onAdded} />);
+
+    fireEvent.changeText(view.getByLabelText('Add an item...'), 'Milk');
+    const add = view.getByLabelText('Add');
+    await user.press(add);
+    await user.press(add);
+
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(view.getByLabelText('Add').props.accessibilityState).toMatchObject({ disabled: true });
+
+    await act(async () => {
+      finish();
+    });
+    await waitFor(() => expect(onAdded).toHaveBeenCalledTimes(1));
+    expect(view.getByLabelText('Add').props.accessibilityState).toMatchObject({ disabled: false });
   });
 });
