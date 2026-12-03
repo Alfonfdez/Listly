@@ -16,7 +16,7 @@ import {
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import type { RootStackParamList, IconName } from '../constants/types';
+import { ROUTES, type RootStackParamList, type IconName } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import HomeScreen from '../screens/HomeScreen';
 import ListsScreen from '../screens/ListsScreen';
@@ -71,7 +71,7 @@ type DrawerItemDef =
   | { separator: true };
 
 function openDrawerScreen(navigation: DrawerContentComponentProps['navigation'], screen: DrawerScreenName) {
-  if (screen === 'Home' || screen === 'Lists' || screen === 'Collections') {
+  if (screen === ROUTES.Home || screen === ROUTES.Lists || screen === ROUTES.Collections) {
     if (_stackNav) {
       _stackNav.dispatch(
         CommonActions.reset({
@@ -92,11 +92,11 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
   const labels = useLabels();
 
   const drawerItems: DrawerItemDef[] = [
-    { label: labels.nav_home, icon: 'home-outline', screen: 'Home' },
-    { label: labels.nav_collections, icon: ICONS.collection, screen: 'Collections' },
-    { label: labels.nav_lists, icon: ICONS.list, screen: 'Lists' },
+    { label: labels.nav_home, icon: ICONS.home, screen: ROUTES.Home },
+    { label: labels.nav_collections, icon: ICONS.collection, screen: ROUTES.Collections },
+    { label: labels.nav_lists, icon: ICONS.list, screen: ROUTES.Lists },
     { separator: true },
-    { label: labels.nav_settings, icon: 'settings-outline', screen: 'Settings' },
+    { label: labels.nav_settings, icon: ICONS.settings, screen: ROUTES.Settings },
   ];
 
   return (
@@ -152,20 +152,20 @@ const HomeStack = memo(function HomeStack() {
   }), [c.surface, c.text]);
 
   const screens = useMemo<ScreenDef[]>(() => [
-    { name: 'Home', component: HomeNavCapture, title: labels.app_name, icon: 'home-outline', headerLeft: true },
-    { name: 'Lists', component: ListsNavCapture, title: labels.nav_lists, icon: ICONS.list, headerLeft: true },
-    { name: 'Collections', component: CollectionsNavCapture, title: labels.nav_collections, icon: ICONS.collection, headerLeft: true },
-    { name: 'ListDetail', component: ListDetailScreen, title: labels.list_detail_title, icon: 'checkbox-outline' },
-    { name: 'CreateList', component: CreateListScreen, title: labels.create_list_title, icon: 'add-circle-outline' },
-    { name: 'EditList', component: EditListScreen, title: labels.edit_list_title, icon: ICONS.edit },
-    { name: 'CollectionDetail', component: CollectionDetailScreen, title: labels.collection_detail_title, icon: ICONS.collection },
-    { name: 'CreateCollection', component: CreateCollectionScreen, title: labels.create_collection_title, icon: ICONS.collection },
-    { name: 'EditCollection', component: EditCollectionScreen, title: labels.edit_collection_title, icon: ICONS.edit },
-    { name: 'Settings', component: SettingsScreen, title: labels.settings_title, icon: 'settings-outline' },
-    { name: 'SettingsAppearance', component: AppearanceScreen, title: labels.settings_appearance, icon: 'color-palette-outline' },
-    { name: 'SettingsRegional', component: RegionalScreen, title: labels.settings_regional, icon: 'globe-outline' },
-    { name: 'SettingsPersonalization', component: PersonalizationScreen, title: labels.settings_personalization, icon: 'options-outline' },
-    { name: 'SettingsData', component: DataScreen, title: labels.settings_data, icon: 'server-outline' },
+    { name: ROUTES.Home, component: HomeNavCapture, title: labels.app_name, icon: ICONS.home, headerLeft: true },
+    { name: ROUTES.Lists, component: ListsNavCapture, title: labels.nav_lists, icon: ICONS.list, headerLeft: true },
+    { name: ROUTES.Collections, component: CollectionsNavCapture, title: labels.nav_collections, icon: ICONS.collection, headerLeft: true },
+    { name: ROUTES.ListDetail, component: ListDetailScreen, title: labels.list_detail_title, icon: ICONS.checkbox },
+    { name: ROUTES.CreateList, component: CreateListScreen, title: labels.create_list_title, icon: ICONS.add },
+    { name: ROUTES.EditList, component: EditListScreen, title: labels.edit_list_title, icon: ICONS.edit },
+    { name: ROUTES.CollectionDetail, component: CollectionDetailScreen, title: labels.collection_detail_title, icon: ICONS.collection },
+    { name: ROUTES.CreateCollection, component: CreateCollectionScreen, title: labels.create_collection_title, icon: ICONS.collection },
+    { name: ROUTES.EditCollection, component: EditCollectionScreen, title: labels.edit_collection_title, icon: ICONS.edit },
+    { name: ROUTES.Settings, component: SettingsScreen, title: labels.settings_title, icon: ICONS.settings },
+    { name: ROUTES.SettingsAppearance, component: AppearanceScreen, title: labels.settings_appearance, icon: ICONS.appearance },
+    { name: ROUTES.SettingsRegional, component: RegionalScreen, title: labels.settings_regional, icon: ICONS.regional },
+    { name: ROUTES.SettingsPersonalization, component: PersonalizationScreen, title: labels.settings_personalization, icon: ICONS.personalization },
+    { name: ROUTES.SettingsData, component: DataScreen, title: labels.settings_data, icon: ICONS.data },
   ], [labels]);
 
   return (

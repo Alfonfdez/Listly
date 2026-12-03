@@ -111,13 +111,13 @@ export default function FlagIcon({ code, size = 16 }: Props) {
     case LANGUAGES.eu:
       return <BasqueFlag size={size} />;
     case LANGUAGES.fr:
-      return <VerticalTricolor size={size} colors={['#0055A4', WHITE, '#EF4135']} />;
+      return <VerticalTricolor size={size} colors={[flagColors.frenchBlue, WHITE, flagColors.frenchRed]} />;
     case LANGUAGES.de:
-      return <HorizontalTricolor size={size} colors={['#000000', '#DD0000', '#FFCE00']} />;
+      return <HorizontalTricolor size={size} colors={[flagColors.germanBlack, flagColors.germanRed, flagColors.germanGold]} />;
     case LANGUAGES.pt:
-      return <VerticalTricolor size={size} colors={['#046A38', '#DA291C']} />;
+      return <VerticalTricolor size={size} colors={[flagColors.portugueseGreen, flagColors.portugueseRed]} />;
     case LANGUAGES.it:
-      return <VerticalTricolor size={size} colors={['#009246', WHITE, '#CE2B37']} />;
+      return <VerticalTricolor size={size} colors={[flagColors.italianGreen, WHITE, flagColors.italianRed]} />;
     case LANGUAGES.en:
     default:
       return <UKFlag size={size} />;

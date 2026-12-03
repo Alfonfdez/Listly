@@ -50,7 +50,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
     <SelectionCheck selected={selected} style={styles.check} />
   ) : (
     <Ionicons
-      name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
+      name={isDone ? ICONS.checkmarkCircle : ICONS.ellipseOutline}
       size={24}
       color={isDone ? c.green : c.border}
       style={styles.checkbox}

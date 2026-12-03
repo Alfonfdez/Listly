@@ -70,7 +70,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         accessibilityRole="button"
         accessibilityLabel={labels.list_unlock_action}
       >
-        <Ionicons name="lock-open-outline" size={18} color={c.background} />
+        <Ionicons name={ICONS.unlock} size={18} color={c.background} />
         <Text style={[styles.buttonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {labels.list_unlock_action}
         </Text>

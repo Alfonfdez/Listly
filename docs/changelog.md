@@ -1507,3 +1507,9 @@ pm run test:all green.
 - Add modal presets (MODAL_SIZES / MODAL_PADDING / MODAL_OVERLAY_PADDING / MODAL_MAX_HEIGHT) and use them in ModalShell plus the seven dialogs with explicit geometry, keeping every current value.
 - Add MINOR_UNITS (100) and DECIMALS (2) to utils/numeric.ts for money parsing/formatting.
 - Tooling test fails if a mapped fs() literal returns; design system, harness baseline, roadmap and changelog updated. Same values, no visual change.
+
+[2026-12-03] refactor | ListlyApp/src/constants/types.ts, ListlyApp/src/constants/icons.ts, ListlyApp/src/constants/listColors.ts, ListlyApp/src/constants/flagColors.ts, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/screens/SettingsScreen.tsx, ListlyApp/src/components/DrawerMenuButton.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/components/SearchBar.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/src/components/settings/SettingsRow.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/settings/CheckboxRow.tsx, ListlyApp/src/components/settings/FlagIcon.web.tsx, ListlyApp/tests/constants/vocabulary.test.ts, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add ROUTES derived from RootStackParamList and replace every navigate() literal plus the navigator screen/drawer names (Main stays literal: it is the drawer wrapper).
+- Extend ICONS with the drawer/settings group and shared glyphs (chevrons, menu, alert, camera, images, search, close, star, check/box, checkbox); AppNavigator and SettingsScreen stop duplicating settings icons.
+- Derive QUICK_COLORS / QUICK_COLOR_LABELS from one ordered definition and move the French/German/Portuguese/Italian flag triads into flagColors.
+- Add a vocabulary test (route parity, icon shapes, quick-colour labels); design system, roadmap and changelog updated. Values unchanged.

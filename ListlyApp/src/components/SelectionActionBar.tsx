@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
+import { ICONS } from '../constants/icons';
 
 interface Props {
   selectedCount: number;
@@ -58,7 +59,7 @@ export default function SelectionActionBar({
           accessibilityState={{ disabled }}
           accessibilityLabel={deleteAccessibilityLabel ?? deleteLabel}
         >
-          <Ionicons name="trash-outline" size={20} color={disabled ? c.textSecondary : c.background} />
+          <Ionicons name={ICONS.delete} size={20} color={disabled ? c.textSecondary : c.background} />
           <Text style={[styles.buttonText, { color: disabled ? c.textSecondary : c.background, fontSize: fs(TYPE_SCALE.body) }]}>
             {deleteLabel}
           </Text>
@@ -84,7 +85,7 @@ export default function SelectionActionBar({
           accessibilityRole="button"
           accessibilityLabel={cancelAccessibilityLabel ?? cancelLabel}
         >
-          <Ionicons name="close-outline" size={20} color={c.textSecondary} />
+          <Ionicons name={ICONS.close} size={20} color={c.textSecondary} />
           <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
         </TouchableOpacity>
       </View>

@@ -18,6 +18,7 @@ import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuant
 import ItemPhotosField from './ItemPhotosField';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import { ICONS } from '../constants/icons';
 import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
@@ -138,7 +139,7 @@ export default function AddItemBar({
             accessibilityLabel={labels.item_add_note_toggle}
           >
             <Ionicons
-              name="chevron-down"
+              name={ICONS.chevronDown}
               size={18}
               color={c.textSecondary}
               style={noteExpanded ? styles.chevronOpen : undefined}

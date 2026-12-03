@@ -30,6 +30,28 @@ export const ICONS: {
   sortAsc: IconName;
   sortDesc: IconName;
   chevronDown: IconName;
+  chevronForward: IconName;
+  chevronForwardOutline: IconName;
+  menu: IconName;
+  alertCircle: IconName;
+  camera: IconName;
+  images: IconName;
+  search: IconName;
+  closeCircle: IconName;
+  close: IconName;
+  star: IconName;
+  starOutline: IconName;
+  checkmarkCircle: IconName;
+  ellipseOutline: IconName;
+  squareOutline: IconName;
+  checkboxFilled: IconName;
+  home: IconName;
+  settings: IconName;
+  checkbox: IconName;
+  appearance: IconName;
+  regional: IconName;
+  personalization: IconName;
+  data: IconName;
   completeAll: IconName;
   uncompleteAll: IconName;
   clearCompleted: IconName;
@@ -63,6 +85,28 @@ export const ICONS: {
   sortAsc: 'arrow-up',
   sortDesc: 'arrow-down',
   chevronDown: 'chevron-down',
+  chevronForward: 'chevron-forward',
+  chevronForwardOutline: 'chevron-forward-outline',
+  menu: 'menu-outline',
+  alertCircle: 'alert-circle-outline',
+  camera: 'camera-outline',
+  images: 'images-outline',
+  search: 'search-outline',
+  closeCircle: 'close-circle',
+  close: 'close-outline',
+  star: 'star',
+  starOutline: 'star-outline',
+  checkmarkCircle: 'checkmark-circle',
+  ellipseOutline: 'ellipse-outline',
+  squareOutline: 'square-outline',
+  checkboxFilled: 'checkbox',
+  home: 'home-outline',
+  settings: 'settings-outline',
+  checkbox: 'checkbox-outline',
+  appearance: 'color-palette-outline',
+  regional: 'globe-outline',
+  personalization: 'options-outline',
+  data: 'server-outline',
   completeAll: 'checkmark-done-outline',
   uncompleteAll: 'square-outline',
   clearCompleted: 'close-circle-outline',

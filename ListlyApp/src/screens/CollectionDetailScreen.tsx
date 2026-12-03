@@ -6,7 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { listRepo } from '../database';
-import { LIST_VIEW_MODES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
+import { LIST_VIEW_MODES, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
 import ScreenShell from '../components/ScreenShell';
 import NotFoundScreen from '../components/NotFoundScreen';
 import DetailHeader from '../components/DetailHeader';
@@ -70,7 +70,7 @@ export default function CollectionDetailScreen() {
       color={collection.color}
       name={collection.name}
       progressLabel={labels.home_progress(done, total)}
-      onEdit={() => navigation.navigate('EditCollection', { collectionId })}
+      onEdit={() => navigation.navigate(ROUTES.EditCollection, { collectionId })}
       editAccessibilityLabel={labels.collection_edit_label}
     />
   );

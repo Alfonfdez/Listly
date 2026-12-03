@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useLabels } from '../hooks/useLabels';
-import { LIST_VIEW_MODES, type ListViewMode, type NavigationProp } from '../constants/types';
+import { LIST_VIEW_MODES, ROUTES, type ListViewMode, type NavigationProp } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import Fab from './Fab';
 import SelectionActionBar from './SelectionActionBar';
 import AddChooserModal from './AddChooserModal';
@@ -54,11 +55,11 @@ export default function ListsActions({
             if (inHome) {
               setChooserVisible(true);
             } else if (inCollectionDetail) {
-              navigation.navigate('CreateList', { collectionId });
+              navigation.navigate(ROUTES.CreateList, { collectionId });
             } else if (inCollections) {
-              navigation.navigate('CreateCollection');
+              navigation.navigate(ROUTES.CreateCollection);
             } else {
-              navigation.navigate('CreateList');
+              navigation.navigate(ROUTES.CreateList);
             }
           }}
           accessibilityLabel={inCollections ? labels.home_add_collection_fab : labels.home_add}
@@ -75,7 +76,7 @@ export default function ListsActions({
           cancelAccessibilityLabel={labels.select_exit_mode}
           onPin={onPinPress}
           pinLabel={allSelectedPinned ? labels.select_unpin : labels.select_pin}
-          pinIcon={allSelectedPinned ? 'star-outline' : 'star'}
+          pinIcon={allSelectedPinned ? ICONS.starOutline : ICONS.star}
           pinAccessibilityLabel={allSelectedPinned ? labels.select_unpin : labels.select_pin}
         />
       )}
@@ -85,11 +86,11 @@ export default function ListsActions({
         onClose={() => setChooserVisible(false)}
         onAddList={() => {
           setChooserVisible(false);
-          navigation.navigate('CreateList');
+          navigation.navigate(ROUTES.CreateList);
         }}
         onAddCollection={() => {
           setChooserVisible(false);
-          navigation.navigate('CreateCollection');
+          navigation.navigate(ROUTES.CreateCollection);
         }}
       />
 

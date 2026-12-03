@@ -6,6 +6,7 @@ import { PRESSED_OPACITY } from '../componentStyles';
 import { settingsStyles } from './settingsStyles';
 import type { IconName } from '../../constants/types';
 import { TYPE_SCALE } from '../../constants/typography';
+import { ICONS } from '../../constants/icons';
 
 interface Props {
   label: string;
@@ -48,7 +49,7 @@ export default function SettingsRow({
           </Text>
         ) : null}
       </View>
-      {showChevron ? <Ionicons name="chevron-forward-outline" size={20} color={c.textSecondary} /> : null}
+      {showChevron ? <Ionicons name={ICONS.chevronForwardOutline} size={20} color={c.textSecondary} /> : null}
     </TouchableOpacity>
   );
 }
