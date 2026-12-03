@@ -1479,3 +1479,8 @@ pm run test:all green.
 - Fix the web focus ring in the Edit item modal: the fields are as wide as the modal ScrollView, whose horizontal clip cut the ring's left and right sides.
 - ScrollView gets marginHorizontal -4 and its content the same padding, so name/note/amount keep their exact position and width while the ring has room on every side.
 - Design system documents the 4px room rule for horizontally clipping containers around full-width fields; roadmap entry added.
+
+[2026-12-03] refactor | ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/src/components/ListsEmptyState.tsx, ListlyApp/src/hooks/useListsDrag.ts, spec/constitution/3-roadmap.md
+- Split ListsView (517 lines) into ListsSections (grids, keys, tile renderers, remove target), ListsActions (FAB or selection bar plus add chooser and delete confirm) and ListsEmptyState (search/mode placeholder); ListsView is now a 192-line composition.
+- Move column count, frozen sortable keys and screen-reader move actions into ListsSections; useListsDrag exports the ListsDragHandlers type passed as one prop.
+- No behaviour change; ListsView, reorder and Home tests pass unchanged (100 files / 932 tests).

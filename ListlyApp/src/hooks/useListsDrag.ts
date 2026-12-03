@@ -17,3 +17,6 @@ export function useListsDrag({ refresh, inCollectionDetail, filteredLists }: Opt
 
   return { displayLists, handleDragEnd, ...dropZones };
 }
+
+/** The full drag surface a lists grid needs (see `ListsSections`). */
+export type ListsDragHandlers = ReturnType<typeof useListsDrag>;

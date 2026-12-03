@@ -739,6 +739,15 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Lists view split
+Status: done.
+
+- `ListsView` (517 lines) is now a 192-line composition: `ListsSections` owns the sortable collections/lists grids, section titles, empty state choice and the remove-from-collection target; `ListsActions` owns the add FAB or selection bar plus the add chooser and delete confirmation; `ListsEmptyState` picks the search/mode placeholder.
+- Tile rendering, sortable keys (`useFrozenKey`), column count and the screen-reader move actions moved into `ListsSections`, next to the data they render; `useListsDrag` exports `ListsDragHandlers` so the section component receives the drag surface as one typed object.
+- No behaviour change: the same grids render in the same order, the same drag/selection hooks stay in `ListsView`, and the existing `ListsView`/reorder/Home tests pass unchanged. Gate: `npm run test:all` green (100 files / 932 tests); web checked at 375px (Home, Lists, Collections empty, collection detail empty, search/no-results, select mode, add chooser).
+
+Spec: spec/constitution/3-roadmap.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
