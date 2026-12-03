@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { collectionSchema, itemSchema, listSchema, vaultSchema } from './schemas';
 import type { Collection, DatabaseHandle, Item, List, Vault } from './types';
 import { runExclusive } from './transaction';
-import { AMOUNT_FORMATS, LIST_KINDS, MAX_ITEM_PICTURES } from '../constants/types';
+import { AMOUNT_FORMATS, LIST_KINDS, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_PICTURES } from '../constants/types';
 import { CURRENCY_IDS } from '../constants/currencies';
 import { isImportablePhotoUri, parsePhotoField } from '../utils/photoUri';
 
@@ -15,8 +15,8 @@ interface ConfigRow {
 export const BACKUP_FORMAT_VERSION = 1;
 
 const configRowSchema = z.object({
-  key: z.string(),
-  value: z.string(),
+  key: z.string().min(1).max(100),
+  value: z.string().max(MAX_CONFIG_VALUE_LENGTH),
 });
 
 const backupPinnedSchema = z.union([z.literal(0), z.literal(1)]).default(0);
@@ -83,7 +83,7 @@ const snapshotSchema = z.object({
 
 export type BackupSnapshot = z.infer<typeof snapshotSchema>;
 
-type BackupValidationCode = 'invalid_json' | 'invalid_format' | 'newer_version';
+type BackupValidationCode = 'invalid_json' | 'invalid_format' | 'newer_version' | 'too_large';
 
 export class BackupValidationError extends Error {
   readonly code: BackupValidationCode;
@@ -95,7 +95,90 @@ export class BackupValidationError extends Error {
   }
 }
 
-export function parseBackup(json: string): BackupSnapshot {
+export interface BackupLimits {
+  maxBytes: number;
+  maxRows: number;
+}
+
+export const BACKUP_LIMITS: BackupLimits = {
+  maxBytes: MAX_BACKUP_BYTES,
+  maxRows: MAX_BACKUP_ROWS,
+};
+
+function failImport(message: string): never {
+  throw new BackupValidationError('invalid_format', message);
+}
+
+function firstDuplicateId(rows: { id: number }[]): number | null {
+  const seen = new Set<number>();
+  for (const row of rows) {
+    if (seen.has(row.id)) return row.id;
+    seen.add(row.id);
+  }
+  return null;
+}
+
+/**
+ * Rejects a snapshot whose rows could not be inserted or would leave dangling
+ * references, before anything is deleted. Runs twice: once from `parseBackup`
+ * (so the user gets the error early) and again in `applyBackup` (so a caller
+ * that built a snapshot by hand cannot corrupt the database).
+ */
+export function assertImportableBackup(
+  snapshot: BackupSnapshot,
+  limits: BackupLimits = BACKUP_LIMITS,
+): void {
+  const collections = snapshot.data.collections ?? [];
+  const { lists, items } = snapshot.data;
+  const vaults = snapshot.data.vaults ?? [];
+  const config = snapshot.data.config;
+
+  const rows = collections.length + lists.length + items.length + vaults.length + config.length;
+  if (rows > limits.maxRows) {
+    throw new BackupValidationError('too_large', `Backup has more than ${limits.maxRows} rows`);
+  }
+
+  const duplicateCollection = firstDuplicateId(collections);
+  if (duplicateCollection !== null) failImport(`Duplicate collection id ${duplicateCollection}`);
+  const duplicateList = firstDuplicateId(lists);
+  if (duplicateList !== null) failImport(`Duplicate list id ${duplicateList}`);
+  const duplicateItem = firstDuplicateId(items);
+  if (duplicateItem !== null) failImport(`Duplicate item id ${duplicateItem}`);
+
+  const collectionIds = new Set(collections.map(row => row.id));
+  for (const list of lists) {
+    if (list.collection_id !== null && !collectionIds.has(list.collection_id)) {
+      failImport(`List ${list.id} references missing collection ${list.collection_id}`);
+    }
+  }
+
+  const listIds = new Set(lists.map(row => row.id));
+  for (const item of items) {
+    if (!listIds.has(item.list_id)) {
+      failImport(`Item ${item.id} references missing list ${item.list_id}`);
+    }
+  }
+
+  const vaultIds = new Set<number>();
+  for (const vault of vaults) {
+    if (vaultIds.has(vault.list_id)) failImport(`Duplicate vault for list ${vault.list_id}`);
+    vaultIds.add(vault.list_id);
+    if (!listIds.has(vault.list_id)) failImport(`Vault references missing list ${vault.list_id}`);
+  }
+
+  const configKeys = new Set<string>();
+  for (const row of config) {
+    if (configKeys.has(row.key)) failImport(`Duplicate config key ${row.key}`);
+    configKeys.add(row.key);
+  }
+}
+
+export function parseBackup(json: string, limits: BackupLimits = BACKUP_LIMITS): BackupSnapshot {
+  // Check the size before parsing: JSON.parse on a hostile file would already
+  // have allocated the whole thing in memory.
+  if (json.length > limits.maxBytes) {
+    throw new BackupValidationError('too_large', `Backup is larger than ${limits.maxBytes} bytes`);
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(json);
@@ -106,6 +189,7 @@ export function parseBackup(json: string): BackupSnapshot {
   if (!result.success) {
     throw new BackupValidationError('invalid_format', 'Snapshot does not match the backup format');
   }
+  assertImportableBackup(result.data, limits);
   return result.data;
 }
 
@@ -114,26 +198,31 @@ export function serializeBackup(snapshot: BackupSnapshot): string {
 }
 
 export async function buildBackup(db: DatabaseHandle, schemaVersion: number): Promise<BackupSnapshot> {
-  const [collections, lists, items, vaults, config] = await Promise.all([
-    db.getAllAsync<Collection>('SELECT * FROM collections ORDER BY position, id'),
-    db.getAllAsync<List>('SELECT * FROM lists ORDER BY position, id'),
-    db.getAllAsync<Item>('SELECT * FROM items ORDER BY position, id'),
-    db.getAllAsync<Vault>('SELECT * FROM vaults ORDER BY list_id'),
-    db.getAllAsync<ConfigRow>('SELECT key, value FROM config'),
-  ]);
+  // One transaction so the export cannot mix pre/post-write state across tables.
+  return runExclusive(db, async () => {
+    const [collections, lists, items, vaults, config] = await Promise.all([
+      db.getAllAsync<Collection>('SELECT * FROM collections ORDER BY position, id'),
+      db.getAllAsync<List>('SELECT * FROM lists ORDER BY position, id'),
+      db.getAllAsync<Item>('SELECT * FROM items ORDER BY position, id'),
+      db.getAllAsync<Vault>('SELECT * FROM vaults ORDER BY list_id'),
+      db.getAllAsync<ConfigRow>('SELECT key, value FROM config'),
+    ]);
 
-  return {
-    app: 'Listly',
-    kind: 'backup',
-    formatVersion: BACKUP_FORMAT_VERSION,
-    exportedAt: new Date().toISOString(),
-    schema: schemaVersion,
-    data: { collections, lists, items, vaults, config },
-  };
+    return {
+      app: 'Listly',
+      kind: 'backup',
+      formatVersion: BACKUP_FORMAT_VERSION,
+      exportedAt: new Date().toISOString(),
+      schema: schemaVersion,
+      data: { collections, lists, items, vaults, config },
+    };
+  });
 }
 
 export async function applyBackup(db: DatabaseHandle, snapshot: BackupSnapshot): Promise<void> {
   await runExclusive(db, async () => {
+    // Defence in depth: refuse an inconsistent snapshot before deleting anything.
+    assertImportableBackup(snapshot);
     await db.runAsync('DELETE FROM items');
     await db.runAsync('DELETE FROM lists');
     await db.runAsync('DELETE FROM collections');

@@ -5,6 +5,7 @@ import {
   serializeBackup,
   type BackupSnapshot,
 } from '../../src/database/backup';
+import { MAX_BACKUP_BYTES } from '../../src/constants/types';
 import { initSqlJsOnce, resetMockDatabase } from './sqliteMock';
 
 vi.mock('expo-sqlite', async () => {
@@ -87,6 +88,59 @@ describe('backup format', () => {
     expect(() => parseBackup(JSON.stringify(malformed))).toThrowError(
       expect.objectContaining({ code: 'invalid_format' }),
     );
+  });
+
+  it('rejects a backup bigger than the byte limit before parsing it', () => {
+    expect(() => parseBackup('{"app":"Listly"}', { maxBytes: 4, maxRows: 100 })).toThrowError(
+      expect.objectContaining({ code: 'too_large' }),
+    );
+  });
+
+  it('rejects a backup with more rows than the limit', () => {
+    expect(() => parseBackup(serializeBackup(makeSnapshot()), { maxBytes: MAX_BACKUP_BYTES, maxRows: 1 })).toThrowError(
+      expect.objectContaining({ code: 'too_large' }),
+    );
+  });
+
+  describe('importable references', () => {
+    function badSnapshot(mutate: (snapshot: BackupSnapshot) => void): string {
+      const snapshot = JSON.parse(JSON.stringify(makeSnapshot())) as BackupSnapshot;
+      mutate(snapshot);
+      return serializeBackup(snapshot);
+    }
+
+    it('rejects a list pointing at a missing collection', () => {
+      const json = badSnapshot(snapshot => {
+        snapshot.data.lists[0].collection_id = 42;
+      });
+      expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+    });
+
+    it('rejects an item pointing at a missing list', () => {
+      const json = badSnapshot(snapshot => {
+        snapshot.data.items[0].list_id = 42;
+      });
+      expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+    });
+
+    it('rejects duplicate ids in a table', () => {
+      const duplicateList = badSnapshot(snapshot => {
+        snapshot.data.lists.push({ ...snapshot.data.lists[0] });
+      });
+      expect(() => parseBackup(duplicateList)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+
+      const duplicateItem = badSnapshot(snapshot => {
+        snapshot.data.items.push({ ...snapshot.data.items[0] });
+      });
+      expect(() => parseBackup(duplicateItem)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+    });
+
+    it('rejects a duplicated config key', () => {
+      const json = badSnapshot(snapshot => {
+        snapshot.data.config.push({ ...snapshot.data.config[0] });
+      });
+      expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+    });
   });
 });
 
@@ -560,5 +614,34 @@ describe('database reset helpers', () => {
 
     expect(await listRepo.list()).toEqual([]);
     expect(await configRepo.get()).toEqual(DEFAULT_CONFIG);
+  });
+});
+
+describe('backup import guard', () => {
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    vi.resetModules();
+    resetMockDatabase();
+    const { initDatabase } = await import('../../src/database/database');
+    await initDatabase();
+  });
+
+  it('refuses an inconsistent snapshot before deleting anything', async () => {
+    const { listRepo } = await import('../../src/database/repositories/listRepo');
+    const { applyBackup } = await import('../../src/database/backup');
+    const { getDatabase } = await import('../../src/database/database');
+
+    await listRepo.create({ name: 'Keep Me', color: '#22D3EE', icon: 'cart-outline' });
+
+    const snapshot = JSON.parse(JSON.stringify(makeSnapshot())) as BackupSnapshot;
+    snapshot.data.items[0].list_id = 999;
+
+    await expect(applyBackup(await getDatabase(), snapshot)).rejects.toMatchObject({
+      code: 'invalid_format',
+    });
+    expect((await listRepo.list()).map(list => list.name)).toEqual(['Keep Me']);
   });
 });

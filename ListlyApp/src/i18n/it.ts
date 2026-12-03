@@ -270,6 +270,8 @@ export const it: Translations = {
   settings_import_invalid_message: 'Il file selezionato non è un backup Listly valido.',
   settings_import_newer_title: 'Backup più recente',
   settings_import_newer_message: 'Questo backup è stato creato con una versione più recente di Listly. Aggiorna l\u2019app per importarlo.',
+  settings_import_too_large_title: 'Backup troppo grande',
+  settings_import_too_large_message: 'Listly può importare backup fino a 50 MB.',
   settings_refresh_error_title: 'Modifiche salvate',
   settings_refresh_error_message: 'I tuoi dati sono cambiati, ma l\'app non è riuscita ad aggiornarsi. Riavvia Listly per vederli.',
   settings_delete_all_error: 'Impossibile eliminare i dati.',

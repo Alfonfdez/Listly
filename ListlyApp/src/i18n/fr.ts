@@ -270,6 +270,8 @@ export const fr: Translations = {
   settings_import_invalid_message: "Le fichier sélectionné n'est pas une sauvegarde Listly valide.",
   settings_import_newer_title: 'Sauvegarde plus récente',
   settings_import_newer_message: 'Cette sauvegarde a été créée avec une version plus récente de Listly. Mettez à jour l\u2019application pour l\u2019importer.',
+  settings_import_too_large_title: 'Sauvegarde trop volumineuse',
+  settings_import_too_large_message: 'Listly peut importer des sauvegardes jusqu\'à 50 Mo.',
   settings_refresh_error_title: 'Modifications enregistrées',
   settings_refresh_error_message: 'Vos données ont changé, mais l\'application n\'a pas pu s\'actualiser. Redémarrez Listly pour les voir.',
   settings_delete_all_error: 'Impossible de supprimer les données.',

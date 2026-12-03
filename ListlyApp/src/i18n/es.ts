@@ -271,6 +271,8 @@ export const es: Translations = {
   settings_import_invalid_message: 'El archivo seleccionado no es una copia de seguridad válida de Listly.',
   settings_import_newer_title: 'Copia más reciente',
   settings_import_newer_message: 'Esta copia se creó con una versión más reciente de Listly. Actualiza la app para importarla.',
+  settings_import_too_large_title: 'Copia demasiado grande',
+  settings_import_too_large_message: 'Listly puede importar copias de hasta 50 MB.',
   settings_refresh_error_title: 'Cambios guardados',
   settings_refresh_error_message: 'Tus datos han cambiado, pero la aplicación no se ha podido actualizar. Reinicia Listly para verlos.',
   settings_delete_all_error: 'No se pudieron eliminar los datos.',

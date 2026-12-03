@@ -268,6 +268,8 @@ export const en = {
   settings_import_invalid_message: 'The selected file is not a valid Listly backup.',
   settings_import_newer_title: 'Newer backup',
   settings_import_newer_message: 'This backup was created with a newer version of Listly. Update the app to import it.',
+  settings_import_too_large_title: 'Backup too large',
+  settings_import_too_large_message: 'Listly can import backups up to 50 MB.',
   settings_refresh_error_title: 'Change saved',
   settings_refresh_error_message: 'Your data changed, but the app could not refresh. Restart Listly to see it.',
   settings_delete_all_error: 'Could not delete the data.',

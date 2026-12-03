@@ -1,5 +1,7 @@
 import { ShareResult, type ShareResultValue } from '../constants/shareResult';
 import { backupFileName } from './formatters';
+import { MAX_BACKUP_BYTES } from '../constants/types';
+import { BackupFileTooLargeError } from './errors';
 
 export async function saveBackupToDownloads(json: string): Promise<boolean> {
   await saveBackupFile(json);
@@ -22,28 +24,38 @@ export async function saveBackupFile(json: string): Promise<ShareResultValue> {
 
 export async function pickBackupFile(): Promise<string | null> {
   if (typeof document === 'undefined') return null;
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'application/json';
     input.style.display = 'none';
 
     let settled = false;
-    const onFocus = () => {
-      window.setTimeout(() => finish(null), 400);
-    };
     const finish = (value: string | null) => {
       if (settled) return;
       settled = true;
       input.remove();
-      window.removeEventListener('focus', onFocus);
       resolve(value);
+    };
+    const fail = (error: unknown) => {
+      if (settled) return;
+      settled = true;
+      input.remove();
+      reject(error);
+    };
+    const onFocus = () => {
+      window.setTimeout(() => finish(null), 400);
     };
 
     input.onchange = () => {
       const file = input.files?.[0];
       if (!file) {
         finish(null);
+        return;
+      }
+      // Refuse an oversized file before reading it into memory.
+      if (file.size > MAX_BACKUP_BYTES) {
+        fail(new BackupFileTooLargeError());
         return;
       }
       const reader = new FileReader();

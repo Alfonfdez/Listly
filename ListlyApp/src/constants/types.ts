@@ -87,6 +87,13 @@ export const MAX_ITEM_NAME_LENGTH = 200;
 export const MAX_ITEM_NOTE_LENGTH = 2000;
 export const MAX_ITEM_PICTURES = 3;
 
+/** A backup can embed base64 photos, so the cap is generous but bounded. */
+export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+/** Total rows across every table in one backup. */
+export const MAX_BACKUP_ROWS = 250_000;
+/** Guards against a config value used as a blob store. */
+export const MAX_CONFIG_VALUE_LENGTH = 100_000;
+
 export const MAX_AMOUNT_MINOR = 99_999_999;
 export const MAX_QUANTITY = 99_999;
 export const DEFAULT_QUANTITY = 1;
