@@ -680,9 +680,20 @@ Spec: spec/features/021-pin-favorites/.
 ## Move a list between collections
 Status: done.
 
-- The list detail header gains a *Move to collection* action (`albums-outline`) that opens the shared `CollectionPickerModal` with the current collection preselected and a *Standalone / No collection* row; it is hidden when the list is standalone and no collections exist.
+- The list actions menu gains a *Move to collection* row (`albums-outline`) that opens the shared `CollectionPickerModal` with the current collection preselected and a *Standalone / No collection* row; it is hidden when the list is standalone and no collections exist.
 - Choosing a different collection persists through `listRepo.moveToCollection`, the standalone row through `listRepo.removeFromCollection`, then refreshes and **stays on the list detail** with a transient *Moved to …* line in the header feedback slot. Choosing the current collection is a no-op and a failed write logs without navigating.
-- Tests: `ListDetailScreen` move flows (into a collection, between collections, out of one, stays on the list with its confirmation, current-collection no-op, hidden action, failure). Gate: `npm run test:all` green (96 files / 928 tests).
+- Tests: `ListDetailScreen` move flows (into a collection, between collections, out of one, stays on the list with its confirmation, current-collection no-op, hidden row, failure). Gate: `npm run test:all` green (96 files / 922 tests).
+
+Spec: spec/features/016-collections/.
+
+## List actions menu
+Status: done.
+
+- The list detail header gains a *More actions* (`ellipsis-horizontal`) button that opens a menu with *Move to collection*, *Merge into…*, *Duplicate list* and *Delete list*; each row carries a one-line description, move is hidden when the list cannot move, merge is hidden when it cannot merge, and duplicate is hidden for locked lists. The header no longer carries the separate move icon.
+- Edit List becomes a pure form (name, icon, color, type, currency/format) with only *Save*; the collection row, merge, duplicate and delete move out of it, and the now-unused `CollectionSelectRow` is removed.
+- Delete confirms, removes the list, refreshes and returns Home; merge reuses `useMergeFlow` (reset to the target list); duplicate opens Create List with `duplicateFromListId`.
+- The merge and passphrase-changed confirmations now render in the reserved header feedback slot (right-aligned, one line, no height change) instead of a centered line under the header.
+- Tests: the actions menu contents/order and conditions, duplicate navigation, delete confirm/cancel + `popToTop`, merge into a target with the reset notice, merge and passphrase notices in the header slot, and Edit List no longer rendering the secondary actions. Gate: `npm run test:all` green (96 files / 922 tests).
 
 Spec: spec/features/016-collections/.
 

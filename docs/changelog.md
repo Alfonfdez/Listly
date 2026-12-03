@@ -1418,3 +1418,18 @@ pm run test:all green.
 - Keep the list detail open after moving a list to another collection or to standalone, instead of going back to a screen where the list just disappeared.
 - Confirm the move with a transient line in the header feedback slot (Moved to <collection> / Moved to Lists) that reuses the reserved height and clears after the copy-feedback delay.
 - Update the move tests to assert no navigation, the confirmation text, and the between-collections case; refresh the collections spec and roadmap.
+
+[2026-12-03] refactor | ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/CollectionSelectRow.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/screens/EditListScreen.test.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Add a More actions button to the list detail header opening a menu with Merge into, Duplicate list and Delete list, each with a one-line description in the nine packs.
+- Move merge/duplicate/delete out of Edit List: it is now a pure form with Save only, and the unused CollectionSelectRow is removed.
+- Wire delete to listRepo.delete + refresh + popToTop, duplicate to CreateList with duplicateFromListId, and merge to the shared useMergeFlow reset.
+- Extend PickerRow with a description and destructive tone; add merge/delete/more icons; update the list detail and edit list tests and the collections spec/roadmap.
+
+[2026-12-03] fix | ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Show the merge and passphrase-changed confirmations in the reserved header feedback slot, right-aligned and one line, instead of a centered notice line that changed the header height.
+- Drop the centered notices block and its style now that every transient confirmation shares the copy-feedback slot and timeout; add tests for both messages.
+
+[2026-12-03] refactor | ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Move the Move to collection action from the list header into the More actions menu as its first row, with a description, leaving the header at five icons.
+- Hide the move row when the list is standalone and no collections exist; keep the move flow (picker, persistence, stay on the list, confirmation) unchanged.
+- Add the list_move_description label to the nine packs and update the move tests to open the menu first.

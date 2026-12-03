@@ -1,0 +1,97 @@
+import { View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useConfig } from '../context/ConfigContext';
+import { useLabels } from '../hooks/useLabels';
+import { withAlpha } from '../utils/color';
+import { ALPHA_TINT } from './componentStyles';
+import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
+import ModalFooter from './ModalFooter';
+import { ICONS } from '../constants/icons';
+import type { IconName } from '../constants/types';
+
+interface Props {
+  visible: boolean;
+  canMove: boolean;
+  canMerge: boolean;
+  canDuplicate: boolean;
+  onMove: () => void;
+  onMerge: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+}
+
+/**
+ * The list's secondary actions, opened from the "More actions" header button.
+ * Each row explains itself; move is first and delete is destructive and last.
+ */
+export default function ListActionsModal({
+  visible,
+  canMove,
+  canMerge,
+  canDuplicate,
+  onMove,
+  onMerge,
+  onDuplicate,
+  onDelete,
+  onClose,
+}: Props) {
+  const { activeColors: c } = useConfig();
+  const labels = useLabels();
+
+  const badge = (color: string, icon: IconName) => (
+    <View style={[pickerStyles.iconBadge, { backgroundColor: withAlpha(color, ALPHA_TINT) }]}>
+      <Ionicons name={icon} size={18} color={color} />
+    </View>
+  );
+
+  const choose = (action: () => void) => {
+    action();
+    onClose();
+  };
+
+  return (
+    <PickerModal
+      visible={visible}
+      title={labels.list_more_actions}
+      onClose={onClose}
+      footer={<ModalFooter cancelLabel={labels.common_cancel} onCancel={onClose} onConfirm={onClose} />}
+    >
+      {canMove ? (
+        <PickerRow
+          label={labels.list_move_to_collection}
+          description={labels.list_move_description}
+          onPress={() => choose(onMove)}
+          accessibilityLabel={labels.list_move_to_collection}
+          leading={badge(c.textSecondary, ICONS.collection)}
+        />
+      ) : null}
+      {canMerge ? (
+        <PickerRow
+          label={labels.list_merge_into}
+          description={labels.list_merge_description}
+          onPress={() => choose(onMerge)}
+          accessibilityLabel={labels.list_merge_into}
+          leading={badge(c.warning, ICONS.merge)}
+        />
+      ) : null}
+      {canDuplicate ? (
+        <PickerRow
+          label={labels.list_duplicate}
+          description={labels.list_duplicate_description}
+          onPress={() => choose(onDuplicate)}
+          accessibilityLabel={labels.list_duplicate}
+          leading={badge(c.primary, ICONS.copyToList)}
+        />
+      ) : null}
+      <PickerRow
+        label={labels.list_delete_label}
+        description={labels.list_delete_description}
+        destructive
+        onPress={() => choose(onDelete)}
+        accessibilityLabel={labels.list_delete_label}
+        leading={badge(c.red, ICONS.delete)}
+      />
+    </PickerModal>
+  );
+}

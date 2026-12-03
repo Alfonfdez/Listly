@@ -73,6 +73,8 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     navigate: vi.fn(),
     goBack: vi.fn(),
     replace: vi.fn(),
+    popToTop: vi.fn(),
+    dispatch: vi.fn(),
   },
   clipboardMock: {
     setStringAsync: vi.fn(async () => true),
@@ -141,6 +143,9 @@ vi.mock('@react-navigation/native', async () => {
     useNavigation: () => nav,
     useFocusEffect: (cb: () => void | (() => void)) => {
       React.useEffect(cb, [cb]);
+    },
+    CommonActions: {
+      reset: (payload: unknown) => ({ type: 'RESET', payload }),
     },
   };
 });
@@ -231,6 +236,9 @@ describe('ListDetailScreen', () => {
     nav.setOptions.mockReset();
     nav.goBack.mockReset();
     nav.replace.mockReset();
+    nav.popToTop.mockReset();
+    nav.dispatch.mockReset();
+    nav.navigate.mockReset();
     routeParams.value = { listId: 1 };
     clipboardMock.setStringAsync.mockReset();
     clipboardMock.setStringAsync.mockResolvedValue(true);
@@ -804,9 +812,15 @@ describe('ListDetailScreen', () => {
   });
 
   it('hides the move action when there is nowhere to move the list', async () => {
+    const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
     expect(view.queryByLabelText('Move to collection')).toBeNull();
+    expect(view.getByLabelText('Duplicate list')).toBeTruthy();
+    expect(view.getByLabelText('Delete list')).toBeTruthy();
   });
 
   it('moves a standalone list into a chosen collection and stays on the list', async () => {
@@ -816,6 +830,7 @@ describe('ListDetailScreen', () => {
     await view.findByText('Milk');
     getAppStub().refresh.mockClear();
 
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Move to collection'));
     await user.press(await view.findByLabelText('Kitchen'));
 
@@ -834,6 +849,7 @@ describe('ListDetailScreen', () => {
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
 
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Move to collection'));
     await user.press(await view.findByLabelText('Garden'));
 
@@ -850,6 +866,7 @@ describe('ListDetailScreen', () => {
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
 
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Move to collection'));
     await user.press(await view.findByLabelText('Standalone / No collection'));
 
@@ -862,8 +879,12 @@ describe('ListDetailScreen', () => {
 
   it('shows the move action for a list in a collection even with no other collections', async () => {
     setLists([{ ...LIST, collection_id: 7 }]);
+    const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
     expect(view.getByLabelText('Move to collection')).toBeTruthy();
   });
 
@@ -874,6 +895,7 @@ describe('ListDetailScreen', () => {
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
 
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Move to collection'));
     await user.press(await view.findByLabelText('Kitchen'));
 
@@ -892,6 +914,7 @@ describe('ListDetailScreen', () => {
     await view.findByText('Milk');
     getAppStub().refresh.mockClear();
 
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Move to collection'));
     await user.press(await view.findByLabelText('Kitchen'));
 
@@ -901,6 +924,103 @@ describe('ListDetailScreen', () => {
     expect(view.queryByText(/Moved to/)).toBeNull();
     expect(nav.goBack).not.toHaveBeenCalled();
     errorSpy.mockRestore();
+  });
+
+  it('shows the actions menu with move, merge, duplicate and delete', async () => {
+    setCollections([COLLECTION]);
+    setLists([LIST, OTHER_LIST]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
+    expect(await view.findByLabelText('Move to collection')).toBeTruthy();
+    expect(view.getByText('Move this list to a collection or back to Lists')).toBeTruthy();
+    expect(view.getByLabelText('Merge into…')).toBeTruthy();
+    expect(view.getByLabelText('Duplicate list')).toBeTruthy();
+    expect(view.getByLabelText('Delete list')).toBeTruthy();
+    expect(view.getByText('Creates a copy of this list with the same items')).toBeTruthy();
+  });
+
+  it('hides merge in the actions menu when there is no other list', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
+    expect(view.queryByLabelText('Merge into…')).toBeNull();
+    expect(view.getByLabelText('Duplicate list')).toBeTruthy();
+    expect(view.getByLabelText('Delete list')).toBeTruthy();
+  });
+
+  it('opens a duplicate draft from the actions menu', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Duplicate list'));
+
+    expect(nav.navigate).toHaveBeenCalledWith('CreateList', { duplicateFromListId: 1 });
+  });
+
+  it('deletes the list after confirming from the actions menu', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    getAppStub().refresh.mockClear();
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Delete list'));
+    expect(await view.findByText('Delete list?')).toBeTruthy();
+    expect(listRepositoryMock.delete).not.toHaveBeenCalled();
+
+    const buttons = view.getAllByLabelText('Delete list');
+    await user.press(buttons[buttons.length - 1]);
+
+    await waitFor(() => expect(listRepositoryMock.delete).toHaveBeenCalledWith(1));
+    expect(getAppStub().refresh).toHaveBeenCalled();
+    expect(nav.popToTop).toHaveBeenCalled();
+  });
+
+  it('cancelling the delete confirmation keeps the list', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Delete list'));
+    await view.findByText('Delete list?');
+    const cancels = view.getAllByLabelText('Cancel');
+    await user.press(cancels[cancels.length - 1]);
+
+    expect(listRepositoryMock.delete).not.toHaveBeenCalled();
+    expect(nav.popToTop).not.toHaveBeenCalled();
+    expect(view.getByText('Milk')).toBeTruthy();
+  });
+
+  it('merges into a chosen list from the actions menu and resets to the target', async () => {
+    setLists([LIST, OTHER_LIST]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Merge into…'));
+    await user.press(await view.findByLabelText('Recipes'));
+    expect(await view.findByText('Merge 5 items into Recipes and delete Groceries?')).toBeTruthy();
+    await user.press(view.getByLabelText('Merge'));
+
+    await waitFor(() => expect(itemRepositoryMock.mergeInto).toHaveBeenCalledWith(1, 2));
+    await waitFor(() => expect(nav.dispatch).toHaveBeenCalled());
+    const action = nav.dispatch.mock.calls[0][0] as { payload: { routes: { name: string; params?: unknown }[] } };
+    expect(action.payload.routes[0]).toEqual({ name: 'Home' });
+    expect(action.payload.routes[1]).toEqual({
+      name: 'ListDetail',
+      params: { listId: 2, notice: 'merged' },
+    });
   });
 
   it('reorders items through the repository when the grid drag ends', async () => {
@@ -1324,6 +1444,38 @@ describe('ListDetailScreen', () => {
 
     expect(view.getByLabelText('Change passphrase')).toBeTruthy();
     expect(view.queryByLabelText('Lock list')).toBeNull();
+  });
+
+  it('shows the merge notice in the reserved header feedback slot', async () => {
+    routeParams.value = { listId: 1, notice: 'merged' };
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    expect(within(view.getByTestId('header-feedback')).getByText('Merged into Groceries')).toBeTruthy();
+    expect(view.getAllByText('Merged into Groceries')).toHaveLength(1);
+  });
+
+  it('shows the passphrase notice in the reserved header feedback slot', async () => {
+    setLockedListIds([1]);
+    setItemsByListId(new Map());
+    vaultRepositoryMock.unlock.mockResolvedValueOnce([{ ...ITEMS[0], id: 10, list_id: 1 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Locked list');
+    await user.type(view.getByLabelText('Passphrase'), 'secret123');
+    await user.press(view.getByLabelText('Unlock'));
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('Change passphrase'));
+    await user.type(view.getByLabelText('Current passphrase'), 'secret123');
+    await user.type(view.getByLabelText('Passphrase'), 'newsecret');
+    await user.type(view.getByLabelText('Confirm passphrase'), 'newsecret');
+    await user.press(view.getByLabelText('I understand this passphrase cannot be recovered'));
+    await user.press(view.getByLabelText('Change'));
+
+    await waitFor(() => expect(vaultRepositoryMock.changePassphrase).toHaveBeenCalledWith(1, 'secret123', 'newsecret'));
+    expect(await within(view.getByTestId('header-feedback')).findByText('Passphrase changed')).toBeTruthy();
+    expect(view.getAllByText('Passphrase changed')).toHaveLength(1);
   });
 
   it('changes the passphrase through the vault session', async () => {

@@ -20,9 +20,9 @@ interface ActionsProps {
   onCopyNames: () => void;
   onCopyNotes: () => void;
   onCopyToList: () => void;
-  /** Optional move-between-collections action; omitted when there is nowhere to move. */
-  move?: { label: string; onPress: () => void };
   onLock: () => void;
+  /** Opens the secondary actions menu (move / merge / duplicate / delete). */
+  onMore?: () => void;
 }
 
 interface CopyFeedbackProps {
@@ -41,10 +41,10 @@ interface CopyActionSpec {
 }
 
 /**
- * Copy + lock controls for the list header, plus an optional move action when
- * the list can be moved between collections. Rendered from one spec array so
- * the checkmark/active color logic lives in a single place. The lock action is
- * always available; the copy actions need items and an unlocked list.
+ * Copy + lock controls for the list header, plus the button that opens the
+ * list's actions menu. Rendered from one spec array so the checkmark/active
+ * color logic lives in a single place. The lock action is always available;
+ * the copy actions need items and an unlocked list.
  */
 export function CopyActions({
   locked,
@@ -54,8 +54,8 @@ export function CopyActions({
   onCopyNames,
   onCopyNotes,
   onCopyToList,
-  move,
   onLock,
+  onMore,
 }: ActionsProps) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
@@ -97,17 +97,6 @@ export function CopyActions({
           </TouchableOpacity>
         ))
         : null}
-      {move ? (
-        <TouchableOpacity
-          onPress={move.onPress}
-          style={styles.button}
-          accessibilityRole="button"
-          accessibilityLabel={move.label}
-          hitSlop={HIT_SLOP}
-        >
-          <Ionicons name={ICONS.collection} size={ACTION_ICON_SIZE} color={c.text} />
-        </TouchableOpacity>
-      ) : null}
       <TouchableOpacity
         onPress={onLock}
         style={styles.button}
@@ -117,6 +106,17 @@ export function CopyActions({
       >
         <Ionicons name={locked ? ICONS.key : ICONS.lock} size={ACTION_ICON_SIZE} color={c.text} />
       </TouchableOpacity>
+      {onMore ? (
+        <TouchableOpacity
+          onPress={onMore}
+          style={styles.button}
+          accessibilityRole="button"
+          accessibilityLabel={labels.list_more_actions}
+          hitSlop={HIT_SLOP}
+        >
+          <Ionicons name={ICONS.more} size={ACTION_ICON_SIZE} color={c.text} />
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 }
