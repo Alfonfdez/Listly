@@ -4,6 +4,7 @@ import type { DrizzleDb } from '../drizzle/engine';
 import { collections, items, lists } from '../drizzle/schema';
 import { deleteItemPhotos, duplicateItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { dbTimestamp } from '../../utils/formatters';
+import { toFlag } from '../../utils/flags';
 
 export const countsSelection = {
   total: sql<number>`COUNT(${items.id})`,
@@ -80,7 +81,7 @@ export async function reorderWithPin(
   setPosition: (db: DrizzleDb, id: number, index: number) => Promise<unknown>,
 ): Promise<void> {
   await write(async db => {
-    if (pin !== null) await setPinned(db, draggedId, pin ? 1 : 0);
+    if (pin !== null) await setPinned(db, draggedId, toFlag(pin));
     for (let i = 0; i < orderedIds.length; i++) {
       await setPosition(db, orderedIds[i], i);
     }

@@ -12,9 +12,11 @@ import { useFrozenKey } from '../hooks/useFrozenKey';
 import type { ListsDragHandlers } from '../hooks/useListsDrag';
 import { shouldShowPinHint } from '../utils/pinDrop';
 import {
+  ENTITY_KINDS,
   LIST_VIEW_MODES,
   LIST_LAYOUTS,
   ROUTES,
+  TILE_LAYOUTS,
   AUTO_SCROLL_ACTIVATION_OFFSET,
   AUTO_SCROLL_MAX_VELOCITY,
   type NavigationProp,
@@ -200,7 +202,7 @@ export default function ListsSections({
         <EntityTile
           entity={{
             id: item.id,
-            kind: 'list',
+            kind: ENTITY_KINDS.list,
             name: item.name,
             color: item.color,
             icon: item.icon,
@@ -211,7 +213,7 @@ export default function ListsSections({
             listKind: item.kind,
             collection,
           }}
-          layout={isGrid ? 'card' : 'row'}
+          layout={isGrid ? TILE_LAYOUTS.card : TILE_LAYOUTS.row}
           selectMode={selectMode}
           selected={selectedIds.has(item.id)}
           onPress={() => handleTilePress(item)}
@@ -249,7 +251,7 @@ export default function ListsSections({
         <EntityTile
           entity={{
             id: item.id,
-            kind: 'collection',
+            kind: ENTITY_KINDS.collection,
             name: item.name,
             color: item.color,
             icon: item.icon,
@@ -257,7 +259,7 @@ export default function ListsSections({
             completed: item.completed,
             total: item.total,
           }}
-          layout={isCollectionsGrid ? 'card' : 'row'}
+          layout={isCollectionsGrid ? TILE_LAYOUTS.card : TILE_LAYOUTS.row}
           selectMode={selectMode}
           selected={selectedCollectionIds.has(item.id)}
           onPress={() => handleCollectionPress(item)}

@@ -1513,3 +1513,9 @@ pm run test:all green.
 - Extend ICONS with the drawer/settings group and shared glyphs (chevrons, menu, alert, camera, images, search, close, star, check/box, checkbox); AppNavigator and SettingsScreen stop duplicating settings icons.
 - Derive QUICK_COLORS / QUICK_COLOR_LABELS from one ordered definition and move the French/German/Portuguese/Italian flag triads into flagColors.
 - Add a vocabulary test (route parity, icon shapes, quick-colour labels); design system, roadmap and changelog updated. Values unchanged.
+
+[2026-12-03] refactor | ListlyApp/src/constants/types.ts, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/drizzle/schema.ts, ListlyApp/src/utils/pickDefined.ts, ListlyApp/tests/utils/pickDefined.test.ts, ListlyApp/tests/constants/vocabulary.test.ts, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add ENTITY_KINDS, TILE_LAYOUTS, VAULT_MODES and CONFIRM_ACTIONS and use them in EntityTile/ListsSections, useDragSession, LockListModal and the Data screen.
+- Use LIST_KINDS.standard for the listRepo kind defaults and the Drizzle kind default (the frozen initial DDL is untouched).
+- Route pinned/checked writes through toFlag and replace the repo update if-chains with pickDefined(), which drops only undefined.
+- Tests: pickDefined behaviour plus enum parity in the vocabulary test; design system, roadmap and changelog updated.

@@ -50,6 +50,39 @@ export const LIST_KINDS = {
 
 export type ListKind = keyof typeof LIST_KINDS;
 
+/** Entity tiles render a list or a collection. */
+export const ENTITY_KINDS = {
+  list: 'list',
+  collection: 'collection',
+} as const;
+
+export type EntityKind = keyof typeof ENTITY_KINDS;
+
+/** Tile presentations, independent of the configured grid/list screen layout. */
+export const TILE_LAYOUTS = {
+  card: 'card',
+  row: 'row',
+} as const;
+
+export type TileLayout = keyof typeof TILE_LAYOUTS;
+
+/** Lock modal modes: create a lock or change its passphrase. */
+export const VAULT_MODES = {
+  lock: 'lock',
+  change: 'change',
+} as const;
+
+export type VaultMode = keyof typeof VAULT_MODES;
+
+/** Destructive Data-screen confirmations. */
+export const CONFIRM_ACTIONS = {
+  import: 'import',
+  deleteAll: 'deleteAll',
+  reset: 'reset',
+} as const;
+
+export type ConfirmAction = keyof typeof CONFIRM_ACTIONS;
+
 export const AMOUNT_FORMATS = {
   plain: 'plain',
   dot: 'dot',
