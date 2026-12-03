@@ -62,6 +62,7 @@
 ## Non-functional requirements
 
 - **One engine on both platforms**: `DatabaseHandle` in `src/database/types.ts`; `engine.ts` (native) / `engine.web.ts` (sql.js + IndexedDB) select the engine.
+- **Web persistence**: sql.js keeps the database in memory and snapshots it to IndexedDB. Writes mark the database dirty and the next microtask persists **one** snapshot for the whole burst (no full export per statement); a transaction persists once, after `COMMIT`, and never while it is open (a rollback persists nothing). The snapshot retries once, and a storage failure is reported once per session without failing the statement that was already committed. `flush()` is the durability point, called when the tab is hidden (`visibilitychange`) or closed (`pagehide`); a failed `sql.js` load is not cached, so a retry can succeed.
 - **Drift guard**: a `dbDrift` test asserts the Zod schema keys exactly match the migration columns and `user_version` matches the expected version.
 - **Slug/naming**: migrations and repos follow the conventions in `AGENTS.md`.
 
@@ -78,3 +79,4 @@
 - [x] Config defaults load when a config row is missing or invalid.
 - [x] Mutations run inside a transaction (guarded by a tooling test) and photo files are deleted only after the commit; a failed write leaves them in place.
 - [x] Duplicating never makes two rows share one photo file.
+- [x] On web, writes coalesce into one IndexedDB snapshot, a transaction persists only after `COMMIT`, and a storage failure never fails a committed statement (reported once per session).
