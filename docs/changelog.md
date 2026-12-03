@@ -1519,3 +1519,9 @@ pm run test:all green.
 - Use LIST_KINDS.standard for the listRepo kind defaults and the Drizzle kind default (the frozen initial DDL is untouched).
 - Route pinned/checked writes through toFlag and replace the repo update if-chains with pickDefined(), which drops only undefined.
 - Tests: pickDefined behaviour plus enum parity in the vocabulary test; design system, roadmap and changelog updated.
+
+[2026-12-04] test | ListlyApp/tests/context/AppContext.test.tsx, ListlyApp/tests/context/ConfigContext.test.tsx, ListlyApp/tests/context/ToastContext.test.tsx, ListlyApp/tests/screens/CreateCollectionScreen.test.tsx, ListlyApp/src/context/ToastContext.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Cover AppContext directly: initial load, refresh success/failure with dataVersion, ensureListItems cache and the stale-read guard.
+- Cover the real ConfigContext (setup stub unmocked): defaults vs stored config, sanitized update + save, rollback on save failure, invalid patch ignored, reload true/false.
+- Export useToast and cover the toast: show + auto-dismiss and the error subscription showing the generic message.
+- Add CreateCollectionScreen tests: defaults, create + goBack, duplicate rejection, failed create stays with the error logged. Harness baseline and roadmap updated.

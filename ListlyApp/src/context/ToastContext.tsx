@@ -1,6 +1,7 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
+import { useRequiredContext } from '../hooks/useRequiredContext';
 import { subscribeToErrors } from '../utils/errors';
 import { TOAST_DURATION_MS } from '../constants/types';
 import Toast from '../components/Toast';
@@ -10,6 +11,10 @@ interface ToastContextType {
 }
 
 const ToastContext = createContext<ToastContextType | null>(null);
+
+export function useToast() {
+  return useRequiredContext(ToastContext, 'useToast', 'ToastProvider');
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const labels = useLabels();
