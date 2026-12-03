@@ -1389,3 +1389,6 @@ pm run test:all green.
 [2026-12-03] fix | ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/utils/errors.ts, ListlyApp/tests/tooling/noWritesInRead.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/utils/itemPhotos.test.ts, spec/features/002-db-design/1-spec.md, spec/constitution/3-roadmap.md
 - Run every repository mutation through write()/withTransaction (create computes the position and inserts atomically) and add a tooling test that fails when insert/update/delete appears inside read().
 - Delete item photo files only after the transaction commits (writeDeletingPhotos) and stop duplicating a photo by sharing the original file when the copy fails.
+
+[2026-12-03] docs | AGENTS.md
+- Document the post-implementation handoff in COMMIT CONVENTION: inspect the work with read-only git status/diff and reply with the suggested branch name plus a Conventional Commit whose body is a bullet list of the real changes, naming untracked files and anything already staged.

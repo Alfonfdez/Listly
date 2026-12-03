@@ -33,7 +33,7 @@
 - `develop` — active development branch
 - Feature branches: `feature/NNN-description` off `develop`, merge back via PR
 - Never commit directly to `main` or `develop` — the GitHub branch rulesets require a PR (with approval) for every change.
-- The agent always suggests a branch name for each implementation (e.g., `fix/db-cleanup-bugs`, `feature/026-numeric-lists`)
+- The agent always suggests a branch name for each implementation (see COMMIT CONVENTION -> After every implementation)
 - The agent never creates or switches branches — the developer does. If the developer explicitly says "do not create a branch" for a task, follow that instruction.
 
 ## COMMIT CONVENTION
@@ -45,6 +45,28 @@ Types: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`
 - Scope is optional (e.g., `feat(lists):`, `fix(home):`)
 - Description in English, imperative mood, lowercase, no period
 - Max 50 chars for subject line
+
+### After every implementation
+- Before reporting done, inspect the work with read-only `git status --short`,
+  `git diff --stat` and `git diff --cached --stat`.
+- Then reply with exactly two blocks, ready to copy-paste:
+  1. **Branch:** the suggested branch name (`feature/NNN-description`,
+     `fix/...`, `docs/...`, `refactor/...`).
+  2. **Commit message:** Conventional Commit (subject <= 50 chars) whose body is
+     a bullet list of the actual changes - behaviour, files, tests - never a
+     generic summary:
+     ```
+     fix(scope): short imperative subject
+
+     - What changed and why, one bullet per real change.
+     - New/removed files and the tests that cover them.
+     ```
+  Nothing else: no PR title or PR description unless the developer asks for them.
+- Name untracked paths the developer must `git add` (e.g.
+  `?? ListlyApp/src/hooks/useFoo.ts`) and warn about anything already staged.
+- Use repo-relative paths (`ListlyApp/src/...`, `spec/...`), never absolute paths.
+- Never run the git write commands (`commit`, `push`, `pull`, `fetch`,
+  `checkout`, `merge`, `rebase`, `tag`).
 
 ## CHANGELOG
 Every code/asset change appends an entry to `docs/changelog.md`. **Always use the script** (never hand-edit):
