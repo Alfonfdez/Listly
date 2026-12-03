@@ -1484,3 +1484,9 @@ pm run test:all green.
 - Split ListsView (517 lines) into ListsSections (grids, keys, tile renderers, remove target), ListsActions (FAB or selection bar plus add chooser and delete confirm) and ListsEmptyState (search/mode placeholder); ListsView is now a 192-line composition.
 - Move column count, frozen sortable keys and screen-reader move actions into ListsSections; useListsDrag exports the ListsDragHandlers type passed as one prop.
 - No behaviour change; ListsView, reorder and Home tests pass unchanged (100 files / 932 tests).
+
+[2026-12-03] perf | ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/appData.ts, ListlyApp/src/database/schemas.ts, ListlyApp/src/database/types.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/utils/errors.ts, ListlyApp/src/utils/search.ts, ListlyApp/tests/database/appData.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/helpers/appStub.ts, ListlyApp/tests/hooks/useListsViewData.test.ts, ListlyApp/tests/utils/search.test.ts, spec/constitution/3-roadmap.md
+- loadAppData stops reading every item (and its base64 photos): search uses itemRepo.searchNames (list_id + name, itemSearchRowSchema) and the context exposes itemNamesByListId.
+- AppContext keeps itemsByListId as a per-list cache filled by ensureListItems(listId); dataVersion re-fetches the open list after refresh, and ListDetailScreen ensures its list on mount with a spinner only until the first read.
+- Search filters lists by their item-name index instead of full Item rows; new loadItems error scope for the per-list read.
+- Tests: appData suite (sections/names/locked ids, no listAll, failure propagation), searchNames projection, names-based search filtering; benchmark 300 items x 80 KB: 13.97 ms vs 0.12 ms, 24.6M vs 2.6K chars.

@@ -8,7 +8,7 @@ import { LIST_VIEW_MODES, type ListViewMode } from '../constants/types';
 import { collectionRepo } from '../database';
 import { runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
 import { useDragOrder } from './useDragOrder';
-import type { CollectionWithCounts, Item, ListWithCounts } from '../database/types';
+import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 
 interface Options {
   mode: ListViewMode;
@@ -18,7 +18,7 @@ interface Options {
   collections: CollectionWithCounts[];
   listsByCollectionId: Map<number, ListWithCounts[]>;
   baseLists: ListWithCounts[];
-  itemsByListId: Map<number, Item[]>;
+  itemNamesByListId: Map<number, string[]>;
   refresh: () => Promise<boolean>;
 }
 
@@ -30,7 +30,7 @@ export function useListsViewData({
   collections,
   listsByCollectionId,
   baseLists,
-  itemsByListId,
+  itemNamesByListId,
   refresh,
 }: Options) {
   const scopeLists = useMemo(() => {
@@ -43,8 +43,8 @@ export function useListsViewData({
   }, [mode, collectionId, listsByCollectionId, baseLists, lists]);
 
   const filteredLists = useMemo(
-    () => filterListsByQuery(scopeLists, itemsByListId, query),
-    [scopeLists, itemsByListId, query],
+    () => filterListsByQuery(scopeLists, itemNamesByListId, query),
+    [scopeLists, itemNamesByListId, query],
   );
 
   const filteredCollections = useMemo(() => {
