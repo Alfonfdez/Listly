@@ -1490,3 +1490,9 @@ pm run test:all green.
 - AppContext keeps itemsByListId as a per-list cache filled by ensureListItems(listId); dataVersion re-fetches the open list after refresh, and ListDetailScreen ensures its list on mount with a spinner only until the first read.
 - Search filters lists by their item-name index instead of full Item rows; new loadItems error scope for the per-list read.
 - Tests: appData suite (sections/names/locked ids, no listAll, failure propagation), searchNames projection, names-based search filtering; benchmark 300 items x 80 KB: 13.97 ms vs 0.12 ms, 24.6M vs 2.6K chars.
+
+[2026-12-03] fix | ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/hooks/useItemStore.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/database/listRepo.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/hooks/useItemStore.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/002-db-design/1-spec.md, spec/features/003-list-detail-screen/1-spec.md, spec/features/009-reorder-lists/1-spec.md, spec/constitution/3-roadmap.md
+- listRepo.reorder and reorderFromDrag now number positions per container (collection_id, standalone lists as their own), so a mixed Lists-tab order keeps each container's 0..n sequence; pin logic unchanged.
+- itemRepo.create computes the next position inside the write when the caller omits it; useItemStore, AddItemBar and ListDetailScreen no longer compute max+1 (the AddItemBar position prop is gone).
+- Collection drops keep appending by design (a collection card is a container target, not a slot); documented with the repo call.
+- Tests: per-container reorder and reorderFromDrag+pin, create append/per-list/explicit position, composer/store assertions; specs 002/003/009 updated.

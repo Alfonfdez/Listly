@@ -207,7 +207,6 @@ export default function ListDetailScreen() {
   });
 
   const existingNames = useMemo(() => uniqueNormalizedNames(items.map(i => i.name)), [items]);
-  const maxPosition = useMemo(() => items.reduce((max, i) => Math.max(max, i.position), -1) + 1, [items]);
   const filteredItems = useMemo(() => filterItemsByQuery(items, query), [items, query]);
 
   const { display: dragItems, onDragEnd: handleDragEnd } = useDragOrder(
@@ -450,7 +449,6 @@ export default function ListDetailScreen() {
           <AddItemBar
             listId={listId}
             existingNames={existingNames}
-            position={maxPosition}
             numeric={numeric}
             photosAllowed={!locked}
             amountFormat={listFormat}

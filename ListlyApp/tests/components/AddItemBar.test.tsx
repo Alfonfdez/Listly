@@ -35,7 +35,6 @@ vi.mock('../../src/database', () => ({ itemRepo: { create: vi.fn() } }));
 const baseProps = {
   listId: 1,
   existingNames: new Set<string>(),
-  position: 0,
   onAdded: () => {},
 };
 
@@ -232,6 +231,21 @@ describe('AddItemBar', () => {
     await user.press(view.getByLabelText('Toggle details'));
 
     expect(view.queryByLabelText('Note')).toBeNull();
+  });
+
+  it('does not compute the item position in the composer', async () => {
+    const create = vi.mocked(itemRepo.create);
+    create.mockClear();
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} />);
+    const input = view.getByLabelText('Add an item...');
+
+    fireEvent.changeText(input, 'Milk');
+    await waitFor(() => expect(input.props.value).toBe('Milk'));
+    await user.press(view.getByLabelText('Add'));
+
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create.mock.calls[0][0]).not.toHaveProperty('position');
   });
 
   it('ignores a second Add press while the insert is still running', async () => {

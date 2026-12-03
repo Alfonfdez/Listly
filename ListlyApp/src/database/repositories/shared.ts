@@ -46,6 +46,27 @@ export async function reorderPositions(
   });
 }
 
+/**
+ * Positions 0..n **per container** for a dropped order. The Lists tab mixes
+ * base lists and collection members in one grid; writing a global 0..n would
+ * interleave each container's positions. Containers not in the map are treated
+ * as standalone (null).
+ */
+export function positionsPerContainer(
+  orderedIds: number[],
+  containerOf: ReadonlyMap<number, number | null>,
+): Map<number, number> {
+  const counters = new Map<number | null, number>();
+  const positions = new Map<number, number>();
+  for (const id of orderedIds) {
+    const container = containerOf.get(id) ?? null;
+    const next = counters.get(container) ?? 0;
+    positions.set(id, next);
+    counters.set(container, next + 1);
+  }
+  return positions;
+}
+
 // Drag reorder with an optional pin change for the dragged item (spec 021
 // "A2": a cross-boundary drop toggles the pin). Positions follow the dropped
 // order and the pin is set to match where the item landed, so

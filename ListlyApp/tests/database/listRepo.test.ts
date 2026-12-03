@@ -115,6 +115,49 @@ describe('listRepo.moveToCollection', () => {
   });
 });
 
+describe('listRepo.reorder positions', () => {
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('numbers each container from 0 when the order mixes containers (Lists tab)', async () => {
+    const { a1, a2, free } = await seedTwoCollections(b);
+    const other = await b.lists.create({
+      name: 'Other',
+      color: '#F472B6',
+      icon: 'star-outline',
+      collection_id: null,
+    });
+
+    await b.lists.reorder([free.id, a1.id, other.id, a2.id]);
+
+    // Standalone container: free, other.
+    expect((await b.lists.get(free.id))?.position).toBe(0);
+    expect((await b.lists.get(other.id))?.position).toBe(1);
+    // The collection keeps its own 0..n sequence.
+    expect((await b.lists.get(a1.id))?.position).toBe(0);
+    expect((await b.lists.get(a2.id))?.position).toBe(1);
+  });
+
+  it('reorderFromDrag keeps per-container positions and applies the pin', async () => {
+    const { a1, a2, free } = await seedTwoCollections(b);
+
+    await b.lists.reorderFromDrag([a2.id, a1.id, free.id], a2.id, true);
+
+    const dragged = await b.lists.get(a2.id);
+    expect(dragged?.position).toBe(0);
+    expect(dragged?.pinned).toBe(1);
+    expect((await b.lists.get(a1.id))?.position).toBe(1);
+    expect((await b.lists.get(free.id))?.position).toBe(0);
+  });
+});
+
 describe('listRepo.removeFromCollection', () => {
   let b: Backend;
 

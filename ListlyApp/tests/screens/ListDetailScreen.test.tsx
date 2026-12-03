@@ -322,7 +322,6 @@ describe('ListDetailScreen', () => {
         note: null,
         pictures: null,
         checked: 0,
-        position: 2,
         amount_minor: null,
         quantity: 0,
       }));
@@ -434,7 +433,6 @@ describe('ListDetailScreen', () => {
         note: null,
         pictures: '["data:image/png;base64,AA"]',
         checked: 0,
-        position: 2,
         amount_minor: null,
         quantity: 0,
       }));
@@ -458,7 +456,6 @@ describe('ListDetailScreen', () => {
         note: 'green tea',
         pictures: null,
         checked: 0,
-        position: 2,
         amount_minor: null,
         quantity: 0,
       }));

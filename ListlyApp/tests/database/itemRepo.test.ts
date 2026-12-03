@@ -584,3 +584,50 @@ describe('itemRepo.searchNames', () => {
     expect(rows[0]).not.toHaveProperty('pictures');
   });
 });
+
+describe('itemRepo.create position', () => {
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('appends after the maximum per list when the position is omitted', async () => {
+    const firstList = await b.lists.create({
+      name: 'A',
+      color: '#22D3EE',
+      icon: 'cart-outline',
+      collection_id: null,
+    });
+    const secondList = await b.lists.create({
+      name: 'B',
+      color: '#34D399',
+      icon: 'gift-outline',
+      collection_id: null,
+    });
+
+    const a1 = await b.items.create({ list_id: firstList.id, name: 'a1', checked: 0, note: null, pictures: null });
+    const a2 = await b.items.create({ list_id: firstList.id, name: 'a2', checked: 0, note: null, pictures: null });
+    const b1 = await b.items.create({ list_id: secondList.id, name: 'b1', checked: 0, note: null, pictures: null });
+
+    expect([a1.position, a2.position, b1.position]).toEqual([0, 1, 0]);
+
+    await b.items.delete(a2.id);
+    const a3 = await b.items.create({ list_id: firstList.id, name: 'a3', checked: 0, note: null, pictures: null });
+    expect(a3.position).toBe(1);
+
+    const explicit = await b.items.create({
+      list_id: firstList.id,
+      name: 'a4',
+      checked: 0,
+      note: null,
+      pictures: null,
+      position: 7,
+    });
+    expect(explicit.position).toBe(7);
+  });
+});

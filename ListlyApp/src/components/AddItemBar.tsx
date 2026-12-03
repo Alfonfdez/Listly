@@ -22,7 +22,6 @@ import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface }
 interface Props {
   listId: number;
   existingNames: ReadonlySet<string>;
-  position: number;
   numeric?: boolean;
   photosAllowed?: boolean;
   /** Resolved per-list display format; falls back to the global config. */
@@ -40,7 +39,6 @@ interface Props {
 export default function AddItemBar({
   listId,
   existingNames,
-  position,
   numeric = false,
   photosAllowed = true,
   amountFormat,
@@ -97,7 +95,7 @@ export default function AddItemBar({
         if (onSubmitOverride) {
           await onSubmitOverride(data);
         } else {
-          await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
+          await itemRepo.create({ list_id: listId, checked: 0, ...data });
         }
         await draft.finalizePhotos();
         draft.reset();

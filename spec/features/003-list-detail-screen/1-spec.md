@@ -39,7 +39,7 @@
 - The details area stays compact: the note is a 3-line field whose text starts at the **top-left** (8px inset, top vertical alignment) so typing begins on line 1, the amount row sits 8px below the name row, and the compact photo tiles are 48px with a 6px gap and no extra bottom margin.
 - The composer hides the name/note character counters to save height. At `MAX_ITEM_NAME_LENGTH` / `MAX_ITEM_NOTE_LENGTH` the fields stop accepting input and expose a screen-reader hint plus a one-time announcement; the border keeps its normal color because the value is still valid and the item can be added. The edit modal keeps its visible counters.
 - Inline input at the bottom of the screen (placeholder `item_add_placeholder`, submit via "Add" button or keyboard return). Item names are single-line: pasted line breaks/tabs collapse to spaces (`toSingleLine`), so the composer height never changes.
-- New items are appended at the end: `position = max(existing positions) + 1`, `checked = 0`, note `null`.
+- New items are appended at the end: `position = max(existing positions) + 1`, `checked = 0`, note `null`. The position is computed by `itemRepo.create` inside the write when the caller omits it.
 - The insert is awaited before the composer clears, so a second tap on "Add" (or a second keyboard return) while it runs is ignored instead of inserting the same item twice.
 - Validation (`item_name_*` messages, per constitution 5-validations):
   - Trimmed name non-empty after trim.
