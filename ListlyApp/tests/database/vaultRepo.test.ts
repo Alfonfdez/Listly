@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
+import { migrateTestDatabase } from './migrateTestDatabase';
 
 vi.mock('expo-sqlite', async () => {
   const mod = await import('./sqliteMock');
@@ -14,10 +15,7 @@ async function createBackend() {
   resetMockDatabase();
   const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
   await db.execAsync('PRAGMA foreign_keys = ON;');
-  const { createSchema } = await import('../../src/database/migrations/001_initial');
-  await createSchema(db);
-  const { addListAmountFormat } = await import('../../src/database/migrations/010_list_amount_format');
-  await addListAmountFormat(db);
+  await migrateTestDatabase(db);
   const { listRepo } = await import('../../src/database/repositories/listRepo');
   const { itemRepo } = await import('../../src/database/repositories/itemRepo');
   const { vaultRepo } = await import('../../src/database/repositories/vaultRepo');
