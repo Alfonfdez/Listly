@@ -12,6 +12,7 @@ export const ERROR_SCOPE = {
   deleteItem: 'delete item',
   addPhoto: 'add photo',
   removePhoto: 'remove photo',
+  duplicatePhotos: 'duplicate photos',
   reorderLists: 'reorder lists',
   reorderItems: 'reorder items',
   reorderCollections: 'reorder collections',

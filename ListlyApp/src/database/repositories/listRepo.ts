@@ -1,4 +1,4 @@
-import { desc, eq, ne, sql, type SQL } from 'drizzle-orm';
+import { desc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { lists, items } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
@@ -8,7 +8,7 @@ import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { countRows, countsSelection, deletePhotosOfItems, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, copyItemsInto } from './shared';
+import { countRows, countsSelection, nextPosition, reorderPositions, reorderWithPin, copyItemsInto, picturesOfLists, writeDeletingPhotos } from './shared';
 
 export type NewList = Omit<
   List,
@@ -36,7 +36,7 @@ export const listRepo = {
   },
 
   async create(data: NewList): Promise<List> {
-    return read(async db => {
+    return write(async db => {
       const collectionId = data.collection_id ?? null;
       const position = await nextPosition(
         db,
@@ -137,7 +137,7 @@ export const listRepo = {
   },
 
   async setPinned(id: number, pinned: boolean): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       await db.update(lists).set({ pinned: pinned ? 1 : 0 }).where(eq(lists.id, id)).run();
     });
   },
@@ -157,7 +157,7 @@ export const listRepo = {
   },
 
   async update(id: number, data: Partial<Omit<NewList, 'collection_id'>>): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       const set: Partial<typeof lists.$inferInsert> = {};
       if (data.name !== undefined) set.name = data.name;
       if (data.color !== undefined) set.color = data.color;
@@ -171,24 +171,20 @@ export const listRepo = {
   },
 
   async delete(id: number): Promise<void> {
-    let photos: { pictures: string | null }[] = [];
-    await write(async db => {
-      photos = await picturesOfLists(db, [id]);
+    await writeDeletingPhotos(async db => {
+      const photos = await picturesOfLists(db, [id]);
       await db.delete(lists).where(eq(lists.id, id)).run();
+      return photos;
     });
-    await deletePhotosOfItems(photos);
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    let photos: { pictures: string | null }[] = [];
-    await write(async db => {
-      photos = await picturesOfLists(db, ids);
-      for (const id of ids) {
-        await db.delete(lists).where(eq(lists.id, id)).run();
-      }
+    await writeDeletingPhotos(async db => {
+      const photos = await picturesOfLists(db, ids);
+      await db.delete(lists).where(inArray(lists.id, ids)).run();
+      return photos;
     });
-    await deletePhotosOfItems(photos);
   },
 
   async withCounts(): Promise<ListWithCounts[]> {

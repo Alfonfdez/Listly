@@ -70,6 +70,18 @@ export async function deletePhotosOfItems(rows: { pictures: string | null }[]): 
   await deleteItemPhotos(rows.flatMap(row => parseItemPhotos(row.pictures)));
 }
 
+/**
+ * Runs the row work in a transaction and only then deletes the photo files it
+ * collected. Deleting them inside the transaction would leave the rows pointing
+ * at missing files if it rolled back (or the process died before the commit).
+ */
+export async function writeDeletingPhotos(
+  run: (db: DrizzleDb) => Promise<{ pictures: string | null }[]>,
+): Promise<void> {
+  const photos = await write(db => run(db));
+  await deletePhotosOfItems(photos);
+}
+
 export async function picturesOfLists(
   db: DrizzleDb,
   listIds: number[],

@@ -626,6 +626,17 @@ Status: done.
 
 Spec: spec/features/011-item-pictures/.
 
+## Write-path and photo-file safety
+Status: done.
+
+- Every repository mutation now runs through `write()` (`withTransaction`): `create()` computes `MAX(position)+1` and inserts in one transaction, and no write can execute inside another caller's open transaction (which the single-connection web engine would roll back while the caller's promise had already resolved). `read()` is queries only.
+- `writeDeletingPhotos()` in `repositories/shared.ts` collects the affected `pictures` inside the transaction and deletes the files after it commits; `itemRepo.delete/deleteMany/deleteCompleted/mergeInto`, `listRepo.delete/deleteMany` and `collectionRepo.delete/deleteMany` all use it. A rolled-back write leaves the files untouched.
+- `collectionRepo.delete/deleteMany` resolve their list ids inside the transaction, closing the read→write race.
+- `duplicateItemPhotos` no longer falls back to the original URI when the copy fails: a photo is dropped instead of two rows sharing one file (deleting either would have removed the other's image).
+- Tests: `tests/tooling/noWritesInRead.test.ts` (source scan, with fixture cases), `itemRepo` photo-cleanup oracles (the rows are already gone when the files are deleted; a failed transaction does not call `deleteItemPhotos`), and the `duplicateItemPhotos` copy-failure case. Gate: `npm run test:all` green (92 files / 879 tests).
+
+Spec: spec/features/002-db-design/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
