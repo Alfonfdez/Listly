@@ -13,6 +13,7 @@ import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
+import { TYPE_SCALE } from '../constants/typography';
 
 type CurrencyChoice = 'inherit' | CurrencyId;
 type FormatChoice = 'inherit' | AmountFormat;
@@ -65,7 +66,7 @@ export default function NumericListFormatFields({
 
   const currencyOptions: Option<CurrencyChoice>[] = [
     { label: labels.list_use_global(currencyLabel(globalFormat.currency)), value: 'inherit' },
-    ...buildCurrencyOptions(labels, c.text, fs(16)),
+    ...buildCurrencyOptions(labels, c.text, fs(TYPE_SCALE.subtitle)),
   ];
   const formatOptions: Option<FormatChoice>[] = [
     { label: labels.list_use_global(formatName(globalFormat.amountFormat)), value: 'inherit' },
@@ -141,7 +142,7 @@ function Trigger({
     >
       <Text
         numberOfLines={1}
-        style={[styles.triggerText, { color: c.text, fontSize: fs(15) }]}
+        style={[styles.triggerText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
       >
         {label}
       </Text>

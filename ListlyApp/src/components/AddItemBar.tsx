@@ -18,6 +18,7 @@ import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuant
 import ItemPhotosField from './ItemPhotosField';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   listId: number;
@@ -158,7 +159,7 @@ export default function AddItemBar({
           accessibilityState={{ disabled: adding }}
         >
           <Ionicons name="add" size={20} color={c.background} />
-          <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(15) }]}>{labels.item_add}</Text>
+          <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
         </Pressable>
       </View>
       {numeric ? (
@@ -174,7 +175,7 @@ export default function AddItemBar({
           <ItemLineTotal
             amountMinor={draft.amountMinor}
             quantity={draft.quantity}
-            fontSize={fs(15)}
+            fontSize={fs(TYPE_SCALE.control)}
             currency={format.currency}
             amountFormat={format.amountFormat}
             style={styles.lineTotal}

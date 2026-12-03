@@ -19,6 +19,7 @@ import SelectionCheck from './SelectionCheck';
 import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import { ItemLineTotal } from './ItemFields';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   item: Item;
@@ -77,7 +78,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
               styles.name,
               {
                 color: isDone ? c.textSecondary : c.text,
-                fontSize: fs(16),
+                fontSize: fs(TYPE_SCALE.subtitle),
                 lineHeight: fs(20),
               },
             ]}
@@ -102,14 +103,14 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
           <View style={styles.numericRow}>
             <Text
               numberOfLines={1}
-              style={[styles.numericDetail, { color: c.textSecondary, fontSize: fs(12) }]}
+              style={[styles.numericDetail, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
             >
               {`${formatAmount(item.amount_minor, format)} × ${item.quantity}`}
             </Text>
             <ItemLineTotal
               amountMinor={item.amount_minor}
               quantity={item.quantity}
-              fontSize={fs(14)}
+              fontSize={fs(TYPE_SCALE.body)}
               currency={format.currency}
               amountFormat={format.amountFormat}
               style={[styles.numericTotal, { color: isDone ? c.textSecondary : c.text }]}
@@ -125,7 +126,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
             hitSlop={HIT_SLOP_SMALL}
           >
             <Text
-              style={[styles.notePreview, { color: c.textSecondary, fontSize: fs(13), lineHeight: fs(18) }]}
+              style={[styles.notePreview, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label), lineHeight: fs(TYPE_SCALE.heading) }]}
               numberOfLines={3}
               ellipsizeMode="tail"
             >

@@ -13,6 +13,7 @@ import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import EntityIconBadge from './EntityIconBadge';
 import { ICONS } from '../constants/icons';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -61,7 +62,7 @@ export default function CollectionDeleteModal({
         title={labels.collection_delete_many_title(collections.length)}
         style={styles.header}
       />
-      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(14) }]}>
+      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
         {standaloneListCount > 0 ? labels.collection_delete_standalone_message : labels.collection_delete_message}
       </Text>
       {collections.length > 1 ? (
@@ -82,7 +83,7 @@ export default function CollectionDeleteModal({
                 size={28}
                 iconSize={16}
               />
-              <Text style={[styles.rowName, { color: c.text, fontSize: fs(14) }]} numberOfLines={1}>
+              <Text style={[styles.rowName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={1}>
                 {collection.name}
               </Text>
             </View>
@@ -105,7 +106,7 @@ export default function CollectionDeleteModal({
             <View style={[styles.optionIcon, fieldSurface(c)]}>
               <Ionicons name={option.icon} size={16} color={option.color} />
             </View>
-            <Text style={[styles.optionText, { color: c.text, fontSize: fs(15) }]}>{option.label}</Text>
+            <Text style={[styles.optionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{option.label}</Text>
           </Pressable>
         ))}
       </View>

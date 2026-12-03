@@ -16,6 +16,7 @@ import ColorPickerModal from './ColorPickerModal';
 import FormField from './FormField';
 import IconGrid from './IconGrid';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, DISABLED_OPACITY, fieldBorderColor } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 type StringTranslationKey = {
   [K in keyof Translations]: Translations[K] extends string ? K : never;
@@ -132,7 +133,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
     backgroundColor: c.surface,
     borderColor: c.border,
     color: c.text,
-    fontSize: fs(15),
+    fontSize: fs(TYPE_SCALE.control),
   };
 
   return (
@@ -196,7 +197,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
           accessibilityRole="button"
           accessibilityLabel={deleteLabel}
         >
-          <Text style={[styles.deleteButtonText, { color: c.red, fontSize: fs(15) }]}>
+          <Text style={[styles.deleteButtonText, { color: c.red, fontSize: fs(TYPE_SCALE.control) }]}>
             {deleteLabel}
           </Text>
         </Pressable>
@@ -216,7 +217,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
             accessibilityRole="button"
             accessibilityLabel={action.label}
           >
-            <Text style={[styles.secondaryButtonText, { color: toneColor, fontSize: fs(15) }]}>
+            <Text style={[styles.secondaryButtonText, { color: toneColor, fontSize: fs(TYPE_SCALE.control) }]}>
               {action.label}
             </Text>
           </Pressable>
@@ -236,7 +237,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
         accessibilityLabel={submitLabel}
         accessibilityState={{ disabled: !canSubmit }}
       >
-        <Text style={[styles.createButtonText, { color: c.background, fontSize: fs(15) }]}>
+        <Text style={[styles.createButtonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {submitLabel}
         </Text>
       </Pressable>

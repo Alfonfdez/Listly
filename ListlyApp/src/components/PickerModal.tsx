@@ -3,11 +3,12 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, t
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_PADDING, MODAL_SIZES, PRESSED_OPACITY } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader, { type ModalTone } from './ModalHeader';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface PickerModalProps {
   visible: boolean;
@@ -33,7 +34,12 @@ export function PickerModal({
   scrollStyle,
 }: PickerModalProps) {
   return (
-    <ModalShell visible={visible} onClose={onClose} maxWidth={380} padding={20}>
+    <ModalShell
+      visible={visible}
+      onClose={onClose}
+      maxWidth={MODAL_SIZES.default}
+      padding={MODAL_PADDING.default}
+    >
       <ModalHeader icon={icon} tone={iconTone} title={title} subtitle={subtitle} />
       <ScrollView style={[styles.scroll, scrollStyle]} showsVerticalScrollIndicator={false}>
         {children}
@@ -92,7 +98,7 @@ export function PickerRow({
         <Text
           style={[
             pickerStyles.label,
-            { color: destructive ? c.red : selected ? c.primary : c.text, fontSize: fs(15) },
+            { color: destructive ? c.red : selected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.control) },
           ]}
           numberOfLines={1}
         >
@@ -100,7 +106,7 @@ export function PickerRow({
         </Text>
         {description ? (
           <Text
-            style={[pickerStyles.description, { color: c.textSecondary, fontSize: fs(12) }]}
+            style={[pickerStyles.description, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
             numberOfLines={2}
           >
             {description}

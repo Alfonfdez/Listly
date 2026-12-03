@@ -4,8 +4,10 @@ import { useFontSize } from '../hooks/useFontSize';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader, { type ModalTone } from './ModalHeader';
+import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -30,9 +32,14 @@ export default function InfoModal({
   const fs = useFontSize();
 
   return (
-    <ModalShell visible={visible} onClose={onClose} maxWidth={380} padding={20}>
+    <ModalShell
+      visible={visible}
+      onClose={onClose}
+      maxWidth={MODAL_SIZES.default}
+      padding={MODAL_PADDING.default}
+    >
       <ModalHeader icon={icon} tone={iconTone} title={title} />
-      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(14) }]}>{message}</Text>
+      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>{message}</Text>
       <ModalFooter closeLabel={closeLabel} onClose={onClose} />
     </ModalShell>
   );

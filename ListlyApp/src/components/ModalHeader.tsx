@@ -6,6 +6,7 @@ import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 export type ModalTone = 'primary' | 'accent' | 'warning' | 'danger' | 'neutral';
 
@@ -57,13 +58,13 @@ export default function ModalHeader({
         <Text
           testID="modal-header-title"
           numberOfLines={2}
-          style={[styles.title, { color: c.text, fontSize: fs(18) }]}
+          style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}
         >
           {title}
         </Text>
       </View>
       {subtitle ? (
-        <Text style={[styles.subtitle, { color: c.textSecondary, fontSize: fs(13) }]}>
+        <Text style={[styles.subtitle, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
           {subtitle}
         </Text>
       ) : null}

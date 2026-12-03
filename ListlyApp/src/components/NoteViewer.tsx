@@ -3,6 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import FullscreenViewer from './FullscreenViewer';
 import { CARD_BORDER_RADIUS } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   note: string;
@@ -18,7 +19,7 @@ export default function NoteViewer({ note, visible, onClose }: Props) {
     <FullscreenViewer visible={visible} onClose={onClose}>
       <View style={[styles.card, { backgroundColor: c.surface }]}>
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          <Text style={{ color: c.text, fontSize: fs(15), lineHeight: fs(22) }}>{note}</Text>
+          <Text style={{ color: c.text, fontSize: fs(TYPE_SCALE.control), lineHeight: fs(22) }}>{note}</Text>
         </ScrollView>
       </View>
     </FullscreenViewer>

@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY } from './componentStyles';
 import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   selectedCount: number;
@@ -40,7 +41,7 @@ export default function SelectionActionBar({
 
   return (
     <View style={[styles.bar, { backgroundColor: c.surface, borderTopColor: c.border }]}>
-      <Text style={[styles.count, { color: c.text, fontSize: fs(14) }]}>{countLabel}</Text>
+      <Text style={[styles.count, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{countLabel}</Text>
       <View style={styles.actions}>
         <TouchableOpacity
           onPress={onDelete}
@@ -58,7 +59,7 @@ export default function SelectionActionBar({
           accessibilityLabel={deleteAccessibilityLabel ?? deleteLabel}
         >
           <Ionicons name="trash-outline" size={20} color={disabled ? c.textSecondary : c.background} />
-          <Text style={[styles.buttonText, { color: disabled ? c.textSecondary : c.background, fontSize: fs(14) }]}>
+          <Text style={[styles.buttonText, { color: disabled ? c.textSecondary : c.background, fontSize: fs(TYPE_SCALE.body) }]}>
             {deleteLabel}
           </Text>
         </TouchableOpacity>
@@ -72,7 +73,7 @@ export default function SelectionActionBar({
             accessibilityLabel={pinAccessibilityLabel ?? pinLabel}
           >
             <Ionicons name={pinIcon} size={20} color={disabled ? c.textSecondary : c.star} />
-            <Text style={[styles.buttonText, { color: disabled ? c.textSecondary : c.text, fontSize: fs(14) }]}>
+            <Text style={[styles.buttonText, { color: disabled ? c.textSecondary : c.text, fontSize: fs(TYPE_SCALE.body) }]}>
               {pinLabel}
             </Text>
           </TouchableOpacity>
@@ -84,7 +85,7 @@ export default function SelectionActionBar({
           accessibilityLabel={cancelAccessibilityLabel ?? cancelLabel}
         >
           <Ionicons name="close-outline" size={20} color={c.textSecondary} />
-          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(14) }]}>{cancelLabel}</Text>
+          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
         </TouchableOpacity>
       </View>
     </View>

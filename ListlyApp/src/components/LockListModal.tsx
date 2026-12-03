@@ -7,13 +7,14 @@ import { useLabels } from '../hooks/useLabels';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { isWrongPassphrase } from '../utils/vaultCrypto';
 import { MIN_PASSPHRASE_LENGTH } from '../constants/types';
-import { BUTTON_BORDER_RADIUS, fieldBorderColor } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, fieldBorderColor, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS } from '../constants/icons';
 import FormField from './FormField';
 import FieldError from './FieldError';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -84,7 +85,7 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
       backgroundColor: c.background,
       borderColor: fieldBorderColor(c, invalid),
       color: c.text,
-      fontSize: fs(15),
+      fontSize: fs(TYPE_SCALE.control),
     },
   ];
   const currentInvalid = error === labels.vault_wrong_current;
@@ -98,18 +99,23 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
   const blockedByPhotos = hasPhotos && mode === 'lock';
 
   return (
-    <ModalShell visible={visible} onClose={onCancel} maxWidth={380} padding={20}>
+    <ModalShell
+      visible={visible}
+      onClose={onCancel}
+      maxWidth={MODAL_SIZES.default}
+      padding={MODAL_PADDING.default}
+    >
       <ModalHeader
         icon={mode === 'change' ? ICONS.key : ICONS.lock}
         title={mode === 'change' ? labels.list_change_passphrase_title : labels.list_lock_title}
       />
       {blockedByPhotos ? (
-        <Text style={[styles.message, { color: c.red, fontSize: fs(14) }]}>
+        <Text style={[styles.message, { color: c.red, fontSize: fs(TYPE_SCALE.body) }]}>
           {labels.vault_photos_not_allowed}
         </Text>
       ) : (
         <>
-          <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(13) }]}>
+          <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
             {mode === 'change' ? labels.list_change_passphrase_title : labels.list_lock_message}
           </Text>
           {mode === 'change' ? (
@@ -158,7 +164,7 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
               size={20}
               color={acknowledged ? c.primary : c.textSecondary}
             />
-            <Text style={[styles.checkText, { color: c.text, fontSize: fs(13) }]}>
+            <Text style={[styles.checkText, { color: c.text, fontSize: fs(TYPE_SCALE.label) }]}>
               {labels.vault_unrecoverable_warning}
             </Text>
           </TouchableOpacity>

@@ -7,6 +7,7 @@ import ConfirmModal from '../ConfirmModal';
 import { ICONS } from '../../constants/icons';
 import type { IconName } from '../../constants/types';
 import type { ModalTone } from '../ModalHeader';
+import { TYPE_SCALE } from '../../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -68,7 +69,7 @@ export default function ConfirmWithTextModal({
       }}
     >
       <View style={styles.field}>
-        <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(14) }]}>{hint}</Text>
+        <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>{hint}</Text>
         <TextInput
           value={typed}
           onChangeText={setTyped}
@@ -80,7 +81,7 @@ export default function ConfirmWithTextModal({
           style={[
             styles.input,
             fieldSurface(c),
-            { color: c.text, fontSize: fs(15) },
+            { color: c.text, fontSize: fs(TYPE_SCALE.control) },
           ]}
           accessibilityLabel={hint}
         />

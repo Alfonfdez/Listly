@@ -11,6 +11,7 @@ import type { Option } from './SelectorInline';
 import type { IconName } from '../../constants/types';
 import { ICONS } from '../../constants/icons';
 import type { ModalTone } from '../ModalHeader';
+import { TYPE_SCALE } from '../../constants/typography';
 
 interface Props<T extends string> {
   visible: boolean;
@@ -86,7 +87,7 @@ export default function OptionPickerModal<T extends string>({
             onChangeText={setQuery}
             placeholder={labels.common_search}
             placeholderTextColor={c.textSecondary}
-            style={[styles.searchInput, { color: c.text, fontSize: fs(15) }]}
+            style={[styles.searchInput, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
             accessibilityLabel={labels.common_search}
             autoCorrect={false}
           />

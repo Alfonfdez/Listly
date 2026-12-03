@@ -7,6 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import FieldError from './FieldError';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   onUnlock: (passphrase: string) => Promise<void>;
@@ -39,8 +40,8 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
       <View style={[styles.badge, { backgroundColor: c.surface }]}>
         <Ionicons name="lock-closed" size={40} color={c.primary} />
       </View>
-      <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>{labels.list_unlock_title}</Text>
-      <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(13) }]}>{labels.list_unlock_hint}</Text>
+      <Text style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}>{labels.list_unlock_title}</Text>
+      <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>{labels.list_unlock_hint}</Text>
       <TextInput
         style={[
           styles.input,
@@ -48,7 +49,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
             backgroundColor: c.background,
             borderColor: fieldBorderColor(c, wrongPassphrase),
             color: c.text,
-            fontSize: fs(15),
+            fontSize: fs(TYPE_SCALE.control),
           },
         ]}
         value={passphrase}
@@ -70,7 +71,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         accessibilityLabel={labels.list_unlock_action}
       >
         <Ionicons name="lock-open-outline" size={18} color={c.background} />
-        <Text style={[styles.buttonText, { color: c.background, fontSize: fs(15) }]}>
+        <Text style={[styles.buttonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {labels.list_unlock_action}
         </Text>
       </TouchableOpacity>
@@ -82,7 +83,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         accessibilityLabel={labels.list_remove_lock}
       >
         <Ionicons name={ICONS.removeLock} size={16} color={c.textSecondary} />
-        <Text style={[styles.removeText, { color: c.textSecondary, fontSize: fs(13) }]}>
+        <Text style={[styles.removeText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
           {labels.list_remove_lock}
         </Text>
       </TouchableOpacity>

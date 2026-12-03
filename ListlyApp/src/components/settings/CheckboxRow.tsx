@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { PRESSED_OPACITY } from '../componentStyles';
+import { TYPE_SCALE } from '../../constants/typography';
 
 interface Props {
   checked: boolean;
@@ -28,7 +29,7 @@ export default function CheckboxRow({ checked, onToggle, label }: Props) {
         size={22}
         color={checked ? c.primary : c.textSecondary}
       />
-      <Text style={[styles.label, { color: c.text, fontSize: fs(14) }]}>{label}</Text>
+      <Text style={[styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>
     </TouchableOpacity>
   );
 }

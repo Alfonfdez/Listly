@@ -1501,3 +1501,9 @@ pm run test:all green.
 - Replace useCollectionDropZones (five refs, two drop signals) with useDragSession: a useReducer state machine (idle -> dragging -> dropping) with a typed action list and pure dragSessionReducer.
 - Keep the same handler surface so ListsSections/ListsView are untouched; persistence and refresh stay in the hook, and one synchronous state mirror preserves onItemDrop -> onDragEnd ordering.
 - Tests: reducer transition suite plus the migrated 20-case behaviour suite; useListsDrag and ListsView integration tests unchanged. Tech-stack hook list and roadmap updated.
+
+[2026-12-03] refactor | ListlyApp/src/constants/typography.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/ModalShell.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/ColorPickerModal.tsx, ListlyApp/src/utils/numeric.ts, ListlyApp/tests/tooling/typeScale.test.ts, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Add TYPE_SCALE (micro 11 .. heading 18) and replace all 92 mapped fs() literals across 42 files; one-off icon sizes, line heights and slot widths stay literal.
+- Add modal presets (MODAL_SIZES / MODAL_PADDING / MODAL_OVERLAY_PADDING / MODAL_MAX_HEIGHT) and use them in ModalShell plus the seven dialogs with explicit geometry, keeping every current value.
+- Add MINOR_UNITS (100) and DECIMALS (2) to utils/numeric.ts for money parsing/formatting.
+- Tooling test fails if a mapped fs() literal returns; design system, harness baseline, roadmap and changelog updated. Same values, no visual change.
