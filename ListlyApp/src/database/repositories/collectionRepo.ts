@@ -7,7 +7,7 @@ import { collectionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
-import { countRows, countsSelection, deletePhotosOfItems, picturesOfLists, nextPosition, reorderPositions, reorderWithPin } from './shared';
+import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, writeDeletingPhotos } from './shared';
 
 type NewCollection = Omit<Collection, 'id' | 'created_at' | 'position' | 'pinned'>;
 
@@ -27,7 +27,7 @@ export const collectionRepo = {
   },
 
   async create(data: NewCollection): Promise<Collection> {
-    return read(async db => {
+    return write(async db => {
       const position = await nextPosition(db, collections, collections.position);
       const result = await db
         .insert(collections)
@@ -59,13 +59,13 @@ export const collectionRepo = {
   },
 
   async setPinned(id: number, pinned: boolean): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       await db.update(collections).set({ pinned: pinned ? 1 : 0 }).where(eq(collections.id, id)).run();
     });
   },
 
   async update(id: number, data: Partial<Omit<NewCollection, 'id' | 'created_at'>>): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       const set: Partial<typeof collections.$inferInsert> = {};
       if (data.name !== undefined) set.name = data.name;
       if (data.color !== undefined) set.color = data.color;
@@ -84,17 +84,17 @@ export const collectionRepo = {
       return;
     }
 
-    const listIds = await read(async db =>
-      (await db.select({ id: lists.id }).from(lists).where(eq(lists.collection_id, id)).all()).map(r => r.id));
-    let photos: { pictures: string | null }[] = [];
-    await write(async db => {
-      photos = await picturesOfLists(db, listIds);
+    await writeDeletingPhotos(async db => {
+      const listIds = (
+        await db.select({ id: lists.id }).from(lists).where(eq(lists.collection_id, id)).all()
+      ).map(r => r.id);
+      const photos = await picturesOfLists(db, listIds);
       if (listIds.length > 0) {
         await db.delete(lists).where(inArray(lists.id, listIds)).run();
       }
       await db.delete(collections).where(eq(collections.id, id)).run();
+      return photos;
     });
-    await deletePhotosOfItems(photos);
   },
 
   async deleteMany(ids: number[], mode: CollectionDeleteMode = COLLECTION_DELETE_MODES.cascade): Promise<void> {
@@ -107,17 +107,17 @@ export const collectionRepo = {
       return;
     }
 
-    const listIds = await read(async db =>
-      (await db.select({ id: lists.id }).from(lists).where(inArray(lists.collection_id, ids)).all()).map(r => r.id));
-    let photos: { pictures: string | null }[] = [];
-    await write(async tx => {
-      photos = await picturesOfLists(tx, listIds);
+    await writeDeletingPhotos(async db => {
+      const listIds = (
+        await db.select({ id: lists.id }).from(lists).where(inArray(lists.collection_id, ids)).all()
+      ).map(r => r.id);
+      const photos = await picturesOfLists(db, listIds);
       if (listIds.length > 0) {
-        await tx.delete(lists).where(inArray(lists.id, listIds)).run();
+        await db.delete(lists).where(inArray(lists.id, listIds)).run();
       }
-      await tx.delete(collections).where(inArray(collections.id, ids)).run();
+      await db.delete(collections).where(inArray(collections.id, ids)).run();
+      return photos;
     });
-    await deletePhotosOfItems(photos);
   },
 
   async withCounts(): Promise<CollectionWithCounts[]> {

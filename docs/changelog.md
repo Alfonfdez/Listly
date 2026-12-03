@@ -1385,3 +1385,7 @@ pm run test:all green.
 [2026-11-29] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
 - Record the 1.2.0 verification: Android preview build 1335b16c (versionCode 3, commit 72bca07, APK SHA-256), the iOS simulator build 1ea6ec6e, and the in-place upgrade over 1.1.0 with data, photos and settings preserved.
 - Mark Release 1.2.0 as released in the roadmap with the real gate (91 files / 871 tests), the fixes added before the tag and both artifact IDs.
+
+[2026-12-03] fix | ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/utils/errors.ts, ListlyApp/tests/tooling/noWritesInRead.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/utils/itemPhotos.test.ts, spec/features/002-db-design/1-spec.md, spec/constitution/3-roadmap.md
+- Run every repository mutation through write()/withTransaction (create computes the position and inserts atomically) and add a tooling test that fails when insert/update/delete appears inside read().
+- Delete item photo files only after the transaction commits (writeDeletingPhotos) and stop duplicating a photo by sharing the original file when the copy fails.

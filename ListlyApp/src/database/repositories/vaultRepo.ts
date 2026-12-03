@@ -109,7 +109,7 @@ export const vaultRepo = {
       row.kdf_iterations,
       row.kdf_digest,
     );
-    await read(async db => {
+    await write(async db => {
       await db
         .update(vaults)
         .set({ salt: sealed.salt, verifier: sealed.verifier, payload: sealed.payload, updated_at: dbTimestamp() })
@@ -127,7 +127,7 @@ export const vaultRepo = {
     }
     const json = await vaultCrypto.unseal(sealed, currentPassphrase);
     const resealed = await vaultCrypto.seal(newPassphrase, json, row.kdf_iterations, row.kdf_digest);
-    await read(async db => {
+    await write(async db => {
       await db
         .update(vaults)
         .set({

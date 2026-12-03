@@ -54,6 +54,8 @@
 - `listRepo`: `list()`, `get(id)`, `create()`, `update()`, `delete()` (cascades items), `existsByName(name, excludeId?)`, `withCounts()`.
 - `itemRepo`: `listByList(listId)`, `create()`, `update()`, `delete()`, `toggle(id)`, `existsByName(listId, name, excludeId?)`.
 - `configRepo`: `get()`, `update(key, value)` (or `updateAll`).
+- **Every mutation runs through `write()`** (`withTransaction`): single-statement writes and multi-statement ones alike, so `create()` computes `MAX(position)+1` and inserts atomically and no write can land inside another caller's transaction. `read()` is reserved for queries; `tests/tooling/noWritesInRead.test.ts` fails if `.insert`/`.update`/`.delete` appears inside a `read()` callback.
+- **Photo files are deleted only after the commit**: deletes collect the affected `pictures` inside the transaction (`writeDeletingPhotos` in `repositories/shared.ts`) and remove the files once it resolves, so a rolled-back write never leaves rows pointing at missing files. Duplicating a list/item copies each photo; if a copy fails the photo is dropped instead of sharing the original file with two rows.
 
 ---
 
@@ -74,3 +76,5 @@
 - [x] Zod schemas validate rows at read time; `types.ts` exports `z.infer` types.
 - [x] Drizzle queries pass the contract suite (CRUD, toggle, counts, existsByName).
 - [x] Config defaults load when a config row is missing or invalid.
+- [x] Mutations run inside a transaction (guarded by a tooling test) and photo files are deleted only after the commit; a failed write leaves them in place.
+- [x] Duplicating never makes two rows share one photo file.

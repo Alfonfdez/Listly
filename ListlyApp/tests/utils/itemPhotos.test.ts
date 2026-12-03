@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import {
   deleteItemPhotos,
+  duplicateItemPhotos,
   isAppPhotoUri,
   itemPhotoFileName,
   parseItemPhotos,
@@ -111,6 +112,22 @@ describe('itemPhotos', () => {
 
     it('is a no-op for an empty list', async () => {
       await expect(deleteItemPhotos([])).resolves.toBeUndefined();
+    });
+  });
+
+  describe('duplicateItemPhotos', () => {
+    it('keeps data uris as they are', async () => {
+      await expect(duplicateItemPhotos(['data:image/png;base64,AAA'])).resolves.toEqual([
+        'data:image/png;base64,AAA',
+      ]);
+    });
+
+    it('drops the photo instead of sharing the file when the copy fails', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      // MockFile has no `copy`, so copyItemPhotoToStorage throws.
+      await expect(duplicateItemPhotos([APP_PHOTO])).resolves.toEqual([]);
+      expect(errorSpy).toHaveBeenCalled();
+      errorSpy.mockRestore();
     });
   });
 

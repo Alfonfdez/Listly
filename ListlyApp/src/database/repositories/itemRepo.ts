@@ -6,7 +6,7 @@ import type { Item } from '../types';
 import { itemSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { deletePhotosOfItems, countRows, reorderPositions, copyItemsInto } from './shared';
+import { countRows, reorderPositions, copyItemsInto, writeDeletingPhotos } from './shared';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
@@ -39,7 +39,7 @@ export const itemRepo = {
     amount_minor?: number | null;
     quantity?: number;
   }): Promise<Item> {
-    return read(async db => {
+    return write(async db => {
       const amountMinor = data.amount_minor ?? null;
       const quantity = data.quantity ?? 0;
       const result = await db
@@ -76,7 +76,7 @@ export const itemRepo = {
   },
 
   async update(id: number, data: Partial<Omit<Item, 'id' | 'created_at'>>): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       const set: Partial<typeof items.$inferInsert> = {};
       if (data.name !== undefined) set.name = data.name;
       if (data.checked !== undefined) set.checked = data.checked;
@@ -91,25 +91,24 @@ export const itemRepo = {
   },
 
   async delete(id: number): Promise<void> {
-    const photos = await read(async db => {
+    await writeDeletingPhotos(async db => {
       const row = await db.select({ pictures: items.pictures }).from(items).where(eq(items.id, id)).get();
       await db.delete(items).where(eq(items.id, id)).run();
       return row ? [row] : [];
     });
-    await deletePhotosOfItems(photos);
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    await write(async db => {
+    await writeDeletingPhotos(async db => {
       const rows = await db.select({ pictures: items.pictures }).from(items).where(inArray(items.id, ids)).all();
       await db.delete(items).where(inArray(items.id, ids)).run();
-      await deletePhotosOfItems(rows);
+      return rows;
     });
   },
 
   async toggle(id: number): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       const row = await db.select({ checked: items.checked }).from(items).where(eq(items.id, id)).get();
       if (!row) return;
       await db
@@ -121,7 +120,7 @@ export const itemRepo = {
   },
 
   async setAllChecked(listId: number, checked: boolean): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       await db
         .update(items)
         .set({ checked: checked ? 1 : 0, updated_at: dbTimestamp() })
@@ -131,7 +130,7 @@ export const itemRepo = {
   },
 
   async deleteCompleted(listId: number): Promise<void> {
-    await write(async db => {
+    await writeDeletingPhotos(async db => {
       const rows = await db
         .select({ pictures: items.pictures })
         .from(items)
@@ -141,7 +140,7 @@ export const itemRepo = {
         .delete(items)
         .where(and(eq(items.list_id, listId), eq(items.checked, 1)))
         .run();
-      await deletePhotosOfItems(rows);
+      return rows;
     });
   },
 
@@ -155,15 +154,15 @@ export const itemRepo = {
     if (sourceListId === targetListId) {
       throw new Error('Cannot merge a list into itself');
     }
-    await write(async db => {
+    await writeDeletingPhotos(async db => {
       await copyItemsInto(db, sourceListId, targetListId);
       const sourceRows = await db
         .select({ pictures: items.pictures })
         .from(items)
         .where(eq(items.list_id, sourceListId))
         .all();
-      await deletePhotosOfItems(sourceRows);
       await db.delete(lists).where(eq(lists.id, sourceListId)).run();
+      return sourceRows;
     });
   },
 
