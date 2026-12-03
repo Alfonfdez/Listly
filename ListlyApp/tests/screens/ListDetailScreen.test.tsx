@@ -691,10 +691,13 @@ describe('ListDetailScreen', () => {
 
   it('shows copy icons only when the list has items', async () => {
     setItemsByListId(new Map([[1, []]]));
+    const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('No items yet');
     expect(view.queryByLabelText('Copy list')).toBeNull();
     expect(view.queryByLabelText('Copy list with notes')).toBeNull();
+
+    await user.press(view.getByLabelText('More actions'));
     expect(view.queryByLabelText('Copy items to another list')).toBeNull();
   });
 
@@ -765,6 +768,7 @@ describe('ListDetailScreen', () => {
     setLists([LIST, other]);
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Copy items to another list'));
 
     expect(await view.findByLabelText('Work Tasks')).toBeTruthy();
@@ -789,6 +793,7 @@ describe('ListDetailScreen', () => {
     setLists([LIST, other]);
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Copy items to another list'));
 
     await user.press(await view.findByLabelText('Work Tasks'));
@@ -797,18 +802,27 @@ describe('ListDetailScreen', () => {
   });
 
   it('hides copy-to-list when there is no other list', async () => {
+    const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
     expect(view.queryByLabelText('Copy items to another list')).toBeNull();
     expect(view.getByLabelText('Copy list')).toBeTruthy();
     expect(view.getByLabelText('Copy list with notes')).toBeTruthy();
   });
 
-  it('shows copy-to-list when another list exists', async () => {
+  it('shows copy-to-list in the actions menu when another list exists', async () => {
     setLists([LIST, OTHER_LIST]);
+    const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
     expect(view.getByLabelText('Copy items to another list')).toBeTruthy();
+    expect(view.getByText('Keeps this list; adds its items to the one you pick')).toBeTruthy();
   });
 
   it('hides the move action when there is nowhere to move the list', async () => {
@@ -926,7 +940,7 @@ describe('ListDetailScreen', () => {
     errorSpy.mockRestore();
   });
 
-  it('shows the actions menu with move, merge, duplicate and delete', async () => {
+  it('shows the actions menu with copy, move, merge, duplicate and delete', async () => {
     setCollections([COLLECTION]);
     setLists([LIST, OTHER_LIST]);
     const user = userEvent.setup();
@@ -935,7 +949,9 @@ describe('ListDetailScreen', () => {
 
     await user.press(view.getByLabelText('More actions'));
 
-    expect(await view.findByLabelText('Move to collection')).toBeTruthy();
+    expect(await view.findByLabelText('Copy items to another list')).toBeTruthy();
+    expect(view.getByText('Keeps this list; adds its items to the one you pick')).toBeTruthy();
+    expect(view.getByLabelText('Move to collection')).toBeTruthy();
     expect(view.getByText('Move this list to a collection or back to Lists')).toBeTruthy();
     expect(view.getByLabelText('Merge into…')).toBeTruthy();
     expect(view.getByLabelText('Duplicate list')).toBeTruthy();

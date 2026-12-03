@@ -1433,3 +1433,9 @@ pm run test:all green.
 - Move the Move to collection action from the list header into the More actions menu as its first row, with a description, leaving the header at five icons.
 - Hide the move row when the list is standalone and no collections exist; keep the move flow (picker, persistence, stay on the list, confirmation) unchanged.
 - Add the list_move_description label to the nine packs and update the move tests to open the menu first.
+
+[2026-12-03] refactor | ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/016-collections/1-spec.md, spec/features/023-copy-lists/1-spec.md, spec/constitution/3-roadmap.md, spec/constitution/6-screens.md
+- Move Copy items to another list into the More actions menu as its first row, with a description; the header keeps only the clipboard copies, the lock and the menu.
+- Show the copy row only when the list has items and another list exists; the picker keeps its title but drops the subtitle, and the copy feedback stays in the reserved header slot.
+- Add a distinct documents-outline icon for Duplicate list, add list_copy_description in the nine packs, and remove the now-unused list_picker_hint and list_copy_picker_subtitle keys.
+- Update the copy-to-list tests to open the menu first and refresh the list-detail, copy-lists, collections and screens specs.

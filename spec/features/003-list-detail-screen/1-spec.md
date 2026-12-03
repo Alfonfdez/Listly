@@ -12,10 +12,10 @@
   - **Title row:** the list icon, the list name (theme text color, up to **2 lines**, ellipsizing at the tail), and the circular edit button.
   - **Item count row:** the `N/total` counter (`home_progress`, computed from `items` with `checked = 1`) on the left and its percentage on the right (2 decimals, list separator), followed by the count bar.
   - **Value row (numeric lists):** the done/all amount on the left and its percentage on the right, followed by the value bar.
-  - **Actions row:** the copy / copy-with-notes / copy-to-list / lock actions (20px icons with a 44px touch target and 8px between them), right-aligned below the bars.
+  - **Actions row:** the clipboard copy / copy-with-notes / lock actions and the *More actions* button (20px icons with a 44px touch target and 8px between them), right-aligned below the bars; actions that open a picker or another screen live in the menu.
 - Both counter rows start at the same left edge (full header width) and their percentages align at the same right edge.
 - The item count percentage uses the active decimal format (list override or global) for every list; the value percentage does the same on numeric lists.
-- The list header card (title row, counters, bars, actions row) and the transient notices use the card surface (`c.surface`) with a 1px bottom border (`c.border`), mirroring the bottom composer so the list content is clearly separate.
+- The list header card (title row, counters, bars, actions row and the reserved feedback line) uses the card surface (`c.surface`) with a 1px bottom border (`c.border`), mirroring the bottom composer so the list content is clearly separate.
 - The item-level batch toolbar (sort, complete all, uncomplete all, clear completed) sits **outside** that card, on the screen background, because it acts on items rather than on the list.
 - Inside that toolbar, the sort chip is **filled** with the card surface (`c.surface`) and switches to the primary tint + primary border when a non-manual order is active; the three bulk actions stay transparent outline pills, so the control reads differently from the actions.
 - Copy feedback (`List copied`, `List + notes copied`, `Items copied into "…"`) appears in a reserved line **under** the actions row, right-aligned, so the buttons and the content below never move; it clears automatically and is announced politely.

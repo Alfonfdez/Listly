@@ -61,9 +61,11 @@ interface MovePickerState {
 
 interface ActionsMenuState {
   visible: boolean;
+  canCopyToList: boolean;
   canMove: boolean;
   canMerge: boolean;
   canDuplicate: boolean;
+  onCopyToList: () => void;
   onMove: () => void;
   onMerge: () => void;
   onDuplicate: () => void;
@@ -193,7 +195,6 @@ export default function ListDetailModals({
       <ListPickerModal
         visible={copyPicker.visible}
         title={labels.list_copy_to}
-        subtitle={labels.list_copy_picker_subtitle}
         options={lists}
         excludeListId={listId}
         cancelLabel={labels.common_cancel}
@@ -214,9 +215,11 @@ export default function ListDetailModals({
 
       <ListActionsModal
         visible={actionsMenu.visible}
+        canCopyToList={actionsMenu.canCopyToList}
         canMove={actionsMenu.canMove}
         canMerge={actionsMenu.canMerge}
         canDuplicate={actionsMenu.canDuplicate}
+        onCopyToList={actionsMenu.onCopyToList}
         onMove={actionsMenu.onMove}
         onMerge={actionsMenu.onMerge}
         onDuplicate={actionsMenu.onDuplicate}

@@ -333,6 +333,7 @@ export default function ListDetailScreen() {
   }
 
   const canMove = collections.length > 0 || list.collection_id !== null;
+  const canCopyToList = !locked && items.length > 0 && hasOtherLists;
   const feedbackNotice = moveNotice?.text
     ?? (mergeNoticeVisible ? labels.list_merged(list.name) : undefined)
     ?? (passphraseChanged ? labels.vault_passphrase_changed : undefined);
@@ -353,11 +354,9 @@ export default function ListDetailScreen() {
           <CopyActions
             locked={locked}
             hasItems={items.length > 0}
-            hasOtherLists={hasOtherLists}
             copiedAction={copiedAction}
             onCopyNames={() => copyList(false)}
             onCopyNotes={() => copyList(true)}
-            onCopyToList={openCopyPicker}
             onLock={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
             onMore={() => setActionsMenuVisible(true)}
           />
@@ -493,9 +492,11 @@ export default function ListDetailScreen() {
         }}
         actionsMenu={{
           visible: actionsMenuVisible,
+          canCopyToList,
           canMove,
           canMerge,
           canDuplicate: !locked,
+          onCopyToList: openCopyPicker,
           onMove: () => setMovePickerVisible(true),
           onMerge: openMergePicker,
           onDuplicate: duplicateList,
