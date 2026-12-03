@@ -672,7 +672,7 @@ Status: done.
 
 - Lists and collections can now be reordered without the drag gesture: every tile exposes `Move up` / `Move down` accessibility actions (only the directions available at that edge), each carrying a localized label in the nine packs.
 - The action goes through the same `reorderFromDrag` + `resolvePinOnDrop` path as a drag, so moving an unpinned list above the pinned block still pins it and moving a pinned list below still unpins it - drag and screen reader produce identical order and pin state.
-- `src/utils/order.ts` (`moveWithinOrder`) computes the new id order and reports the from/to indices; `useCollectionDropZones.handleListMove` and `useListsViewData.moveCollectionBy` persist it for lists and collections.
+- `src/utils/order.ts` (`moveWithinOrder`) computes the new id order and reports the from/to indices; `useDragSession.handleListMove` and `useListsViewData.moveCollectionBy` persist it for lists and collections.
 - Tests: pure helper edges/unknown id, `EntityTile` action wiring (and absent without handlers), the hook's persistence + pin case + edge no-op, and an isolated `ListsView` integration test. Gate: `npm run test:all` green (96 files / 921 tests).
 
 Spec: spec/features/021-pin-favorites/.
@@ -767,6 +767,17 @@ Status: done.
 - Tests: `listRepo` per-container `reorder` and `reorderFromDrag` + pin, `itemRepo.create` append/per-list/explicit position, composer/store assertions that no client position is sent. Gate: `npm run test:all` green (101 files / 941 tests). Web check: adding an item appended it at the end and it was removed cleanly. Device check: adding an item to a list appended it; no logcat errors.
 
 Spec: spec/features/002-db-design/, spec/features/003-list-detail-screen/, spec/features/009-reorder-lists/.
+
+## Drag session reducer
+Status: done.
+
+- `useCollectionDropZones` (five refs, two drop signals) is replaced by `useDragSession`, a `useReducer` state machine with explicit phases (`idle` → `dragging` → `dropping`), a typed action list and pure `dragSessionReducer` exported for tests. `useListsDrag` is now `useDragSession` + `useDragOrder`.
+- The handler surface (`start`/`end`/zone/remove/reset/`handleListMove`) is unchanged, so `ListsSections`/`ListsView` did not change. Persistence and `refresh()` stay in the hook.
+- One `stateRef` mirror remains, on purpose: the sortable library can fire `onItemDrop` and `onDragEnd` in the same tick, so drag end must see the handled drop before React commits. Every transition goes through `dispatchSync`, keeping the mirror in step with the reducer.
+- Tests: new `dragSessionReducer` transitions (start list/collection, hover, handled drop, remove drop, end-while-pending, reset preserves the pending write) plus the migrated behaviour suite (`useDragSession.test.ts`, 20 cases). `useListsDrag` and the `ListsView` integration suites are unchanged. Gate: `npm run test:all` green (101 files / 947 tests).
+- Web 375: long-press drag reordered two lists, the order survived a reload. Device: two temporary lists were drag-reordered and then deleted; no logcat errors.
+
+Spec: spec/features/009-reorder-lists/, spec/features/021-pin-favorites/.
 
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.

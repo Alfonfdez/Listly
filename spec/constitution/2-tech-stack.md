@@ -104,7 +104,7 @@ ListlyApp/
 |   |                                   useDragOrder, useItemSort, useItemPhotos, useColorSelection, useItemDisplayFlags,
 |   |                                   useClipboardCopy, useMergeFlow, useMergeNotice, useItemEditing, useBatchItemActions,
 |   |                                   useItemStore, useItemDraft, useListsViewData, useListsSelection, useListsDrag,
-|   |                                   useCollectionDropZones, useVaultSession, useFrozenKey, useRequiredContext, useResetOnOpen
+|   |                                   useDragSession, useVaultSession, useFrozenKey, useRequiredContext, useResetOnOpen
 |   |
 |   +-- constants/
 |   |   +-- themes.ts                 <- dark + light palettes (ColorPalette)
