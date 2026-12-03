@@ -49,6 +49,38 @@ describe('EntityTile', () => {
     expect(view.getByText('list-outline')).toBeTruthy();
   });
 
+  it('exposes Move up / Move down actions when reordering is possible', async () => {
+    const up = vi.fn();
+    const down = vi.fn();
+    const view = await renderTile(LIST, { moveActions: { up, down } });
+    const tile = view.getByLabelText('Groceries');
+
+    expect(tile.props.accessibilityActions).toEqual([
+      { name: 'moveUp', label: 'Move up' },
+      { name: 'moveDown', label: 'Move down' },
+    ]);
+
+    tile.props.onAccessibilityAction({ nativeEvent: { actionName: 'moveDown' } });
+    expect(down).toHaveBeenCalledTimes(1);
+    tile.props.onAccessibilityAction({ nativeEvent: { actionName: 'moveUp' } });
+    expect(up).toHaveBeenCalledTimes(1);
+    expect(view.getByLabelText('Groceries')).toBeTruthy();
+  });
+
+  it('exposes only the available direction at the edges', async () => {
+    const view = await renderTile(LIST, { moveActions: { down: () => {} } });
+
+    expect(view.getByLabelText('Groceries').props.accessibilityActions).toEqual([
+      { name: 'moveDown', label: 'Move down' },
+    ]);
+  });
+
+  it('has no accessibility actions without moveActions', async () => {
+    const view = await renderTile(LIST);
+
+    expect(view.getByLabelText('Groceries').props.accessibilityActions).toBeUndefined();
+  });
+
   it('shows a numeric badge on a numeric list card', async () => {
     const view = await renderTile({ ...LIST, listKind: 'numeric' });
 

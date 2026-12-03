@@ -48,6 +48,44 @@ describe('useCollectionDropZones', () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it('moves a list one slot with the same persistence as a drag', async () => {
+    const refresh = vi.fn(async () => true);
+    const items = [{ id: 1, pinned: 0 as const }, { id: 2, pinned: 0 as const }];
+    const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false, items }));
+
+    await act(async () => {
+      result.current.handleListMove(1, 1);
+    });
+
+    expect(reorderFromDrag).toHaveBeenCalledWith([2, 1], 1, null);
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it('does nothing when the accessible move is at the edge', async () => {
+    const refresh = vi.fn(async () => true);
+    const items = [{ id: 1, pinned: 0 as const }, { id: 2, pinned: 0 as const }];
+    const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false, items }));
+
+    await act(async () => {
+      result.current.handleListMove(1, -1);
+    });
+
+    expect(reorderFromDrag).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('pins a list moved above the pinned block', async () => {
+    const refresh = vi.fn(async () => true);
+    const items = [{ id: 1, pinned: 1 as const }, { id: 2, pinned: 0 as const }];
+    const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: false, items }));
+
+    await act(async () => {
+      result.current.handleListMove(2, -1);
+    });
+
+    expect(reorderFromDrag).toHaveBeenCalledWith([2, 1], 2, true);
+  });
+
   it('sets removeTargetActive from inCollectionDetail on list drag start', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() => useCollectionDropZones({ refresh, inCollectionDetail: true }));

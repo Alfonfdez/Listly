@@ -3,6 +3,7 @@ import type { DragStartParams, SortableGridDragEndParams } from 'react-native-so
 import { listRepo } from '../database';
 import { logError, runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
 import { resolvePinOnDrop } from '../utils/pinDrop';
+import { moveWithinOrder } from '../utils/order';
 import { readDragMeta } from '../utils/dragParams';
 import type { Flag } from '../utils/flags';
 
@@ -121,6 +122,24 @@ export function useCollectionDropZones({ refresh, inCollectionDetail, items = []
     setIsDragging(true);
   }, []);
 
+  /**
+   * Screen-reader reorder: same persistence as a drag (order + pin boundary)
+   * without the gesture. `null` from `moveWithinOrder` means the item is already
+   * at that edge, so nothing is written.
+   */
+  const handleListMove = useCallback(
+    (id: number, delta: -1 | 1) => {
+      const target = moveWithinOrder(items, id, delta);
+      if (!target) return;
+      const pin = resolvePinOnDrop(items, target.fromIndex, target.toIndex);
+      void (async () => {
+        await runSafelyAsync(listRepo.reorderFromDrag(target.ids, id, pin), ERROR_SCOPE.reorderLists);
+        await refresh();
+      })();
+    },
+    [items, refresh],
+  );
+
   const handleRemoveZoneEnter = useCallback(() => {
     if (draggingListRef.current === null) return;
     setRemoveHover(true);
@@ -185,6 +204,7 @@ export function useCollectionDropZones({ refresh, inCollectionDetail, items = []
     handleListsDragStart,
     handleCollectionsDragStart,
     handleListsDragEnd,
+    handleListMove,
     handleActiveItemDropped,
     resetDragState,
     handleZoneEnter,

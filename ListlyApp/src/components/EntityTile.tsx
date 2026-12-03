@@ -50,6 +50,13 @@ interface Props {
   // While dragging a non-pinned card, the pinned block is tinted to hint
   // "drop here to pin" (spec 021 §5).
   pinZoneHint?: boolean;
+  /** Screen-reader reordering (the drag gesture is not available there). */
+  moveActions?: TileMoveActions;
+}
+
+export interface TileMoveActions {
+  up?: () => void;
+  down?: () => void;
 }
 
 export default function EntityTile({
@@ -61,6 +68,7 @@ export default function EntityTile({
   reserveCollectionLine = false,
   dropTarget = false,
   pinZoneHint = false,
+  moveActions,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -76,6 +84,10 @@ export default function EntityTile({
     <TileProgress completed={entity.completed} total={entity.total} fontSize={progressFont} />
   );
 
+  const actions: { name: string; label: string; run: () => void }[] = [];
+  if (moveActions?.up) actions.push({ name: 'moveUp', label: labels.list_move_up, run: moveActions.up });
+  if (moveActions?.down) actions.push({ name: 'moveDown', label: labels.list_move_down, run: moveActions.down });
+
   return (
     <TileShell
       name={entity.name}
@@ -84,6 +96,10 @@ export default function EntityTile({
       onPress={onPress}
       dropTarget={dropTarget}
       accessibilityHint={dropTarget ? labels.home_drop_hint : undefined}
+      accessibilityActions={actions.length > 0 ? actions.map(action => ({ name: action.name, label: action.label })) : undefined}
+      onAccessibilityAction={actions.length > 0
+        ? event => actions.find(action => action.name === event.nativeEvent.actionName)?.run()
+        : undefined}
       style={[
         isCard ? styles.card : styles.row,
         isCollection && styles.clip,

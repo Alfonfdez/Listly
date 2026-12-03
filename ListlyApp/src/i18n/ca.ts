@@ -63,6 +63,8 @@ export const ca: Translations = {
   home_empty_all_hint: 'Toca + per crear la teva primera col·lecció o llista',
   home_no_results: "No s'ha trobat cap resultat",
   home_drop_hint: 'Deixa anar per moure la llista a aquesta col·lecció',
+  list_move_up: 'Apuja',
+  list_move_down: 'Baixa',
   collection_remove_label: 'Treu de la col·lecció',
   collection_remove_hint: 'Deixa anar per treure aquesta llista de la col·lecció',
   item_add_placeholder: 'Afegeix un element...',

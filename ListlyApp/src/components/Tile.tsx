@@ -1,5 +1,13 @@
 import { type ReactNode } from 'react';
-import { Text, View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Text,
+  View,
+  StyleSheet,
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -25,6 +33,9 @@ interface TileShellProps {
   onPress: () => void;
   dropTarget?: boolean;
   accessibilityHint?: string;
+  /** Screen-reader actions (e.g. Move up / Move down); ignored on web. */
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }
@@ -36,6 +47,8 @@ export function TileShell({
   onPress,
   dropTarget = false,
   accessibilityHint,
+  accessibilityActions,
+  onAccessibilityAction,
   style,
   children,
 }: TileShellProps) {
@@ -55,6 +68,8 @@ export function TileShell({
       accessibilityState={selectMode ? { checked: selected } : undefined}
       accessibilityLabel={selected ? `${name}, ${labels.select_selected(1)}` : name}
       accessibilityHint={accessibilityHint}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
     >
       {children}
     </SortablePressable>
