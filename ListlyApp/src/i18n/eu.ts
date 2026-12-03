@@ -63,6 +63,8 @@ export const eu: Translations = {
   home_empty_all_hint: 'Sakatu + zure lehen bilduma edo zerrenda sortzeko',
   home_no_results: 'Ez da emaitzarik aurkitu',
   home_drop_hint: 'Utzi zerrenda bilduma honetara eramateko',
+  list_move_up: 'Igo',
+  list_move_down: 'Jaitsi',
   collection_remove_label: 'Kendu bildumatik',
   collection_remove_hint: 'Utzi zerrenda hau bildumatik kentzeko',
   item_add_placeholder: 'Gehitu elementu bat...',

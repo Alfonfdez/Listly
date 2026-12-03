@@ -16,9 +16,9 @@ vi.mock('../../src/context/AppContext', () => ({
 }));
 
 vi.mock('../../src/database', () => ({
-  listRepo: { deleteMany: vi.fn(async () => {}), reorder: vi.fn(async () => {}), moveToCollection: vi.fn(async () => {}), removeFromCollection: vi.fn(async () => {}), setPinned: vi.fn(async () => {}) },
+  listRepo: { deleteMany: vi.fn(async () => {}), reorder: vi.fn(async () => {}), reorderFromDrag: vi.fn(async () => {}), moveToCollection: vi.fn(async () => {}), removeFromCollection: vi.fn(async () => {}), setPinned: vi.fn(async () => {}) },
   itemRepo: {},
-  collectionRepo: { deleteMany: vi.fn(async () => {}), reorder: vi.fn(async () => {}), setPinned: vi.fn(async () => {}) },
+  collectionRepo: { deleteMany: vi.fn(async () => {}), reorder: vi.fn(async () => {}), reorderFromDrag: vi.fn(async () => {}), setPinned: vi.fn(async () => {}) },
 }));
 
 const nav = { navigate: vi.fn() };
@@ -106,8 +106,10 @@ describe('ListsView', () => {
     vi.mocked(listRepo.moveToCollection).mockClear();
     vi.mocked(listRepo.removeFromCollection).mockClear();
     vi.mocked(listRepo.reorder).mockClear();
+    vi.mocked(listRepo.reorderFromDrag).mockClear();
     vi.mocked(listRepo.deleteMany).mockClear();
     vi.mocked(collectionRepo.reorder).mockClear();
+    vi.mocked(collectionRepo.reorderFromDrag).mockClear();
     vi.mocked(collectionRepo.deleteMany).mockClear();
     vi.mocked(listRepo.setPinned).mockClear();
     vi.mocked(collectionRepo.setPinned).mockClear();

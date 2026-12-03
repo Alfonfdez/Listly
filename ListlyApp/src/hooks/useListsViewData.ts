@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { SortableGridDragEndParams } from 'react-native-sortables';
 import { filterListsByQuery } from '../utils/search';
 import { resolvePinOnDrop } from '../utils/pinDrop';
+import { moveWithinOrder } from '../utils/order';
 import { readDragMeta } from '../utils/dragParams';
 import { LIST_VIEW_MODES, type ListViewMode } from '../constants/types';
 import { collectionRepo } from '../database';
@@ -74,5 +75,21 @@ export function useListsViewData({
     ),
   );
 
-  return { scopeLists, filteredLists, filteredCollections, displayCollections, handleCollectionsDragEnd };
+  const moveCollectionBy = useMemo(
+    () => (id: number, delta: -1 | 1) => {
+      const target = moveWithinOrder(filteredCollections, id, delta);
+      if (!target) return;
+      const pin = resolvePinOnDrop(filteredCollections, target.fromIndex, target.toIndex);
+      void (async () => {
+        await runSafelyAsync(
+          collectionRepo.reorderFromDrag(target.ids, id, pin),
+          ERROR_SCOPE.reorderCollections,
+        );
+        await refresh();
+      })();
+    },
+    [refresh, filteredCollections],
+  );
+
+  return { scopeLists, filteredLists, filteredCollections, displayCollections, handleCollectionsDragEnd, moveCollectionBy };
 }

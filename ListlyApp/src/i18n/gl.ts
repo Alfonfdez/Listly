@@ -63,6 +63,8 @@ export const gl: Translations = {
   home_empty_all_hint: 'Toca + para crear a túa primeira colección ou lista',
   home_no_results: 'Non se atoparon resultados',
   home_drop_hint: 'Solta para mover a lista a esta colección',
+  list_move_up: 'Subir',
+  list_move_down: 'Baixar',
   collection_remove_label: 'Quitar da colección',
   collection_remove_hint: 'Solta para quitar esta lista da colección',
   item_add_placeholder: 'Engadir un elemento...',

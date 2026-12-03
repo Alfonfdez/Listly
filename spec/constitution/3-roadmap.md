@@ -667,6 +667,16 @@ Status: done.
 
 Spec: spec/features/002-db-design/.
 
+## Accessible reordering
+Status: done.
+
+- Lists and collections can now be reordered without the drag gesture: every tile exposes `Move up` / `Move down` accessibility actions (only the directions available at that edge), each carrying a localized label in the nine packs.
+- The action goes through the same `reorderFromDrag` + `resolvePinOnDrop` path as a drag, so moving an unpinned list above the pinned block still pins it and moving a pinned list below still unpins it - drag and screen reader produce identical order and pin state.
+- `src/utils/order.ts` (`moveWithinOrder`) computes the new id order and reports the from/to indices; `useCollectionDropZones.handleListMove` and `useListsViewData.moveCollectionBy` persist it for lists and collections.
+- Tests: pure helper edges/unknown id, `EntityTile` action wiring (and absent without handlers), the hook's persistence + pin case + edge no-op, and an isolated `ListsView` integration test. Gate: `npm run test:all` green (96 files / 921 tests).
+
+Spec: spec/features/021-pin-favorites/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

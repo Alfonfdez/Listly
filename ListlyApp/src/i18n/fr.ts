@@ -63,6 +63,8 @@ export const fr: Translations = {
   home_empty_all_hint: 'Appuyez sur + pour créer votre première collection ou liste',
   home_no_results: 'Aucun résultat',
   home_drop_hint: 'Déposez pour déplacer la liste dans cette collection',
+  list_move_up: 'Monter',
+  list_move_down: 'Descendre',
   collection_remove_label: 'Retirer de la collection',
   collection_remove_hint: 'Déposez pour retirer cette liste de la collection',
   item_add_placeholder: 'Ajouter un élément...',

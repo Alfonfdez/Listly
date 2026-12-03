@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions, type ScrollView } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -99,7 +99,7 @@ export default function ListsView({
     }, [refresh]),
   );
 
-  const { filteredLists, displayCollections, handleCollectionsDragEnd } = useListsViewData({
+  const { filteredLists, displayCollections, handleCollectionsDragEnd, moveCollectionBy } = useListsViewData({
     mode,
     collectionId,
     query,
@@ -123,6 +123,7 @@ export default function ListsView({
     removeHover,
     handleListsDragStart,
     handleCollectionsDragStart,
+    handleListMove,
     handleActiveItemDropped,
     resetDragState,
     handleZoneEnter,
@@ -171,8 +172,40 @@ export default function ListsView({
     [selectMode, onToggleCollection, navigation],
   );
 
+  // Screen-reader reordering needs the sorted position of each tile to know
+  // which actions to expose; the maps avoid an O(n) find per tile render.
+  const searching = searchActive && query.trim().length > 0;
+  const canReorderLists = !selectMode && !searching && displayLists.length > 1;
+  const canReorderCollections = !selectMode && !searching && displayCollections.length > 1;
+  const listIndexById = useMemo(
+    () => new Map(displayLists.map((list, index) => [list.id, index])),
+    [displayLists],
+  );
+  const collectionIndexById = useMemo(
+    () => new Map(displayCollections.map((collection, index) => [collection.id, index])),
+    [displayCollections],
+  );
+  const collectionMoveActions = useCallback(
+    (id: number) => {
+      const index = collectionIndexById.get(id);
+      if (!canReorderCollections || index === undefined) return undefined;
+      return {
+        up: index > 0 ? () => moveCollectionBy(id, -1) : undefined,
+        down: index < displayCollections.length - 1 ? () => moveCollectionBy(id, 1) : undefined,
+      };
+    },
+    [canReorderCollections, collectionIndexById, displayCollections.length, moveCollectionBy],
+  );
+
   const renderItem = useCallback<SortableGridRenderItem<ListWithCounts>>(
     ({ item }) => {
+      const listIndex = listIndexById.get(item.id);
+      const moveActions = canReorderLists && listIndex !== undefined
+        ? {
+          up: listIndex > 0 ? () => handleListMove(item.id, -1) : undefined,
+          down: listIndex < displayLists.length - 1 ? () => handleListMove(item.id, 1) : undefined,
+        }
+        : undefined;
       const collection =
         mode === LIST_VIEW_MODES.lists && item.collection_id != null
           ? collections.find(col => col.id === item.collection_id)
@@ -201,6 +234,7 @@ export default function ListsView({
           onPress={() => handleTilePress(item)}
           reserveCollectionLine={mode === LIST_VIEW_MODES.lists}
           pinZoneHint={pinZoneHint}
+          moveActions={moveActions}
         />
       );
     },
@@ -215,6 +249,9 @@ export default function ListsView({
       isDragging,
       draggingId,
       displayLists,
+      canReorderLists,
+      listIndexById,
+      handleListMove,
     ],
   );
 
@@ -242,6 +279,7 @@ export default function ListsView({
           selected={selectedCollectionIds.has(item.id)}
           onPress={() => handleCollectionPress(item)}
           dropTarget={hoverCollectionId === item.id}
+          moveActions={collectionMoveActions(item.id)}
         />
       </Sortable.BaseZone>
     ),
@@ -254,6 +292,7 @@ export default function ListsView({
       handleZoneLeave,
       handleZoneDrop,
       hoverCollectionId,
+      collectionMoveActions,
     ],
   );
 
@@ -274,7 +313,6 @@ export default function ListsView({
     );
   }
 
-  const searching = searchActive && query.trim().length > 0;
   const inHome = mode === LIST_VIEW_MODES.home;
   const inCollections = mode === LIST_VIEW_MODES.collections;
   const showCollectionsSection = (inHome || inCollections) && displayCollections.length > 0;
