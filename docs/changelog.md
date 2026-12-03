@@ -1525,3 +1525,8 @@ pm run test:all green.
 - Cover the real ConfigContext (setup stub unmocked): defaults vs stored config, sanitized update + save, rollback on save failure, invalid patch ignored, reload true/false.
 - Export useToast and cover the toast: show + auto-dismiss and the error subscription showing the generic message.
 - Add CreateCollectionScreen tests: defaults, create + goBack, duplicate rejection, failed create stays with the error logged. Harness baseline and roadmap updated.
+
+[2026-12-04] test | ListlyApp/tests/database/migrateTestDatabase.ts, ListlyApp/tests/database/listRepo.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/collectionRepo.test.ts, ListlyApp/tests/database/vaultRepo.test.ts, ListlyApp/tests/database/listContract.test.ts, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add migrateTestDatabase and run the five repo/contract suites through the real migration chain instead of hand-running createSchema + 010.
+- Remove the duplicated CollectionDetailScreen single-column test; harness baseline is now 108 files / 970 tests.
+- Roadmap updated; deferred shared sqlite/app mocks and an AppNavigator render test.

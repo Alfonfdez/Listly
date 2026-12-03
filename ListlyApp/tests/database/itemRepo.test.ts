@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
+import { migrateTestDatabase } from './migrateTestDatabase';
 import { dbTimestamp } from '../../src/utils/formatters';
 import type { collectionRepo } from '../../src/database/repositories/collectionRepo';
 import type { listRepo } from '../../src/database/repositories/listRepo';
@@ -48,10 +49,7 @@ async function createBackend(): Promise<Backend> {
   const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
   await db.execAsync('PRAGMA foreign_keys = ON;');
 
-  const { createSchema } = await import('../../src/database/migrations/001_initial');
-  await createSchema(db);
-  const { addListAmountFormat } = await import('../../src/database/migrations/010_list_amount_format');
-  await addListAmountFormat(db);
+  await migrateTestDatabase(db);
 
   const { collectionRepo: collections } = await import('../../src/database/repositories/collectionRepo');
   const { listRepo: lists } = await import('../../src/database/repositories/listRepo');

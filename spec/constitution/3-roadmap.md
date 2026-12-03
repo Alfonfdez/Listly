@@ -821,6 +821,16 @@ Status: done.
 
 Spec: spec/constitution/3-roadmap.md.
 
+## Database tests through the migration chain
+Status: done.
+
+- New `tests/database/migrateTestDatabase.ts` opens the real chain (`migrateDatabase`) instead of hand-running `createSchema` + `010_list_amount_format`; `listRepo`, `itemRepo`, `collectionRepo`, `vaultRepo` and the sql.js contract suite now fail if a future `SCHEMA_VERSION` step is not applied to their fixtures.
+- Removed the duplicated "single-column list" case in `CollectionDetailScreen.test.tsx`.
+- Harness baseline updated (108 files / 970 tests). Deferred: consolidating the repeated expo-sqlite/AppContext mocks and an `AppNavigator` render test.
+- Gate: `npm run test:all` green.
+
+Spec: spec/constitution/3-roadmap.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
