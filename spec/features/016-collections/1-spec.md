@@ -75,6 +75,12 @@
 
 ### 12. i18n
 - All new strings live in `en` and `es` (`collection_*`, `collections_empty`, `home_add_collection`, `home_add_choice_title`, `home_section_lists`, `home_empty_all` / `home_empty_all_hint`, `collection_delete_*` (single/many/combined variants + messages), `settings_collections_screen`, `settings_list_layout`, `layout_grid`, `layout_list`) and are read through `useLabels()`.
+- `list_move_to_collection` labels the list-detail move action in all nine packs.
+
+### 13. Move a list between collections
+- The list detail header actions include a *Move to collection* button (`albums-outline`) beside the copy actions and the lock control, hidden when the list is standalone and no collection exists (nowhere to move it).
+- It opens the shared `CollectionPickerModal` with the current collection preselected and the *Standalone / No collection* row: picking a different collection persists through `listRepo.moveToCollection`, picking standalone through `listRepo.removeFromCollection`, then refreshes and stays on the list detail (the list remains editable), showing a transient *Moved to …* confirmation in the header feedback line. Picking the current collection is a no-op.
+- The action stays available for locked lists (membership metadata is not encrypted); a failed write is logged through the toast channel and keeps the screen.
 
 ---
 
@@ -108,5 +114,6 @@
 - [x] The collection identity icon `albums-outline` appears in the Add-chooser row, the Create/Detail headers, and the Collections/collection-detail empty states; Home's fully-empty state shows a combined "no collections or lists" message with the `home-outline` icon.
 - [x] On Home, the *Collections* and *Lists* section titles show their type icon, and the *Lists* title appears even when there are only lists (no collections).
 - [x] On the Lists screen, a list inside a collection shows its collection name (collection color) under the list name; standalone lists show no hint.
+- [x] A list can be moved into, out of, or between collections from its detail header through a picker; the detail screen stays open (with a transient "Moved to …" confirmation), the action is hidden when there is nowhere to move it, and choosing the current collection changes nothing.
 - [x] Switching to Spanish shows the translated collection labels, layout and delete-chooser labels.
 - [x] `npm run test:all` passes.

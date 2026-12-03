@@ -8,6 +8,7 @@ import ListDetailScreen from '../../src/screens/ListDetailScreen';
 import {
   buildAppMock,
   resetAppStub,
+  setCollections,
   setItemsByListId,
   setLists,
   setLockedListIds,
@@ -16,7 +17,7 @@ import {
 import { resetStub } from '../helpers/configStub';
 
 import { fireGridDragEnd, lastGrid } from '../mocks/react-native-sortables';
-import type { Item, ListWithCounts } from '../../src/database/types';
+import type { CollectionWithCounts, Item, ListWithCounts } from '../../src/database/types';
 import type { UnlockedItems } from '../../src/database/repositories/vaultRepo';
 import { darkColors } from '../../src/constants/themes';
 import { ALPHA_SELECTED } from '../../src/components/componentStyles';
@@ -39,6 +40,8 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     delete: vi.fn(),
     deleteMany: vi.fn(),
     reorder: vi.fn(),
+    moveToCollection: vi.fn(),
+    removeFromCollection: vi.fn(),
   },
   vaultRepositoryMock: {
     lock: vi.fn(),
@@ -170,6 +173,26 @@ const OTHER_LIST: ListWithCounts = {
   completed: 0,
 };
 
+const COLLECTION: CollectionWithCounts = {
+  id: 7,
+  name: 'Kitchen',
+  color: '#A855F7',
+  icon: 'folder-outline',
+  created_at: 'x',
+  position: 0,
+  pinned: 0,
+  total: 0,
+  completed: 0,
+};
+
+const GARDEN: CollectionWithCounts = {
+  ...COLLECTION,
+  id: 8,
+  name: 'Garden',
+  icon: 'leaf-outline',
+  position: 1,
+};
+
 const ITEMS: Item[] = [
   { id: 1, list_id: 1, name: 'Milk', checked: 1, note: null, position: 0, created_at: 'x', updated_at: 'x', pictures: null, amount_minor: null, quantity: 0 },
   { id: 2, list_id: 1, name: 'Eggs', checked: 0, note: 'free-range', position: 1, created_at: 'x', updated_at: 'x', pictures: null, amount_minor: null, quantity: 0 },
@@ -200,6 +223,10 @@ describe('ListDetailScreen', () => {
     itemRepositoryMock.mergeInto.mockResolvedValue(undefined);
     listRepositoryMock.delete.mockReset();
     listRepositoryMock.delete.mockResolvedValue(undefined);
+    listRepositoryMock.moveToCollection.mockReset();
+    listRepositoryMock.moveToCollection.mockResolvedValue(undefined);
+    listRepositoryMock.removeFromCollection.mockReset();
+    listRepositoryMock.removeFromCollection.mockResolvedValue(undefined);
     selectMocks.toggleSelectMode.mockReset();
     nav.setOptions.mockReset();
     nav.goBack.mockReset();
@@ -774,6 +801,106 @@ describe('ListDetailScreen', () => {
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
     expect(view.getByLabelText('Copy items to another list')).toBeTruthy();
+  });
+
+  it('hides the move action when there is nowhere to move the list', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    expect(view.queryByLabelText('Move to collection')).toBeNull();
+  });
+
+  it('moves a standalone list into a chosen collection and stays on the list', async () => {
+    setCollections([COLLECTION]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    getAppStub().refresh.mockClear();
+
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Kitchen'));
+
+    await waitFor(() => expect(listRepositoryMock.moveToCollection).toHaveBeenCalledWith(1, 7));
+    expect(listRepositoryMock.removeFromCollection).not.toHaveBeenCalled();
+    await waitFor(() => expect(getAppStub().refresh).toHaveBeenCalled());
+    expect(await view.findByText('Moved to "Kitchen"')).toBeTruthy();
+    expect(view.getByText('Milk')).toBeTruthy();
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('moves a list between collections and stays on the list', async () => {
+    setCollections([COLLECTION, GARDEN]);
+    setLists([{ ...LIST, collection_id: 7 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Garden'));
+
+    await waitFor(() => expect(listRepositoryMock.moveToCollection).toHaveBeenCalledWith(1, 8));
+    expect(await view.findByText('Moved to "Garden"')).toBeTruthy();
+    expect(view.getByText('Milk')).toBeTruthy();
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('moves a list back to standalone and stays on the list', async () => {
+    setCollections([COLLECTION]);
+    setLists([{ ...LIST, collection_id: 7 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Standalone / No collection'));
+
+    await waitFor(() => expect(listRepositoryMock.removeFromCollection).toHaveBeenCalledWith(1));
+    expect(listRepositoryMock.moveToCollection).not.toHaveBeenCalled();
+    expect(await view.findByText('Moved to Lists')).toBeTruthy();
+    expect(view.getByText('Milk')).toBeTruthy();
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('shows the move action for a list in a collection even with no other collections', async () => {
+    setLists([{ ...LIST, collection_id: 7 }]);
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    expect(view.getByLabelText('Move to collection')).toBeTruthy();
+  });
+
+  it('does nothing when the chosen collection is the current one', async () => {
+    setCollections([COLLECTION]);
+    setLists([{ ...LIST, collection_id: 7 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Kitchen'));
+
+    expect(listRepositoryMock.moveToCollection).not.toHaveBeenCalled();
+    expect(listRepositoryMock.removeFromCollection).not.toHaveBeenCalled();
+    expect(view.queryByText(/Moved to/)).toBeNull();
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('logs a failed move and stays on the list', async () => {
+    setCollections([COLLECTION]);
+    listRepositoryMock.moveToCollection.mockRejectedValueOnce(new Error('db error'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    getAppStub().refresh.mockClear();
+
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Kitchen'));
+
+    await waitFor(() => expect(listRepositoryMock.moveToCollection).toHaveBeenCalledWith(1, 7));
+    expect(errorSpy.mock.calls.map((call) => String(call[0])).some((line) => line.includes('move list'))).toBe(true);
+    expect(getAppStub().refresh).not.toHaveBeenCalled();
+    expect(view.queryByText(/Moved to/)).toBeNull();
+    expect(nav.goBack).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 
   it('reorders items through the repository when the grid drag ends', async () => {

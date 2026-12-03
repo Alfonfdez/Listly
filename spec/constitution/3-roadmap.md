@@ -677,6 +677,15 @@ Status: done.
 
 Spec: spec/features/021-pin-favorites/.
 
+## Move a list between collections
+Status: done.
+
+- The list detail header gains a *Move to collection* action (`albums-outline`) that opens the shared `CollectionPickerModal` with the current collection preselected and a *Standalone / No collection* row; it is hidden when the list is standalone and no collections exist.
+- Choosing a different collection persists through `listRepo.moveToCollection`, the standalone row through `listRepo.removeFromCollection`, then refreshes and **stays on the list detail** with a transient *Moved to …* line in the header feedback slot. Choosing the current collection is a no-op and a failed write logs without navigating.
+- Tests: `ListDetailScreen` move flows (into a collection, between collections, out of one, stays on the list with its confirmation, current-collection no-op, hidden action, failure). Gate: `npm run test:all` green (96 files / 928 tests).
+
+Spec: spec/features/016-collections/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type ScrollView } from 'react-native';
 import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
 import type { Item } from '../database/types';
+import { listRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
@@ -47,7 +48,7 @@ export default function ListDetailScreen() {
   const navigation = useNavigation<NavigationProp<'ListDetail'>>();
   const { listId, notice } = route.params;
 
-  const { lists, itemsByListId, refresh, lockedListIds } = useApp();
+  const { lists, itemsByListId, collections, refresh, lockedListIds } = useApp();
   const { activeColors: c } = useConfig();
   const globalFormat = useAmountFormat();
   const fs = useFontSize();
@@ -68,6 +69,9 @@ export default function ListDetailScreen() {
   const [lockModalVisible, setLockModalVisible] = useState(false);
   const [passphraseChanged, setPassphraseChanged] = useState(false);
   const [vaultInfoVisible, setVaultInfoVisible] = useState(false);
+  const [movePickerVisible, setMovePickerVisible] = useState(false);
+  const [moveNotice, setMoveNotice] = useState<{ text: string; id: number } | null>(null);
+  const moveNoticeSeq = useRef(0);
   const vaultReady = useMemo(() => isVaultAvailable(), []);
 
   const repoItems = useMemo(() => itemsByListId.get(listId) ?? [], [itemsByListId, listId]);
@@ -76,6 +80,22 @@ export default function ListDetailScreen() {
   const items = store.items;
   const hasPhotos = useMemo(() => items.some(i => parseItemPhotos(i.pictures).length > 0), [items]);
   const hasOtherLists = useMemo(() => lists.some(l => l.id !== listId && !lockedListIds.has(l.id)), [lists, listId, lockedListIds]);
+
+  const moveListTo = useCallback(async (collectionId: number | null) => {
+    if (!list || collectionId === list.collection_id) return;
+    const notice = collectionId === null
+      ? labels.list_moved_to_standalone
+      : labels.list_moved_to(collections.find(collection => collection.id === collectionId)?.name ?? '');
+    try {
+      if (collectionId === null) await listRepo.removeFromCollection(listId);
+      else await listRepo.moveToCollection(listId, collectionId);
+      await refresh();
+      moveNoticeSeq.current += 1;
+      setMoveNotice({ text: notice, id: moveNoticeSeq.current });
+    } catch (error) {
+      logError(ERROR_SCOPE.moveList, error);
+    }
+  }, [list, collections, labels, listId, refresh]);
 
   const [searchActive, setSearchActive] = useState(false);
   const [query, setQuery] = useState('');
@@ -110,6 +130,12 @@ export default function ListDetailScreen() {
     const timer = setTimeout(() => setPassphraseChanged(false), COPY_FEEDBACK_MS);
     return () => clearTimeout(timer);
   }, [passphraseChanged]);
+
+  useEffect(() => {
+    if (!moveNotice) return;
+    const timer = setTimeout(() => setMoveNotice(null), COPY_FEEDBACK_MS);
+    return () => clearTimeout(timer);
+  }, [moveNotice]);
 
   useSelectSearchHeader({
     navigation,
@@ -262,6 +288,8 @@ export default function ListDetailScreen() {
     );
   }
 
+  const canMove = collections.length > 0 || list.collection_id !== null;
+
   const header = (
     <DetailHeader
       icon={list.icon as IconName}
@@ -283,12 +311,15 @@ export default function ListDetailScreen() {
             onCopyNames={() => copyList(false)}
             onCopyNotes={() => copyList(true)}
             onCopyToList={openCopyPicker}
+            move={canMove ? { label: labels.list_move_to_collection, onPress: () => setMovePickerVisible(true) } : undefined}
             onLock={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
           />
         )
       }
       feedback={
-        keyboardOpen ? null : <CopyFeedback copiedAction={copiedAction} copiedToName={copiedToName} />
+        keyboardOpen ? null : (
+          <CopyFeedback copiedAction={copiedAction} copiedToName={copiedToName} notice={moveNotice?.text} />
+        )
       }
     />
   );
@@ -421,6 +452,11 @@ export default function ListDetailScreen() {
           visible: copyPickerVisible,
           onSelect: copyToList,
           onClose: closeCopyPicker,
+        }}
+        movePicker={{
+          visible: movePickerVisible,
+          onSelect: collectionId => void moveListTo(collectionId),
+          onClose: () => setMovePickerVisible(false),
         }}
         lock={{
           visible: lockModalVisible,

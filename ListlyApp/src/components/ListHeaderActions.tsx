@@ -20,12 +20,16 @@ interface ActionsProps {
   onCopyNames: () => void;
   onCopyNotes: () => void;
   onCopyToList: () => void;
+  /** Optional move-between-collections action; omitted when there is nowhere to move. */
+  move?: { label: string; onPress: () => void };
   onLock: () => void;
 }
 
 interface CopyFeedbackProps {
   copiedAction: CopyAction | null;
   copiedToName: string | null;
+  /** Transient non-copy message (e.g. after moving the list); takes precedence. */
+  notice?: string;
 }
 
 interface CopyActionSpec {
@@ -37,8 +41,9 @@ interface CopyActionSpec {
 }
 
 /**
- * Copy + lock controls for the list header. Rendered from one spec array so the
- * checkmark/active color logic lives in a single place. The lock action is
+ * Copy + lock controls for the list header, plus an optional move action when
+ * the list can be moved between collections. Rendered from one spec array so
+ * the checkmark/active color logic lives in a single place. The lock action is
  * always available; the copy actions need items and an unlocked list.
  */
 export function CopyActions({
@@ -49,6 +54,7 @@ export function CopyActions({
   onCopyNames,
   onCopyNotes,
   onCopyToList,
+  move,
   onLock,
 }: ActionsProps) {
   const { activeColors: c } = useConfig();
@@ -91,6 +97,17 @@ export function CopyActions({
           </TouchableOpacity>
         ))
         : null}
+      {move ? (
+        <TouchableOpacity
+          onPress={move.onPress}
+          style={styles.button}
+          accessibilityRole="button"
+          accessibilityLabel={move.label}
+          hitSlop={HIT_SLOP}
+        >
+          <Ionicons name={ICONS.collection} size={ACTION_ICON_SIZE} color={c.text} />
+        </TouchableOpacity>
+      ) : null}
       <TouchableOpacity
         onPress={onLock}
         style={styles.button}
@@ -104,19 +121,19 @@ export function CopyActions({
   );
 }
 
-/** The reserved confirmation line under the actions (empty when nothing copied). */
-export function CopyFeedback({ copiedAction, copiedToName }: CopyFeedbackProps) {
+/** The reserved confirmation line under the actions (empty when there is no message). */
+export function CopyFeedback({ copiedAction, copiedToName, notice }: CopyFeedbackProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
 
-  if (!copiedAction) return null;
+  if (!notice && !copiedAction) return null;
 
-  const text = copiedAction === COPY_ACTIONS.toList && copiedToName
+  const text = notice ?? (copiedAction === COPY_ACTIONS.toList && copiedToName
     ? labels.list_copied_to(copiedToName)
     : copiedAction === COPY_ACTIONS.all
       ? labels.list_copied_notes
-      : labels.list_copied_names;
+      : labels.list_copied_names);
 
   return (
     <Text
