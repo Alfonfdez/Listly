@@ -811,6 +811,16 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Context and collection-screen tests
+Status: done.
+
+- `AppContext` now has direct coverage: initial load (lists/collections/names/locked ids + `dataVersion`), refresh success/failure (old data kept, `false` returned), `ensureListItems` caching, and a slow first read never overwriting a newer one.
+- `ConfigContext` is tested against the real provider (the global test stub is unmocked in that file): defaults while loading → stored config/colors/language, valid patch persisted + palette swapped, rollback + log on save failure, invalid patch ignored, `reload()` true/false keeping values on failure. `useToast` was exported so the toast timer can be tested directly; the error subscription is covered too.
+- `CreateCollectionScreen` has its missing tests: form defaults, create with the selected icon/colour → repo call, `refresh()` and `goBack()`, duplicate-name rejection, and a failed create staying on the screen with the error logged.
+- No behaviour change (only the new `useToast` export). Gate: `npm run test:all` green (108 files / 971 tests).
+
+Spec: spec/constitution/3-roadmap.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
