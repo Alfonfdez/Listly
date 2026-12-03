@@ -9,7 +9,10 @@ import { PHOTO_METRICS } from '../constants/layout';
 import { isNative } from '../utils/platform';
 import ConfirmModal from './ConfirmModal';
 import ModalShell from './ModalShell';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
+import { ICONS } from '../constants/icons';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 
 interface Props {
   photos: string[];
@@ -110,7 +113,11 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         onClose={() => setSourceModalVisible(false)}
         backgroundColor={c.background}
       >
-        <Text style={[styles.modalTitle, { color: c.text, fontSize: fs(18) }]}>{labels.item_photos_add}</Text>
+        <ModalHeader
+          icon={ICONS.image}
+          title={labels.item_photos_add}
+          style={styles.sourceHeader}
+        />
         {isNative && (
           <Pressable
             style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && styles.pressed]}
@@ -135,18 +142,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             {labels.item_photos_gallery}
           </Text>
         </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.modalCancelButton,
-            { ...fieldSurface(c), borderWidth: 1 },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => setSourceModalVisible(false)}
-          accessibilityRole="button"
-          accessibilityLabel={labels.common_cancel}
-        >
-          <Text style={[styles.modalCancelText, { color: c.text, fontSize: fs(14) }]}>{labels.common_cancel}</Text>
-        </Pressable>
+        <ModalFooter closeLabel={labels.common_cancel} onClose={() => setSourceModalVisible(false)} />
       </ModalShell>
 
       <ConfirmModal
@@ -194,9 +190,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 1,
   },
-  modalTitle: {
-    fontWeight: '700',
-    textAlign: 'center',
+  sourceHeader: {
     marginBottom: 12,
   },
   modalOption: {
@@ -209,16 +203,6 @@ const styles = StyleSheet.create({
   },
   modalOptionText: {
     fontWeight: '500',
-  },
-  modalCancelButton: {
-    padding: 12,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    alignItems: 'center',
-    marginTop: 8,
-    width: '100%',
-  },
-  modalCancelText: {
-    fontWeight: '600',
   },
   pressed: {
     opacity: PRESSED_OPACITY,

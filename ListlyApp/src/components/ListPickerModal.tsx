@@ -9,6 +9,7 @@ import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
 import ModalFooter from './ModalFooter';
 import type { ListWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
+import type { ModalTone } from './ModalHeader';
 
 interface Props {
   visible: boolean;
@@ -20,6 +21,8 @@ interface Props {
   onClose: () => void;
   subtitle?: string;
   emptyLabel?: string;
+  icon?: IconName;
+  iconTone?: ModalTone;
 }
 
 export default function ListPickerModal({
@@ -32,6 +35,8 @@ export default function ListPickerModal({
   onClose,
   subtitle,
   emptyLabel,
+  icon,
+  iconTone,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -47,10 +52,12 @@ export default function ListPickerModal({
   return (
     <PickerModal
       visible={visible}
+      icon={icon}
+      iconTone={iconTone}
       title={title}
       subtitle={subtitle}
       onClose={onClose}
-      footer={<ModalFooter cancelLabel={cancelLabel} onCancel={onClose} onConfirm={onClose} />}
+      footer={<ModalFooter closeLabel={cancelLabel} onClose={onClose} />}
     >
       {available.length === 0 ? (
         <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(14) }]}>

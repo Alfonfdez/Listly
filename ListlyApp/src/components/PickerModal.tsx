@@ -5,9 +5,14 @@ import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import ModalShell from './ModalShell';
+import ModalHeader, { type ModalTone } from './ModalHeader';
+import { ICONS } from '../constants/icons';
+import type { IconName } from '../constants/types';
 
 interface PickerModalProps {
   visible: boolean;
+  icon?: IconName;
+  iconTone?: ModalTone;
   title: string;
   subtitle?: string;
   onClose: () => void;
@@ -16,16 +21,20 @@ interface PickerModalProps {
   scrollStyle?: StyleProp<ViewStyle>;
 }
 
-export function PickerModal({ visible, title, subtitle, onClose, children, footer, scrollStyle }: PickerModalProps) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-
+export function PickerModal({
+  visible,
+  icon = ICONS.list,
+  iconTone = 'primary',
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  scrollStyle,
+}: PickerModalProps) {
   return (
     <ModalShell visible={visible} onClose={onClose} maxWidth={380} padding={20}>
-      <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>{title}</Text>
-      {subtitle ? (
-        <Text style={[styles.subtitle, { color: c.textSecondary, fontSize: fs(13) }]}>{subtitle}</Text>
-      ) : null}
+      <ModalHeader icon={icon} tone={iconTone} title={title} subtitle={subtitle} />
       <ScrollView style={[styles.scroll, scrollStyle]} showsVerticalScrollIndicator={false}>
         {children}
       </ScrollView>
@@ -147,15 +156,6 @@ export const pickerStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  title: {
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontWeight: '500',
-    textAlign: 'center',
-    marginTop: 6,
-  },
   scroll: {
     marginTop: 12,
     flexGrow: 0,

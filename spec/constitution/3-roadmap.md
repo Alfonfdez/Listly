@@ -689,7 +689,7 @@ Spec: spec/features/016-collections/.
 ## List actions menu
 Status: done.
 
-- The list detail header gains a *More actions* (`ellipsis-horizontal`) button that opens a menu with *Copy items to another list*, *Move to collection*, *Merge into…*, *Duplicate list* and *Delete list*; each row carries a one-line description, copy is hidden without items or another list, move is hidden when the list cannot move, merge is hidden when it cannot merge, and duplicate is hidden for locked lists. The header keeps only the clipboard copies, the lock and the menu.
+- The list detail header gains a *More actions* (`ellipsis-horizontal`) button that opens a menu ordered *Move to collection → Copy items → Duplicate list → Merge into… → Delete list*; each row carries a one-line description and its own tone (move neutral, copy primary, duplicate accent, merge warning, delete red). Copy is hidden without items or another list, move is hidden when the list cannot move, merge is hidden when it cannot merge, and duplicate is hidden for locked lists. The header keeps only the clipboard copies, the lock and the menu.
 - The copy-to-list picker loses its subtitle (the explanation is the menu row) and its list is still excluded from the targets; the copy feedback stays in the reserved header slot.
 - Edit List becomes a pure form (name, icon, color, type, currency/format) with only *Save*; the collection row, merge, duplicate and delete move out of it, and the now-unused `CollectionSelectRow` is removed.
 - Delete confirms, removes the list, refreshes and returns Home; merge reuses `useMergeFlow` (reset to the target list); duplicate opens Create List with `duplicateFromListId`.
@@ -697,6 +697,17 @@ Status: done.
 - Tests: the actions menu contents/order and conditions, duplicate navigation, delete confirm/cancel + `popToTop`, merge into a target with the reset notice, merge and passphrase notices in the header slot, and Edit List no longer rendering the secondary actions. Gate: `npm run test:all` green (96 files / 922 tests).
 
 Spec: spec/features/016-collections/.
+
+## Modal headers and footers
+Status: done.
+
+- New `ModalHeader`: a tinted icon badge (32×32, tone-tinted, hidden from screen readers) followed by a centered title (`fs(18)`/700, two lines max) and an optional centered subtitle (`fs(13)`), with the badge vertically centered with the title block.
+- Every dialog now carries a header icon: pickers (more/copy/move/merge/sort/language/currency/separator), item form, lock/change passphrase, color picker, add chooser, photo source, confirms (trash or merge) and the delete-all warning. The fullscreen note/photo viewers stay title-less.
+- `ModalFooter` gains a neutral single-action close (`closeLabel`) and a left-aligned tertiary action; single-action dialogs no longer render their close as a primary button. Item Form and the photo source chooser use the shared footer, and the item form keeps its left destructive *Delete item* text action.
+- The design system documents the action-button rules (header icons, More actions order/tones, footer hierarchy) and the modal standard (primitives, header, icon map, geometry, viewers).
+- Tests: `ModalHeader` (centered title/subtitle, tone tint) and `ModalFooter` (neutral close, destructive tertiary) plus the existing modal suites. Gate: `npm run test:all` green (98 files / 926 tests).
+
+Spec: spec/constitution/4-design-system.md.
 
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.

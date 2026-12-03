@@ -1439,3 +1439,17 @@ pm run test:all green.
 - Show the copy row only when the list has items and another list exists; the picker keeps its title but drops the subtitle, and the copy feedback stays in the reserved header slot.
 - Add a distinct documents-outline icon for Duplicate list, add list_copy_description in the nine packs, and remove the now-unused list_picker_hint and list_copy_picker_subtitle keys.
 - Update the copy-to-list tests to open the menu first and refresh the list-detail, copy-lists, collections and screens specs.
+
+[2026-12-03] style | ListlyApp/src/components/ListActionsModal.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Reorder More actions to Move, Copy, Duplicate, Merge, Delete so reversible actions come first and destructive ones last.
+- Give every row a distinct tone: move neutral, copy primary, duplicate accent, merge warning, delete red.
+
+[2026-12-03] refactor | ListlyApp/src/components/ModalHeader.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/ColorPickerModal.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/ListPickerModal.tsx, ListlyApp/src/components/CollectionPickerModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/tests/components/ModalHeader.test.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, spec/constitution/4-design-system.md, spec/constitution/6-screens.md, spec/constitution/3-roadmap.md
+- Add ModalHeader: tinted icon badge plus a centered title and optional subtitle, badge top-aligned for two-line titles and hidden from screen readers; every dialog adopts it with a context icon.
+- Extend ModalFooter with a neutral single-action close and a left-aligned tertiary action; single-action dialogs no longer look like primary actions, and Item Form / photo source use the shared footer.
+- Document the action-button rules (header icons, More actions order/tones, footer hierarchy) and the modal standard (primitives, header, icon map, geometry, viewers) in the design system.
+- Tests: ModalHeader tone/centering and ModalFooter close/tertiary.
+
+[2026-12-03] fix | ListlyApp/src/components/ModalHeader.tsx, ListlyApp/tests/components/ModalHeader.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Center the modal header title vertically with the icon badge; it was top-aligned, so the 18px title line sat above the badge's centre.
+- Add a title testID for geometry checks; the design system and roadmap now describe the badge as centred with the title block (two-line titles included).

@@ -1,0 +1,102 @@
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useConfig } from '../context/ConfigContext';
+import { useFontSize } from '../hooks/useFontSize';
+import { withAlpha } from '../utils/color';
+import { ALPHA_TINT, CARD_BORDER_RADIUS } from './componentStyles';
+import { ICONS } from '../constants/icons';
+import type { IconName } from '../constants/types';
+
+export type ModalTone = 'primary' | 'accent' | 'warning' | 'danger' | 'neutral';
+
+interface Props {
+  icon?: IconName;
+  title: string;
+  subtitle?: string;
+  tone?: ModalTone;
+  style?: StyleProp<ViewStyle>;
+}
+
+const BADGE_SIZE = 32;
+
+/**
+ * Standard dialog header: a tinted icon badge followed by a centered title and
+ * an optional centered subtitle. The badge is hidden from screen readers; the
+ * title is the dialog's name.
+ */
+export default function ModalHeader({
+  icon = ICONS.info,
+  title,
+  subtitle,
+  tone = 'primary',
+  style,
+}: Props) {
+  const { activeColors: c } = useConfig();
+  const fs = useFontSize();
+
+  const toneColors: Record<ModalTone, string> = {
+    primary: c.primary,
+    accent: c.accent,
+    warning: c.warning,
+    danger: c.red,
+    neutral: c.textSecondary,
+  };
+  const color = toneColors[tone];
+
+  return (
+    <View style={[styles.wrap, style]}>
+      <View testID="modal-header-row" style={styles.titleRow}>
+        <View
+          testID="modal-header-badge"
+          style={[styles.badge, { backgroundColor: withAlpha(color, ALPHA_TINT) }]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Ionicons name={icon} size={18} color={color} />
+        </View>
+        <Text
+          testID="modal-header-title"
+          numberOfLines={2}
+          style={[styles.title, { color: c.text, fontSize: fs(18) }]}
+        >
+          {title}
+        </Text>
+      </View>
+      {subtitle ? (
+        <Text style={[styles.subtitle, { color: c.textSecondary, fontSize: fs(13) }]}>
+          {subtitle}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: {
+    gap: 2,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 10,
+  },
+  badge: {
+    width: BADGE_SIZE,
+    height: BADGE_SIZE,
+    borderRadius: CARD_BORDER_RADIUS,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    flexShrink: 1,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontWeight: '500',
+    textAlign: 'center',
+    marginTop: 2,
+    paddingHorizontal: 8,
+  },
+});

@@ -25,8 +25,7 @@ interface Props {
 
 /**
  * The list's secondary actions, opened from the "More actions" header button.
- * Each row explains itself; copy and move come first and delete is destructive
- * and last.
+ * Each row explains itself; the order runs from reversible to destructive.
  */
 export default function ListActionsModal({
   visible,
@@ -58,19 +57,12 @@ export default function ListActionsModal({
   return (
     <PickerModal
       visible={visible}
+      icon={ICONS.more}
+      iconTone="neutral"
       title={labels.list_more_actions}
       onClose={onClose}
-      footer={<ModalFooter cancelLabel={labels.common_cancel} onCancel={onClose} onConfirm={onClose} />}
+      footer={<ModalFooter closeLabel={labels.common_cancel} onClose={onClose} />}
     >
-      {canCopyToList ? (
-        <PickerRow
-          label={labels.list_copy_to}
-          description={labels.list_copy_description}
-          onPress={() => choose(onCopyToList)}
-          accessibilityLabel={labels.list_copy_to}
-          leading={badge(c.primary, ICONS.copyToList)}
-        />
-      ) : null}
       {canMove ? (
         <PickerRow
           label={labels.list_move_to_collection}
@@ -80,13 +72,13 @@ export default function ListActionsModal({
           leading={badge(c.textSecondary, ICONS.collection)}
         />
       ) : null}
-      {canMerge ? (
+      {canCopyToList ? (
         <PickerRow
-          label={labels.list_merge_into}
-          description={labels.list_merge_description}
-          onPress={() => choose(onMerge)}
-          accessibilityLabel={labels.list_merge_into}
-          leading={badge(c.warning, ICONS.merge)}
+          label={labels.list_copy_to}
+          description={labels.list_copy_description}
+          onPress={() => choose(onCopyToList)}
+          accessibilityLabel={labels.list_copy_to}
+          leading={badge(c.primary, ICONS.copyToList)}
         />
       ) : null}
       {canDuplicate ? (
@@ -95,7 +87,16 @@ export default function ListActionsModal({
           description={labels.list_duplicate_description}
           onPress={() => choose(onDuplicate)}
           accessibilityLabel={labels.list_duplicate}
-          leading={badge(c.primary, ICONS.duplicate)}
+          leading={badge(c.accent, ICONS.duplicate)}
+        />
+      ) : null}
+      {canMerge ? (
+        <PickerRow
+          label={labels.list_merge_into}
+          description={labels.list_merge_description}
+          onPress={() => choose(onMerge)}
+          accessibilityLabel={labels.list_merge_into}
+          leading={badge(c.warning, ICONS.merge)}
         />
       ) : null}
       <PickerRow
