@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View, type ScrollView } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type ScrollView } from 'react-native';
 import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
 import { CommonActions, useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -48,7 +48,7 @@ export default function ListDetailScreen() {
   const navigation = useNavigation<NavigationProp<'ListDetail'>>();
   const { listId, notice } = route.params;
 
-  const { lists, itemsByListId, collections, refresh, lockedListIds } = useApp();
+  const { lists, itemsByListId, collections, refresh, lockedListIds, ensureListItems, dataVersion } = useApp();
   const { activeColors: c } = useConfig();
   const globalFormat = useAmountFormat();
   const labels = useLabels();
@@ -76,6 +76,19 @@ export default function ListDetailScreen() {
   const vaultReady = useMemo(() => isVaultAvailable(), []);
 
   const repoItems = useMemo(() => itemsByListId.get(listId) ?? [], [itemsByListId, listId]);
+  // Items are loaded per list on demand; `dataVersion` re-fetches after any
+  // mutation/refresh so the open list stays current without loading every list.
+  const [loadedListId, setLoadedListId] = useState<number | null>(
+    itemsByListId.has(listId) ? listId : null,
+  );
+  const itemsReady = loadedListId === listId || itemsByListId.has(listId);
+  useEffect(() => {
+    let active = true;
+    void ensureListItems(listId).finally(() => {
+      if (active) setLoadedListId(listId);
+    });
+    return () => { active = false; };
+  }, [ensureListItems, listId, dataVersion]);
   const store = useItemStore({ listId, repoItems, refresh, vault });
   const { reorder, toggle } = store;
   const items = store.items;
@@ -332,6 +345,16 @@ export default function ListDetailScreen() {
     );
   }
 
+  if (!itemsReady) {
+    return (
+      <ScreenShell>
+        <View style={styles.itemsLoading}>
+          <ActivityIndicator size="large" color={c.primary} />
+        </View>
+      </ScreenShell>
+    );
+  }
+
   const canMove = collections.length > 0 || list.collection_id !== null;
   const canCopyToList = !locked && items.length > 0 && hasOtherLists;
   const feedbackNotice = moveNotice?.text
@@ -537,6 +560,11 @@ export default function ListDetailScreen() {
 const styles = StyleSheet.create({
   body: {
     flex: 1,
+  },
+  itemsLoading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerSurface: {
     paddingHorizontal: 12,

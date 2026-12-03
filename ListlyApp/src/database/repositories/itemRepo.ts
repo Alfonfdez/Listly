@@ -2,8 +2,8 @@ import { and, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, lists } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
-import type { Item } from '../types';
-import { itemSchema } from '../schemas';
+import type { Item, ItemSearchRow } from '../types';
+import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { countRows, reorderPositions, copyItemsInto, writeDeletingPhotos } from './shared';
@@ -13,6 +13,21 @@ export const itemRepo = {
     return read(async db => {
       const rows = await db.select().from(items).orderBy(items.position, items.id).all();
       return parseRows(itemSchema, 'items', rows);
+    });
+  },
+
+  /**
+   * Search projection: every item name grouped later by list. Avoids reading
+   * (and parsing) `pictures`, which can be large base64 strings on web.
+   */
+  async searchNames(): Promise<ItemSearchRow[]> {
+    return read(async db => {
+      const rows = await db
+        .select({ list_id: items.list_id, name: items.name })
+        .from(items)
+        .orderBy(items.list_id, items.position)
+        .all();
+      return parseRows(itemSearchRowSchema, 'items', rows);
     });
   },
 

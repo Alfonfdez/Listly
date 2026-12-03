@@ -549,3 +549,38 @@ describe('itemRepo photo cleanup', () => {
     expect(await b.items.get(a1.id)).not.toBeNull();
   });
 });
+
+describe('itemRepo.searchNames', () => {
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('returns only list_id and name, ordered by list and position', async () => {
+    const { a, b2 } = await seedTwoLists(b);
+    await b.items.create({
+      list_id: a.id,
+      name: 'with photo',
+      checked: 0,
+      note: null,
+      position: 3,
+      pictures: 'data:image/png;base64,AAA',
+    });
+
+    const rows = await b.items.searchNames();
+
+    expect(rows).toEqual([
+      { list_id: a.id, name: 'a1' },
+      { list_id: a.id, name: 'a2' },
+      { list_id: a.id, name: 'a3' },
+      { list_id: a.id, name: 'with photo' },
+      { list_id: b2.id, name: 'ba1' },
+    ]);
+    expect(rows[0]).not.toHaveProperty('pictures');
+  });
+});

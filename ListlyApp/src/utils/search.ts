@@ -12,15 +12,13 @@ export function matchesAllTerms(query: string, ...haystacks: string[]): boolean 
 
 export function filterListsByQuery(
   lists: ListWithCounts[],
-  itemsByListId: ReadonlyMap<number, Item[]>,
+  itemNamesByListId: ReadonlyMap<number, string[]>,
   query: string,
 ): ListWithCounts[] {
   if (searchTerms(query).length === 0) return lists;
   return lists.filter(list => {
     if (matchesAllTerms(query, list.name)) return true;
-    const items = itemsByListId.get(list.id) ?? [];
-    const itemNames = items.map(item => item.name);
-    return matchesAllTerms(query, ...itemNames);
+    return matchesAllTerms(query, ...(itemNamesByListId.get(list.id) ?? []));
   });
 }
 

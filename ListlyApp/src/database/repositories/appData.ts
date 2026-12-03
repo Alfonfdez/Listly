@@ -1,4 +1,4 @@
-import type { CollectionWithCounts, Item, ListWithCounts } from '../types';
+import type { CollectionWithCounts, ListWithCounts } from '../types';
 import { listRepo } from './listRepo';
 import { itemRepo } from './itemRepo';
 import { collectionRepo } from './collectionRepo';
@@ -9,25 +9,29 @@ export interface AppData {
   collections: CollectionWithCounts[];
   listsByCollectionId: Map<number, ListWithCounts[]>;
   baseLists: ListWithCounts[];
-  itemsByListId: Map<number, Item[]>;
+  /**
+   * Item names per list, only for the global search. Full item rows (and their
+   * photos) are loaded per list by the list detail screen on demand.
+   */
+  itemNamesByListId: Map<number, string[]>;
   lockedListIds: Set<number>;
 }
 
 export async function loadAppData(): Promise<AppData> {
-  const [lists, items, collections, lockedListIds] = await Promise.all([
+  const [lists, itemNames, collections, lockedListIds] = await Promise.all([
     listRepo.withCounts(),
-    itemRepo.listAll(),
+    itemRepo.searchNames(),
     collectionRepo.withCounts(),
     vaultRepo.listIds(),
   ]);
 
-  const itemsByListId = new Map<number, Item[]>();
-  for (const item of items) {
-    const existing = itemsByListId.get(item.list_id);
+  const itemNamesByListId = new Map<number, string[]>();
+  for (const item of itemNames) {
+    const existing = itemNamesByListId.get(item.list_id);
     if (existing) {
-      existing.push(item);
+      existing.push(item.name);
     } else {
-      itemsByListId.set(item.list_id, [item]);
+      itemNamesByListId.set(item.list_id, [item.name]);
     }
   }
 
@@ -48,7 +52,7 @@ export async function loadAppData(): Promise<AppData> {
 
   return {
     lists,
-    itemsByListId,
+    itemNamesByListId,
     collections,
     listsByCollectionId,
     baseLists,

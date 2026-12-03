@@ -748,6 +748,16 @@ Status: done.
 
 Spec: spec/constitution/3-roadmap.md.
 
+## Per-list item loading
+Status: done.
+
+- `loadAppData` no longer reads every item row: the global search uses a new `itemRepo.searchNames()` projection (`list_id`, `name`, validated by `itemSearchRowSchema`) and the app data carries `itemNamesByListId` instead of a full item map.
+- `AppContext.itemNamesByListId` feeds search; `AppContext.itemsByListId` is now a per-list cache filled by `ensureListItems(listId)`, and `dataVersion` re-fetches the open list after any refresh/mutation. `ListDetailScreen` ensures its list on mount and shows a spinner only until that first read, so opening a list never loads other lists' photos.
+- Local benchmark (sql.js, 300 items × 80 KB photo, 10 runs): full `SELECT *` median **13.97 ms / 24.58 M chars** vs projection **0.12 ms / 2.6 K chars**.
+- Tests: new `appData` suite (sections, names, locked ids, no `listAll`, failure propagation), `itemRepo.searchNames` projection test, names-based filter tests; existing ListDetail/ListsView suites unchanged via the stub. Gate: `npm run test:all` green (101 files / 937 tests). Web and device checked (Home, search by item name, open list, toggle item survives the refresh).
+
+Spec: spec/features/002-db-design/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -64,6 +64,15 @@ export const itemSchema = z.object({
   quantity: z.number().int(),
 });
 
+/**
+ * Projection used by the global search: only the fields `filterListsByQuery`
+ * needs, so refreshing the app never parses every item's photos.
+ */
+export const itemSearchRowSchema = z.object({
+  list_id: z.number().int(),
+  name: nameSchema,
+});
+
 export const vaultSchema = z.object({
   list_id: z.number().int(),
   salt: z.string(),

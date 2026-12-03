@@ -70,7 +70,7 @@ export default function ListsView({
     collections,
     listsByCollectionId,
     baseLists,
-    itemsByListId,
+    itemNamesByListId,
     lockedListIds,
     loading,
     refresh,
@@ -93,7 +93,7 @@ export default function ListsView({
       collections,
       listsByCollectionId,
       baseLists,
-      itemsByListId,
+      itemNamesByListId,
       refresh,
     });
 

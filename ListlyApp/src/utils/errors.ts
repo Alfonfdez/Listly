@@ -1,5 +1,6 @@
 export const ERROR_SCOPE = {
   loadLists: 'load lists',
+  loadItems: 'load items',
   refreshLists: 'refresh lists',
   loadConfig: 'load config',
   saveConfig: 'save config',

@@ -56,6 +56,7 @@
 - `configRepo`: `get()`, `update(key, value)` (or `updateAll`).
 - **Every mutation runs through `write()`** (`withTransaction`): single-statement writes and multi-statement ones alike, so `create()` computes `MAX(position)+1` and inserts atomically and no write can land inside another caller's transaction. `read()` is reserved for queries; `tests/tooling/noWritesInRead.test.ts` fails if `.insert`/`.update`/`.delete` appears inside a `read()` callback.
 - **Photo files are deleted only after the commit**: deletes collect the affected `pictures` inside the transaction (`writeDeletingPhotos` in `repositories/shared.ts`) and remove the files once it resolves, so a rolled-back write never leaves rows pointing at missing files. Duplicating a list/item copies each photo; if a copy fails the photo is dropped instead of sharing the original file with two rows.
+- **App data is loaded in two slices**: `loadAppData()` reads lists/collections/locked ids plus an `itemRepo.searchNames()` projection (`list_id`, `name`, validated by `itemSearchRowSchema`) for search, but never the full item rows. `AppContext.ensureListItems(listId)` loads one list's items on demand (`itemRepo.listByList`), `dataVersion` re-fetches the open list after a refresh, and the search filter works from item names only.
 
 ---
 
@@ -81,3 +82,4 @@
 - [x] Mutations run inside a transaction (guarded by a tooling test) and photo files are deleted only after the commit; a failed write leaves them in place.
 - [x] Duplicating never makes two rows share one photo file.
 - [x] On web, writes coalesce into one IndexedDB snapshot, a transaction persists only after `COMMIT`, and a storage failure never fails a committed statement (reported once per session).
+- [x] Loading the app reads only list/collection data and item **names**; full item rows (including photos) are read per list when it is opened, and search by item name still filters lists.
