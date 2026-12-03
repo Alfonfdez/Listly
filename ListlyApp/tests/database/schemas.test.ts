@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collectionSchema, itemSchema, listSchema, configSchema } from '../../src/database/schemas';
-import { DEFAULT_CONFIG, sanitizeConfig } from '../../src/database/configDefaults';
+import { DEFAULT_CONFIG, decodeConfigValue, sanitizeConfig, sanitizeConfigPatch } from '../../src/database/configDefaults';
 import { LANGUAGES } from '../../src/constants/languages';
 import { AMOUNT_FORMATS, LIST_LAYOUTS, TEXT_SIZES, THEMES } from '../../src/constants/types';
 
@@ -173,16 +173,65 @@ describe('schemas', () => {
       expect(sanitizeConfig(DEFAULT_CONFIG)).toEqual(DEFAULT_CONFIG);
     });
 
-    it('falls back to defaults for invalid theme', () => {
-      expect(sanitizeConfig({ theme: 'neon' } as never)).toEqual(DEFAULT_CONFIG);
+    it('repairs only the invalid field', () => {
+      const broken = { ...DEFAULT_CONFIG, theme: 'neon', language: LANGUAGES.es } as never;
+      expect(sanitizeConfig(broken)).toEqual({ ...DEFAULT_CONFIG, language: LANGUAGES.es });
     });
 
-    it('falls back to defaults for invalid textSize', () => {
-      expect(sanitizeConfig({ textSize: 'huge' } as never)).toEqual(DEFAULT_CONFIG);
+    it('repairs an invalid textSize without touching the other settings', () => {
+      const broken = { ...DEFAULT_CONFIG, textSize: 'huge', showNotes: false } as never;
+      expect(sanitizeConfig(broken)).toEqual({ ...DEFAULT_CONFIG, showNotes: false });
     });
 
-    it('falls back to defaults for invalid language', () => {
-      expect(sanitizeConfig({ language: 'fr' } as never)).toEqual(DEFAULT_CONFIG);
+    it('repairs an invalid language without touching the theme', () => {
+      const broken = { ...DEFAULT_CONFIG, language: 'xx', theme: THEMES.dark } as never;
+      expect(sanitizeConfig(broken)).toEqual({ ...DEFAULT_CONFIG, theme: THEMES.dark });
+    });
+
+    it('keeps a valid non-default language', () => {
+      const config = { ...DEFAULT_CONFIG, language: LANGUAGES.fr } as never;
+      expect(sanitizeConfig(config)).toEqual({ ...DEFAULT_CONFIG, language: LANGUAGES.fr });
+    });
+  });
+
+  describe('sanitizeConfigPatch', () => {
+    it('keeps the valid keys and drops the invalid ones', () => {
+      expect(sanitizeConfigPatch({ theme: 'neon' as never, showNotes: false })).toEqual({ showNotes: false });
+    });
+
+    it('returns an empty patch when every key is invalid', () => {
+      expect(sanitizeConfigPatch({ textSize: 'huge' as never })).toEqual({});
+    });
+  });
+
+  describe('decodeConfigValue', () => {
+    it('decodes the two accepted boolean literals', () => {
+      expect(decodeConfigValue('showNotes', 'true')).toBe(true);
+      expect(decodeConfigValue('showNotes', '1')).toBe(true);
+      expect(decodeConfigValue('showNotes', 'false')).toBe(false);
+      expect(decodeConfigValue('showNotes', '0')).toBe(false);
+    });
+
+    it('returns null for anything that is not a boolean literal', () => {
+      expect(decodeConfigValue('showNotes', 'TRUE')).toBeNull();
+      expect(decodeConfigValue('showNotes', 'yes')).toBeNull();
+      expect(decodeConfigValue('showNotes', '')).toBeNull();
+    });
+
+    it('passes non-boolean values through as strings', () => {
+      expect(decodeConfigValue('theme', 'dark')).toBe('dark');
+      expect(decodeConfigValue('language', 'fr')).toBe('fr');
+    });
+  });
+
+  describe('toConfigRows', () => {
+    it('maps every config key to its storage key', async () => {
+      const { DB_KEY_OF, toConfigRows } = await import('../../src/database/configDefaults');
+      const rows = toConfigRows(DEFAULT_CONFIG);
+      expect(rows).toHaveLength(Object.keys(DEFAULT_CONFIG).length);
+      for (const key of Object.keys(DEFAULT_CONFIG) as (keyof typeof DEFAULT_CONFIG)[]) {
+        expect(rows).toContainEqual({ key: DB_KEY_OF[key], value: String(DEFAULT_CONFIG[key]) });
+      }
     });
   });
 });
