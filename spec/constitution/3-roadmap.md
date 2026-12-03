@@ -719,6 +719,26 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Item delete button
+Status: done.
+
+- The Edit item modal footer now renders *Delete item* as an outlined red button beside Cancel and Save, matching the Edit List/Collection delete triggers, instead of a plain red text action.
+- The final “Delete this item?” confirmation keeps the filled red button; the design system states that destructive triggers are outlined red and confirmations filled red, never plain text.
+- Audit result: this was the only plain-text action inside a modal; every other delete surface already used a button, row or confirmation. The screen-level *Remove lock* link stays as-is.
+- Tests: `ModalFooter` asserts the outlined destructive button (border and ink) and its press. Gate: `npm run test:all` green (100 files / 932 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
+## Item modal focus ring
+Status: done.
+
+- Web: focusing the Edit item name/note/amount fields showed Chrome's focus ring with its left and right sides clipped, because the fields are exactly as wide as the modal's `ScrollView` (`overflow: hidden auto`) and the ring is painted outside the field box.
+- Fix: the item modal scroller pulls its clip box 4px into the card padding (`marginHorizontal: -4`) and its content adds the same padding back, so the fields keep their exact position and width while the ring has room on all four sides. No other modal changes the focus treatment; the other scroll container (entity form) already insets its fields.
+- The platform focus ring is kept (not restyled); the design system records the 4px room rule for any horizontally clipping container around full-width fields.
+- Tests: the RN test renderer has no CSS overflow, so this is verified in the browser (light/dark, 375 and 748px); gate `npm run test:all` green (100 files / 932 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

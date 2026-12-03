@@ -1468,3 +1468,14 @@ pm run test:all green.
 
 [2026-12-03] refactor | ListlyApp/src/components/EntityForm.tsx, spec/constitution/3-roadmap.md
 - Remove the redundant icon preview badge next to the Icon label; the selected icon tile already previews the chosen colour with the contrast ink.
+
+[2026-12-03] style | ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Replace the plain red Delete text in the Edit item modal with an outlined red third footer button (Delete item / Cancel / Save).
+- ModalFooter: new dangerAction prop rendered as a bordered red button; drop the text-only tertiary action; the final delete confirmation keeps the filled red button.
+- Design system: destructive triggers are outlined red buttons, confirmations filled red, never plain text; audit found no other plain-text action inside modals.
+- Tests: ModalFooter asserts the outlined destructive button border and ink; roadmap entry added.
+
+[2026-12-03] fix | ListlyApp/src/components/ItemFormModal.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Fix the web focus ring in the Edit item modal: the fields are as wide as the modal ScrollView, whose horizontal clip cut the ring's left and right sides.
+- ScrollView gets marginHorizontal -4 and its content the same padding, so name/note/amount keep their exact position and width while the ring has room on every side.
+- Design system documents the 4px room rule for horizontally clipping containers around full-width fields; roadmap entry added.
