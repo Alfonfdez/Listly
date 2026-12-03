@@ -3,7 +3,7 @@ import { Appearance } from 'react-native';
 import { type ColorPalette, darkColors, lightColors } from '../constants/themes';
 import { THEMES, type Theme } from '../constants/types';
 import { setLanguage } from '../i18n';
-import { DEFAULT_CONFIG } from '../database/configDefaults';
+import { DEFAULT_CONFIG, sanitizeConfigPatch } from '../database/configDefaults';
 import { configRepo } from '../database';
 import type { Config } from '../database/types';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -76,13 +76,16 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   }, [config.theme]);
 
   const updateConfig = useCallback(async (partial: Partial<Config>) => {
+    // Never persist an invalid value: drop the bad keys and keep the rest.
+    const valid = sanitizeConfigPatch(partial);
+    if (Object.keys(valid).length === 0) return;
     const previous = configRef.current;
-    const next = { ...previous, ...partial };
+    const next = { ...previous, ...valid };
     configRef.current = next;
     setConfig(next);
-    if (partial.language) setLanguage(partial.language);
+    if (valid.language) setLanguage(valid.language);
     try {
-      await configRepo.save(partial);
+      await configRepo.save(valid);
     } catch (error) {
       logError(ERROR_SCOPE.saveConfig, error);
       applyConfig(previous);

@@ -48,7 +48,7 @@
 ### 5. Drizzle + Zod
 - Drizzle schema in `src/database/drizzle/schema.ts` mirrors the tables (query builder only; no `drizzle-kit`).
 - Zod schemas in `src/database/schemas.ts` are the single source of truth for row shapes; `types.ts` re-exports `z.infer` types (`List`, `Item`, `Config`).
-- Read-path validation on both backends; config falls back to `DEFAULT_CONFIG`.
+- Read-path validation on both backends; config is decoded and validated **per key** (a corrupt value falls back to that field's default only, an unknown storage key is ignored, and a boolean accepts only `true`/`1` or `false`/`0`).
 
 ### 6. Repositories
 - `listRepo`: `list()`, `get(id)`, `create()`, `update()`, `delete()` (cascades items), `existsByName(name, excludeId?)`, `withCounts()`.
@@ -77,6 +77,7 @@
 - [x] Zod schemas validate rows at read time; `types.ts` exports `z.infer` types.
 - [x] Drizzle queries pass the contract suite (CRUD, toggle, counts, existsByName).
 - [x] Config defaults load when a config row is missing or invalid.
+- [x] A corrupt config row resets only its own setting (the others keep their stored values), and `updateConfig` never persists an invalid value.
 - [x] Mutations run inside a transaction (guarded by a tooling test) and photo files are deleted only after the commit; a failed write leaves them in place.
 - [x] Duplicating never makes two rows share one photo file.
 - [x] On web, writes coalesce into one IndexedDB snapshot, a transaction persists only after `COMMIT`, and a storage failure never fails a committed statement (reported once per session).

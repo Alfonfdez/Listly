@@ -657,6 +657,16 @@ Status: done.
 
 Spec: spec/features/005-settings-screen/, spec/features/015-settings-sections/.
 
+## Config resilience
+Status: done.
+
+- `configDefaults` now owns a typed storage vocabulary: `DB_KEY_OF` is `as const satisfies Record<keyof Config, string>` (a new `Config` field fails typecheck until it has a key) and `DB_KEY_MAP` is derived from it, so the drift/screenshot tests keep their shape.
+- Reads decode and validate each setting independently: a corrupt `theme` falls back to the default theme while `language`, layouts and toggles keep their stored values; unknown storage keys are ignored; booleans accept only `true`/`1` and `false`/`0` (anything else is invalid instead of silently `false`).
+- `sanitizeConfig` repairs field by field (it used to return `DEFAULT_CONFIG` if any key failed) and the new `sanitizeConfigPatch` drops invalid keys from an update, so `ConfigContext.updateConfig` never persists a value that would be rejected on read.
+- Tests: per-field repair, strict boolean decoding, `toConfigRows` covering every key, and `configRepo.get()` with one corrupt row plus one valid non-default row. Gate: `npm run test:all` green (94 files / 908 tests).
+
+Spec: spec/features/002-db-design/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
