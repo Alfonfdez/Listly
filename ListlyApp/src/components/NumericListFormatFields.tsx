@@ -146,7 +146,7 @@ function Trigger({
       >
         {label}
       </Text>
-      <Ionicons name="chevron-forward" size={18} color={c.textSecondary} />
+      <Ionicons name={ICONS.chevronForward} size={18} color={c.textSecondary} />
     </Pressable>
   );
 }

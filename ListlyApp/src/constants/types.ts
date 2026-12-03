@@ -117,3 +117,21 @@ export type RootStackParamList = {
 
 export type NavigationProp<RouteName extends keyof RootStackParamList> =
   NativeStackNavigationProp<RootStackParamList, RouteName>;
+
+/** Screen names as constants: a typo is a type error, not a runtime warning. */
+export const ROUTES = {
+  Home: 'Home',
+  Lists: 'Lists',
+  Collections: 'Collections',
+  ListDetail: 'ListDetail',
+  CreateList: 'CreateList',
+  EditList: 'EditList',
+  CollectionDetail: 'CollectionDetail',
+  CreateCollection: 'CreateCollection',
+  EditCollection: 'EditCollection',
+  Settings: 'Settings',
+  SettingsAppearance: 'SettingsAppearance',
+  SettingsRegional: 'SettingsRegional',
+  SettingsPersonalization: 'SettingsPersonalization',
+  SettingsData: 'SettingsData',
+} as const satisfies Record<keyof RootStackParamList, keyof RootStackParamList>;

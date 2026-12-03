@@ -170,6 +170,11 @@ interface ColorPalette {
 - Stack navigator header titles are centered (`headerTitleAlign: 'center'` in `screenOptions`).
 - Drawer screens show the hamburger on the left.
 
+## Shared vocabulary
+- **Routes:** `ROUTES` in `constants/types.ts` mirrors `RootStackParamList` (`satisfies`), so navigation uses constants and a typo fails typecheck. `Main` (the drawer wrapper) stays literal because it is not a stack route.
+- **Icons:** `ICONS` in `constants/icons.ts` is the single source for icon names — navigation screens, the drawer, settings rows, pickers, state icons (star/check/close) and photo actions all use it.
+- **Palettes:** `constants/listColors.ts` defines the quick colours once as `{ value, label }` pairs and derives `QUICK_COLORS`/`QUICK_COLOR_LABELS`; `constants/flagColors.ts` holds every flag colour used by `FlagIcon`.
+
 ## No External UI Library
 - Styles using React Native's `StyleSheet.create()`.
 - No Tailwind, no NativeBase, no React Native Paper.

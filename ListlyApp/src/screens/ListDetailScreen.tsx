@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View, type ScrollView } from 'react-nati
 import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
 import { CommonActions, useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { LIST_KINDS, MERGE_NOTICE, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
+import { LIST_KINDS, MERGE_NOTICE, ROUTES, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
 import type { Item, ListWithCounts } from '../database/types';
 import { listRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -135,7 +135,7 @@ export default function ListDetailScreen() {
   }, [listId, refresh, navigation]);
 
   const duplicateList = useCallback(() => {
-    navigation.navigate('CreateList', { duplicateFromListId: listId });
+    navigation.navigate(ROUTES.CreateList, { duplicateFromListId: listId });
   }, [navigation, listId]);
 
   const moveListTo = useCallback(async (collectionId: number | null) => {
@@ -366,7 +366,7 @@ export default function ListDetailScreen() {
       color={list.color}
       name={list.name}
       progressLabel={labels.home_progress(done, total)}
-      onEdit={() => navigation.navigate('EditList', { listId })}
+      onEdit={() => navigation.navigate(ROUTES.EditList, { listId })}
       editAccessibilityLabel={labels.list_edit_label}
       progressPercent={pct}
       progressPercentText={countPercentText}

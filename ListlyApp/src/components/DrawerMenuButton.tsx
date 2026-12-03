@@ -3,6 +3,7 @@ import { TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
+import { ICONS } from '../constants/icons';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 interface Props {
@@ -22,7 +23,7 @@ export default memo(function DrawerMenuButton({ size = 24, accessibilityLabel, s
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
-      <Ionicons name="menu-outline" size={size} color={c.text} />
+      <Ionicons name={ICONS.menu} size={size} color={c.text} />
     </TouchableOpacity>
   );
 });

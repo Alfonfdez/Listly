@@ -10,6 +10,7 @@ import type { ListWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
 import type { ModalTone } from './ModalHeader';
 import { TYPE_SCALE } from '../constants/typography';
+import { ICONS } from '../constants/icons';
 
 interface Props {
   visible: boolean;
@@ -78,7 +79,7 @@ export default function ListPickerModal({
                 iconSize={18}
               />
             }
-            trailing={<Ionicons name="chevron-forward" size={18} color={c.textSecondary} />}
+            trailing={<Ionicons name={ICONS.chevronForward} size={18} color={c.textSecondary} />}
           />
         ))
       )}

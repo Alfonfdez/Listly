@@ -38,7 +38,7 @@ export default function AddChooserModal({ visible, onClose, onAddList, onAddColl
         <Ionicons name={icon} size={20} color={c.background} />
       </View>
       <Text style={[styles.optionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{label}</Text>
-      <Ionicons name="chevron-forward" size={18} color={c.textSecondary} />
+      <Ionicons name={ICONS.chevronForward} size={18} color={c.textSecondary} />
     </Pressable>
   );
 

@@ -7,6 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import ScreenShell from './ScreenShell';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
+import { ICONS } from '../constants/icons';
 
 function ErrorFallback({ onRetry }: { onRetry: () => void }) {
   const { activeColors: c } = useConfig();
@@ -15,7 +16,7 @@ function ErrorFallback({ onRetry }: { onRetry: () => void }) {
 
   return (
     <ScreenShell style={styles.container}>
-      <Ionicons name="alert-circle-outline" size={64} color={c.textSecondary} />
+      <Ionicons name={ICONS.alertCircle} size={64} color={c.textSecondary} />
       <Text style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}>
         {labels.error_boundary_title}
       </Text>

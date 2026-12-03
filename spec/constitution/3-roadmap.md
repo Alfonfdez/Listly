@@ -790,6 +790,16 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Route, icon and palette vocabulary
+Status: done.
+
+- `ROUTES` in `constants/types.ts` mirrors `RootStackParamList` via `satisfies`; all `navigate('X')` literals and the navigator's screen/drawer names use it (`Main` stays literal because it is the drawer wrapper, not a stack route).
+- `ICONS` gains the drawer/settings group (`home`, `settings`, `appearance`, `regional`, `personalization`, `data`, `checkbox`) and shared glyphs (`chevronForward(+Outline)`, `menu`, `alertCircle`, `camera`, `images`, `search`, `closeCircle`, `close`, `star(+Outline)`, `checkmarkCircle`, `ellipseOutline`, `squareOutline`, `checkboxFilled`); the inline names and the duplicated settings icons in `AppNavigator`/`SettingsScreen` now come from it.
+- `constants/listColors.ts` defines the quick colours once as ordered `{ value, label }` pairs; `QUICK_COLORS` and `QUICK_COLOR_LABELS` are derived. `flagColors.ts` gains the French/German/Portuguese/Italian triads used by `FlagIcon.web`.
+- Tests: `tests/constants/vocabulary.test.ts` (route keys equal values, every icon is a valid name, every quick colour has a label). Existing component suites pass unchanged. Gate: `npm run test:all` green (103 files / 951 tests). Web and device spot check for no visual change.
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

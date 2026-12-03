@@ -160,7 +160,7 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
             accessibilityLabel={labels.vault_unrecoverable_warning}
           >
             <Ionicons
-              name={acknowledged ? 'checkbox' : 'square-outline'}
+              name={acknowledged ? ICONS.checkboxFilled : ICONS.squareOutline}
               size={20}
               color={acknowledged ? c.primary : c.textSecondary}
             />

@@ -14,6 +14,7 @@ import { shouldShowPinHint } from '../utils/pinDrop';
 import {
   LIST_VIEW_MODES,
   LIST_LAYOUTS,
+  ROUTES,
   AUTO_SCROLL_ACTIVATION_OFFSET,
   AUTO_SCROLL_MAX_VELOCITY,
   type NavigationProp,
@@ -136,7 +137,7 @@ export default function ListsSections({
       if (selectMode) {
         onToggleItem(item.id);
       } else {
-        navigation.navigate('ListDetail', { listId: item.id });
+        navigation.navigate(ROUTES.ListDetail, { listId: item.id });
       }
     },
     [selectMode, onToggleItem, navigation],
@@ -147,7 +148,7 @@ export default function ListsSections({
       if (selectMode) {
         onToggleCollection(collection.id);
       } else {
-        navigation.navigate('CollectionDetail', { collectionId: collection.id });
+        navigation.navigate(ROUTES.CollectionDetail, { collectionId: collection.id });
       }
     },
     [selectMode, onToggleCollection, navigation],

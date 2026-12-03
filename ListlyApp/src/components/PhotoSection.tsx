@@ -126,7 +126,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             accessibilityRole="button"
             accessibilityLabel={labels.item_photos_take}
           >
-            <Ionicons name="camera-outline" size={24} color={c.primary} />
+            <Ionicons name={ICONS.camera} size={24} color={c.primary} />
             <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
               {labels.item_photos_take}
             </Text>
@@ -138,7 +138,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           accessibilityRole="button"
           accessibilityLabel={labels.item_photos_gallery}
         >
-          <Ionicons name="images-outline" size={24} color={c.primary} />
+          <Ionicons name={ICONS.images} size={24} color={c.primary} />
           <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
             {labels.item_photos_gallery}
           </Text>
