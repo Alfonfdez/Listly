@@ -270,6 +270,8 @@ export const pt: Translations = {
   settings_import_invalid_message: 'O ficheiro selecionado não é uma cópia de segurança válida do Listly.',
   settings_import_newer_title: 'Cópia mais recente',
   settings_import_newer_message: 'Esta cópia foi criada com uma versão mais recente do Listly. Atualize a aplicação para a importar.',
+  settings_import_too_large_title: 'Cópia demasiado grande',
+  settings_import_too_large_message: 'O Listly pode importar cópias até 50 MB.',
   settings_refresh_error_title: 'Alterações guardadas',
   settings_refresh_error_message: 'Os seus dados foram alterados, mas a aplicação não se conseguiu atualizar. Reinicie o Listly para os ver.',
   settings_delete_all_error: 'Não foi possível eliminar os dados.',

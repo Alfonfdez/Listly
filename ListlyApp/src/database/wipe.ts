@@ -2,7 +2,7 @@ import type { DatabaseHandle } from './types';
 import { runExclusive } from './transaction';
 import { deleteItemPhotos, parseItemPhotos } from '../utils/itemPhotos';
 
-async function collectAllPhotoUris(database: DatabaseHandle): Promise<string[]> {
+export async function collectAllPhotoUris(database: DatabaseHandle): Promise<string[]> {
   const rows = await database.getAllAsync<{ pictures: string | null }>('SELECT pictures FROM items');
   const uris: string[] = [];
   for (const row of rows) {

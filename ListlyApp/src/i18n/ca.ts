@@ -270,6 +270,8 @@ export const ca: Translations = {
   settings_import_invalid_message: 'El fitxer seleccionat no és una còpia de seguretat vàlida de Listly.',
   settings_import_newer_title: 'Còpia més recent',
   settings_import_newer_message: "Aquesta còpia es va crear amb una versió més recent de Listly. Actualitza l'aplicació per importar-la.",
+  settings_import_too_large_title: 'Còpia massa gran',
+  settings_import_too_large_message: 'Listly pot importar còpies de fins a 50 MB.',
   settings_refresh_error_title: 'Canvis desats',
   settings_refresh_error_message: 'Les teves dades han canviat, però l\'aplicació no s\'ha pogut actualitzar. Reinicia Listly per veure-les.',
   settings_delete_all_error: "No s'han pogut eliminar les dades.",

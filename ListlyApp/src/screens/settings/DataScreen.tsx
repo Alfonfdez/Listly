@@ -6,7 +6,7 @@ import { useLabels } from '../../hooks/useLabels';
 import { DESTRUCTIVE_CONFIRMATION } from '../../constants/types';
 import { ShareResult } from '../../constants/shareResult';
 import { isAndroidPlatform } from '../../utils/platform';
-import { logError, ERROR_SCOPE } from '../../utils/errors';
+import { logError, ERROR_SCOPE, BackupFileTooLargeError } from '../../utils/errors';
 import { clearDataKeepSettings, resetDatabase } from '../../database/database';
 import { BackupValidationError, exportBackup, importBackup } from '../../database/backupService';
 import { pickBackupFile, saveBackupFile, saveBackupToDownloads } from '../../utils/backupIO';
@@ -70,6 +70,13 @@ export default function DataScreen() {
     }
   }, [labels, runShareFlow]);
 
+  const isTooLarge = useCallback(
+    (error: unknown): boolean =>
+      error instanceof BackupFileTooLargeError
+      || (error instanceof BackupValidationError && error.code === 'too_large'),
+    [],
+  );
+
   const handleImport = useCallback(async () => {
     try {
       const json = await pickBackupFile();
@@ -77,10 +84,14 @@ export default function DataScreen() {
       setPendingImport(json);
       setConfirmAction('import');
     } catch (error) {
+      if (isTooLarge(error)) {
+        Alert.alert(labels.settings_import_too_large_title, labels.settings_import_too_large_message);
+        return;
+      }
       logError(ERROR_SCOPE.importBackup, error);
       Alert.alert(labels.settings_import_error_title, labels.settings_import_error_message);
     }
-  }, [labels]);
+  }, [isTooLarge, labels]);
 
   const runImport = useCallback(async () => {
     if (!pendingImport || busy) return;
@@ -97,7 +108,9 @@ export default function DataScreen() {
         Alert.alert(labels.settings_import_success_title, labels.settings_import_success_message);
       }
     } catch (error) {
-      if (error instanceof BackupValidationError) {
+      if (isTooLarge(error)) {
+        Alert.alert(labels.settings_import_too_large_title, labels.settings_import_too_large_message);
+      } else if (error instanceof BackupValidationError) {
         const [title, message] =
           error.code === 'newer_version'
             ? [labels.settings_import_newer_title, labels.settings_import_newer_message]
@@ -112,7 +125,7 @@ export default function DataScreen() {
       setConfirmAction(null);
       setBusy(false);
     }
-  }, [pendingImport, busy, refresh, reload, labels]);
+  }, [pendingImport, busy, refresh, reload, isTooLarge, labels]);
 
   const runDeleteAll = useCallback(async () => {
     if (busy) return;

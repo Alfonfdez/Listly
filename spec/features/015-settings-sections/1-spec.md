@@ -45,6 +45,7 @@
 - While a destructive action (or an import) runs, the confirm button shows a spinner, Cancel is disabled, the modal cannot be dismissed and the typed input is read-only. **No success dialog is shown after deleting/resetting** - the empty data is the feedback, and it avoids the alert fighting the keyboard dismissal; errors still alert.
 - Both wipes collect the item photo URIs first and delete the files only after the row deletion commits (`database/wipe.ts`), so a failed wipe never leaves rows pointing at missing files.
 - `refresh()` and `reload()` report whether they succeeded. If a data action lands but the screen cannot reload (import, delete all lists, factory reset), the app says so with `settings_refresh_error_*` ("Change saved" + restart hint) instead of pretending it succeeded: a "clean import" dialog would invite a duplicating retry, and a silently stale screen looks like a failed wipe. A wipe that throws still shows its own error, because then nothing changed.
+- An import that exceeds the backup limits (50 MB / 250k rows) shows its own `settings_import_too_large_*` message, whether the size is caught by the picker or by `parseBackup`.
 
 ### 7. Personalization effects
 - `HomeScreen` renders `ListsScreenBase` with `homeLayout`; `ListsScreen` uses `listsLayout`.

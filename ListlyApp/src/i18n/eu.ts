@@ -270,6 +270,8 @@ export const eu: Translations = {
   settings_import_invalid_message: 'Hautatutako fitxategia ez da Listly babeskopia baliodun bat.',
   settings_import_newer_title: 'Babeskopia berriagoa',
   settings_import_newer_message: 'Babeskopia hau Listly bertsio berriago batekin sortu zen. Eguneratu aplikazioa inportatzeko.',
+  settings_import_too_large_title: 'Babeskopia handiegia',
+  settings_import_too_large_message: 'Listlyk 50 MB arteko babeskopiak inporta ditzake.',
   settings_refresh_error_title: 'Aldaketak gordeta',
   settings_refresh_error_message: 'Zure datuak aldatu dira, baina aplikazioa ezin izan da eguneratu. Hasi berriro Listly datuak ikusteko.',
   settings_delete_all_error: 'Ezin izan dira datuak ezabatu.',

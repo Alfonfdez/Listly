@@ -647,6 +647,16 @@ Status: done.
 
 Spec: spec/features/002-db-design/.
 
+## Backup import hardening
+Status: done.
+
+- `parseBackup` checks `MAX_BACKUP_BYTES` (50 MB) before `JSON.parse`, and `assertImportableBackup` rejects more than `MAX_BACKUP_ROWS` (250k) rows, duplicate ids per table, duplicate vault/config keys and dangling `lists.collection_id` / `items.list_id` / `vaults.list_id` references. It runs from `parseBackup` and again at the top of `applyBackup`, before any `DELETE`, so a hand-built snapshot cannot corrupt the database. `config` values are capped at `MAX_CONFIG_VALUE_LENGTH`.
+- `buildBackup` reads every table inside one transaction (consistent snapshot); `backupService` uses `initDatabase()` so migrations and foreign keys are in place, and after a successful import deletes the previous photo files the snapshot no longer references (re-importing on the same device keeps the files it keeps).
+- The pickers reject an oversized file by its `size` before reading it (`BackupFileTooLargeError`), and the Data screen shows `settings_import_too_large_*` for either path. Drizzle errors are logged through `describeError`, which walks the `cause` chain to the real SQLite message.
+- Tests: size/row limits, duplicate ids, dangling references, duplicate config keys, `applyBackup` refusing an inconsistent snapshot without deleting, import photo cleanup both ways, the two too-large alerts, and `describeError`. Gate: `npm run test:all` green (93 files / 898 tests).
+
+Spec: spec/features/005-settings-screen/, spec/features/015-settings-sections/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

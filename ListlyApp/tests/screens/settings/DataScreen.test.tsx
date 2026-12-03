@@ -3,6 +3,7 @@ import { Alert, type AlertButton } from 'react-native';
 import { render, userEvent, waitFor, act } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import DataScreen from '../../../src/screens/settings/DataScreen';
+import { BackupFileTooLargeError } from '../../../src/utils/errors';
 import { ShareResult } from '../../../src/constants/shareResult';
 import { buildAppMock, getAppStub, resetAppStub } from '../../helpers/appStub';
 import { getConfigStub, resetStub } from '../../helpers/configStub';
@@ -208,6 +209,39 @@ describe('DataScreen', () => {
         'Your data changed, but the app could not refresh. Restart Listly to see it.',
       ));
     expect(alertSpy).not.toHaveBeenCalledWith('Import complete', expect.anything());
+  });
+
+  it('reports a backup that is too large to import', async () => {
+    ioMocks.pickBackupFile.mockResolvedValue('{"app":"Listly"}');
+    backupMocks.importBackup.mockRejectedValue(
+      new backupMocks.BackupValidationError('too_large', 'big'),
+    );
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Import data'));
+    await user.press(view.getByLabelText('Import'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Backup too large',
+        'Listly can import backups up to 50 MB.',
+      ));
+  });
+
+  it('reports a picked file that is too large before it is read', async () => {
+    ioMocks.pickBackupFile.mockRejectedValue(new BackupFileTooLargeError());
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Import data'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Backup too large',
+        'Listly can import backups up to 50 MB.',
+      ));
+    expect(backupMocks.importBackup).not.toHaveBeenCalled();
   });
 
   it('reports an invalid backup file', async () => {

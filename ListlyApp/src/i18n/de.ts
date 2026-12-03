@@ -270,6 +270,8 @@ export const de: Translations = {
   settings_import_invalid_message: 'Die ausgewählte Datei ist keine gültige Listly-Sicherung.',
   settings_import_newer_title: 'Neuere Sicherung',
   settings_import_newer_message: 'Diese Sicherung wurde mit einer neueren Version von Listly erstellt. Aktualisieren Sie die App, um sie zu importieren.',
+  settings_import_too_large_title: 'Sicherung zu groß',
+  settings_import_too_large_message: 'Listly kann Sicherungen bis 50 MB importieren.',
   settings_refresh_error_title: 'Änderungen gespeichert',
   settings_refresh_error_message: 'Ihre Daten wurden geändert, aber die App konnte nicht aktualisiert werden. Starten Sie Listly neu, um sie zu sehen.',
   settings_delete_all_error: 'Die Daten konnten nicht gelöscht werden.',
