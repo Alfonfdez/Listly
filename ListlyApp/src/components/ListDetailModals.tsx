@@ -13,6 +13,7 @@ import InfoModal from './InfoModal';
 import ItemFormModal from './ItemFormModal';
 import ConfirmModal from './ConfirmModal';
 import ListPickerModal from './ListPickerModal';
+import CollectionPickerModal from './CollectionPickerModal';
 import LockListModal from './LockListModal';
 import OptionPickerModal from './settings/OptionPickerModal';
 
@@ -51,6 +52,12 @@ interface CopyPickerState {
   onClose: () => void;
 }
 
+interface MovePickerState {
+  visible: boolean;
+  onSelect: (collectionId: number | null) => void;
+  onClose: () => void;
+}
+
 interface LockState {
   visible: boolean;
   onClose: () => void;
@@ -70,6 +77,7 @@ interface Props {
   clearCompleted: ConfirmState & { done: number };
   sort: SortState;
   copyPicker: CopyPickerState;
+  movePicker: MovePickerState;
   lock: LockState;
   info: { visible: boolean; onClose: () => void };
 }
@@ -86,11 +94,13 @@ export default function ListDetailModals({
   clearCompleted,
   sort,
   copyPicker,
+  movePicker,
   lock,
   info,
 }: Props) {
-  const { lists, refresh } = useApp();
+  const { lists, collections, refresh } = useApp();
   const labels = useLabels();
+  const selectedCollectionId = lists.find(list => list.id === listId)?.collection_id ?? null;
 
   return (
     <>
@@ -154,6 +164,17 @@ export default function ListDetailModals({
         cancelLabel={labels.common_cancel}
         onSelect={copyPicker.onSelect}
         onClose={copyPicker.onClose}
+      />
+
+      <CollectionPickerModal
+        visible={movePicker.visible}
+        title={labels.list_collection_picker_title}
+        options={collections}
+        selectedId={selectedCollectionId}
+        standaloneLabel={labels.list_collection_none}
+        cancelLabel={labels.common_cancel}
+        onSelect={movePicker.onSelect}
+        onClose={movePicker.onClose}
       />
 
       <LockListModal
