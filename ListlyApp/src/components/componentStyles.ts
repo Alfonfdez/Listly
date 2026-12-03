@@ -3,6 +3,34 @@ import type { ColorPalette } from '../constants/themes';
 export const CARD_BORDER_RADIUS = 12;
 export const BUTTON_BORDER_RADIUS = 10;
 export const MODAL_BORDER_RADIUS = 16;
+
+/** Modal card widths, shared by every dialog. */
+export const MODAL_SIZES = {
+  narrow: 360,
+  default: 380,
+  wide: 400,
+} as const;
+
+/** Modal card padding presets. */
+export const MODAL_PADDING = {
+  compact: 16,
+  default: 20,
+  comfortable: 24,
+} as const;
+
+/** Space between the modal card and the screen edges. */
+export const MODAL_OVERLAY_PADDING = {
+  none: 0,
+  compact: 24,
+  default: 32,
+} as const;
+
+/** Card height caps: the item form needs the taller one. */
+export const MODAL_MAX_HEIGHT = {
+  default: '70%',
+  tall: '90%',
+} as const;
+
 export const FAB_SIZE = 56;
 export const FAB_BOTTOM_OFFSET = 56;
 /** Scroll padding so the last row clears the FAB (offset + size + gap). */

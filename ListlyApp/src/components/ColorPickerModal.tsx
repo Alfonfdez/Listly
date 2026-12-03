@@ -4,7 +4,7 @@ import ColorPicker, { Panel1, HueSlider, OpacitySlider, Preview } from 'reanimat
 import { useConfig } from '../context/ConfigContext';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { useLabels } from '../hooks/useLabels';
-import { CARD_BORDER_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, MODAL_OVERLAY_PADDING, MODAL_PADDING } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
@@ -37,7 +37,12 @@ export default function ColorPickerModal({ visible, selectedColor, onSelect, onC
   };
 
   return (
-    <ModalShell visible={visible} onClose={onClose} padding={20} overlayPadding={0}>
+    <ModalShell
+      visible={visible}
+      onClose={onClose}
+      padding={MODAL_PADDING.default}
+      overlayPadding={MODAL_OVERLAY_PADDING.none}
+    >
       <ModalHeader
         icon={ICONS.color}
         title={labels.color_picker_title}

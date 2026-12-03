@@ -10,6 +10,7 @@ import { ICONS } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import EntityIconBadge from './EntityIconBadge';
 import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   icon: IconName;
@@ -52,7 +53,7 @@ export default function DetailHeader({
       <View style={styles.titleRow}>
         <EntityIconBadge icon={icon} color={color} size={ICON_BADGE_SIZE} iconSize={24} />
         <Text
-          style={[styles.name, { color: c.text, fontSize: fs(18) }]}
+          style={[styles.name, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}
           numberOfLines={2}
           ellipsizeMode="tail"
         >
@@ -71,11 +72,11 @@ export default function DetailHeader({
       {progressLabel ? (
         <View style={styles.counterBlock}>
           <View testID="header-count-row" style={styles.counterRow}>
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {progressLabel}
             </Text>
             {progressPercentText ? (
-              <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+              <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
                 {progressPercentText} %
               </Text>
             ) : null}
@@ -93,10 +94,10 @@ export default function DetailHeader({
             style={styles.counterRow}
             accessibilityLabel={`${labels.list_value_progress_label}: ${valueProgress.doneText} / ${valueProgress.totalText}, ${valueProgress.percentText} %`}
           >
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {valueProgress.doneText} / {valueProgress.totalText}
             </Text>
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {valueProgress.percentText} %
             </Text>
           </View>

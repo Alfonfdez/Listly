@@ -20,6 +20,7 @@ import { isOn } from '../utils/flags';
 import SortablePressable from './SortablePressable';
 import EntityIconBadge from './EntityIconBadge';
 import type { Flag } from '../utils/flags';
+import { TYPE_SCALE } from '../constants/typography';
 
 // Tile names wrap to two lines; the row always reserves two lines of height so
 // cards and list rows stay the same height whether a name is 1 or 2 lines.
@@ -126,7 +127,7 @@ export function TileCollection({ collection, reserveLine = false }: TileCollecti
   return (
     <View testID="tile-collection" style={[tileStyles.collectionRow, !collection && tileStyles.collectionRowHidden]}>
       <Ionicons name={ICONS.collection} size={12} color={color} />
-      <Text style={[tileStyles.collectionName, { color, fontSize: fs(12) }]} numberOfLines={1}>
+      <Text style={[tileStyles.collectionName, { color, fontSize: fs(TYPE_SCALE.caption) }]} numberOfLines={1}>
         {collection?.name ?? NBSP}
       </Text>
     </View>

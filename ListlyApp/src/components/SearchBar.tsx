@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   placeholder: string;
@@ -22,7 +23,7 @@ export default function SearchBar({ placeholder, value, onChangeText, onClose, a
     <View style={[styles.container, { backgroundColor: c.surface, borderColor: c.border }]}>
       <Ionicons name="search-outline" size={20} color={c.textSecondary} style={styles.icon} />
       <TextInput
-        style={[styles.input, { color: c.text, fontSize: fs(15) }]}
+        style={[styles.input, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
         placeholder={placeholder}
         placeholderTextColor={c.textSecondary}
         value={value}

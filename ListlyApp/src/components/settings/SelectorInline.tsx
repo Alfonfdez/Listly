@@ -5,6 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { withAlpha } from '../../utils/color';
 import { ALPHA_SELECTED, BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
 import { TRANSPARENT } from '../../constants/themes';
+import { TYPE_SCALE } from '../../constants/typography';
 
 export interface Option<T extends string = string> {
   label: string;
@@ -44,7 +45,7 @@ export default function SelectorInline<T extends string>({ options, selected, on
           >
             {option.icon ? <View style={styles.iconWrap}>{option.icon}</View> : null}
             <Text
-              style={[styles.label, { color: isSelected ? c.primary : c.text, fontSize: fs(14) }]}
+              style={[styles.label, { color: isSelected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.body) }]}
               numberOfLines={1}
             >
               {option.label}

@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
-import { fieldSurface } from './componentStyles';
+import { fieldSurface, MODAL_MAX_HEIGHT, MODAL_OVERLAY_PADDING, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import {
   FIELD_HEIGHT,
   ITEM_FIELD_LINE_HEIGHT,
@@ -29,6 +29,7 @@ import ModalHeader from './ModalHeader';
 import { ICONS } from '../constants/icons';
 import FormField from './FormField';
 import CharCounter from './CharCounter';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -177,10 +178,10 @@ export default function ItemFormModal({
     <ModalShell
       visible={visible}
       onClose={cancel}
-      maxWidth={400}
-      padding={16}
-      overlayPadding={24}
-      maxHeight="90%"
+      maxWidth={MODAL_SIZES.wide}
+      padding={MODAL_PADDING.compact}
+      overlayPadding={MODAL_OVERLAY_PADDING.compact}
+      maxHeight={MODAL_MAX_HEIGHT.tall}
       style={styles.content}
     >
       <ModalHeader
@@ -244,7 +245,7 @@ export default function ItemFormModal({
                 <ItemLineTotal
                   amountMinor={draft.amountMinor}
                   quantity={draft.quantity}
-                  fontSize={fs(15)}
+                  fontSize={fs(TYPE_SCALE.control)}
                   currency={totalCurrency}
                   amountFormat={format.amountFormat}
                   style={styles.totalValue}
@@ -293,7 +294,7 @@ export default function ItemFormModal({
 
       {confirmDelete ? (
         <View style={styles.confirmBlock}>
-          <Text style={[styles.confirmTitle, { color: c.text, fontSize: fs(15) }]}>
+          <Text style={[styles.confirmTitle, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
             {labels.item_confirm_delete}
           </Text>
           <ModalFooter

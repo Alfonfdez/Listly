@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   icon?: IconName;
@@ -18,9 +19,9 @@ export default function EmptyState({ icon, message, hint, color }: Props) {
   return (
     <View style={styles.container}>
       {icon && <Ionicons name={icon} size={64} color={color ?? c.textSecondary} />}
-      <Text style={[styles.text, { color: c.textSecondary, fontSize: fs(16) }]}>{message}</Text>
+      <Text style={[styles.text, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.subtitle) }]}>{message}</Text>
       {hint && (
-        <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(13) }]}>{hint}</Text>
+        <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>{hint}</Text>
       )}
     </View>
   );

@@ -147,6 +147,11 @@ interface ColorPalette {
 ### Viewers
 - `NoteViewer` and `PhotoViewer` stay fullscreen: no title header, backdrop tap or X closes them.
 
+## Typography and sizes
+- **Type scale:** `TYPE_SCALE` in `src/constants/typography.ts` names the shared font roles — `micro` 11, `caption` 12, `label` 13, `body` 14, `control` 15, `subtitle` 16, `heading` 18. Components pass `fs(TYPE_SCALE.<role>)`; one-off sizes stay literal. `tests/tooling/typeScale.test.ts` fails if a mapped literal reappears.
+- **Money units:** `MINOR_UNITS = 100` and `DECIMALS = 2` in `utils/numeric.ts` replace the money literals in parsing and formatting.
+- **Modal presets:** `MODAL_SIZES` (360 / 380 / 400), `MODAL_PADDING` (16 / 20 / 24), `MODAL_OVERLAY_PADDING` (0 / 24 / 32) and `MODAL_MAX_HEIGHT` (`70%` / `90%`) live in `componentStyles.ts`; dialogs take a preset instead of raw numbers.
+
 ## Layout & Spacing
 - **Screen padding:** `paddingHorizontal: 12`
 - **Section spacing:** `marginTop: 8` for section titles; `gap: 12` between grid items

@@ -9,6 +9,7 @@ import ModalHeader from './ModalHeader';
 import { CARD_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -36,7 +37,7 @@ export default function AddChooserModal({ visible, onClose, onAddList, onAddColl
       <View style={[styles.iconCircle, { backgroundColor: c.primary }]}>
         <Ionicons name={icon} size={20} color={c.background} />
       </View>
-      <Text style={[styles.optionText, { color: c.text, fontSize: fs(15) }]}>{label}</Text>
+      <Text style={[styles.optionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{label}</Text>
       <Ionicons name="chevron-forward" size={18} color={c.textSecondary} />
     </Pressable>
   );

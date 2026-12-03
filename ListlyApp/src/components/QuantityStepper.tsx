@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, HIT_SLOP, fieldSurface } from './componentStyles';
 import { MAX_QUANTITY } from '../constants/types';
 import { FIELD_HEIGHT } from '../constants/layout';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   value: number;
@@ -42,7 +43,7 @@ export default function QuantityStepper({
         <Ionicons name="remove" size={18} color={value <= 0 ? c.textSecondary : c.text} />
       </TouchableOpacity>
       <Text
-        style={[styles.value, { color: c.text, fontSize: fs(15), minWidth: fs(42) }]}
+        style={[styles.value, { color: c.text, fontSize: fs(TYPE_SCALE.control), minWidth: fs(42) }]}
         accessibilityLabel={`${label}: ${value}`}
         numberOfLines={1}
       >

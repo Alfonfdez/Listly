@@ -7,6 +7,7 @@ import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import { ICONS } from '../constants/icons';
 import { ALPHA_TINT, ALPHA_SUBTLE, FAB_SIZE, FAB_BOTTOM_OFFSET } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   active: boolean;
@@ -51,7 +52,7 @@ export default function RemoveFromCollectionTarget({
       accessibilityHint={active ? hint : undefined}
     >
       <Ionicons name={ICONS.removeFromCollection} size={20} color={hover ? c.primary : c.textSecondary} />
-      <Text style={[styles.removeTargetText, { color: hover ? c.primary : c.textSecondary, fontSize: fs(13) }]}>
+      <Text style={[styles.removeTargetText, { color: hover ? c.primary : c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
         {label}
       </Text>
     </Sortable.BaseZone>

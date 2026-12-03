@@ -5,6 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { PRESSED_OPACITY } from '../componentStyles';
 import { settingsStyles } from './settingsStyles';
 import type { IconName } from '../../constants/types';
+import { TYPE_SCALE } from '../../constants/typography';
 
 interface Props {
   label: string;
@@ -38,11 +39,11 @@ export default function SettingsRow({
     >
       {icon ? <Ionicons name={icon} size={22} color={iconColor ?? c.primary} /> : null}
       <View style={settingsStyles.rowText}>
-        <Text style={[settingsStyles.rowLabel, { color: labelColor ?? c.text, fontSize: fs(15) }]}>
+        <Text style={[settingsStyles.rowLabel, { color: labelColor ?? c.text, fontSize: fs(TYPE_SCALE.control) }]}>
           {label}
         </Text>
         {description ? (
-          <Text style={[settingsStyles.rowDescription, { color: c.textSecondary, fontSize: fs(12) }]}>
+          <Text style={[settingsStyles.rowDescription, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
             {description}
           </Text>
         ) : null}

@@ -779,6 +779,17 @@ Status: done.
 
 Spec: spec/features/009-reorder-lists/, spec/features/021-pin-favorites/.
 
+## Typography and modal size tokens
+Status: done.
+
+- New `TYPE_SCALE` (`constants/typography.ts`): micro 11, caption 12, label 13, body 14, control 15, subtitle 16, heading 18. All 92 mapped `fs(<literal>)` sites across 42 files now use `fs(TYPE_SCALE.<role>)`; the one-offs (17/19/20/22/24/42) stay literal because they are icon sizes, line heights or a fixed slot width. Values are unchanged, so there is no visual diff.
+- New modal presets in `componentStyles.ts`: `MODAL_SIZES` (narrow/default/wide), `MODAL_PADDING` (compact/default/comfortable), `MODAL_OVERLAY_PADDING` (none/compact/default) and `MODAL_MAX_HEIGHT` (default/tall). `ModalShell` defaults and the seven dialogs with explicit geometry now take presets that keep their current values.
+- `MINOR_UNITS` and `DECIMALS` in `utils/numeric.ts` replace the money literals in parsing and formatting.
+- A tooling test (`tests/tooling/typeScale.test.ts`) fails if a mapped `fs()` literal reintroduces a size outside the scale.
+- Tests: existing style/format suites pass unchanged (same values); new type-scale guard. Gate: `npm run test:all` green (102 files / 948 tests). Web and device spot check for no visual change.
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -33,6 +33,7 @@ import RegionalScreen from '../screens/settings/RegionalScreen';
 import PersonalizationScreen from '../screens/settings/PersonalizationScreen';
 import DataScreen from '../screens/settings/DataScreen';
 import DrawerMenuButton from '../components/DrawerMenuButton';
+import { TYPE_SCALE } from '../constants/typography';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
@@ -116,12 +117,12 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
               label={item.label}
               onPress={() => openDrawerScreen(props.navigation, item.screen)}
               icon={({ color, size }) => <Ionicons name={item.icon} size={size} color={color} />}
-              labelStyle={{ color: c.text, fontSize: fs(14) }}
+              labelStyle={{ color: c.text, fontSize: fs(TYPE_SCALE.body) }}
               inactiveTintColor={c.primary}
             />
           ))}
       </DrawerContentScrollView>
-      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(11) }]}>
+      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}>
         v{appConfig.expo.version}
       </Text>
     </View>
@@ -194,7 +195,7 @@ function AppDrawer() {
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
         drawerStyle: { backgroundColor: c.surface, width: 260 },
-        drawerLabelStyle: { color: c.text, fontSize: fs(16) },
+        drawerLabelStyle: { color: c.text, fontSize: fs(TYPE_SCALE.subtitle) },
         drawerActiveTintColor: c.primary,
         drawerInactiveTintColor: c.textSecondary,
       }}

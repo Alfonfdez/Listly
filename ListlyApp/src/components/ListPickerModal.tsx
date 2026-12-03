@@ -9,6 +9,7 @@ import EntityIconBadge from './EntityIconBadge';
 import type { ListWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
 import type { ModalTone } from './ModalHeader';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -59,7 +60,7 @@ export default function ListPickerModal({
       footer={<ModalFooter closeLabel={cancelLabel} onClose={onClose} />}
     >
       {available.length === 0 ? (
-        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(14) }]}>
+        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
           {emptyLabel ?? labels.list_picker_empty}
         </Text>
       ) : (

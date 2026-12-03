@@ -7,6 +7,7 @@ import { ICONS } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import { COPY_ACTIONS, type CopyAction, type IconName } from '../constants/types';
 import { HIT_SLOP } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 const ACTION_ICON_SIZE = 20;
 const ACTION_GAP = 8;
@@ -124,7 +125,7 @@ export function CopyFeedback({ copiedAction, copiedToName, notice }: CopyFeedbac
     <Text
       numberOfLines={1}
       accessibilityLiveRegion="polite"
-      style={[styles.feedback, { color: c.green, fontSize: fs(12), lineHeight: fs(FEEDBACK_LINE_HEIGHT) }]}
+      style={[styles.feedback, { color: c.green, fontSize: fs(TYPE_SCALE.caption), lineHeight: fs(FEEDBACK_LINE_HEIGHT) }]}
     >
       {text}
     </Text>

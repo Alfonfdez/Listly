@@ -20,6 +20,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { Flag } from '../utils/flags';
 import { LIST_KINDS, type ListKind } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 type EntityKind = 'list' | 'collection';
 type EntityLayout = 'card' | 'row';
@@ -119,7 +120,7 @@ export default function EntityTile({
             </View>
           ) : null}
           <TileBadge icon={entity.icon} color={entity.color} />
-          <TileName name={entity.name} pinned={entity.pinned} locked={entity.locked} fontSize={fs(14)} />
+          <TileName name={entity.name} pinned={entity.pinned} locked={entity.locked} fontSize={fs(TYPE_SCALE.body)} />
           {showCollection ? (
             <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
           ) : null}
@@ -138,7 +139,7 @@ export default function EntityTile({
               name={entity.name}
               pinned={entity.pinned}
               locked={entity.locked}
-              fontSize={fs(15)}
+              fontSize={fs(TYPE_SCALE.control)}
               starSize={13}
               style={styles.nameRow}
             />

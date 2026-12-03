@@ -13,6 +13,7 @@ import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   photos: string[];
@@ -126,7 +127,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             accessibilityLabel={labels.item_photos_take}
           >
             <Ionicons name="camera-outline" size={24} color={c.primary} />
-            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(15) }]}>
+            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
               {labels.item_photos_take}
             </Text>
           </Pressable>
@@ -138,7 +139,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           accessibilityLabel={labels.item_photos_gallery}
         >
           <Ionicons name="images-outline" size={24} color={c.primary} />
-          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(15) }]}>
+          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
             {labels.item_photos_gallery}
           </Text>
         </Pressable>

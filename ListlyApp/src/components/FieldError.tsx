@@ -1,6 +1,7 @@
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   /** The validation message; nothing renders when null/empty. */
@@ -23,7 +24,7 @@ export default function FieldError({ message, style }: Props) {
     <Text
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      style={[styles.text, { color: c.red, fontSize: fs(12) }, style]}
+      style={[styles.text, { color: c.red, fontSize: fs(TYPE_SCALE.caption) }, style]}
     >
       {message}
     </Text>

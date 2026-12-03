@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConfig } from '../context/ConfigContext';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { isAndroid, isWeb } from '../utils/platform';
-import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_SHADOW_COLOR } from './componentStyles';
+import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_MAX_HEIGHT, MODAL_OVERLAY_PADDING, MODAL_PADDING, MODAL_SIZES, MODAL_SHADOW_COLOR } from './componentStyles';
 
 interface Props {
   visible: boolean;
@@ -23,10 +23,10 @@ export default function ModalShell({
   visible,
   onClose,
   children,
-  maxWidth = 360,
-  padding = 24,
-  overlayPadding = 32,
-  maxHeight = '70%',
+  maxWidth = MODAL_SIZES.narrow,
+  padding = MODAL_PADDING.comfortable,
+  overlayPadding = MODAL_OVERLAY_PADDING.default,
+  maxHeight = MODAL_MAX_HEIGHT.default,
   backgroundColor,
   shadow = false,
   style,

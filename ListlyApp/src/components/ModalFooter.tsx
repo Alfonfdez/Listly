@@ -3,6 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface DangerAction {
   label: string;
@@ -67,7 +68,7 @@ export default function ModalFooter({
           accessibilityLabel={dangerAction.label}
           accessibilityState={{ disabled: dangerAction.disabled }}
         >
-          <Text style={[styles.buttonText, { color: c.red, fontSize: fs(14) }]}>
+          <Text style={[styles.buttonText, { color: c.red, fontSize: fs(TYPE_SCALE.body) }]}>
             {dangerAction.label}
           </Text>
         </TouchableOpacity>
@@ -79,7 +80,7 @@ export default function ModalFooter({
           accessibilityRole="button"
           accessibilityLabel={closeLabel}
         >
-          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(14) }]}>{closeLabel}</Text>
+          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{closeLabel}</Text>
         </TouchableOpacity>
       ) : null}
       {!closeLabel && cancelLabel && onCancel ? (
@@ -91,7 +92,7 @@ export default function ModalFooter({
           accessibilityLabel={cancelLabel}
           accessibilityState={{ disabled: cancelDisabled }}
         >
-          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(14) }]}>{cancelLabel}</Text>
+          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
         </TouchableOpacity>
       ) : null}
       {!closeLabel && confirmLabel !== undefined ? (
@@ -105,7 +106,7 @@ export default function ModalFooter({
         >
           <View style={styles.confirmContent}>
             {confirmLoading ? <ActivityIndicator size="small" color={confirmFg} /> : null}
-            <Text style={[styles.buttonText, { color: confirmFg, fontSize: fs(14) }]}>{confirmLabel}</Text>
+            <Text style={[styles.buttonText, { color: confirmFg, fontSize: fs(TYPE_SCALE.body) }]}>{confirmLabel}</Text>
           </View>
         </TouchableOpacity>
       ) : null}
