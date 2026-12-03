@@ -15,6 +15,9 @@ export const ICONS: {
   copyNotes: IconName;
   copyToList: IconName;
   copied: IconName;
+  merge: IconName;
+  delete: IconName;
+  more: IconName;
   sort: IconName;
   sortAsc: IconName;
   sortDesc: IconName;
@@ -37,6 +40,9 @@ export const ICONS: {
   copyNotes: 'reader-outline',
   copyToList: 'duplicate-outline',
   copied: 'checkmark',
+  merge: 'git-merge-outline',
+  delete: 'trash-outline',
+  more: 'ellipsis-horizontal',
   sort: 'swap-vertical',
   sortAsc: 'arrow-up',
   sortDesc: 'arrow-down',

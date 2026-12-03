@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
@@ -43,6 +43,10 @@ interface PickerRowProps {
   leading?: ReactNode;
   trailing?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Optional second line under the label, e.g. what an action does. */
+  description?: string;
+  /** Colors the label red (destructive rows). */
+  destructive?: boolean;
 }
 
 export function PickerRow({
@@ -54,6 +58,8 @@ export function PickerRow({
   leading,
   trailing,
   style,
+  description,
+  destructive = false,
 }: PickerRowProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -73,9 +79,25 @@ export function PickerRow({
       accessibilityLabel={accessibilityLabel}
     >
       {leading}
-      <Text style={[pickerStyles.label, { color: selected ? c.primary : c.text, fontSize: fs(15) }]} numberOfLines={1}>
-        {label}
-      </Text>
+      <View style={pickerStyles.text}>
+        <Text
+          style={[
+            pickerStyles.label,
+            { color: destructive ? c.red : selected ? c.primary : c.text, fontSize: fs(15) },
+          ]}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+        {description ? (
+          <Text
+            style={[pickerStyles.description, { color: c.textSecondary, fontSize: fs(12) }]}
+            numberOfLines={2}
+          >
+            {description}
+          </Text>
+        ) : null}
+      </View>
       {trailing}
     </TouchableOpacity>
   );
@@ -92,8 +114,14 @@ export const pickerStyles = StyleSheet.create({
     borderRadius: 8,
   },
   label: {
-    flex: 1,
     fontWeight: '600',
+  },
+  text: {
+    flex: 1,
+  },
+  description: {
+    fontWeight: '500',
+    marginTop: 2,
   },
   iconBadge: {
     width: 36,

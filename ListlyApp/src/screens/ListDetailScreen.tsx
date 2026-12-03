@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View, type ScrollView } from 'react-native';
+import { StyleSheet, View, type ScrollView } from 'react-native';
 import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
-import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
-import type { Item } from '../database/types';
+import { CommonActions, useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { LIST_KINDS, MERGE_NOTICE, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
+import type { Item, ListWithCounts } from '../database/types';
 import { listRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useDragOrder } from '../hooks/useDragOrder';
 import { useLabels } from '../hooks/useLabels';
@@ -35,6 +34,7 @@ import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { useItemSort } from '../hooks/useItemSort';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import { useMergeNotice } from '../hooks/useMergeNotice';
+import { useMergeFlow } from '../hooks/useMergeFlow';
 import { useItemEditing } from '../hooks/useItemEditing';
 import { useBatchItemActions } from '../hooks/useBatchItemActions';
 import VaultUnlockView from '../components/VaultUnlockView';
@@ -51,7 +51,6 @@ export default function ListDetailScreen() {
   const { lists, itemsByListId, collections, refresh, lockedListIds } = useApp();
   const { activeColors: c } = useConfig();
   const globalFormat = useAmountFormat();
-  const fs = useFontSize();
   const labels = useLabels();
   const keyboardHeight = useKeyboardHeight();
   const keyboardOpen = keyboardHeight > 0;
@@ -70,6 +69,8 @@ export default function ListDetailScreen() {
   const [passphraseChanged, setPassphraseChanged] = useState(false);
   const [vaultInfoVisible, setVaultInfoVisible] = useState(false);
   const [movePickerVisible, setMovePickerVisible] = useState(false);
+  const [actionsMenuVisible, setActionsMenuVisible] = useState(false);
+  const [deleteListVisible, setDeleteListVisible] = useState(false);
   const [moveNotice, setMoveNotice] = useState<{ text: string; id: number } | null>(null);
   const moveNoticeSeq = useRef(0);
   const vaultReady = useMemo(() => isVaultAvailable(), []);
@@ -80,6 +81,49 @@ export default function ListDetailScreen() {
   const items = store.items;
   const hasPhotos = useMemo(() => items.some(i => parseItemPhotos(i.pictures).length > 0), [items]);
   const hasOtherLists = useMemo(() => lists.some(l => l.id !== listId && !lockedListIds.has(l.id)), [lists, listId, lockedListIds]);
+  const canMerge = !!list && !locked && (list.total ?? 0) > 0 && hasOtherLists;
+
+  const {
+    mergePickerVisible,
+    openMergePicker,
+    closeMergePicker,
+    mergeTarget,
+    setMergeTarget,
+    mergeBusy,
+    doMerge,
+  } = useMergeFlow({
+    list,
+    refresh,
+    onMerged: useCallback(
+      (target: ListWithCounts) => {
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 1,
+            routes: [
+              { name: 'Home' },
+              { name: 'ListDetail', params: { listId: target.id, notice: MERGE_NOTICE } },
+            ],
+          }),
+        );
+      },
+      [navigation],
+    ),
+  });
+
+  const deleteList = useCallback(async () => {
+    try {
+      await listRepo.delete(listId);
+      await refresh();
+      navigation.popToTop();
+    } catch (error) {
+      logError(ERROR_SCOPE.deleteList, error);
+      setDeleteListVisible(false);
+    }
+  }, [listId, refresh, navigation]);
+
+  const duplicateList = useCallback(() => {
+    navigation.navigate('CreateList', { duplicateFromListId: listId });
+  }, [navigation, listId]);
 
   const moveListTo = useCallback(async (collectionId: number | null) => {
     if (!list || collectionId === list.collection_id) return;
@@ -289,6 +333,9 @@ export default function ListDetailScreen() {
   }
 
   const canMove = collections.length > 0 || list.collection_id !== null;
+  const feedbackNotice = moveNotice?.text
+    ?? (mergeNoticeVisible ? labels.list_merged(list.name) : undefined)
+    ?? (passphraseChanged ? labels.vault_passphrase_changed : undefined);
 
   const header = (
     <DetailHeader
@@ -311,25 +358,20 @@ export default function ListDetailScreen() {
             onCopyNames={() => copyList(false)}
             onCopyNotes={() => copyList(true)}
             onCopyToList={openCopyPicker}
-            move={canMove ? { label: labels.list_move_to_collection, onPress: () => setMovePickerVisible(true) } : undefined}
             onLock={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
+            onMore={() => setActionsMenuVisible(true)}
           />
         )
       }
       feedback={
         keyboardOpen ? null : (
-          <CopyFeedback copiedAction={copiedAction} copiedToName={copiedToName} notice={moveNotice?.text} />
+          <CopyFeedback copiedAction={copiedAction} copiedToName={copiedToName} notice={feedbackNotice} />
         )
       }
     />
   );
 
   const noResults = searchActive && items.length > 0 && filteredItems.length === 0;
-
-  const notices = [
-    mergeNoticeVisible && list ? labels.list_merged(list.name) : null,
-    passphraseChanged ? labels.vault_passphrase_changed : null,
-  ].filter((notice): notice is string => notice !== null);
 
   return (
     <ScreenShell>
@@ -345,24 +387,15 @@ export default function ListDetailScreen() {
             />
           </View>
         ) : null}
-        {/* Sticky top area: header (icon/name/buttons + count bar + value bar),
-            the transient notices, and the batch toolbar. It stays fixed above the
-            scrolling items, and above the bottom bar while the keyboard is open. */}
+        {/* Sticky top area: header (icon/name/buttons + count bar + value bar)
+            and the batch toolbar. It stays fixed above the scrolling items, and
+            above the bottom bar while the keyboard is open. */}
         <View testID="list-sticky">
           <View
             testID="list-header-surface"
             style={[styles.headerSurface, { backgroundColor: c.surface, borderBottomColor: c.border }]}
           >
             {header}
-            {notices.map(notice => (
-              <Text
-                key={notice}
-                style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
-                accessibilityLiveRegion="polite"
-              >
-                {notice}
-              </Text>
-            ))}
           </View>
           {items.length > 0 && !selectMode && !searchActive && !keyboardOpen ? (
             <BatchToolbar
@@ -458,6 +491,35 @@ export default function ListDetailScreen() {
           onSelect: collectionId => void moveListTo(collectionId),
           onClose: () => setMovePickerVisible(false),
         }}
+        actionsMenu={{
+          visible: actionsMenuVisible,
+          canMove,
+          canMerge,
+          canDuplicate: !locked,
+          onMove: () => setMovePickerVisible(true),
+          onMerge: openMergePicker,
+          onDuplicate: duplicateList,
+          onDelete: () => setDeleteListVisible(true),
+          onClose: () => setActionsMenuVisible(false),
+        }}
+        mergePicker={{
+          visible: mergePickerVisible,
+          onSelect: setMergeTarget,
+          onClose: closeMergePicker,
+        }}
+        mergeConfirm={{
+          target: mergeTarget,
+          busy: mergeBusy,
+          onCancel: () => setMergeTarget(null),
+          onConfirm: () => {
+            if (mergeTarget) void doMerge(mergeTarget);
+          },
+        }}
+        deleteConfirm={{
+          visible: deleteListVisible,
+          onCancel: () => setDeleteListVisible(false),
+          onConfirm: () => void deleteList(),
+        }}
         lock={{
           visible: lockModalVisible,
           onClose: () => setLockModalVisible(false),
@@ -483,11 +545,5 @@ const styles = StyleSheet.create({
   topPad: {
     paddingHorizontal: 12,
     paddingTop: 12,
-  },
-  mergeNotice: {
-    fontWeight: '600',
-    textAlign: 'center',
-    paddingVertical: 4,
-    marginBottom: 8,
   },
 });

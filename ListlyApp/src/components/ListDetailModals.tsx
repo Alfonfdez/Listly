@@ -14,6 +14,7 @@ import ItemFormModal from './ItemFormModal';
 import ConfirmModal from './ConfirmModal';
 import ListPickerModal from './ListPickerModal';
 import CollectionPickerModal from './CollectionPickerModal';
+import ListActionsModal from './ListActionsModal';
 import LockListModal from './LockListModal';
 import OptionPickerModal from './settings/OptionPickerModal';
 
@@ -58,6 +59,31 @@ interface MovePickerState {
   onClose: () => void;
 }
 
+interface ActionsMenuState {
+  visible: boolean;
+  canMove: boolean;
+  canMerge: boolean;
+  canDuplicate: boolean;
+  onMove: () => void;
+  onMerge: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+}
+
+interface MergePickerState {
+  visible: boolean;
+  onSelect: (list: ListWithCounts) => void;
+  onClose: () => void;
+}
+
+interface MergeConfirmState {
+  target: ListWithCounts | null;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
 interface LockState {
   visible: boolean;
   onClose: () => void;
@@ -78,6 +104,10 @@ interface Props {
   sort: SortState;
   copyPicker: CopyPickerState;
   movePicker: MovePickerState;
+  actionsMenu: ActionsMenuState;
+  mergePicker: MergePickerState;
+  mergeConfirm: MergeConfirmState;
+  deleteConfirm: ConfirmState;
   lock: LockState;
   info: { visible: boolean; onClose: () => void };
 }
@@ -95,12 +125,17 @@ export default function ListDetailModals({
   sort,
   copyPicker,
   movePicker,
+  actionsMenu,
+  mergePicker,
+  mergeConfirm,
+  deleteConfirm,
   lock,
   info,
 }: Props) {
   const { lists, collections, refresh } = useApp();
   const labels = useLabels();
-  const selectedCollectionId = lists.find(list => list.id === listId)?.collection_id ?? null;
+  const list = lists.find(candidate => candidate.id === listId);
+  const selectedCollectionId = list?.collection_id ?? null;
 
   return (
     <>
@@ -175,6 +210,60 @@ export default function ListDetailModals({
         cancelLabel={labels.common_cancel}
         onSelect={movePicker.onSelect}
         onClose={movePicker.onClose}
+      />
+
+      <ListActionsModal
+        visible={actionsMenu.visible}
+        canMove={actionsMenu.canMove}
+        canMerge={actionsMenu.canMerge}
+        canDuplicate={actionsMenu.canDuplicate}
+        onMove={actionsMenu.onMove}
+        onMerge={actionsMenu.onMerge}
+        onDuplicate={actionsMenu.onDuplicate}
+        onDelete={actionsMenu.onDelete}
+        onClose={actionsMenu.onClose}
+      />
+
+      <ListPickerModal
+        visible={mergePicker.visible}
+        title={labels.list_merge_into}
+        options={lists}
+        excludeListId={listId}
+        cancelLabel={labels.common_cancel}
+        emptyLabel={labels.list_merge_empty}
+        onSelect={mergePicker.onSelect}
+        onClose={mergePicker.onClose}
+      />
+
+      <ConfirmModal
+        visible={mergeConfirm.target !== null}
+        title={labels.list_merge_confirm_title}
+        message={
+          mergeConfirm.target
+            ? labels.list_merge_confirm_message(
+              list?.total ?? 0,
+              mergeConfirm.target.name,
+              list?.name ?? '',
+            )
+            : undefined
+        }
+        cancelLabel={labels.common_cancel}
+        confirmLabel={labels.list_merge_confirm}
+        onCancel={mergeConfirm.onCancel}
+        onConfirm={mergeConfirm.onConfirm}
+        destructive
+        confirmDisabled={mergeConfirm.busy}
+      />
+
+      <ConfirmModal
+        visible={deleteConfirm.visible}
+        title={labels.list_delete_confirm}
+        message={labels.list_delete_message}
+        cancelLabel={labels.common_cancel}
+        confirmLabel={labels.list_delete_label}
+        onCancel={deleteConfirm.onCancel}
+        onConfirm={deleteConfirm.onConfirm}
+        destructive
       />
 
       <LockListModal
