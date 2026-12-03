@@ -420,6 +420,7 @@ export default function ListDetailScreen() {
           emptyIcon={list.icon as IconName}
           emptyColor={list.color}
           scrollRef={itemsScrollRef}
+          selectMode={selectMode}
         />
 
         {!selectMode ? (

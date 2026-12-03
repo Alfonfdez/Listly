@@ -5,9 +5,10 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, ALPHA_TRACK, HIT_SLOP } from './componentStyles';
+import { ALPHA_TRACK, HIT_SLOP } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
+import EntityIconBadge from './EntityIconBadge';
 import type { IconName } from '../constants/types';
 
 interface Props {
@@ -49,9 +50,7 @@ export default function DetailHeader({
   return (
     <View style={styles.headerBlock}>
       <View style={styles.titleRow}>
-        <View style={[styles.iconBadge, { backgroundColor: withAlpha(color, ALPHA_TINT) }]}>
-          <Ionicons name={icon} size={24} color={color} />
-        </View>
+        <EntityIconBadge icon={icon} color={color} size={ICON_BADGE_SIZE} iconSize={24} />
         <Text
           style={[styles.name, { color: c.text, fontSize: fs(18) }]}
           numberOfLines={2}
@@ -137,13 +136,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  iconBadge: {
-    width: ICON_BADGE_SIZE,
-    height: ICON_BADGE_SIZE,
-    borderRadius: ICON_BADGE_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   name: {
     flex: 1,

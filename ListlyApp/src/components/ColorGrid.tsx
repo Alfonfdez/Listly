@@ -1,6 +1,7 @@
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { WHITE, TRANSPARENT } from '../constants/themes';
+import { TRANSPARENT } from '../constants/themes';
+import { contrastInk } from '../utils/color';
 import { QUICK_COLORS, QUICK_COLOR_LABELS } from '../constants/listColors';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
@@ -40,7 +41,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
             accessibilityState={{ selected: isSelected }}
           >
             {isSelected && (
-              <Ionicons name="checkmark" size={14} color={WHITE} />
+              <Ionicons name="checkmark" size={14} color={contrastInk(color)} />
             )}
           </TouchableOpacity>
         );
@@ -58,7 +59,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
           accessibilityState={{ selected: selectedColor === customColor }}
         >
           {selectedColor === customColor && (
-            <Ionicons name="checkmark" size={14} color={WHITE} />
+            <Ionicons name="checkmark" size={14} color={contrastInk(customColor)} />
           )}
         </TouchableOpacity>
       )}
@@ -68,7 +69,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
         accessibilityRole="button"
         accessibilityLabel={labels.color_grid_more}
       >
-        <Ionicons name="add" size={18} color={WHITE} />
+        <Ionicons name="add" size={18} color={contrastInk(c.textSecondary)} />
       </TouchableOpacity>
     </View>
   );

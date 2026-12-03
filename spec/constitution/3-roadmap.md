@@ -709,6 +709,16 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Readable entity badges and tile polish
+Status: done.
+
+- Entity icons render in a solid circle of the entity colour with a white or near-black glyph chosen by WCAG contrast (`contrastInk`): grid cards get the same 40px circle as list rows, detail headers and list/collection pickers use the solid badge, and the create/edit icon grid previews the chosen colour (selected tile). Colour-swatch checks and the “more colours” glyph follow the same ink rule.
+- The collection delete modal uses theme ink for names, a 28px solid badge per collection row and a neutral circle around the action icons; the list fits exactly four 40px rows (184px) and shows the scroll indicator only when more than four collections are selected.
+- List detail select mode adds the 8px top gap that the hidden batch toolbar used to provide.
+- Tests: `contrastInk` (quick colours, dark colours, invalid input), `IconGrid` selected-colour preview, `EntityTile` badge ink, and `CollectionDeleteModal` four-row sizing plus indicator. Gate: `npm run test:all` green (100 files / 932 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

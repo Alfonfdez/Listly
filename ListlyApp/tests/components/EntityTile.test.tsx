@@ -4,6 +4,7 @@ import { render, fireEvent, userEvent } from '@testing-library/react-native';
 import { type ComponentProps } from 'react';
 import { resetStub } from '../helpers/configStub';
 import EntityTile, { type TileEntity } from '../../src/components/EntityTile';
+import { contrastInk } from '../../src/utils/color';
 
 const LIST: TileEntity = {
   id: 1,
@@ -137,10 +138,11 @@ describe('EntityTile', () => {
     expect(onPress).toHaveBeenCalled();
   });
 
-  it('uses the entity color for the icon', async () => {
+  it('uses the entity color for the badge with a readable icon ink', async () => {
     const view = await renderTile(LIST);
 
-    expect(view.getByText('cart-outline').props.color).toBe('#22D3EE');
+    expect(flattenStyle(view.getByTestId('entity-icon-badge').props.style).backgroundColor).toBe('#22D3EE');
+    expect(view.getByText('cart-outline').props.color).toBe(contrastInk('#22D3EE'));
   });
 
   it('shows the collection name on a list tile when provided and hides it in select mode', async () => {

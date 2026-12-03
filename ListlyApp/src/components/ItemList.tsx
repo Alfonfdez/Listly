@@ -16,6 +16,8 @@ interface Props {
   emptyIcon: IconName;
   emptyColor: string;
   scrollRef: AnimatedRef<ScrollView>;
+  /** Select mode hides the batch toolbar; keep the same gap above the grid. */
+  selectMode?: boolean;
 }
 
 /** Scrolling item list with the empty / no-results states and drag reordering. */
@@ -28,6 +30,7 @@ export default function ItemList({
   emptyIcon,
   emptyColor,
   scrollRef,
+  selectMode = false,
 }: Props) {
   const labels = useLabels();
 
@@ -35,7 +38,7 @@ export default function ItemList({
     <Animated.ScrollView
       ref={scrollRef}
       style={styles.list}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, selectMode && styles.selectContent]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -77,5 +80,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: 12,
     paddingBottom: 12,
+  },
+  selectContent: {
+    paddingTop: 8,
   },
 });

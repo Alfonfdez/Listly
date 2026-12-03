@@ -11,7 +11,6 @@ import {
   TileCollection,
   TileProgress,
   TileLocked,
-  TileIcon,
   TileBadge,
   tileStyles,
   tileBadgeSize,
@@ -119,7 +118,7 @@ export default function EntityTile({
               <TypeBadge type={entity.kind} />
             </View>
           ) : null}
-          <TileIcon icon={entity.icon} color={entity.color} />
+          <TileBadge icon={entity.icon} color={entity.color} />
           <TileName name={entity.name} pinned={entity.pinned} locked={entity.locked} fontSize={fs(14)} />
           {showCollection ? (
             <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
