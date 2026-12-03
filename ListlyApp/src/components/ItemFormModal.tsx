@@ -58,6 +58,10 @@ interface Props {
 // Wait for the keyboard animation before scrolling the focused field into view.
 const KEYBOARD_SETTLE_MS = 300;
 
+// The web focus ring is painted outside the field; the scroller clips
+// horizontally, so it needs this much room on each side.
+const FOCUS_RING_ROOM = 4;
+
 export default function ItemFormModal({
   visible,
   title,
@@ -302,11 +306,10 @@ export default function ItemFormModal({
         </View>
       ) : (
         <ModalFooter
-          tertiary={allowDelete
+          dangerAction={allowDelete
             ? {
               label: labels.item_delete,
               onPress: () => setConfirmDelete(true),
-              destructive: true,
             }
             : undefined}
           cancelLabel={labels.common_cancel}
@@ -326,12 +329,16 @@ const styles = StyleSheet.create({
   },
   // The field area scrolls (and shrinks) so the enlarged name/note stay
   // reachable on small screens and with the keyboard open; the action buttons
-  // below stay fixed.
+  // below stay fixed. The negative margin + matching content padding keep the
+  // fields where they are while leaving the web focus ring (drawn outside the
+  // field) room inside the scroller, which clips horizontally.
   fields: {
     flexShrink: 1,
+    marginHorizontal: -FOCUS_RING_ROOM,
   },
   fieldsContent: {
     gap: 8,
+    paddingHorizontal: FOCUS_RING_ROOM,
   },
   header: {
     marginBottom: 4,

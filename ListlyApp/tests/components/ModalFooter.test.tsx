@@ -19,12 +19,12 @@ describe('ModalFooter', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('renders a left destructive tertiary action beside cancel and confirm', async () => {
+  it('renders an outlined destructive action beside cancel and confirm', async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
     const view = await render(
       <ModalFooter
-        tertiary={{ label: 'Delete item', onPress: onDelete, destructive: true }}
+        dangerAction={{ label: 'Delete item', onPress: onDelete }}
         cancelLabel="Cancel"
         onCancel={() => undefined}
         confirmLabel="Save"
@@ -32,8 +32,10 @@ describe('ModalFooter', () => {
       />,
     );
 
+    const button = view.getByLabelText('Delete item');
+    expect(flattenStyle(button.props.style).borderColor).toBe(darkColors.red);
     expect(flattenStyle(view.getByText('Delete item').props.style).color).toBe(darkColors.red);
-    await user.press(view.getByLabelText('Delete item'));
+    await user.press(button);
     expect(onDelete).toHaveBeenCalled();
     expect(view.getByLabelText('Cancel')).toBeTruthy();
     expect(view.getByLabelText('Save')).toBeTruthy();

@@ -109,7 +109,8 @@ interface ColorPalette {
 - A row is hidden when the action cannot apply (move: nowhere to move; copy: no items or no other list; merge: cannot merge; duplicate: locked list). Delete is always available.
 
 ### Footer buttons
-- One primary button per dialog; secondary (surface) for Cancel; text for the dense-form Cancel and the left-aligned destructive *Delete item*; filled red only for a destructive confirm.
+- One primary button per dialog; secondary (surface) for Cancel; an outlined red third button for an inline destructive trigger (e.g. *Delete item*); filled red only for the final destructive confirmation.
+- Destructive actions are never plain text: the trigger is an outlined red button, the confirmation is a filled red button.
 - Single-action dialogs use a neutral full-width close button (`ModalFooter closeLabel`), never a primary-filled button.
 - A running action shows a spinner inside the primary and disables both buttons.
 
@@ -158,6 +159,7 @@ interface ColorPalette {
 - **Message placement:** every form shows the message **inline under the invalid field** (red, `role="alert"`, polite live region). There is no hint band above the submit button: with the keyboard open it sat below the fold. The inline add bar shows the message above its input row.
 - **Implementation:** inline errors render through `FieldError` (colour/size/alert role owned by it; callers pass layout only) and the red border comes from `fieldBorderColor(colors, invalid)` in `componentStyles`.
 - **Which field turns red:** mark the field the user must fix (e.g. the lock modal reds only the passphrase, confirm or current field for its specific error).
+- **Focus ring (web):** the platform focus ring is kept, not restyled. It is painted *outside* the field, so a `ScrollView` holding full-width fields must leave ~4 px of horizontal room inside its clip (the item modal does this with a negative `marginHorizontal` plus matching content padding); otherwise the ring's left and right sides are cut off. Do not wrap full-width fields in a horizontally clipping container without that room.
 
 ## Header
 - Stack navigator header titles are centered (`headerTitleAlign: 'center'` in `screenOptions`).

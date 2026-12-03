@@ -4,10 +4,9 @@ import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 
-interface TertiaryAction {
+interface DangerAction {
   label: string;
   onPress: () => void;
-  destructive?: boolean;
   disabled?: boolean;
 }
 
@@ -15,8 +14,8 @@ interface Props {
   /** Single neutral button (close/cancel) used by action-only dialogs. */
   closeLabel?: string;
   onClose?: () => void;
-  /** Optional left-aligned text action, e.g. Delete in a form footer. */
-  tertiary?: TertiaryAction;
+  /** Outlined red third button for an inline destructive trigger. */
+  dangerAction?: DangerAction;
   cancelLabel?: string;
   confirmLabel?: string;
   onCancel?: () => void;
@@ -33,7 +32,7 @@ interface Props {
 export default function ModalFooter({
   closeLabel,
   onClose,
-  tertiary,
+  dangerAction,
   cancelLabel,
   confirmLabel,
   onCancel,
@@ -59,22 +58,17 @@ export default function ModalFooter({
         borderTop && { borderTopColor: c.border },
       ]}
     >
-      {tertiary ? (
+      {dangerAction ? (
         <TouchableOpacity
-          style={[styles.tertiary, tertiary.disabled && styles.disabled]}
-          onPress={tertiary.onPress}
-          disabled={tertiary.disabled}
+          style={[styles.button, { borderColor: c.red }, dangerAction.disabled && styles.disabled]}
+          onPress={dangerAction.onPress}
+          disabled={dangerAction.disabled}
           accessibilityRole="button"
-          accessibilityLabel={tertiary.label}
-          accessibilityState={{ disabled: tertiary.disabled }}
+          accessibilityLabel={dangerAction.label}
+          accessibilityState={{ disabled: dangerAction.disabled }}
         >
-          <Text
-            style={[
-              styles.buttonText,
-              { color: tertiary.destructive ? c.red : c.textSecondary, fontSize: fs(15) },
-            ]}
-          >
-            {tertiary.label}
+          <Text style={[styles.buttonText, { color: c.red, fontSize: fs(14) }]}>
+            {dangerAction.label}
           </Text>
         </TouchableOpacity>
       ) : null}
@@ -138,12 +132,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: TRANSPARENT,
-  },
-  tertiary: {
-    flex: 1,
-    paddingVertical: 12,
-    justifyContent: 'center',
-    alignItems: 'flex-start',
   },
   buttonText: {
     fontWeight: '600',
