@@ -637,6 +637,16 @@ Status: done.
 
 Spec: spec/features/002-db-design/.
 
+## Web persistence
+Status: done.
+
+- `SqlJsDatabase` (web) no longer exports the database after every statement: writes mark it dirty and one microtask persists a single snapshot, so a burst of writes (or a whole import) produces one IndexedDB write instead of one per statement. Transactions persist once after `COMMIT` and not while open; a rolled-back transaction persists nothing.
+- A failed snapshot retries once, reports through `onPersistenceError` at most once per session, and never rejects the statement: the row was already committed in memory, so surfacing a "failed write" invited duplicate retries. `flush()` is the explicit durability point and `engine.web.ts` calls it on `visibilitychange` (hidden) and `pagehide`.
+- `BEGIN` now runs before the transaction counter is incremented, so a failed `BEGIN` cannot disable persistence for the rest of the session; a rejected `sql.js` load is no longer cached, so a retry can succeed.
+- Tests: `tests/database/sqliteWeb.test.ts` runs the real sql.js engine and covers coalescing, commit-only persistence, rollback, nested/BEGIN failures, retry, one-time reporting, and the no-storage / already-clean flush paths. Gate: `npm run test:all` green (92 files / 886 tests).
+
+Spec: spec/features/002-db-design/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -26,9 +26,15 @@ export function onPersistenceError(listener: PersistenceErrorListener): () => vo
 
 function initSqlJsEngine(locateFile?: (file: string) => string): Promise<SqlJsStatic> {
   if (!sqlPromise) {
-    sqlPromise = (locateFile ? initSqlJs({ locateFile }) : initSqlJs()).then((sql) => {
+    const attempt = (locateFile ? initSqlJs({ locateFile }) : initSqlJs()).then((sql) => {
       sqlReady = sql;
       return sql;
+    });
+    // A rejected load must not poison every later attempt: drop the cached
+    // promise so a retry (or a reconnect) can succeed.
+    sqlPromise = attempt.catch((error: unknown) => {
+      sqlPromise = null;
+      throw error;
     });
   }
   return sqlPromise;
@@ -42,7 +48,9 @@ export class SqlJsDatabase implements DatabaseHandle {
   private readonly db: Database;
   private readonly storage: DatabaseStorage | null;
   private inTransaction = 0;
-  private persistQueue: Promise<void> = Promise.resolve();
+  private dirty = false;
+  private flushing: Promise<void> | null = null;
+  private reportedError = false;
 
   constructor(db: Database, storage: DatabaseStorage | null = null) {
     this.db = db;
@@ -52,7 +60,7 @@ export class SqlJsDatabase implements DatabaseHandle {
 
   async execAsync(source: string): Promise<void> {
     this.db.exec(source);
-    await this.persistIfCommitted();
+    this.requestPersist();
   }
 
   async runAsync(source: string, ...params: DatabaseBindValue[]): Promise<DatabaseRunResult> {
@@ -61,7 +69,7 @@ export class SqlJsDatabase implements DatabaseHandle {
       lastInsertRowId: this.lastInsertRowId(),
       changes: this.db.getRowsModified(),
     };
-    await this.persistIfCommitted();
+    this.requestPersist();
     return result;
   }
 
@@ -78,22 +86,39 @@ export class SqlJsDatabase implements DatabaseHandle {
     if (this.inTransaction > 0) {
       throw new Error('Nested transaction detected; runExclusive serializes transactions');
     }
-    this.inTransaction += 1;
+    // BEGIN first: if it throws, the counter must stay at 0 or persistence would
+    // be disabled for the rest of the session.
     this.db.exec('BEGIN');
+    this.inTransaction += 1;
+    let committed = false;
     try {
       await task();
       this.db.exec('COMMIT');
+      committed = true;
     } catch (error) {
       this.db.exec('ROLLBACK');
       throw error;
     } finally {
       this.inTransaction -= 1;
-      await this.persistIfCommitted();
+      // A rolled-back transaction left the in-memory database untouched, so
+      // there is nothing new to persist.
+      if (committed) this.requestPersist();
     }
   }
 
   close(): void {
     this.db.close();
+  }
+
+  /**
+   * Explicit durability point (tab hidden/closed). Resolves once the current
+   * in-memory database is in storage; never rejects.
+   */
+  async flush(): Promise<void> {
+    if (!this.storage) return;
+    if (this.flushing) return this.flushing;
+    if (!this.dirty) return;
+    return this.startFlush();
   }
 
   private lastInsertRowId(): number {
@@ -115,19 +140,57 @@ export class SqlJsDatabase implements DatabaseHandle {
     }
   }
 
-  private persistIfCommitted(): Promise<void> {
-    if (this.inTransaction > 0 || !this.storage) return Promise.resolve();
-    const bytes = this.db.export();
-    this.db.exec('PRAGMA foreign_keys = ON;');
-    const run = this.persistQueue.then(() => this.storage!.set(bytes));
-    this.persistQueue = run.then(
-      () => undefined,
-      () => undefined,
-    );
-    return run.catch((error) => {
-      persistenceErrorListener?.(error);
-      throw error;
-    });
+  /**
+   * Marks the database dirty and lets the next microtask persist it, so a burst
+   * of statements produces one snapshot instead of one full export per write.
+   * Deliberately not awaited by callers: statements are already committed in
+   * memory, and a storage failure must never fail the statement.
+   */
+  private requestPersist(): void {
+    if (!this.storage || this.inTransaction > 0) return;
+    this.dirty = true;
+    if (this.flushing) return;
+    void this.startFlush();
+  }
+
+  private startFlush(): Promise<void> {
+    this.flushing = Promise.resolve()
+      .then(() => this.drain())
+      .finally(() => {
+        this.flushing = null;
+      });
+    return this.flushing;
+  }
+
+  private async drain(): Promise<void> {
+    while (this.dirty) {
+      this.dirty = false;
+      await this.persistOnce();
+    }
+  }
+
+  private async persistOnce(): Promise<void> {
+    if (!this.storage) return;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const bytes = this.db.export();
+        // `export()` reopens the connection, so the pragma has to be set again
+        // before the next statement runs.
+        this.db.exec('PRAGMA foreign_keys = ON;');
+        await this.storage.set(bytes);
+        return;
+      } catch (error) {
+        if (attempt === 1) this.reportPersistenceError(error);
+      }
+    }
+  }
+
+  private reportPersistenceError(error: unknown): void {
+    // One warning per session: the caller's statement already succeeded, and a
+    // repeated toast on every failed snapshot would be noise.
+    if (this.reportedError) return;
+    this.reportedError = true;
+    persistenceErrorListener?.(error);
   }
 }
 

@@ -1392,3 +1392,7 @@ pm run test:all green.
 
 [2026-12-03] docs | AGENTS.md
 - Document the post-implementation handoff in COMMIT CONVENTION: inspect the work with read-only git status/diff and reply with the suggested branch name plus a Conventional Commit whose body is a bullet list of the real changes, naming untracked files and anything already staged.
+
+[2026-12-03] fix | ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/database/engine.web.ts, ListlyApp/tests/database/sqliteWeb.test.ts, spec/features/002-db-design/1-spec.md, spec/constitution/3-roadmap.md
+- Coalesce web persistence: a burst of statements produces one IndexedDB snapshot instead of a full export per write, transactions persist once after COMMIT, and a rollback persists nothing.
+- Never fail a committed statement when the snapshot fails (retry once, report once per session), run BEGIN before the transaction counter, uncache a rejected sql.js load, and flush on visibilitychange/pagehide.
