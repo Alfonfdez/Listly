@@ -1496,3 +1496,8 @@ pm run test:all green.
 - itemRepo.create computes the next position inside the write when the caller omits it; useItemStore, AddItemBar and ListDetailScreen no longer compute max+1 (the AddItemBar position prop is gone).
 - Collection drops keep appending by design (a collection card is a container target, not a slot); documented with the repo call.
 - Tests: per-container reorder and reorderFromDrag+pin, create append/per-list/explicit position, composer/store assertions; specs 002/003/009 updated.
+
+[2026-12-03] refactor | ListlyApp/src/hooks/useDragSession.ts, ListlyApp/src/hooks/useListsDrag.ts, ListlyApp/tests/hooks/useDragSession.test.ts, spec/constitution/2-tech-stack.md, spec/constitution/3-roadmap.md
+- Replace useCollectionDropZones (five refs, two drop signals) with useDragSession: a useReducer state machine (idle -> dragging -> dropping) with a typed action list and pure dragSessionReducer.
+- Keep the same handler surface so ListsSections/ListsView are untouched; persistence and refresh stay in the hook, and one synchronous state mirror preserves onItemDrop -> onDragEnd ordering.
+- Tests: reducer transition suite plus the migrated 20-case behaviour suite; useListsDrag and ListsView integration tests unchanged. Tech-stack hook list and roadmap updated.
