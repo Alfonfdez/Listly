@@ -4,7 +4,7 @@ import { useItemStore, type ItemDraft } from '../../src/hooks/useItemStore';
 import type { Item } from '../../src/database/types';
 
 const itemRepoMock = vi.hoisted(() => ({
-  create: vi.fn(async () => ({})),
+  create: vi.fn(async (_data: Record<string, unknown>) => ({})),
   update: vi.fn(async () => {}),
   delete: vi.fn(async () => {}),
   deleteMany: vi.fn(async () => {}),
@@ -71,7 +71,7 @@ describe('useItemStore', () => {
     expect(result.current.items).toBe(vaultItems);
   });
 
-  it('adds via the repo, computing the next position, then refreshes', async () => {
+  it('adds via the repo, leaving the position to the write, then refreshes', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useItemStore({ listId: 10, repoItems: [item(1, 0), item(2, 1)], refresh, vault: vaultStub(false) as unknown as Vault }));
@@ -79,8 +79,9 @@ describe('useItemStore', () => {
     await result.current.add(DRAFT);
 
     expect(itemRepoMock.create).toHaveBeenCalledWith(
-      expect.objectContaining({ list_id: 10, checked: 0, position: 2, name: 'New' }),
+      expect.objectContaining({ list_id: 10, checked: 0, name: 'New' }),
     );
+    expect(itemRepoMock.create.mock.calls[0][0]).not.toHaveProperty('position');
     expect(refresh).toHaveBeenCalled();
   });
 

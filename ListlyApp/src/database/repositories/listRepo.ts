@@ -8,7 +8,7 @@ import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { countRows, countsSelection, nextPosition, reorderPositions, reorderWithPin, copyItemsInto, picturesOfLists, writeDeletingPhotos } from './shared';
+import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, picturesOfLists, writeDeletingPhotos } from './shared';
 
 export type NewList = Omit<
   List,
@@ -121,19 +121,56 @@ export const listRepo = {
   },
 
   async reorder(orderedIds: number[]): Promise<void> {
-    await reorderPositions(orderedIds, (db, id, i) =>
-      db.update(lists).set({ position: i }).where(eq(lists.id, id)).run());
+    if (orderedIds.length === 0) return;
+    await write(async db => {
+      const rows = await db
+        .select({ id: lists.id, collection_id: lists.collection_id })
+        .from(lists)
+        .where(inArray(lists.id, orderedIds))
+        .all();
+      const positions = positionsPerContainer(
+        orderedIds,
+        new Map(rows.map(row => [row.id, row.collection_id])),
+      );
+      for (const id of orderedIds) {
+        await db
+          .update(lists)
+          .set({ position: positions.get(id) ?? 0 })
+          .where(eq(lists.id, id))
+          .run();
+      }
+    });
   },
 
-  // Drag reorder with an optional pin change (spec 021 "A2"). See `reorderWithPin`.
+  // Drag reorder with an optional pin change (spec 021 "A2"). Positions are
+  // per container, like `reorder`; the pin applies to the dragged list.
   async reorderFromDrag(orderedIds: number[], draggedId: number, pin: boolean | null): Promise<void> {
-    await reorderWithPin(
-      orderedIds,
-      draggedId,
-      pin,
-      (db, id, pinned) => db.update(lists).set({ pinned }).where(eq(lists.id, id)).run(),
-      (db, id, index) => db.update(lists).set({ position: index }).where(eq(lists.id, id)).run(),
-    );
+    if (orderedIds.length === 0) return;
+    await write(async db => {
+      const rows = await db
+        .select({ id: lists.id, collection_id: lists.collection_id })
+        .from(lists)
+        .where(inArray(lists.id, orderedIds))
+        .all();
+      const positions = positionsPerContainer(
+        orderedIds,
+        new Map(rows.map(row => [row.id, row.collection_id])),
+      );
+      if (pin !== null) {
+        await db
+          .update(lists)
+          .set({ pinned: pin ? 1 : 0 })
+          .where(eq(lists.id, draggedId))
+          .run();
+      }
+      for (const id of orderedIds) {
+        await db
+          .update(lists)
+          .set({ position: positions.get(id) ?? 0 })
+          .where(eq(lists.id, id))
+          .run();
+      }
+    });
   },
 
   async setPinned(id: number, pinned: boolean): Promise<void> {

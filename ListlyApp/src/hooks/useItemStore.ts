@@ -44,11 +44,10 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
         await vault.addItem(data);
         return;
       }
-      const position = repoItems.reduce((max, item) => Math.max(max, item.position), -1) + 1;
-      await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
+      await itemRepo.create({ list_id: listId, checked: 0, ...data });
       await refresh();
     },
-    [unlocked, vault, repoItems, listId, refresh],
+    [unlocked, vault, listId, refresh],
   );
 
   const update = useCallback(

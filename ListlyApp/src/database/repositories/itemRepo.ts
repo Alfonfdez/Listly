@@ -6,7 +6,7 @@ import type { Item, ItemSearchRow } from '../types';
 import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { countRows, reorderPositions, copyItemsInto, writeDeletingPhotos } from './shared';
+import { countRows, nextPosition, reorderPositions, copyItemsInto, writeDeletingPhotos } from './shared';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
@@ -50,13 +50,17 @@ export const itemRepo = {
     });
   },
 
-  async create(data: Omit<Item, 'id' | 'created_at' | 'updated_at' | 'amount_minor' | 'quantity'> & {
+  async create(data: Omit<Item, 'id' | 'created_at' | 'updated_at' | 'amount_minor' | 'quantity' | 'position'> & {
+    /** Defaults to the next position at the end of the list, inside the write. */
+    position?: number;
     amount_minor?: number | null;
     quantity?: number;
   }): Promise<Item> {
     return write(async db => {
       const amountMinor = data.amount_minor ?? null;
       const quantity = data.quantity ?? 0;
+      const position = data.position
+        ?? await nextPosition(db, items, items.position, eq(items.list_id, data.list_id));
       const result = await db
         .insert(items)
         .values({
@@ -65,13 +69,14 @@ export const itemRepo = {
           checked: data.checked ?? 0,
           note: data.note ?? null,
           pictures: data.pictures ?? null,
-          position: data.position ?? 0,
+          position,
           amount_minor: amountMinor,
           quantity,
         })
         .run();
       return {
         ...data,
+        position,
         amount_minor: amountMinor,
         quantity,
         id: runResultOf(result).lastInsertRowId,

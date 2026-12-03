@@ -758,6 +758,16 @@ Status: done.
 
 Spec: spec/features/002-db-design/.
 
+## Per-container list positions
+Status: done.
+
+- `listRepo.reorder` and `reorderFromDrag` now number positions **per container** (`collection_id`, with standalone lists as their own container) instead of writing a global `0..n` over the dragged ids. A mixed order from the Lists tab keeps each container's sequence, so collection members never inherit base-list positions; single-container grids behave as before and the pin logic is unchanged.
+- Collection drops still append (`moveToCollection`/`removeFromCollection` via `nextPosition`): a collection card is a container target, not a slot, so there is no index to pass. The audit's "drop index" item is closed as intentional.
+- `itemRepo.create` computes the next position at the end of its list inside the same write when the caller omits it; `useItemStore`, `AddItemBar` (its `position` prop is gone) and `ListDetailScreen` no longer compute `max + 1`. The vault keeps its own computation because encrypted items never touch the SQL table.
+- Tests: `listRepo` per-container `reorder` and `reorderFromDrag` + pin, `itemRepo.create` append/per-list/explicit position, composer/store assertions that no client position is sent. Gate: `npm run test:all` green (101 files / 941 tests). Web check: adding an item appended it at the end and it was removed cleanly. Device check: adding an item to a list appended it; no logcat errors.
+
+Spec: spec/features/002-db-design/, spec/features/003-list-detail-screen/, spec/features/009-reorder-lists/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
