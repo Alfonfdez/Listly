@@ -1453,3 +1453,18 @@ pm run test:all green.
 [2026-12-03] fix | ListlyApp/src/components/ModalHeader.tsx, ListlyApp/tests/components/ModalHeader.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
 - Center the modal header title vertically with the icon badge; it was top-aligned, so the 18px title line sat above the badge's centre.
 - Add a title testID for geometry checks; the design system and roadmap now describe the badge as centred with the title block (two-line titles included).
+
+[2026-12-03] feat | ListlyApp/src/utils/color.ts, ListlyApp/src/components/EntityIconBadge.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/ListPickerModal.tsx, ListlyApp/src/components/CollectionPickerModal.tsx, ListlyApp/src/components/IconGrid.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ColorGrid.tsx, ListlyApp/tests/utils/color.test.ts, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/components/IconGrid.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add contrastInk (WCAG) and EntityIconBadge: entity icons sit in a solid colour circle with a white or near-black glyph, readable in both themes for every chosen colour.
+- Use the solid badge in grid cards (same 40px circle as rows), detail headers, list/collection pickers and the collection delete rows; colour-swatch checks follow the same ink rule.
+- Preview the chosen colour in the create/edit icon grid (selected tile) and add a 40px preview badge next to the Icon label.
+
+[2026-12-03] fix | ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/tests/components/CollectionDeleteModal.test.tsx, spec/constitution/3-roadmap.md
+- Make collection delete rows readable: names use theme ink and each row gets a 28px solid colour badge; action icons sit in neutral circles.
+- Size the scroll list to exactly four 40px rows (184px) and show the scroll indicator only when more than four collections are selected.
+
+[2026-12-03] fix | ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, spec/constitution/3-roadmap.md
+- Add the batch toolbar's 8px top gap to the item list in select mode, so the first item no longer touches the header.
+
+[2026-12-03] refactor | ListlyApp/src/components/EntityForm.tsx, spec/constitution/3-roadmap.md
+- Remove the redundant icon preview badge next to the Icon label; the selected icon tile already previews the chosen colour with the contrast ink.

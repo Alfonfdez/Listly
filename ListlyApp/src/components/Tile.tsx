@@ -12,14 +12,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { ALPHA_TINT, ALPHA_BADGE } from './componentStyles';
+import { ALPHA_TINT } from './componentStyles';
 import { NBSP } from '../constants/text';
 import { ICONS } from '../constants/icons';
 import { withAlpha } from '../utils/color';
 import { isOn } from '../utils/flags';
 import SortablePressable from './SortablePressable';
+import EntityIconBadge from './EntityIconBadge';
 import type { Flag } from '../utils/flags';
-import type { IconName } from '../constants/types';
 
 // Tile names wrap to two lines; the row always reserves two lines of height so
 // cards and list rows stay the same height whether a name is 1 or 2 lines.
@@ -138,9 +138,7 @@ const BADGE_SIZE = 40;
 export function TileBadge({ icon, color }: { icon: string; color: string }) {
   return (
     <View style={tileStyles.badgeWrap}>
-      <View style={[tileStyles.badge, { backgroundColor: withAlpha(color, ALPHA_BADGE) }]}>
-        <Ionicons name={icon as IconName} size={22} color={color} />
-      </View>
+      <EntityIconBadge icon={icon} color={color} size={BADGE_SIZE} iconSize={22} />
     </View>
   );
 }
@@ -175,10 +173,6 @@ export function TileLocked({ fontSize }: { fontSize: number }) {
   );
 }
 
-export function TileIcon({ icon, color, size = 28 }: { icon: string; color: string; size?: number }) {
-  return <Ionicons name={icon as IconName} size={size} color={color} />;
-}
-
 export const tileStyles = StyleSheet.create({
   check: {
     position: 'absolute',
@@ -202,13 +196,6 @@ export const tileStyles = StyleSheet.create({
     width: BADGE_SIZE,
     height: BADGE_SIZE,
     position: 'relative',
-  },
-  badge: {
-    width: BADGE_SIZE,
-    height: BADGE_SIZE,
-    borderRadius: BADGE_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   name: {
     fontWeight: '600',

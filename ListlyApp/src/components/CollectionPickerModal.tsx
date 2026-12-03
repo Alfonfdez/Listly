@@ -1,13 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
-import { withAlpha } from '../utils/color';
-import { ALPHA_TINT } from './componentStyles';
 import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
 import ModalFooter from './ModalFooter';
+import EntityIconBadge from './EntityIconBadge';
 import { ICONS } from '../constants/icons';
 import type { CollectionWithCounts } from '../database/types';
-import type { IconName } from '../constants/types';
 
 interface Props {
   visible: boolean;
@@ -37,20 +35,19 @@ export default function CollectionPickerModal({
     onClose();
   };
 
-  const badge = (background: string, icon: IconName, color: string, border = false) => (
+  const selectedCheck = (isSelected: boolean) =>
+    isSelected ? <Ionicons name="checkmark" size={20} color={c.primary} /> : null;
+
+  const standaloneBadge = (
     <View
       style={[
         pickerStyles.iconBadge,
-        { backgroundColor: background },
-        border && { borderWidth: 1, borderColor: c.border },
+        { backgroundColor: c.background, borderWidth: 1, borderColor: c.border },
       ]}
     >
-      <Ionicons name={icon} size={18} color={color} />
+      <Ionicons name={ICONS.collection} size={18} color={c.textSecondary} />
     </View>
   );
-
-  const selectedCheck = (isSelected: boolean) =>
-    isSelected ? <Ionicons name="checkmark" size={20} color={c.primary} /> : null;
 
   return (
     <PickerModal
@@ -66,7 +63,7 @@ export default function CollectionPickerModal({
         selectedTint
         onPress={() => handleSelect(null)}
         accessibilityLabel={standaloneLabel}
-        leading={badge(c.background, 'albums-outline', c.textSecondary, true)}
+        leading={standaloneBadge}
         trailing={selectedCheck(selectedId === null)}
       />
       {options.map(collection => (
@@ -77,7 +74,14 @@ export default function CollectionPickerModal({
           selectedTint
           onPress={() => handleSelect(collection.id)}
           accessibilityLabel={collection.name}
-          leading={badge(withAlpha(collection.color, ALPHA_TINT), collection.icon as IconName, collection.color)}
+          leading={
+            <EntityIconBadge
+              icon={collection.icon}
+              color={collection.color}
+              size={36}
+              iconSize={18}
+            />
+          }
           trailing={selectedCheck(selectedId === collection.id)}
         />
       ))}

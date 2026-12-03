@@ -1,12 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { withAlpha } from '../utils/color';
-import { ALPHA_TINT } from './componentStyles';
 import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
 import ModalFooter from './ModalFooter';
+import EntityIconBadge from './EntityIconBadge';
 import type { ListWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
 import type { ModalTone } from './ModalHeader';
@@ -71,9 +70,12 @@ export default function ListPickerModal({
             onPress={() => handleSelect(list)}
             accessibilityLabel={list.name}
             leading={
-              <View style={[pickerStyles.iconBadge, { backgroundColor: withAlpha(list.color, ALPHA_TINT) }]}>
-                <Ionicons name={list.icon as IconName} size={18} color={list.color} />
-              </View>
+              <EntityIconBadge
+                icon={list.icon}
+                color={list.color}
+                size={pickerStyles.iconBadge.width}
+                iconSize={18}
+              />
             }
             trailing={<Ionicons name="chevron-forward" size={18} color={c.textSecondary} />}
           />

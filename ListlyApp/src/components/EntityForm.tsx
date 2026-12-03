@@ -77,6 +77,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
   const [icon, setIcon] = useState<IconName>(initialIcon);
   const [pickerVisible, setPickerVisible] = useState(false);
   const { selectedColor, customColor, handleColorSelect } = useColorSelection(initialColor);
+  const iconColor = selectedColor ?? initialColor;
   const [error, setError] = useState<TError | null>(null);
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -164,7 +165,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
       {kindSlot ? <View style={styles.field}>{kindSlot}</View> : null}
 
       <FormField label={iconLabel} style={styles.field}>
-        <IconGrid options={LIST_ICONS} selected={icon} onSelect={setIcon} />
+        <IconGrid options={LIST_ICONS} selected={icon} color={iconColor} onSelect={setIcon} />
       </FormField>
 
       <FormField label={colorLabel} style={styles.field}>

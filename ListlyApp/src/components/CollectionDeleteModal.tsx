@@ -11,6 +11,7 @@ import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from '.
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
+import EntityIconBadge from './EntityIconBadge';
 import { ICONS } from '../constants/icons';
 
 interface Props {
@@ -64,14 +65,24 @@ export default function CollectionDeleteModal({
         {standaloneListCount > 0 ? labels.collection_delete_standalone_message : labels.collection_delete_message}
       </Text>
       {collections.length > 1 ? (
-        <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          testID="collection-delete-list"
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={collections.length > 4}
+        >
           {collections.map(collection => (
             <View
               key={collection.id}
               style={[styles.row, { backgroundColor: withAlpha(collection.color, ALPHA_TINT) }]}
             >
-              <Ionicons name={collection.icon as IconName} size={16} color={collection.color} />
-              <Text style={[styles.rowName, { color: collection.color, fontSize: fs(14) }]} numberOfLines={1}>
+              <EntityIconBadge
+                icon={collection.icon}
+                color={collection.color}
+                size={28}
+                iconSize={16}
+              />
+              <Text style={[styles.rowName, { color: c.text, fontSize: fs(14) }]} numberOfLines={1}>
                 {collection.name}
               </Text>
             </View>
@@ -91,7 +102,9 @@ export default function CollectionDeleteModal({
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name={option.icon} size={18} color={option.color} />
+            <View style={[styles.optionIcon, fieldSurface(c)]}>
+              <Ionicons name={option.icon} size={16} color={option.color} />
+            </View>
             <Text style={[styles.optionText, { color: c.text, fontSize: fs(15) }]}>{option.label}</Text>
           </Pressable>
         ))}
@@ -110,8 +123,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   list: {
-    maxHeight: 132,
+    maxHeight: 184,
     marginBottom: 12,
+  },
+  listContent: {
     gap: 8,
   },
   row: {
@@ -139,6 +154,14 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontWeight: '500',
+  },
+  optionIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pressed: {
     opacity: PRESSED_OPACITY,

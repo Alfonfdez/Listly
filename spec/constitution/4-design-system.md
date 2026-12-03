@@ -92,6 +92,8 @@ interface ColorPalette {
 - **List icons:** defined in `constants/listIcons.ts` (`LIST_ICONS`), reused by collections.
 - **Quick colors:** defined in `constants/listColors.ts` (`QUICK_COLORS`).
 - **Type identity:** the collection identity icon is `albums-outline`; lists use `list-outline`.
+- **Entity icon badges:** the icon sits in a **solid circle of the entity colour**, and the glyph is white or near-black (`#0F172A`) chosen by WCAG contrast (`contrastInk`), so light colours (amber, lime) stay readable in both themes. Grid cards and list rows use the same 40px circle; detail headers, pickers and the create/edit preview use the same rule.
+- **Colour swatches:** the selected check and the “more” glyph use the same contrast ink instead of a fixed white.
 
 ## Action buttons
 
