@@ -173,6 +173,8 @@ interface ColorPalette {
 ## Shared vocabulary
 - **Routes:** `ROUTES` in `constants/types.ts` mirrors `RootStackParamList` (`satisfies`), so navigation uses constants and a typo fails typecheck. `Main` (the drawer wrapper) stays literal because it is not a stack route.
 - **Icons:** `ICONS` in `constants/icons.ts` is the single source for icon names — navigation screens, the drawer, settings rows, pickers, state icons (star/check/close) and photo actions all use it.
+- **Enums:** `ENTITY_KINDS`, `TILE_LAYOUTS`, `VAULT_MODES` and `CONFIRM_ACTIONS` follow the same key = value pattern; `LIST_KINDS` also drives the repository and Drizzle defaults.
+- **Flags and updates:** booleans stored in `pinned`/`checked` go through `toFlag()`; repository updates build their partial row with `pickDefined()` (only `undefined` is dropped).
 - **Palettes:** `constants/listColors.ts` defines the quick colours once as `{ value, label }` pairs and derives `QUICK_COLORS`/`QUICK_COLOR_LABELS`; `constants/flagColors.ts` holds every flag colour used by `FlagIcon`.
 
 ## No External UI Library

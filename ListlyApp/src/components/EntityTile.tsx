@@ -19,11 +19,15 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { Flag } from '../utils/flags';
-import { LIST_KINDS, type ListKind } from '../constants/types';
+import {
+  ENTITY_KINDS,
+  LIST_KINDS,
+  TILE_LAYOUTS,
+  type EntityKind,
+  type ListKind,
+  type TileLayout,
+} from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
-
-type EntityKind = 'list' | 'collection';
-type EntityLayout = 'card' | 'row';
 
 export interface TileEntity {
   id: number;
@@ -41,7 +45,7 @@ export interface TileEntity {
 
 interface Props {
   entity: TileEntity;
-  layout: EntityLayout;
+  layout: TileLayout;
   selectMode: boolean;
   selected: boolean;
   onPress: () => void;
@@ -74,8 +78,8 @@ export default function EntityTile({
   const fs = useFontSize();
   const labels = useLabels();
 
-  const isCard = layout === 'card';
-  const isCollection = entity.kind === 'collection';
+  const isCard = layout === TILE_LAYOUTS.card;
+  const isCollection = entity.kind === ENTITY_KINDS.collection;
   const showCollection = entity.kind === 'list' && !selectMode;
   const progressFont = fs(isCard ? 12 : 13);
   const progress = entity.locked ? (

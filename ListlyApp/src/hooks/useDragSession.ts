@@ -6,6 +6,7 @@ import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
 import { readDragMeta } from '../utils/dragParams';
 import type { Flag } from '../utils/flags';
+import { ENTITY_KINDS, type EntityKind } from '../constants/types';
 
 interface PinnableItem {
   id: number;
@@ -13,7 +14,7 @@ interface PinnableItem {
 }
 
 export type DragPhase = 'idle' | 'dragging' | 'dropping';
-export type DragKind = 'list' | 'collection';
+export type DragKind = EntityKind;
 
 export interface DragSessionState {
   /** idle → dragging ↔ hovering (hover lives in the field) → dropping. */
@@ -71,22 +72,22 @@ export function dragSessionReducer(
     case 'startList':
       return {
         ...idleAfter(state, 'dragging'),
-        kind: 'list',
+        kind: ENTITY_KINDS.list,
         itemId: action.itemId,
         removeTargetActive: action.inCollectionDetail,
       };
     case 'startCollection':
       return {
         ...idleAfter(state, 'dragging'),
-        kind: 'collection',
+        kind: ENTITY_KINDS.collection,
       };
     case 'zoneEnter':
-      if (state.phase !== 'dragging' || state.kind !== 'list') return state;
+      if (state.phase !== 'dragging' || state.kind !== ENTITY_KINDS.list) return state;
       return { ...state, hoverCollectionId: action.collectionId };
     case 'zoneLeave':
       return state.hoverCollectionId === null ? state : { ...state, hoverCollectionId: null };
     case 'zoneDrop':
-      if (state.phase !== 'dragging' || state.kind !== 'list' || state.itemId === null) {
+      if (state.phase !== 'dragging' || state.kind !== ENTITY_KINDS.list || state.itemId === null) {
         return state;
       }
       return {
@@ -97,12 +98,12 @@ export function dragSessionReducer(
         pendingMove: true,
       };
     case 'removeEnter':
-      if (state.phase !== 'dragging' || state.kind !== 'list') return state;
+      if (state.phase !== 'dragging' || state.kind !== ENTITY_KINDS.list) return state;
       return state.removeHover ? state : { ...state, removeHover: true };
     case 'removeLeave':
       return state.removeHover ? { ...state, removeHover: false } : state;
     case 'removeDrop':
-      if (state.phase !== 'dragging' || state.kind !== 'list' || state.itemId === null) {
+      if (state.phase !== 'dragging' || state.kind !== ENTITY_KINDS.list || state.itemId === null) {
         return state;
       }
       return {
@@ -252,7 +253,7 @@ export function useDragSession({ refresh, inCollectionDetail, items = [] }: Opti
 
   const handleRemoveZoneDrop = useCallback(() => {
     const current = stateRef.current;
-    if (current.kind !== 'list' || current.itemId === null) return;
+    if (current.kind !== ENTITY_KINDS.list || current.itemId === null) return;
     const listId = current.itemId;
     dispatchSync({ type: 'removeDrop' });
     runPendingMove(listRepo.removeFromCollection(listId));
@@ -272,7 +273,7 @@ export function useDragSession({ refresh, inCollectionDetail, items = [] }: Opti
   const handleZoneDrop = useCallback(
     (collectionId: number) => {
       const current = stateRef.current;
-      if (current.kind !== 'list' || current.itemId === null) return;
+      if (current.kind !== ENTITY_KINDS.list || current.itemId === null) return;
       const listId = current.itemId;
       dispatchSync({ type: 'zoneDrop' });
       runPendingMove(listRepo.moveToCollection(listId, collectionId));
@@ -282,7 +283,7 @@ export function useDragSession({ refresh, inCollectionDetail, items = [] }: Opti
 
   return {
     isDragging: state.phase !== 'idle',
-    draggingId: state.kind === 'list' ? state.itemId : null,
+    draggingId: state.kind === ENTITY_KINDS.list ? state.itemId : null,
     hoverCollectionId: state.hoverCollectionId,
     removeTargetActive: state.removeTargetActive,
     removeHover: state.removeHover,

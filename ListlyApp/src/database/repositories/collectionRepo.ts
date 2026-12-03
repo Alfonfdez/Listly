@@ -6,6 +6,8 @@ import type { Collection, CollectionWithCounts } from '../types';
 import { collectionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
+import { toFlag } from '../../utils/flags';
+import { pickDefined } from '../../utils/pickDefined';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
 import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, writeDeletingPhotos } from './shared';
 
@@ -60,16 +62,17 @@ export const collectionRepo = {
 
   async setPinned(id: number, pinned: boolean): Promise<void> {
     await write(async db => {
-      await db.update(collections).set({ pinned: pinned ? 1 : 0 }).where(eq(collections.id, id)).run();
+      await db.update(collections).set({ pinned: toFlag(pinned) }).where(eq(collections.id, id)).run();
     });
   },
 
   async update(id: number, data: Partial<Omit<NewCollection, 'id' | 'created_at'>>): Promise<void> {
     await write(async db => {
-      const set: Partial<typeof collections.$inferInsert> = {};
-      if (data.name !== undefined) set.name = data.name;
-      if (data.color !== undefined) set.color = data.color;
-      if (data.icon !== undefined) set.icon = data.icon;
+      const set = pickDefined({
+        name: data.name,
+        color: data.color,
+        icon: data.icon,
+      });
       if (Object.keys(set).length === 0) return;
       await db.update(collections).set(set).where(eq(collections.id, id)).run();
     });

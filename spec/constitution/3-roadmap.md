@@ -800,6 +800,17 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Domain enums and update helpers
+Status: done.
+
+- `ENTITY_KINDS`, `TILE_LAYOUTS`, `VAULT_MODES` and `CONFIRM_ACTIONS` join the shared vocabulary (`key = value as const`, derived types). `EntityTile`/`ListsSections` use the entity/layout constants, `useDragSession` reuses `EntityKind`, `LockListModal` uses `VaultMode`, and the Data screen uses `ConfirmAction`.
+- `LIST_KINDS.standard` now feeds the three `listRepo` kind defaults and the Drizzle `kind` default (the frozen `001_initial` DDL is untouched).
+- Boolean columns go through `toFlag()` on every write (item toggle, pin/unpin, drag pin change) instead of inline `? 1 : 0`.
+- New `pickDefined()` (`utils/pickDefined.ts`) replaces the hand-written `if (x !== undefined)` chains in `itemRepo`/`listRepo`/`collectionRepo` updates, keeping `null`, `0`, `false` and `''`.
+- Tests: `pickDefined` (drops only `undefined`, keeps falsy values, no mutation) and the vocabulary test also checks every enum is keyed by its value. Gate: `npm run test:all` green (104 files / 955 tests). Web and device spot check for no behaviour change.
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

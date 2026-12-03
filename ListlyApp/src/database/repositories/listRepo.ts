@@ -3,7 +3,9 @@ import { read, write } from '../access';
 import { lists, items } from '../drizzle/schema';
 import { runResultOf } from '../drizzle/proxy';
 import type { List, ListWithCounts } from '../types';
-import type { AmountFormat, ListKind } from '../../constants/types';
+import { LIST_KINDS, type AmountFormat, type ListKind } from '../../constants/types';
+import { toFlag } from '../../utils/flags';
+import { pickDefined } from '../../utils/pickDefined';
 import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
@@ -52,7 +54,7 @@ export const listRepo = {
           icon: data.icon,
           collection_id: collectionId,
           position,
-          kind: data.kind ?? 'standard',
+          kind: data.kind ?? LIST_KINDS.standard,
           currency: data.currency ?? null,
           amount_format: data.amount_format ?? null,
         })
@@ -60,7 +62,7 @@ export const listRepo = {
       return {
         ...data,
         collection_id: collectionId,
-        kind: data.kind ?? 'standard',
+        kind: data.kind ?? LIST_KINDS.standard,
         currency: data.currency ?? null,
         amount_format: data.amount_format ?? null,
         id: runResultOf(result).lastInsertRowId,
@@ -82,7 +84,7 @@ export const listRepo = {
         .from(lists)
         .where(eq(lists.id, id))
         .get();
-      const sourceKind = source?.kind ?? 'standard';
+      const sourceKind = source?.kind ?? LIST_KINDS.standard;
       const sourceCurrency = source?.currency ?? null;
       const sourceAmountFormat = source?.amount_format ?? null;
       const position = await nextPosition(
@@ -159,7 +161,7 @@ export const listRepo = {
       if (pin !== null) {
         await db
           .update(lists)
-          .set({ pinned: pin ? 1 : 0 })
+          .set({ pinned: toFlag(!!pin) })
           .where(eq(lists.id, draggedId))
           .run();
       }
@@ -175,7 +177,7 @@ export const listRepo = {
 
   async setPinned(id: number, pinned: boolean): Promise<void> {
     await write(async db => {
-      await db.update(lists).set({ pinned: pinned ? 1 : 0 }).where(eq(lists.id, id)).run();
+      await db.update(lists).set({ pinned: toFlag(pinned) }).where(eq(lists.id, id)).run();
     });
   },
 
@@ -195,13 +197,14 @@ export const listRepo = {
 
   async update(id: number, data: Partial<Omit<NewList, 'collection_id'>>): Promise<void> {
     await write(async db => {
-      const set: Partial<typeof lists.$inferInsert> = {};
-      if (data.name !== undefined) set.name = data.name;
-      if (data.color !== undefined) set.color = data.color;
-      if (data.icon !== undefined) set.icon = data.icon;
-      if (data.kind !== undefined) set.kind = data.kind;
-      if (data.currency !== undefined) set.currency = data.currency;
-      if (data.amount_format !== undefined) set.amount_format = data.amount_format;
+      const set = pickDefined({
+        name: data.name,
+        color: data.color,
+        icon: data.icon,
+        kind: data.kind,
+        currency: data.currency,
+        amount_format: data.amount_format,
+      });
       if (Object.keys(set).length === 0) return;
       await db.update(lists).set(set).where(eq(lists.id, id)).run();
     });

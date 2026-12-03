@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { CurrencyId } from '../../constants/currencies';
-import type { AmountFormat } from '../../constants/types';
+import { LIST_KINDS, type AmountFormat, type ListKind } from '../../constants/types';
 
 export const collections = sqliteTable('collections', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -21,7 +21,7 @@ export const lists = sqliteTable('lists', {
   created_at: text('created_at').notNull().default(sql`(datetime('now', 'localtime'))`),
   position: integer('position').notNull().default(0),
   pinned: integer('pinned').notNull().default(0).$type<0 | 1>(),
-  kind: text('kind').notNull().default('standard').$type<'standard' | 'numeric'>(),
+  kind: text('kind').notNull().default(LIST_KINDS.standard).$type<ListKind>(),
   collection_id: integer('collection_id').references(() => collections.id),
   currency: text('currency').$type<CurrencyId | null>(),
   amount_format: text('amount_format').$type<AmountFormat | null>(),

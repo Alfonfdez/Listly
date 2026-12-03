@@ -3,7 +3,7 @@ import { Alert, ScrollView } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { useConfig } from '../../context/ConfigContext';
 import { useLabels } from '../../hooks/useLabels';
-import { DESTRUCTIVE_CONFIRMATION } from '../../constants/types';
+import { CONFIRM_ACTIONS, DESTRUCTIVE_CONFIRMATION, type ConfirmAction } from '../../constants/types';
 import { ShareResult } from '../../constants/shareResult';
 import { isAndroidPlatform } from '../../utils/platform';
 import { logError, ERROR_SCOPE, BackupFileTooLargeError } from '../../utils/errors';
@@ -16,8 +16,6 @@ import ConfirmWithTextModal from '../../components/settings/ConfirmWithTextModal
 import SettingsSection from '../../components/settings/SettingsSection';
 import SettingsRow from '../../components/settings/SettingsRow';
 import { settingsStyles } from '../../components/settings/settingsStyles';
-
-type ConfirmAction = 'import' | 'deleteAll' | 'reset';
 
 export default function DataScreen() {
   const { activeColors: c, reload } = useConfig();
@@ -82,7 +80,7 @@ export default function DataScreen() {
       const json = await pickBackupFile();
       if (!json) return;
       setPendingImport(json);
-      setConfirmAction('import');
+      setConfirmAction(CONFIRM_ACTIONS.import);
     } catch (error) {
       if (isTooLarge(error)) {
         Alert.alert(labels.settings_import_too_large_title, labels.settings_import_too_large_message);
@@ -173,7 +171,7 @@ export default function DataScreen() {
   }, [busy, refresh, reload, labels]);
 
   const confirmContent =
-    confirmAction === 'import'
+    confirmAction === CONFIRM_ACTIONS.import
       ? {
         title: labels.settings_import_confirm_title,
         message: labels.settings_import_confirm_message,
@@ -181,7 +179,7 @@ export default function DataScreen() {
         destructive: false,
         onConfirm: () => void runImport(),
       }
-      : confirmAction === 'deleteAll'
+      : confirmAction === CONFIRM_ACTIONS.deleteAll
         ? {
           title: labels.settings_delete_all_confirm_title,
           message: labels.settings_delete_all_confirm_message,
@@ -192,7 +190,7 @@ export default function DataScreen() {
             setTypedDeleteAllVisible(true);
           },
         }
-        : confirmAction === 'reset'
+        : confirmAction === CONFIRM_ACTIONS.reset
           ? {
             title: labels.settings_factory_reset_confirm_title,
             message: labels.settings_factory_reset_confirm_message,
@@ -226,7 +224,7 @@ export default function DataScreen() {
             iconColor={c.red}
             labelColor={c.red}
             showChevron={false}
-            onPress={() => setConfirmAction('deleteAll')}
+            onPress={() => setConfirmAction(CONFIRM_ACTIONS.deleteAll)}
           />
           <SettingsRow
             label={labels.settings_factory_reset}
@@ -235,7 +233,7 @@ export default function DataScreen() {
             iconColor={c.red}
             labelColor={c.red}
             showChevron={false}
-            onPress={() => setConfirmAction('reset')}
+            onPress={() => setConfirmAction(CONFIRM_ACTIONS.reset)}
           />
         </SettingsSection>
       </ScrollView>

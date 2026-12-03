@@ -6,6 +6,8 @@ import type { Item, ItemSearchRow } from '../types';
 import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
+import { toFlag } from '../../utils/flags';
+import { pickDefined } from '../../utils/pickDefined';
 import { countRows, nextPosition, reorderPositions, copyItemsInto, writeDeletingPhotos } from './shared';
 
 export const itemRepo = {
@@ -97,14 +99,15 @@ export const itemRepo = {
 
   async update(id: number, data: Partial<Omit<Item, 'id' | 'created_at'>>): Promise<void> {
     await write(async db => {
-      const set: Partial<typeof items.$inferInsert> = {};
-      if (data.name !== undefined) set.name = data.name;
-      if (data.checked !== undefined) set.checked = data.checked;
-      if (data.note !== undefined) set.note = data.note;
-      if (data.pictures !== undefined) set.pictures = data.pictures;
-      if (data.amount_minor !== undefined) set.amount_minor = data.amount_minor;
-      if (data.quantity !== undefined) set.quantity = data.quantity;
-      if (data.position !== undefined) set.position = data.position;
+      const set = pickDefined({
+        name: data.name,
+        checked: data.checked,
+        note: data.note,
+        pictures: data.pictures,
+        amount_minor: data.amount_minor,
+        quantity: data.quantity,
+        position: data.position,
+      });
       if (Object.keys(set).length === 0) return;
       await db.update(items).set({ ...set, updated_at: dbTimestamp() }).where(eq(items.id, id)).run();
     });
@@ -143,7 +146,7 @@ export const itemRepo = {
     await write(async db => {
       await db
         .update(items)
-        .set({ checked: checked ? 1 : 0, updated_at: dbTimestamp() })
+        .set({ checked: toFlag(checked), updated_at: dbTimestamp() })
         .where(eq(items.list_id, listId))
         .run();
     });
