@@ -14,6 +14,7 @@ export const ICONS: {
   copyNames: IconName;
   copyNotes: IconName;
   copyToList: IconName;
+  duplicate: IconName;
   copied: IconName;
   merge: IconName;
   delete: IconName;
@@ -39,6 +40,7 @@ export const ICONS: {
   copyNames: 'copy-outline',
   copyNotes: 'reader-outline',
   copyToList: 'duplicate-outline',
+  duplicate: 'documents-outline',
   copied: 'checkmark',
   merge: 'git-merge-outline',
   delete: 'trash-outline',

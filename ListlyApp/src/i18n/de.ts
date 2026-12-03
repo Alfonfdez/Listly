@@ -155,11 +155,9 @@ export const de: Translations = {
   list_copied_notes: 'Liste + Notizen kopiert',
   list_duplicate: 'Liste duplizieren',
   list_copy_to: 'Einträge in eine andere Liste kopieren',
+  list_copy_description: 'Behält diese Liste und fügt ihre Einträge der gewählten hinzu',
   list_copied_to: (name: string) => `Einträge nach „${name}“ kopiert`,
-  list_picker_hint: 'Die Einträge dieser Liste in eine andere Liste kopieren',
   list_picker_empty: 'Keine anderen Listen zum Kopieren',
-  list_copy_picker_subtitle:
-    'Diese Liste bleibt erhalten; ihre Einträge werden an die gewählte Liste angehängt (gleichnamige Einträge werden übersprungen).',
   list_merge_into: 'Zusammenführen mit…',
   list_merge_confirm: 'Zusammenführen',
   list_merge_confirm_title: 'Liste zusammenführen?',

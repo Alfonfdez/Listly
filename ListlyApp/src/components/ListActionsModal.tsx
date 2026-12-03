@@ -11,9 +11,11 @@ import type { IconName } from '../constants/types';
 
 interface Props {
   visible: boolean;
+  canCopyToList: boolean;
   canMove: boolean;
   canMerge: boolean;
   canDuplicate: boolean;
+  onCopyToList: () => void;
   onMove: () => void;
   onMerge: () => void;
   onDuplicate: () => void;
@@ -23,13 +25,16 @@ interface Props {
 
 /**
  * The list's secondary actions, opened from the "More actions" header button.
- * Each row explains itself; move is first and delete is destructive and last.
+ * Each row explains itself; copy and move come first and delete is destructive
+ * and last.
  */
 export default function ListActionsModal({
   visible,
+  canCopyToList,
   canMove,
   canMerge,
   canDuplicate,
+  onCopyToList,
   onMove,
   onMerge,
   onDuplicate,
@@ -57,6 +62,15 @@ export default function ListActionsModal({
       onClose={onClose}
       footer={<ModalFooter cancelLabel={labels.common_cancel} onCancel={onClose} onConfirm={onClose} />}
     >
+      {canCopyToList ? (
+        <PickerRow
+          label={labels.list_copy_to}
+          description={labels.list_copy_description}
+          onPress={() => choose(onCopyToList)}
+          accessibilityLabel={labels.list_copy_to}
+          leading={badge(c.primary, ICONS.copyToList)}
+        />
+      ) : null}
       {canMove ? (
         <PickerRow
           label={labels.list_move_to_collection}
@@ -81,7 +95,7 @@ export default function ListActionsModal({
           description={labels.list_duplicate_description}
           onPress={() => choose(onDuplicate)}
           accessibilityLabel={labels.list_duplicate}
-          leading={badge(c.primary, ICONS.copyToList)}
+          leading={badge(c.primary, ICONS.duplicate)}
         />
       ) : null}
       <PickerRow

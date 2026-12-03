@@ -15,13 +15,11 @@ const ACTION_PADDING = 4;
 interface ActionsProps {
   locked: boolean;
   hasItems: boolean;
-  hasOtherLists: boolean;
   copiedAction: CopyAction | null;
   onCopyNames: () => void;
   onCopyNotes: () => void;
-  onCopyToList: () => void;
   onLock: () => void;
-  /** Opens the secondary actions menu (move / merge / duplicate / delete). */
+  /** Opens the secondary actions menu (copy to / move / merge / duplicate / delete). */
   onMore?: () => void;
 }
 
@@ -36,7 +34,6 @@ interface CopyActionSpec {
   key: CopyAction;
   icon: IconName;
   label: string;
-  hint?: string;
   onPress: () => void;
 }
 
@@ -49,11 +46,9 @@ interface CopyActionSpec {
 export function CopyActions({
   locked,
   hasItems,
-  hasOtherLists,
   copiedAction,
   onCopyNames,
   onCopyNotes,
-  onCopyToList,
   onLock,
   onMore,
 }: ActionsProps) {
@@ -63,15 +58,6 @@ export function CopyActions({
   const actions: CopyActionSpec[] = [
     { key: COPY_ACTIONS.names, icon: ICONS.copyNames, label: labels.list_copy_names, onPress: onCopyNames },
     { key: COPY_ACTIONS.all, icon: ICONS.copyNotes, label: labels.list_copy_all, onPress: onCopyNotes },
-    ...(hasOtherLists
-      ? [{
-        key: COPY_ACTIONS.toList,
-        icon: ICONS.copyToList,
-        label: labels.list_copy_to,
-        hint: labels.list_picker_hint,
-        onPress: onCopyToList,
-      } satisfies CopyActionSpec]
-      : []),
   ];
 
   const canCopy = !locked && hasItems;
@@ -86,7 +72,6 @@ export function CopyActions({
             style={styles.button}
             accessibilityRole="button"
             accessibilityLabel={action.label}
-            accessibilityHint={action.hint}
             hitSlop={HIT_SLOP}
           >
             <Ionicons

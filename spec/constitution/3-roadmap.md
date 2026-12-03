@@ -689,7 +689,8 @@ Spec: spec/features/016-collections/.
 ## List actions menu
 Status: done.
 
-- The list detail header gains a *More actions* (`ellipsis-horizontal`) button that opens a menu with *Move to collection*, *Merge into…*, *Duplicate list* and *Delete list*; each row carries a one-line description, move is hidden when the list cannot move, merge is hidden when it cannot merge, and duplicate is hidden for locked lists. The header no longer carries the separate move icon.
+- The list detail header gains a *More actions* (`ellipsis-horizontal`) button that opens a menu with *Copy items to another list*, *Move to collection*, *Merge into…*, *Duplicate list* and *Delete list*; each row carries a one-line description, copy is hidden without items or another list, move is hidden when the list cannot move, merge is hidden when it cannot merge, and duplicate is hidden for locked lists. The header keeps only the clipboard copies, the lock and the menu.
+- The copy-to-list picker loses its subtitle (the explanation is the menu row) and its list is still excluded from the targets; the copy feedback stays in the reserved header slot.
 - Edit List becomes a pure form (name, icon, color, type, currency/format) with only *Save*; the collection row, merge, duplicate and delete move out of it, and the now-unused `CollectionSelectRow` is removed.
 - Delete confirms, removes the list, refreshes and returns Home; merge reuses `useMergeFlow` (reset to the target list); duplicate opens Create List with `duplicateFromListId`.
 - The merge and passphrase-changed confirmations now render in the reserved header feedback slot (right-aligned, one line, no height change) instead of a centered line under the header.

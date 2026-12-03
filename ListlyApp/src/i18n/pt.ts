@@ -155,11 +155,9 @@ export const pt: Translations = {
   list_copied_notes: 'Lista + notas copiadas',
   list_duplicate: 'Duplicar lista',
   list_copy_to: 'Copiar itens para outra lista',
+  list_copy_description: 'Mantém esta lista e adiciona os itens à que escolher',
   list_copied_to: (name: string) => `Itens copiados para «${name}»`,
-  list_picker_hint: 'Copiar os itens desta lista para outra lista',
   list_picker_empty: 'Não há outras listas para copiar',
-  list_copy_picker_subtitle:
-    'Esta lista mantém-se; os seus itens são acrescentados à lista escolhida (itens com o mesmo nome são ignorados).',
   list_merge_into: 'Combinar em…',
   list_merge_confirm: 'Combinar',
   list_merge_confirm_title: 'Combinar lista?',

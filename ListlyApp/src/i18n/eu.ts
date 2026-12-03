@@ -155,11 +155,9 @@ export const eu: Translations = {
   list_copied_notes: 'Zerrenda + oharrak kopiatuta',
   list_duplicate: 'Bikoiztu zerrenda',
   list_copy_to: 'Kopiatu elementuak beste zerrenda batera',
+  list_copy_description: 'Zerrenda hau mantentzen du eta bere elementuak aukeratzen duzunera gehitzen ditu',
   list_copied_to: (name: string) => `Elementuak «${name}»(e)ra kopiatu dira`,
-  list_picker_hint: 'Kopiatu zerrenda honetako elementuak beste zerrenda batera',
   list_picker_empty: 'Ez dago kopiatzeko beste zerrendarik',
-  list_copy_picker_subtitle:
-    'Zerrenda hau mantendu egiten da; bere elementuak hautatzen duzun zerrendan gehitzen dira (izen bereko elementuak saltatzen dira).',
   list_merge_into: 'Batu hona…',
   list_merge_confirm: 'Batu',
   list_merge_confirm_title: 'Batu zerrenda?',

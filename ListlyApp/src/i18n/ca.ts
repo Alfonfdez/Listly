@@ -155,11 +155,9 @@ export const ca: Translations = {
   list_copied_notes: 'Llista + notes copiades',
   list_duplicate: 'Duplica la llista',
   list_copy_to: 'Copia els elements a una altra llista',
+  list_copy_description: 'Manté aquesta llista i afegeix els seus elements a la que triïs',
   list_copied_to: (name: string) => `Elements copiats a «${name}»`,
-  list_picker_hint: "Copia els elements d'aquesta llista a una altra llista",
   list_picker_empty: 'No hi ha altres llistes on copiar',
-  list_copy_picker_subtitle:
-    'Aquesta llista es manté; els seus elements safegiran a la llista que triïs (els elements amb el mateix nom se saltaran).',
   list_merge_into: 'Combina a…',
   list_merge_confirm: 'Combina',
   list_merge_confirm_title: 'Combinar la llista?',

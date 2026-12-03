@@ -155,11 +155,9 @@ export const gl: Translations = {
   list_copied_notes: 'Lista + notas copiadas',
   list_duplicate: 'Duplicar lista',
   list_copy_to: 'Copiar elementos a outra lista',
+  list_copy_description: 'Mantén esta lista e engade os seus elementos á que escollas',
   list_copied_to: (name: string) => `Elementos copiados a «${name}»`,
-  list_picker_hint: 'Copiar os elementos desta lista a outra lista',
   list_picker_empty: 'Non hai outras listas onde copiar',
-  list_copy_picker_subtitle:
-    'Esta lista mantense; os seus elementos engádense á lista que escollas (os elementos co mesmo nome omítense).',
   list_merge_into: 'Combinar en…',
   list_merge_confirm: 'Combinar',
   list_merge_confirm_title: 'Combinar a lista?',
