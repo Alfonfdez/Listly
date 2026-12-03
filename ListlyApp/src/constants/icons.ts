@@ -19,6 +19,13 @@ export const ICONS: {
   merge: IconName;
   delete: IconName;
   more: IconName;
+  add: IconName;
+  info: IconName;
+  warning: IconName;
+  color: IconName;
+  image: IconName;
+  language: IconName;
+  cash: IconName;
   sort: IconName;
   sortAsc: IconName;
   sortDesc: IconName;
@@ -45,6 +52,13 @@ export const ICONS: {
   merge: 'git-merge-outline',
   delete: 'trash-outline',
   more: 'ellipsis-horizontal',
+  add: 'add-circle-outline',
+  info: 'information-circle-outline',
+  warning: 'warning-outline',
+  color: 'color-palette-outline',
+  image: 'image-outline',
+  language: 'language-outline',
+  cash: 'cash-outline',
   sort: 'swap-vertical',
   sortAsc: 'arrow-up',
   sortDesc: 'arrow-down',

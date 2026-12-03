@@ -8,6 +8,9 @@ import { useResetOnOpen } from '../../hooks/useResetOnOpen';
 import { PickerModal, PickerRow, pickerStyles } from '../PickerModal';
 import ModalFooter from '../ModalFooter';
 import type { Option } from './SelectorInline';
+import type { IconName } from '../../constants/types';
+import { ICONS } from '../../constants/icons';
+import type { ModalTone } from '../ModalHeader';
 
 interface Props<T extends string> {
   visible: boolean;
@@ -19,6 +22,8 @@ interface Props<T extends string> {
   onSelect: (value: T) => void;
   onClose: () => void;
   searchable?: boolean;
+  icon?: IconName;
+  iconTone?: ModalTone;
 }
 
 export default function OptionPickerModal<T extends string>({
@@ -31,6 +36,8 @@ export default function OptionPickerModal<T extends string>({
   onSelect,
   onClose,
   searchable = false,
+  icon = ICONS.list,
+  iconTone = 'primary',
 }: Props<T>) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
@@ -58,6 +65,8 @@ export default function OptionPickerModal<T extends string>({
   return (
     <PickerModal
       visible={visible}
+      icon={icon}
+      iconTone={iconTone}
       title={title}
       onClose={onClose}
       footer={

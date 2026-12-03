@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
 import { CARD_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
@@ -42,23 +43,18 @@ export default function AddChooserModal({ visible, onClose, onAddList, onAddColl
 
   return (
     <ModalShell visible={visible} onClose={onClose} padding={20}>
-      <Text style={[styles.title, { color: c.textSecondary, fontSize: fs(12) }]}>
-        {labels.home_add_choice_title}
-      </Text>
+      <ModalHeader icon={ICONS.add} title={labels.home_add_choice_title} style={styles.header} />
       <View style={styles.stack}>
         {row(ICONS.collection, labels.home_add_collection, onAddCollection, labels.home_add_collection)}
         {row(ICONS.list, labels.home_add, onAddList, labels.home_add)}
       </View>
-      <ModalFooter confirmLabel={labels.common_close} onConfirm={onClose} />
+      <ModalFooter closeLabel={labels.common_close} onClose={onClose} />
     </ModalShell>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+  header: {
     marginBottom: 12,
   },
   stack: {

@@ -5,6 +5,7 @@ import { withAlpha } from '../utils/color';
 import { ALPHA_TINT } from './componentStyles';
 import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
 import ModalFooter from './ModalFooter';
+import { ICONS } from '../constants/icons';
 import type { CollectionWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
 
@@ -54,9 +55,10 @@ export default function CollectionPickerModal({
   return (
     <PickerModal
       visible={visible}
+      icon={ICONS.collection}
       title={title}
       onClose={onClose}
-      footer={<ModalFooter cancelLabel={cancelLabel} onCancel={onClose} onConfirm={onClose} />}
+      footer={<ModalFooter closeLabel={cancelLabel} onClose={onClose} />}
     >
       <PickerRow
         label={standaloneLabel}

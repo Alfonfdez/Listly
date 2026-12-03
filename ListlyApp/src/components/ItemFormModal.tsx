@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
-import {
-  BUTTON_BORDER_RADIUS,
-  PRESSED_OPACITY,
-  DISABLED_OPACITY,
-  fieldSurface,
-} from './componentStyles';
+import { fieldSurface } from './componentStyles';
 import {
   FIELD_HEIGHT,
   ITEM_FIELD_LINE_HEIGHT,
@@ -29,6 +24,9 @@ import type { AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import ModalShell from './ModalShell';
+import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
+import { ICONS } from '../constants/icons';
 import FormField from './FormField';
 import CharCounter from './CharCounter';
 
@@ -181,7 +179,11 @@ export default function ItemFormModal({
       maxHeight="90%"
       style={styles.content}
     >
-      <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>{title}</Text>
+      <ModalHeader
+        icon={allowDelete ? ICONS.edit : ICONS.add}
+        title={title}
+        style={styles.header}
+      />
 
       <ScrollView
         ref={fieldsRef}
@@ -287,63 +289,32 @@ export default function ItemFormModal({
 
       {confirmDelete ? (
         <View style={styles.confirmBlock}>
-          <Text style={[styles.title, { color: c.text, fontSize: fs(15) }]}>{labels.item_confirm_delete}</Text>
-          <View style={styles.buttonRow}>
-            <Pressable
-              style={({ pressed }) => [styles.button, styles.outlinedButton, { backgroundColor: c.surface, borderColor: c.border }, pressed && styles.pressed]}
-              onPress={() => setConfirmDelete(false)}
-              accessibilityRole="button"
-              accessibilityLabel={labels.common_cancel}
-            >
-              <Text style={[styles.buttonText, { color: c.text, fontSize: fs(15) }]}>{labels.common_cancel}</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.button, { backgroundColor: c.red }, pressed && styles.pressed]}
-              onPress={onDelete}
-              accessibilityRole="button"
-              accessibilityLabel={labels.item_delete}
-            >
-              <Text style={[styles.buttonText, { color: c.background, fontSize: fs(15) }]}>{labels.item_delete}</Text>
-            </Pressable>
-          </View>
+          <Text style={[styles.confirmTitle, { color: c.text, fontSize: fs(15) }]}>
+            {labels.item_confirm_delete}
+          </Text>
+          <ModalFooter
+            cancelLabel={labels.common_cancel}
+            onCancel={() => setConfirmDelete(false)}
+            confirmLabel={labels.item_delete}
+            onConfirm={onDelete}
+            destructive
+          />
         </View>
       ) : (
-        <>
-          <View style={styles.buttonRow}>
-            {allowDelete ? (
-              <Pressable
-                style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
-                onPress={() => setConfirmDelete(true)}
-                accessibilityRole="button"
-                accessibilityLabel={labels.item_delete}
-              >
-                <Text style={[styles.destructiveText, { color: c.red, fontSize: fs(15) }]}>{labels.item_delete}</Text>
-              </Pressable>
-            ) : (
-              <View />
-            )}
-            <View style={styles.buttonRowRight}>
-              <Pressable
-                style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
-                onPress={cancel}
-                accessibilityRole="button"
-                accessibilityLabel={labels.common_cancel}
-              >
-                <Text style={[styles.buttonText, { color: c.textSecondary, fontSize: fs(15) }]}>{labels.common_cancel}</Text>
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [styles.button, { backgroundColor: c.primary }, (!canSave || pressed) && styles.pressed, !canSave && styles.disabled]}
-                disabled={!canSave}
-                onPress={() => void submit()}
-                accessibilityRole="button"
-                accessibilityLabel={labels.item_save}
-                accessibilityState={{ disabled: !canSave }}
-              >
-                <Text style={[styles.buttonText, { color: c.background, fontSize: fs(15) }]}>{labels.item_save}</Text>
-              </Pressable>
-            </View>
-          </View>
-        </>
+        <ModalFooter
+          tertiary={allowDelete
+            ? {
+              label: labels.item_delete,
+              onPress: () => setConfirmDelete(true),
+              destructive: true,
+            }
+            : undefined}
+          cancelLabel={labels.common_cancel}
+          onCancel={cancel}
+          confirmLabel={labels.item_save}
+          onConfirm={() => void submit()}
+          confirmDisabled={!canSave}
+        />
       )}
     </ModalShell>
   );
@@ -362,8 +333,8 @@ const styles = StyleSheet.create({
   fieldsContent: {
     gap: 8,
   },
-  title: {
-    fontWeight: '700',
+  header: {
+    marginBottom: 4,
   },
   input: {
     paddingVertical: 10,
@@ -395,45 +366,11 @@ const styles = StyleSheet.create({
   photoSection: {
     marginTop: 0,
   },
-  buttonRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 0,
-    gap: 8,
-  },
-  buttonRowRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  textButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  button: {
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  buttonText: {
-    fontWeight: '600',
-  },
-  outlinedButton: {
-    borderWidth: 1,
-  },
-  destructiveText: {
-    fontWeight: '600',
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
-  },
   confirmBlock: {
     marginTop: 12,
     gap: 12,
+  },
+  confirmTitle: {
+    fontWeight: '700',
   },
 });

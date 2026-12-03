@@ -7,6 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { CURRENCY_OPTIONS, type CurrencyId } from '../constants/currencies';
 import { AMOUNT_FORMATS, type AmountFormat } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
@@ -91,6 +92,7 @@ export default function NumericListFormatFields({
       <OptionPickerModal
         visible={picker === 'currency'}
         title={labels.settings_currency}
+        icon={ICONS.cash}
         options={currencyOptions}
         selected={currency ?? 'inherit'}
         cancelLabel={labels.common_cancel}
@@ -102,6 +104,7 @@ export default function NumericListFormatFields({
       <OptionPickerModal
         visible={picker === 'format'}
         title={labels.settings_decimal_sep}
+        icon={ICONS.numeric}
         options={formatOptions}
         selected={amountFormat ?? 'inherit'}
         cancelLabel={labels.common_cancel}

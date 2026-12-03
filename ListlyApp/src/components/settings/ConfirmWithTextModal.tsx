@@ -4,6 +4,9 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, fieldSurface } from '../componentStyles';
 import ConfirmModal from '../ConfirmModal';
+import { ICONS } from '../../constants/icons';
+import type { IconName } from '../../constants/types';
+import type { ModalTone } from '../ModalHeader';
 
 interface Props {
   visible: boolean;
@@ -17,6 +20,8 @@ interface Props {
   onConfirm: () => void;
   /** The deletion is running: spinner, no cancel, no dismiss. */
   busy?: boolean;
+  icon?: IconName;
+  iconTone?: ModalTone;
 }
 
 export default function ConfirmWithTextModal({
@@ -30,6 +35,8 @@ export default function ConfirmWithTextModal({
   onCancel,
   onConfirm,
   busy = false,
+  icon = ICONS.warning,
+  iconTone = 'warning',
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -53,6 +60,8 @@ export default function ConfirmWithTextModal({
       destructive
       confirmDisabled={!matches}
       busy={busy}
+      icon={icon}
+      iconTone={iconTone}
       onCancel={onCancel}
       onConfirm={() => {
         if (matches) onConfirm();

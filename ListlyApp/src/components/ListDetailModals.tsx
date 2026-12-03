@@ -17,6 +17,7 @@ import CollectionPickerModal from './CollectionPickerModal';
 import ListActionsModal from './ListActionsModal';
 import LockListModal from './LockListModal';
 import OptionPickerModal from './settings/OptionPickerModal';
+import { ICONS } from '../constants/icons';
 
 interface EditState {
   /** The item being edited; the modal is visible while it is non-null. */
@@ -184,6 +185,7 @@ export default function ListDetailModals({
       <OptionPickerModal
         visible={sort.visible}
         title={labels.item_sort}
+        icon={ICONS.sort}
         options={sort.options}
         selected={sort.value}
         cancelLabel={labels.common_cancel}
@@ -195,6 +197,7 @@ export default function ListDetailModals({
       <ListPickerModal
         visible={copyPicker.visible}
         title={labels.list_copy_to}
+        icon={ICONS.copyToList}
         options={lists}
         excludeListId={listId}
         cancelLabel={labels.common_cancel}
@@ -230,6 +233,8 @@ export default function ListDetailModals({
       <ListPickerModal
         visible={mergePicker.visible}
         title={labels.list_merge_into}
+        icon={ICONS.merge}
+        iconTone="warning"
         options={lists}
         excludeListId={listId}
         cancelLabel={labels.common_cancel}
@@ -241,6 +246,8 @@ export default function ListDetailModals({
       <ConfirmModal
         visible={mergeConfirm.target !== null}
         title={labels.list_merge_confirm_title}
+        icon={ICONS.merge}
+        iconTone="warning"
         message={
           mergeConfirm.target
             ? labels.list_merge_confirm_message(
@@ -298,6 +305,7 @@ export default function ListDetailModals({
         visible={info.visible}
         title={labels.vault_unsupported_title}
         message={labels.vault_unsupported_message}
+        icon={ICONS.lock}
         closeLabel={labels.common_close}
         onClose={info.onClose}
       />

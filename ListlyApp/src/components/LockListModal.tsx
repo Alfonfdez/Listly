@@ -10,6 +10,8 @@ import { MIN_PASSPHRASE_LENGTH } from '../constants/types';
 import { BUTTON_BORDER_RADIUS, fieldBorderColor } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
+import { ICONS } from '../constants/icons';
 import FormField from './FormField';
 import FieldError from './FieldError';
 
@@ -97,9 +99,10 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
 
   return (
     <ModalShell visible={visible} onClose={onCancel} maxWidth={380} padding={20}>
-      <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>
-        {mode === 'change' ? labels.list_change_passphrase_title : labels.list_lock_title}
-      </Text>
+      <ModalHeader
+        icon={mode === 'change' ? ICONS.key : ICONS.lock}
+        title={mode === 'change' ? labels.list_change_passphrase_title : labels.list_lock_title}
+      />
       {blockedByPhotos ? (
         <Text style={[styles.message, { color: c.red, fontSize: fs(14) }]}>
           {labels.vault_photos_not_allowed}
@@ -174,10 +177,6 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontWeight: '700',
-    textAlign: 'center',
-  },
   message: {
     fontWeight: '500',
     textAlign: 'center',

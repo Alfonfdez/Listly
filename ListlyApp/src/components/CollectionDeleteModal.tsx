@@ -10,6 +10,8 @@ import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
+import { ICONS } from '../constants/icons';
 
 interface Props {
   visible: boolean;
@@ -52,9 +54,12 @@ export default function CollectionDeleteModal({
 
   return (
     <ModalShell visible={visible} onClose={onCancel} padding={20}>
-      <Text style={[styles.title, { color: c.text, fontSize: fs(17) }]}>
-        {labels.collection_delete_many_title(collections.length)}
-      </Text>
+      <ModalHeader
+        icon={ICONS.delete}
+        tone="danger"
+        title={labels.collection_delete_many_title(collections.length)}
+        style={styles.header}
+      />
       <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(14) }]}>
         {standaloneListCount > 0 ? labels.collection_delete_standalone_message : labels.collection_delete_message}
       </Text>
@@ -91,18 +96,18 @@ export default function CollectionDeleteModal({
           </Pressable>
         ))}
       </View>
-      <ModalFooter confirmLabel={labels.common_cancel} onConfirm={onCancel} />
+      <ModalFooter closeLabel={labels.common_cancel} onClose={onCancel} />
     </ModalShell>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontWeight: '700',
+  header: {
     marginBottom: 6,
   },
   message: {
     marginBottom: 16,
+    textAlign: 'center',
   },
   list: {
     maxHeight: 132,

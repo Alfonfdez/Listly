@@ -73,7 +73,7 @@ interface ColorPalette {
 | `fs(13)` | Secondary labels, hints | progress text, empty-state hints |
 | `fs(14)` | **Standard** — body text, names, buttons | list names, buttons, modals |
 | `fs(15)` | List item names, search input | item names, SearchBar |
-| `fs(16)` | Screen titles, modal titles | modal titles, section headers |
+| `fs(16)` | Screen titles, section headers | section headers |
 | `fs(17)` | Stack navigator header titles | All `headerTitle` in AppNavigator.tsx |
 | `fs(18)` | List/collection detail names, modal titles | header names, totals |
 | `fs(24)` | Drawer title | "Listly" app name in the drawer header |
@@ -92,6 +92,57 @@ interface ColorPalette {
 - **List icons:** defined in `constants/listIcons.ts` (`LIST_ICONS`), reused by collections.
 - **Quick colors:** defined in `constants/listColors.ts` (`QUICK_COLORS`).
 - **Type identity:** the collection identity icon is `albums-outline`; lists use `list-outline`.
+
+## Action buttons
+
+### Header icon buttons
+- 20px icon, 4px padding, `HIT_SLOP` (44px target), 8px gap, right-aligned under the progress bars.
+- Direct header actions are the clipboard copies (*Copy list*, *Copy list with notes*) and the lock; anything that opens a picker, a confirmation or another screen lives in the *More actions* menu.
+- Every icon-only button has an `accessibilityLabel`; the header never shows text labels.
+
+### More actions menu
+- One row per action: 36px tinted badge (`withAlpha(tone, ALPHA_TINT)`), label `fs(15)`/600 and a one-line description `fs(12)`/500 in `c.textSecondary`.
+- Order: **Move to collection → Copy items → Duplicate list → Merge into… → Delete list** (reversible first, destructive last).
+- Tones: Move `c.textSecondary` (neutral), Copy `c.primary`, Duplicate `c.accent`, Merge `c.warning`, Delete `c.red`.
+- A row is hidden when the action cannot apply (move: nowhere to move; copy: no items or no other list; merge: cannot merge; duplicate: locked list). Delete is always available.
+
+### Footer buttons
+- One primary button per dialog; secondary (surface) for Cancel; text for the dense-form Cancel and the left-aligned destructive *Delete item*; filled red only for a destructive confirm.
+- Single-action dialogs use a neutral full-width close button (`ModalFooter closeLabel`), never a primary-filled button.
+- A running action shows a spinner inside the primary and disables both buttons.
+
+## Modals
+
+### Primitives
+- `ModalShell` owns the overlay, card, keyboard lift and `maxHeight`; `PickerModal` adds the standard header + scroll + footer; `FullscreenViewer` is only for the note/photo viewers.
+- Geometry: max width 380 (item form 400), padding 20 (item form 16), max height 70% (item form 90%), radius 16, fade animation.
+
+### Standard header
+- `ModalHeader` renders a centered lockup: tinted icon badge, then the title, with an optional centered subtitle underneath.
+- Badge 32×32, radius 12, background `withAlpha(tone, ALPHA_TINT)`, Ionicon 18 in the tone colour, hidden from screen readers (the title is the dialog name).
+- Title `fs(18)`/700, `numberOfLines={2}`, `textAlign: 'center'`; subtitle `fs(13)`/500 in `c.textSecondary`, centered.
+- Two-line titles: the badge is vertically centered with the title block (for a wrapped title it sits in the middle of the two lines); the title lines stay centered.
+- Tones: `primary` (default), `accent`, `warning`, `danger`, `neutral`. The header icon mirrors the action: merge/lock warn, deletes are red, duplicate is accent, copy/move/options are primary/neutral.
+
+### Icons per dialog
+| Dialog | Icon | Tone |
+|---|---|---|
+| More actions | `ellipsis-horizontal` | neutral |
+| Copy items / list picker | `duplicate-outline` | primary |
+| Move to collection | `albums-outline` | primary |
+| Merge into… (picker + confirm) | `git-merge-outline` | warning |
+| Sort / language / currency / separator | `swap-vertical` / `language-outline` / `cash-outline` / `calculator-outline` | primary |
+| Item form add / edit | `add-circle-outline` / `create-outline` | primary |
+| Lock / change passphrase | `lock-closed-outline` / `key-outline` | primary |
+| Color picker | `color-palette-outline` | primary |
+| Add chooser | `add-circle-outline` | primary |
+| Photo source | `image-outline` | primary |
+| Confirm delete (item, selection, list, collection) | `trash-outline` | danger |
+| Delete all / factory reset | `warning-outline` | warning |
+| Vault unsupported info | `lock-closed-outline` | primary |
+
+### Viewers
+- `NoteViewer` and `PhotoViewer` stay fullscreen: no title header, backdrop tap or X closes them.
 
 ## Layout & Spacing
 - **Screen padding:** `paddingHorizontal: 12`
