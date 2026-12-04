@@ -440,7 +440,6 @@ export default function ListDetailScreen() {
           onDragEnd={handleDragEnd}
           noResults={noResults}
           emptyIcon={list.icon as IconName}
-          emptyColor={list.color}
           scrollRef={itemsScrollRef}
           selectMode={selectMode}
         />

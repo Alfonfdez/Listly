@@ -14,7 +14,6 @@ interface Props {
   onDragEnd: SortableGridDragEndCallback<Item>;
   noResults: boolean;
   emptyIcon: IconName;
-  emptyColor: string;
   scrollRef: AnimatedRef<ScrollView>;
   /** Select mode hides the batch toolbar; keep the same gap above the grid. */
   selectMode?: boolean;
@@ -28,7 +27,6 @@ export default function ItemList({
   onDragEnd,
   noResults,
   emptyIcon,
-  emptyColor,
   scrollRef,
   selectMode = false,
 }: Props) {
@@ -50,7 +48,6 @@ export default function ItemList({
             icon={emptyIcon}
             message={labels.item_empty}
             hint={labels.item_empty_hint}
-            color={emptyColor}
           />
         )
       ) : (

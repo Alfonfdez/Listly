@@ -528,6 +528,11 @@ describe('ListDetailScreen', () => {
     expect(await view.findByText('No items yet')).toBeTruthy();
     expect(view.getByText('Type below to add your first item')).toBeTruthy();
     expect(view.getByText('0/0')).toBeTruthy();
+    // The empty-icon uses theme ink, never the list colour (readability).
+    const emptyIcon = view
+      .getAllByText('cart-outline')
+      .find(icon => icon.props.color === darkColors.textSecondary);
+    expect(emptyIcon).toBeTruthy();
   });
 
   it('hides the header actions and batch toolbar while the keyboard is open', async () => {

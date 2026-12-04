@@ -4,7 +4,8 @@ import { render, fireEvent, userEvent } from '@testing-library/react-native';
 import { type ComponentProps } from 'react';
 import { resetStub } from '../helpers/configStub';
 import EntityTile, { type TileEntity } from '../../src/components/EntityTile';
-import { contrastInk } from '../../src/utils/color';
+import { contrastInk, withAlpha } from '../../src/utils/color';
+import { darkColors } from '../../src/constants/themes';
 
 const LIST: TileEntity = {
   id: 1,
@@ -140,8 +141,11 @@ describe('EntityTile', () => {
 
   it('uses the entity color for the badge with a readable icon ink', async () => {
     const view = await renderTile(LIST);
+    const badge = flattenStyle(view.getByTestId('entity-icon-badge').props.style);
 
-    expect(flattenStyle(view.getByTestId('entity-icon-badge').props.style).backgroundColor).toBe('#22D3EE');
+    expect(badge.backgroundColor).toBe('#22D3EE');
+    expect(badge.borderWidth).toBe(1);
+    expect(badge.borderColor).toBe(withAlpha(darkColors.textSecondary, 25));
     expect(view.getByText('cart-outline').props.color).toBe(contrastInk('#22D3EE'));
   });
 

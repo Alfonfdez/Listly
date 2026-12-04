@@ -876,6 +876,16 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Contrast-safe empty state and icon badges
+Status: done.
+
+- The List detail empty state paints its 64px icon with `c.textSecondary` instead of the list colour; `EmptyState` no longer accepts a colour and `ItemList`/`ListDetailScreen` drop `emptyColor`. The list icon shape stays, and the identity colour remains in the header badge/name.
+- `EntityIconBadge` gains a 1px `withAlpha(textSecondary, 25)` hairline around the solid circle, so the badge stays visible when the entity colour matches the page; the glyph keeps `contrastInk`.
+- Tests: the List detail empty icon uses theme ink; the badge asserts the 1px neutral border. Gate: `npm run test:all` green (108 files / 987 tests).
+- Web 375: a `#0F172A` empty list on dark and a `#F8FAFC` empty list on light show the neutral empty icon and a visible badge ring.
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

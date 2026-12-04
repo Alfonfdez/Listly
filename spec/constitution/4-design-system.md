@@ -92,7 +92,7 @@ interface ColorPalette {
 - **List icons:** defined in `constants/listIcons.ts` (`LIST_ICONS`), reused by collections.
 - **Quick colors:** defined in `constants/listColors.ts` (`QUICK_COLORS`).
 - **Type identity:** the collection identity icon is `albums-outline`; lists use `list-outline`.
-- **Entity icon badges:** the icon sits in a **solid circle of the entity colour**, and the glyph is white or near-black (`#0F172A`) chosen by WCAG contrast (`contrastInk`), so light colours (amber, lime) stay readable in both themes. Grid cards and list rows use the same 40px circle; detail headers, pickers and the create/edit preview use the same rule.
+- **Entity icon badges:** the icon sits in a **solid circle of the entity colour**, and the glyph is white or near-black (`#0F172A`) chosen by WCAG contrast (`contrastInk`), so light colours (amber, lime) stay readable in both themes. Grid cards and list rows use the same 40px circle; detail headers, pickers and the create/edit preview use the same rule. A 1px `withAlpha(textSecondary, 25)` hairline keeps the circle visible when the entity colour is close to the page.
 - **Colour swatches:** the selected check and the “more” glyph use the same contrast ink instead of a fixed white.
 - **Collection pill:** a list row shows its collection as a pill filled with the collection colour, with the collection icon and name in `contrastInk(collection.color)` (never colour-on-tint text, which is unreadable for light colours). Height follows the caption line; long names ellipsize.
 - **Locked lists:** no “Locked” text. A 16px lock badge (surface circle + border) sits on the bottom-right of the 40px entity icon badge, the progress line is hidden but keeps its height, and the tile's accessibility label gains the locked state. The list detail unlock screen keeps its explanatory lock view.
@@ -100,6 +100,10 @@ interface ColorPalette {
 ## Progress bars
 - The list-detail header bars (item count and numeric value) fill with the list colour, adjusted to at least **3:1** against the theme background (`ensureContrast`) only when the colour is too close to the surface; the icon badge and the list name keep the exact colour.
 - The track is a neutral `textSecondary` tint (20%) with a 1px `textSecondary` 40% border, 8px high with a 6px fill, so an empty bar is still visible in both themes for any list colour.
+
+## Empty states
+- The 64px icon, message and hint all use `c.textSecondary`, so the placeholder reads in both themes. Empty states never paint the icon with the entity colour (it can match the surface); the colour identity stays in the header badge and name.
+- A no-results search state uses the same neutral `EmptyState` with a search glyph.
 
 ## Action buttons
 
