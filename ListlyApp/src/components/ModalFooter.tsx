@@ -1,12 +1,17 @@
 import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { TYPE_SCALE } from '../constants/typography';
+import { ICONS } from '../constants/icons';
+import type { IconName } from '../constants/types';
 
 interface DangerAction {
+  /** Screen-reader label; the trigger itself is icon-only. */
   label: string;
+  icon?: IconName;
   onPress: () => void;
   disabled?: boolean;
 }
@@ -51,65 +56,76 @@ export default function ModalFooter({
   const confirmFg = confirmDisabled ? c.textSecondary : c.background;
   const confirmInactive = confirmDisabled || confirmLoading;
 
+  const secondary = closeLabel ? (
+    <TouchableOpacity
+      style={[styles.buttonBase, styles.button, fieldSurface(c)]}
+      onPress={onClose}
+      accessibilityRole="button"
+      accessibilityLabel={closeLabel}
+    >
+      <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{closeLabel}</Text>
+    </TouchableOpacity>
+  ) : cancelLabel && onCancel ? (
+    <TouchableOpacity
+      style={[styles.buttonBase, styles.button, fieldSurface(c), cancelDisabled && styles.disabled]}
+      onPress={onCancel}
+      disabled={cancelDisabled}
+      accessibilityRole="button"
+      accessibilityLabel={cancelLabel}
+      accessibilityState={{ disabled: cancelDisabled }}
+    >
+      <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
+    </TouchableOpacity>
+  ) : null;
+
+  const confirm = !closeLabel && confirmLabel !== undefined ? (
+    <TouchableOpacity
+      style={[styles.buttonBase, styles.button, { backgroundColor: confirmBg }]}
+      onPress={onConfirm}
+      disabled={confirmInactive}
+      accessibilityRole="button"
+      accessibilityLabel={confirmLabel}
+      accessibilityState={{ disabled: confirmInactive, busy: confirmLoading }}
+    >
+      <View style={styles.confirmContent}>
+        {confirmLoading ? <ActivityIndicator size="small" color={confirmFg} /> : null}
+        <Text style={[styles.buttonText, { color: confirmFg, fontSize: fs(TYPE_SCALE.body) }]}>{confirmLabel}</Text>
+      </View>
+    </TouchableOpacity>
+  ) : null;
+
   return (
     <View
       style={[
         styles.row,
+        dangerAction && styles.rowSplit,
         borderTop && styles.borderTop,
         borderTop && { borderTopColor: c.border },
       ]}
     >
       {dangerAction ? (
         <TouchableOpacity
-          style={[styles.button, { borderColor: c.red }, dangerAction.disabled && styles.disabled]}
+          style={[styles.buttonBase, styles.dangerButton, { borderColor: c.red }, dangerAction.disabled && styles.disabled]}
           onPress={dangerAction.onPress}
           disabled={dangerAction.disabled}
           accessibilityRole="button"
           accessibilityLabel={dangerAction.label}
           accessibilityState={{ disabled: dangerAction.disabled }}
         >
-          <Text style={[styles.buttonText, { color: c.red, fontSize: fs(TYPE_SCALE.body) }]}>
-            {dangerAction.label}
-          </Text>
+          <Ionicons name={dangerAction.icon ?? ICONS.delete} size={20} color={c.red} />
         </TouchableOpacity>
       ) : null}
-      {closeLabel ? (
-        <TouchableOpacity
-          style={[styles.button, fieldSurface(c)]}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={closeLabel}
-        >
-          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{closeLabel}</Text>
-        </TouchableOpacity>
-      ) : null}
-      {!closeLabel && cancelLabel && onCancel ? (
-        <TouchableOpacity
-          style={[styles.button, fieldSurface(c), cancelDisabled && styles.disabled]}
-          onPress={onCancel}
-          disabled={cancelDisabled}
-          accessibilityRole="button"
-          accessibilityLabel={cancelLabel}
-          accessibilityState={{ disabled: cancelDisabled }}
-        >
-          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
-        </TouchableOpacity>
-      ) : null}
-      {!closeLabel && confirmLabel !== undefined ? (
-        <TouchableOpacity
-          style={[styles.button, { backgroundColor: confirmBg }]}
-          onPress={onConfirm}
-          disabled={confirmInactive}
-          accessibilityRole="button"
-          accessibilityLabel={confirmLabel}
-          accessibilityState={{ disabled: confirmInactive, busy: confirmLoading }}
-        >
-          <View style={styles.confirmContent}>
-            {confirmLoading ? <ActivityIndicator size="small" color={confirmFg} /> : null}
-            <Text style={[styles.buttonText, { color: confirmFg, fontSize: fs(TYPE_SCALE.body) }]}>{confirmLabel}</Text>
-          </View>
-        </TouchableOpacity>
-      ) : null}
+      {dangerAction ? (
+        <View testID="modal-footer-actions" style={styles.actionsGroup}>
+          {secondary}
+          {confirm}
+        </View>
+      ) : (
+        <>
+          {secondary}
+          {confirm}
+        </>
+      )}
     </View>
   );
 }
@@ -120,19 +136,38 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 16,
   },
+  // An inline destructive trigger is pinned to the left edge and sized to its
+  // content; Cancel and the primary action stay together on the right.
+  rowSplit: {
+    justifyContent: 'space-between',
+  },
+  actionsGroup: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 12,
+  },
+  dangerButton: {
+    width: 46,
+    minHeight: 44,
+    alignSelf: 'stretch',
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+  },
   borderTop: {
     borderTopWidth: 1,
     paddingTop: 16,
     marginTop: 0,
   },
-  button: {
-    flex: 1,
+  buttonBase: {
     paddingVertical: 12,
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: TRANSPARENT,
+  },
+  button: {
+    flex: 1,
   },
   buttonText: {
     fontWeight: '600',

@@ -167,11 +167,35 @@ describe('EntityTile', () => {
     expect(selecting.getByLabelText('Pinned')).toBeTruthy();
   });
 
-  it('shows the locked label instead of progress for a locked list', async () => {
-    const view = await renderTile({ ...LIST, locked: true });
+  it('marks a locked list with a badge instead of text and hides its progress', async () => {
+    for (const layout of ['card', 'row'] as const) {
+      const view = await renderTile({ ...LIST, locked: true }, { layout });
 
-    expect(view.getByText('Locked')).toBeTruthy();
-    expect(view.queryByText('2/5')).toBeNull();
+      expect(view.getByTestId('tile-lock')).toBeTruthy();
+      expect(view.queryByText('Locked')).toBeNull();
+      expect(view.queryByText('2/5')).toBeNull();
+      expect(view.getByLabelText('Groceries, Locked list')).toBeTruthy();
+    }
+
+    const unlocked = await renderTile(LIST);
+    expect(unlocked.queryByTestId('tile-lock')).toBeNull();
+    expect(unlocked.getByLabelText('Groceries')).toBeTruthy();
+  });
+
+  it('fills the collection pill with its colour and readable ink', async () => {
+    const light = await renderTile(
+      { ...LIST, collection: { name: 'Shopping', color: '#FDE047' } },
+      { layout: 'row' },
+    );
+    const pill = light.getByTestId('tile-collection-pill');
+    expect(flattenStyle(pill.props.style).backgroundColor).toBe('#FDE047');
+    expect(flattenStyle(light.getByText('Shopping').props.style).color).toBe(contrastInk('#FDE047'));
+
+    const dark = await renderTile(
+      { ...LIST, collection: { name: 'Shopping', color: '#0F172A' } },
+      { layout: 'row' },
+    );
+    expect(flattenStyle(dark.getByText('Shopping').props.style).color).toBe(contrastInk('#0F172A'));
   });
 
   it('exposes the drop hint when it is a drop target', async () => {

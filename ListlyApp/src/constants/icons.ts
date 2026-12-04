@@ -8,6 +8,7 @@ export const ICONS: {
   notFound: IconName;
   removeFromCollection: IconName;
   lock: IconName;
+  lockFilled: IconName;
   unlock: IconName;
   removeLock: IconName;
   key: IconName;
@@ -63,6 +64,7 @@ export const ICONS: {
   notFound: 'help-circle-outline',
   removeFromCollection: 'arrow-undo-outline',
   lock: 'lock-closed-outline',
+  lockFilled: 'lock-closed',
   unlock: 'lock-open-outline',
   removeLock: 'lock-open-outline',
   key: 'key-outline',

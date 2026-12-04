@@ -94,6 +94,8 @@ interface ColorPalette {
 - **Type identity:** the collection identity icon is `albums-outline`; lists use `list-outline`.
 - **Entity icon badges:** the icon sits in a **solid circle of the entity colour**, and the glyph is white or near-black (`#0F172A`) chosen by WCAG contrast (`contrastInk`), so light colours (amber, lime) stay readable in both themes. Grid cards and list rows use the same 40px circle; detail headers, pickers and the create/edit preview use the same rule.
 - **Colour swatches:** the selected check and the “more” glyph use the same contrast ink instead of a fixed white.
+- **Collection pill:** a list row shows its collection as a pill filled with the collection colour, with the collection icon and name in `contrastInk(collection.color)` (never colour-on-tint text, which is unreadable for light colours). Height follows the caption line; long names ellipsize.
+- **Locked lists:** no “Locked” text. A 16px lock badge (surface circle + border) sits on the bottom-right of the 40px entity icon badge, the progress line is hidden but keeps its height, and the tile's accessibility label gains the locked state. The list detail unlock screen keeps its explanatory lock view.
 
 ## Action buttons
 
@@ -108,9 +110,17 @@ interface ColorPalette {
 - Tones: Move `c.textSecondary` (neutral), Copy `c.primary`, Duplicate `c.accent`, Merge `c.warning`, Delete `c.red`.
 - A row is hidden when the action cannot apply (move: nowhere to move; copy: no items or no other list; merge: cannot merge; duplicate: locked list). Delete is always available.
 
+### Selection action bar
+- Two rows: the count (`N selected`, `fs(14)`/600) sits alone on the first row, left-aligned; the actions sit on the second.
+- Delete (filled red) is first at the left; Pin and Cancel keep their content widths on the right while they fit.
+- If the natural widths do not fit the row (narrow screen, large text, long translation such as German *Anheftung aufheben*), every button switches to `flex: 1` and fills the row, Delete still first.
+- Icons are 20px; at 0 selected the count and buttons stay visible but dimmed.
+
 ### Footer buttons
 - One primary button per dialog; secondary (surface) for Cancel; an outlined red third button for an inline destructive trigger (e.g. *Delete item*); filled red only for the final destructive confirmation.
-- Destructive actions are never plain text: the trigger is an outlined red button, the confirmation is a filled red button.
+- Three-button footers pin the inline destructive trigger to the **left edge** as a 46px icon-only outlined red button (bin), with the action label kept for screen readers; Cancel and the primary action stay grouped on the right.
+- Confirmations keep the standard pair: Cancel left, filled destructive confirm right.
+- Destructive actions are never plain text: the inline trigger is an icon-only outlined red button, the confirmation is a filled red labeled button.
 - Single-action dialogs use a neutral full-width close button (`ModalFooter closeLabel`), never a primary-filled button.
 - A running action shows a spinner inside the primary and disables both buttons.
 

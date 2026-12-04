@@ -1530,3 +1530,20 @@ pm run test:all green.
 - Add migrateTestDatabase and run the five repo/contract suites through the real migration chain instead of hand-running createSchema + 010.
 - Remove the duplicated CollectionDetailScreen single-column test; harness baseline is now 108 files / 970 tests.
 - Roadmap updated; deferred shared sqlite/app mocks and an AppNavigator render test.
+
+[2026-12-04] fix | ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/i18n/*.ts, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, ListlyApp/tests/screens/CreateListScreen.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Lists rows: show collection membership as a solid pill in the collection colour with contrastInk icon/name, so light collections stay readable over the tinted tile.
+- Locked lists: replace the name lock and 'Locked' text with a 16px lock badge on the entity icon badge, hide the progress line (height kept) and announce the state in the tile label; drop list_locked_progress from the nine packs.
+- EntityForm: derive required/max validation during render and key the debounced duplicate result to the checked name, removing the first-keystroke error flash and stale duplicate hints.
+- ModalFooter: pin the inline destructive trigger (Edit item) to the left edge at content width, keeping Cancel/Save right; confirmations and the selection bar unchanged.
+- Tests and docs: pill ink, lock badge/label, footer placement, first-keystroke and duplicate-clearing cases; design system, harness baseline and roadmap updated.
+
+[2026-12-04] feat | ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/components/SelectionActionBar.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Select-mode bar: split into a count row (left-aligned) and an actions row, with Delete filled red at the left and Pin/Cancel on the right.
+- Add a measured compact fallback: when the natural button widths do not fit (narrow screen, large text, long translations), all buttons fill the row equally, Delete still first; seed from width < 360 or fontScale > 1.2.
+- Tests for row structure, button order, disabled state and the compact/fit helpers; design system, harness (108 files / 980 tests), roadmap and changelog updated.
+
+[2026-12-04] feat | ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Replace the labeled inline Delete trigger with a 46px icon-only outlined red bin pinned left; the localized label stays for screen readers and the icon is decorative.
+- Free the language-dependent width in the Edit item footer (German was the tightest) and keep the explicit filled red labeled Delete in the confirmation.
+- Tests: icon-only square/label/border/press and opening the confirmation; design system, harness (108 files / 981 tests), roadmap and changelog updated.

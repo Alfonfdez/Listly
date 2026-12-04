@@ -162,6 +162,32 @@ describe('CreateListScreen', () => {
     expect(view.getByText(`0/${MAX_LIST_NAME_LENGTH}`)).toBeTruthy();
   });
 
+  it('does not paint the empty-name error on the first keystroke', async () => {
+    const user = userEvent.setup();
+    const view = await render(<CreateListScreen />);
+
+    await user.type(view.getByLabelText('Name'), 'W');
+
+    // The empty field's "required" state must never leak into the first render
+    // after a character is typed.
+    expect(view.queryByText('Name is required')).toBeNull();
+    expect(flattenStyle(view.getByLabelText('Name').props.style).borderColor).toBe(darkColors.border);
+    expect(view.getByLabelText('Create').props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('drops the duplicate hint as soon as the name changes', async () => {
+    listRepositoryMock.existsByName.mockResolvedValue(true);
+    const user = userEvent.setup();
+    const view = await render(<CreateListScreen />);
+
+    await user.type(view.getByLabelText('Name'), 'Groceries');
+    await new Promise(resolve => setTimeout(resolve, DEBOUNCE_WAIT));
+    expect(await view.findByText('A list with this name already exists')).toBeTruthy();
+
+    await user.type(view.getByLabelText('Name'), 'x');
+    expect(view.queryByText('A list with this name already exists')).toBeNull();
+  });
+
   it('flags an empty name after blur with the hint and a red border', async () => {
     const view = await render(<CreateListScreen />);
     const input = view.getByLabelText('Name');
