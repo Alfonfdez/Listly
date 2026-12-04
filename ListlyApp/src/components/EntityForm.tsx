@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -79,27 +79,35 @@ export default function EntityForm<TError extends StringTranslationKey>({
   const [pickerVisible, setPickerVisible] = useState(false);
   const { selectedColor, customColor, handleColorSelect } = useColorSelection(initialColor);
   const iconColor = selectedColor ?? initialColor;
-  const [error, setError] = useState<TError | null>(null);
+  // The debounced duplicate check is keyed to the name it ran for, so a result
+  // for an older value can never be painted against the current one.
+  const [duplicateCheck, setDuplicateCheck] = useState<{ name: string; exists: boolean } | null>(null);
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const requestSeq = useRef(0);
-
-  useEffect(() => {
-    const trimmed = name.trim();
-    const seq = ++requestSeq.current;
-    setError(validate(trimmed, false, maxNameLength));
-    if (trimmed.length === 0 || trimmed.length > maxNameLength) return;
-
-    const handle = setTimeout(() => {
-      void existsByName(trimmed, excludeId).then(exists => {
-        if (requestSeq.current !== seq) return;
-        setError(validate(trimmed, exists, maxNameLength));
-      });
-    }, DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-  }, [name, excludeId, validate, existsByName, maxNameLength]);
 
   const trimmed = name.trim();
+  // Required/max validation is derived during render instead of being stored
+  // from an effect: otherwise the first keystroke paints the previous value's
+  // error (an empty field's "required" hint) for a frame.
+  const baseError = validate(trimmed, false, maxNameLength);
+  const duplicate = duplicateCheck !== null && duplicateCheck.name === trimmed && duplicateCheck.exists;
+  const error = baseError ?? (duplicate ? duplicateError : null);
+
+  useEffect(() => {
+    if (trimmed.length === 0 || trimmed.length > maxNameLength) return;
+    let active = true;
+    const handle = setTimeout(() => {
+      void existsByName(trimmed, excludeId).then(exists => {
+        if (!active) return;
+        setDuplicateCheck({ name: trimmed, exists });
+      });
+    }, DEBOUNCE_MS);
+    return () => {
+      active = false;
+      clearTimeout(handle);
+    };
+  }, [trimmed, excludeId, existsByName, maxNameLength]);
+
   const canSubmit = error === null && trimmed.length > 0 && !submitting;
   // A freshly opened form must never greet the user in red: the border and the
   // hint only appear once the field has been changed or blurred.
@@ -112,12 +120,13 @@ export default function EntityForm<TError extends StringTranslationKey>({
     try {
       const exists = await existsByName(trimmed, excludeId);
       if (exists) {
-        setError(duplicateError);
+        setDuplicateCheck({ name: trimmed, exists: true });
+        setTouched(true);
         return;
       }
       await onSubmit({ name: trimmed, icon: icon ?? initialIcon, color: selectedColor ?? initialColor });
-    } catch (error) {
-      logError(ERROR_SCOPE.saveEntity, error);
+    } catch (failure) {
+      logError(ERROR_SCOPE.saveEntity, failure);
     } finally {
       setSubmitting(false);
     }

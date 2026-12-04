@@ -52,6 +52,20 @@ describe('ItemFormModal', () => {
     expect(view.getByLabelText('Add photo')).toBeTruthy();
   });
 
+  it('opens the delete confirmation from the icon-only trigger', async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    const view = await render(<ItemFormModal {...baseProps} onDelete={onDelete} />);
+
+    const trigger = view.getByLabelText('Delete');
+    expect(view.getByText('trash-outline')).toBeTruthy();
+    await user.press(trigger);
+
+    expect(view.getByText('Delete this item?')).toBeTruthy();
+    await user.press(view.getByLabelText('Delete'));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the configured name/note line counts in the edit form', async () => {
     const view = await render(<ItemFormModal {...baseProps} />);
     const name = view.getByLabelText('Name');

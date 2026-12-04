@@ -10,7 +10,6 @@ import {
   TileName,
   TileCollection,
   TileProgress,
-  TileLocked,
   TileBadge,
   tileStyles,
   tileBadgeSize,
@@ -82,10 +81,13 @@ export default function EntityTile({
   const isCollection = entity.kind === ENTITY_KINDS.collection;
   const showCollection = entity.kind === 'list' && !selectMode;
   const progressFont = fs(isCard ? 12 : 13);
-  const progress = entity.locked ? (
-    <TileLocked fontSize={progressFont} />
-  ) : (
-    <TileProgress completed={entity.completed} total={entity.total} fontSize={progressFont} />
+  const progress = (
+    <TileProgress
+      completed={entity.completed}
+      total={entity.total}
+      fontSize={progressFont}
+      hidden={entity.locked}
+    />
   );
 
   const actions: { name: string; label: string; run: () => void }[] = [];
@@ -97,6 +99,7 @@ export default function EntityTile({
       name={entity.name}
       selectMode={selectMode}
       selected={selected}
+      locked={entity.locked}
       onPress={onPress}
       dropTarget={dropTarget}
       accessibilityHint={dropTarget ? labels.home_drop_hint : undefined}
@@ -123,8 +126,8 @@ export default function EntityTile({
               <TypeBadge type={entity.kind} />
             </View>
           ) : null}
-          <TileBadge icon={entity.icon} color={entity.color} />
-          <TileName name={entity.name} pinned={entity.pinned} locked={entity.locked} fontSize={fs(TYPE_SCALE.body)} />
+          <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
+          <TileName name={entity.name} pinned={entity.pinned} fontSize={fs(TYPE_SCALE.body)} />
           {showCollection ? (
             <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
           ) : null}
@@ -133,7 +136,7 @@ export default function EntityTile({
       ) : (
         <>
           <View style={styles.badgeWrap}>
-            <TileBadge icon={entity.icon} color={entity.color} />
+            <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
             {selectMode ? (
               <SelectionCheck selected={selected} style={tileStyles.rowCheck} unselectedBackground={c.surface} />
             ) : null}
@@ -142,7 +145,6 @@ export default function EntityTile({
             <TileName
               name={entity.name}
               pinned={entity.pinned}
-              locked={entity.locked}
               fontSize={fs(TYPE_SCALE.control)}
               starSize={13}
               style={styles.nameRow}

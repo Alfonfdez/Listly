@@ -15,7 +15,7 @@ import { useLabels } from '../hooks/useLabels';
 import { ALPHA_TINT } from './componentStyles';
 import { NBSP } from '../constants/text';
 import { ICONS } from '../constants/icons';
-import { withAlpha } from '../utils/color';
+import { contrastInk, withAlpha } from '../utils/color';
 import { isOn } from '../utils/flags';
 import SortablePressable from './SortablePressable';
 import EntityIconBadge from './EntityIconBadge';
@@ -31,6 +31,7 @@ interface TileShellProps {
   name: string;
   selectMode: boolean;
   selected: boolean;
+  locked?: boolean;
   onPress: () => void;
   dropTarget?: boolean;
   accessibilityHint?: string;
@@ -45,6 +46,7 @@ export function TileShell({
   name,
   selectMode,
   selected,
+  locked = false,
   onPress,
   dropTarget = false,
   accessibilityHint,
@@ -55,6 +57,10 @@ export function TileShell({
 }: TileShellProps) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
+  // The lock glyph is decorative, so the state lives in the tile's label.
+  const label = [name, locked ? labels.home_locked : null, selected ? labels.select_selected(1) : null]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <SortablePressable
@@ -67,7 +73,7 @@ export function TileShell({
       onPress={onPress}
       accessibilityRole={selectMode ? 'checkbox' : undefined}
       accessibilityState={selectMode ? { checked: selected } : undefined}
-      accessibilityLabel={selected ? `${name}, ${labels.select_selected(1)}` : name}
+      accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityActions={accessibilityActions}
       onAccessibilityAction={onAccessibilityAction}
@@ -82,11 +88,10 @@ interface TileNameProps {
   pinned: Flag;
   fontSize: number;
   starSize?: number;
-  locked?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-export function TileName({ name, pinned, fontSize, starSize = 14, locked = false, style }: TileNameProps) {
+export function TileName({ name, pinned, fontSize, starSize = 14, style }: TileNameProps) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
   const lineHeight = Math.round(fontSize * TILE_NAME_LINE_HEIGHT_RATIO);
@@ -102,9 +107,6 @@ export function TileName({ name, pinned, fontSize, starSize = 14, locked = false
       >
         {name}
       </Text>
-      {locked ? (
-        <Ionicons name="lock-closed" size={starSize} color={c.textSecondary} accessibilityLabel={labels.home_locked} />
-      ) : null}
       {isOn(pinned) ? (
         <Ionicons name="star" size={starSize} color={c.star} accessibilityLabel={labels.home_pinned} />
       ) : null}
@@ -123,23 +125,50 @@ export function TileCollection({ collection, reserveLine = false }: TileCollecti
 
   if (!collection && !reserveLine) return null;
 
-  const color = collection?.color ?? c.textSecondary;
+  // The pill is filled with the collection colour, so the name and the icon use
+  // the WCAG contrast ink instead of the colour itself (unreadable as text over
+  // the list's tinted tile).
+  const ink = collection ? contrastInk(collection.color) : c.textSecondary;
   return (
     <View testID="tile-collection" style={[tileStyles.collectionRow, !collection && tileStyles.collectionRowHidden]}>
-      <Ionicons name={ICONS.collection} size={12} color={color} />
-      <Text style={[tileStyles.collectionName, { color, fontSize: fs(TYPE_SCALE.caption) }]} numberOfLines={1}>
-        {collection?.name ?? NBSP}
-      </Text>
+      <View
+        testID="tile-collection-pill"
+        style={[
+          tileStyles.collectionPill,
+          collection ? { backgroundColor: collection.color } : null,
+        ]}
+      >
+        <Ionicons name={ICONS.collection} size={COLLECTION_ICON_SIZE} color={ink} />
+        <Text style={[tileStyles.collectionName, { color: ink, fontSize: fs(TYPE_SCALE.caption) }]} numberOfLines={1}>
+          {collection?.name ?? NBSP}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const BADGE_SIZE = 40;
+const COLLECTION_ICON_SIZE = 10;
+const LOCK_BADGE_SIZE = 16;
 
-export function TileBadge({ icon, color }: { icon: string; color: string }) {
+export function TileBadge({ icon, color, locked = false }: { icon: string; color: string; locked?: boolean }) {
+  const { activeColors: c } = useConfig();
+
   return (
     <View style={tileStyles.badgeWrap}>
       <EntityIconBadge icon={icon} color={color} size={BADGE_SIZE} iconSize={22} />
+      {locked ? (
+        <View
+          testID="tile-lock"
+          accessible={false}
+          style={[
+            tileStyles.lockBadge,
+            { backgroundColor: c.surface, borderColor: c.border },
+          ]}
+        >
+          <Ionicons name={ICONS.lockFilled} size={10} color={c.textSecondary} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -150,26 +179,21 @@ interface TileProgressProps {
   completed: number;
   total: number;
   fontSize: number;
+  /** Keeps the line's height while hiding the numbers (locked lists). */
+  hidden?: boolean;
 }
 
-export function TileProgress({ completed, total, fontSize }: TileProgressProps) {
+export function TileProgress({ completed, total, fontSize, hidden = false }: TileProgressProps) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
 
   return (
-    <Text style={[tileStyles.progress, { color: c.textSecondary, fontSize }]}>
-      {labels.home_progress(completed, total)}
-    </Text>
-  );
-}
-
-export function TileLocked({ fontSize }: { fontSize: number }) {
-  const { activeColors: c } = useConfig();
-  const labels = useLabels();
-
-  return (
-    <Text style={[tileStyles.progress, { color: c.textSecondary, fontSize }]}>
-      {labels.list_locked_progress}
+    <Text
+      style={[tileStyles.progress, { color: c.textSecondary, fontSize, opacity: hidden ? 0 : 1 }]}
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+    >
+      {hidden ? NBSP : labels.home_progress(completed, total)}
     </Text>
   );
 }
@@ -210,14 +234,33 @@ export const tileStyles = StyleSheet.create({
   },
   collectionRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
   },
   collectionRowHidden: {
     opacity: 0,
   },
+  collectionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 999,
+    maxWidth: '100%',
+  },
   collectionName: {
-    fontWeight: '500',
+    fontWeight: '600',
+    flexShrink: 1,
+  },
+  lockBadge: {
+    position: 'absolute',
+    right: -3,
+    bottom: -3,
+    width: LOCK_BADGE_SIZE,
+    height: LOCK_BADGE_SIZE,
+    borderRadius: LOCK_BADGE_SIZE / 2,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   progress: {
     fontWeight: '500',

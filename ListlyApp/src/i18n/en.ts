@@ -312,7 +312,6 @@ export const en = {
   list_unlock_action: 'Unlock',
   vault_wrong_passphrase: 'Wrong passphrase',
   list_remove_lock: 'Remove lock',
-  list_locked_progress: 'Locked',
   home_locked: 'Locked list',
   list_change_passphrase: 'Change passphrase',
   list_change_passphrase_title: 'Change passphrase',

@@ -314,7 +314,6 @@ export const eu: Translations = {
   list_unlock_action: 'Desblokeatu',
   vault_wrong_passphrase: 'Pasahitz okerra',
   list_remove_lock: 'Kendu blokeoa',
-  list_locked_progress: 'Blokeatuta',
   home_locked: 'Zerrenda blokeatuta',
   list_change_passphrase: 'Aldatu pasahitza',
   list_change_passphrase_title: 'Aldatu pasahitza',

@@ -314,7 +314,6 @@ export const ca: Translations = {
   list_unlock_action: 'Desbloqueja',
   vault_wrong_passphrase: 'Contrasenya incorrecta',
   list_remove_lock: 'Treu el bloqueig',
-  list_locked_progress: 'Bloquejada',
   home_locked: 'Llista bloquejada',
   list_change_passphrase: 'Canvia la contrasenya',
   list_change_passphrase_title: 'Canvia la contrasenya',

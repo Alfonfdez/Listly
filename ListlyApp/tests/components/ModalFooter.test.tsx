@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, userEvent } from '@testing-library/react-native';
+import { render, userEvent, within } from '@testing-library/react-native';
 import { flattenStyle } from '../helpers/style';
 import { resetStub } from '../helpers/configStub';
 import ModalFooter from '../../src/components/ModalFooter';
@@ -19,7 +19,7 @@ describe('ModalFooter', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('renders an outlined destructive action beside cancel and confirm', async () => {
+  it('pins an icon-only outlined destructive action to the left of cancel and confirm', async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
     const view = await render(
@@ -33,11 +33,35 @@ describe('ModalFooter', () => {
     );
 
     const button = view.getByLabelText('Delete item');
+    expect(view.queryByText('Delete item')).toBeNull();
+    expect(view.getByText('trash-outline')).toBeTruthy();
     expect(flattenStyle(button.props.style).borderColor).toBe(darkColors.red);
-    expect(flattenStyle(view.getByText('Delete item').props.style).color).toBe(darkColors.red);
+    expect(flattenStyle(button.props.style).width).toBe(46);
+    expect(flattenStyle(button.props.style).flex).toBeUndefined();
+
+    const actions = view.getByTestId('modal-footer-actions');
+    expect(flattenStyle(actions.props.style).flex).toBe(1);
+    expect(within(actions).getByLabelText('Cancel')).toBeTruthy();
+    expect(within(actions).getByLabelText('Save')).toBeTruthy();
+    expect(within(actions).queryByLabelText('Delete item')).toBeNull();
+
     await user.press(button);
     expect(onDelete).toHaveBeenCalled();
-    expect(view.getByLabelText('Cancel')).toBeTruthy();
-    expect(view.getByLabelText('Save')).toBeTruthy();
+  });
+
+  it('keeps the destructive confirmation as a right-aligned pair', async () => {
+    const view = await render(
+      <ModalFooter
+        cancelLabel="Cancel"
+        onCancel={() => undefined}
+        confirmLabel="Delete"
+        onConfirm={() => undefined}
+        destructive
+      />,
+    );
+
+    expect(view.queryByTestId('modal-footer-actions')).toBeNull();
+    expect(flattenStyle(view.getByLabelText('Cancel').props.style).flex).toBe(1);
+    expect(flattenStyle(view.getByLabelText('Delete').props.style).flex).toBe(1);
   });
 });

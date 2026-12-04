@@ -831,6 +831,40 @@ Status: done.
 
 Spec: spec/constitution/3-roadmap.md.
 
+## UI polish: collection pill, lock badge, form and footer
+Status: done.
+
+- Lists rows show the collection as a solid pill in the collection colour, with the icon and name in `contrastInk`, so light collections stay readable over the list's tinted tile; the hidden placeholder keeps row alignment.
+- Locked lists lose the name lock and the "Locked" text: a 16px lock badge sits on the entity icon badge (card and row), the progress line is hidden but keeps its height, and the tile label announces the state. `list_locked_progress` was removed from the nine packs.
+- `EntityForm` derives required/max validation during render and keys the debounced duplicate result to the name it checked, so the first keystroke no longer paints the empty field's error; typing also drops a stale duplicate hint immediately.
+- `ModalFooter`: the inline destructive trigger (Edit item) is pinned left and sized to its content, with Cancel/Save grouped on the right; confirmations keep Cancel left / filled Delete right and the selection bar is unchanged.
+- Tests: EntityTile pill ink + lock badge/label, ModalFooter placement, first-keystroke and duplicate-clearing cases. Gate: `npm run test:all` green (108 files / 974 tests).
+- Web 375 check with the screenshot fixture: Home/Lists pills readable with both inks, locked row and card show only the lock badge, the first typed character leaves the field clean, and the Edit item footer puts Delete on the left.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Selection action bar layout
+Status: done.
+
+- The select-mode bottom bar is now two rows: the count (`N selected`) alone on top, left-aligned, and the actions below it.
+- Delete (filled red) sits at the left; Pin and Cancel keep their natural widths on the right. When the measured buttons do not fit (narrow width, large text, long translations such as German *Anheftung aufheben*), all buttons fill the row equally, Delete still first.
+- Fit detection seeds from `width < 360 || fontScale > 1.2`, then measures the row and the natural button widths (`selectionBarNeedsCompact`), resetting on width/font-scale changes; no wrapping.
+- The bar stays visible at 0 selected with the buttons dimmed, and the count is announced (`accessibilityLiveRegion`).
+- Tests: count/actions rows, button order, disabled state, compact seed and fit helper. Gate: `npm run test:all` green (108 files / 980 tests).
+- Web 375: Spanish 3-button bar (Delete left, Unpin/Cancel right), German unpin falls back to equal full-row buttons, and the item bar keeps Delete left / Cancel right.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Icon-only delete trigger in the item modal
+Status: done.
+
+- `ModalFooter`'s inline destructive trigger is now a 46px icon-only outlined red button (trash icon) pinned to the left, instead of a labeled Delete button. The localized label stays as the accessibility label; the icon is decorative.
+- Removes the language-dependent trigger width (German was the tightest footer) and frees space for Cancel/Save; the in-modal confirmation keeps the explicit filled red labeled Delete.
+- Tests: ModalFooter asserts the icon-only square, label, border and press; ItemFormModal opens the confirmation from the trigger. Gate: `npm run test:all` green (108 files / 981 tests).
+- Web 375 (German): 46×45 outlined red bin at the left, Cancel/Save right, confirmation unchanged.
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

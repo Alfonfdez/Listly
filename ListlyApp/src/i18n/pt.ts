@@ -314,7 +314,6 @@ export const pt: Translations = {
   list_unlock_action: 'Desbloquear',
   vault_wrong_passphrase: 'Palavra-passe incorreta',
   list_remove_lock: 'Remover bloqueio',
-  list_locked_progress: 'Bloqueada',
   home_locked: 'Lista bloqueada',
   list_change_passphrase: 'Alterar palavra-passe',
   list_change_passphrase_title: 'Alterar palavra-passe',
