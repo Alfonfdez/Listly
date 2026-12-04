@@ -1552,3 +1552,8 @@ pm run test:all green.
 - Add contrastRatio (exported) and ensureContrast: keep colours that reach 3:1 and otherwise move only lightness toward white/black, preserving the hue.
 - List-detail header bars (count and numeric value) use the contrast-adjusted list colour for the fill on a neutral textSecondary track with a 1px border, 8px high; the icon badge and name keep the exact colour.
 - Tests: ensureContrast cases and DetailHeader exact/adjusted fills plus the neutral track; design system, harness, roadmap and changelog updated.
+
+[2026-12-04] fix | ListlyApp/src/components/EmptyState.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/components/EntityIconBadge.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/components/EntityTile.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- List detail empty state: paint the 64px icon with textSecondary instead of the list colour; EmptyState drops the color prop and ItemList/ListDetailScreen drop emptyColor.
+- EntityIconBadge: add a 1px textSecondary 25% hairline so the circle stays visible when the entity colour matches the page; the glyph keeps contrastInk.
+- Tests: empty icon uses theme ink; badge border; design system, roadmap, changelog and harness updated.

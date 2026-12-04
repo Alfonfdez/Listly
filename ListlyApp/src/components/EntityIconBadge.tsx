@@ -1,6 +1,7 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { contrastInk } from '../utils/color';
+import { useConfig } from '../context/ConfigContext';
+import { contrastInk, withAlpha } from '../utils/color';
 import type { IconName } from '../constants/types';
 
 interface Props {
@@ -22,12 +23,22 @@ export default function EntityIconBadge({
   iconSize = 22,
   style,
 }: Props) {
+  const { activeColors: c } = useConfig();
+
   return (
     <View
       testID="entity-icon-badge"
       style={[
         styles.badge,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: color },
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: color,
+          // A hairline keeps the circle visible when the entity colour is close
+          // to the page (the glyph already uses the contrast ink).
+          borderColor: withAlpha(c.textSecondary, 25),
+        },
         style,
       ]}
     >
@@ -40,5 +51,6 @@ const styles = StyleSheet.create({
   badge: {
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
   },
 });
