@@ -165,7 +165,6 @@ export const de: Translations = {
     `${count} Einträge mit ${target} zusammenführen und ${source} löschen?`,
   list_merged: (name: string) => `Mit ${name} zusammengeführt`,
   list_merge_empty: 'Keine anderen Listen zum Zusammenführen',
-  list_collection_label: 'Sammlung',
   list_collection_none: 'Eigenständig / Keine Sammlung',
   list_collection_picker_title: 'Sammlung wählen',
   list_move_to_collection: 'In eine Sammlung verschieben',

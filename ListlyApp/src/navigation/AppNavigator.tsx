@@ -64,7 +64,9 @@ const StackHeaderLeft = memo(function StackHeaderLeft() {
   return <DrawerMenuButton accessibilityLabel={labels.home_open_menu} />;
 });
 
-type DrawerScreenName = 'Home' | 'Lists' | 'Collections' | 'Settings';
+type DrawerScreenName = typeof ROUTES.Home | typeof ROUTES.Lists | typeof ROUTES.Collections | typeof ROUTES.Settings;
+
+const DRAWER_ROUTE = 'Main' as const;
 
 type DrawerItemDef =
   | { label: string; icon: IconName; screen: DrawerScreenName }
@@ -81,7 +83,7 @@ function openDrawerScreen(navigation: DrawerContentComponentProps['navigation'],
       );
     }
   } else {
-    navigation.navigate('Main', { screen });
+    navigation.navigate(DRAWER_ROUTE, { screen });
   }
   navigation.closeDrawer();
 }
@@ -201,7 +203,7 @@ function AppDrawer() {
       }}
     >
       <Drawer.Screen
-        name="Main"
+        name={DRAWER_ROUTE}
         component={HomeStack}
         options={{ headerShown: false, drawerLabel: labels.nav_home }}
       />

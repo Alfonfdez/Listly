@@ -886,6 +886,17 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Post-1.2.0 audit fixes
+Status: done.
+
+- **Vault:** mutations now read a synchronous `itemsRef` and save through a promise queue, so overlapping toggles/adds keep every change, temp ids stay distinct and an older seal cannot land last; `changePassphrase`/`removeLock` flush the queue first. Failed encrypted saves are logged through `saveLockedList` instead of rejecting unhandled. `removeLock` gives negative vault-only ids fresh values (two vaults can both hold `-1`), and `reorder` keeps items missing from a partial order. Tests: overlapping toggles/adds, partial reorder, failed-save logging, two vaults with `-1`.
+- **Collections:** deleting a collection with "move lists out" (single or bulk) now appends the members to the standalone container with fresh `0..n` positions instead of keeping their collection positions. Tests assert the resulting order.
+- **Backup import:** validates item amount/quantity ranges, name/note max lengths, and hex list/collection colours before touching the database; legacy valid backups are unaffected.
+- **Vocabulary/cleanup:** routes in resets/replace and the drawer route, entity kinds, sort keys/directions and the remaining Ionicons are constants; `list_collection_label` and `ALPHA_BADGE` removed; badge-hairline/track-border alphas are tokens; `copyItemsInto` no longer returns unused source ids; search parses terms once.
+- Gate: `npm run test:all` green (108 files / 996 tests). No visual change (same glyphs and values).
+
+Spec: spec/constitution/2-tech-stack.md, spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

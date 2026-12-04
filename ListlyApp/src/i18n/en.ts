@@ -163,7 +163,6 @@ export const en = {
     `Merge ${count} items into ${target} and delete ${source}?`,
   list_merged: (name: string) => `Merged into ${name}`,
   list_merge_empty: 'No other lists to merge into',
-  list_collection_label: 'Collection',
   list_collection_none: 'Standalone / No collection',
   list_collection_picker_title: 'Choose a collection',
   list_move_to_collection: 'Move to collection',

@@ -38,7 +38,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
   return (
     <View style={styles.wrap}>
       <View style={[styles.badge, { backgroundColor: c.surface }]}>
-        <Ionicons name="lock-closed" size={40} color={c.primary} />
+        <Ionicons name={ICONS.lockFilled} size={40} color={c.primary} />
       </View>
       <Text style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}>{labels.list_unlock_title}</Text>
       <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>{labels.list_unlock_hint}</Text>

@@ -2,6 +2,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { contrastInk, withAlpha } from '../utils/color';
+import { ALPHA_HAIRLINE } from './componentStyles';
 import type { IconName } from '../constants/types';
 
 interface Props {
@@ -37,7 +38,7 @@ export default function EntityIconBadge({
           backgroundColor: color,
           // A hairline keeps the circle visible when the entity colour is close
           // to the page (the glyph already uses the contrast ink).
-          borderColor: withAlpha(c.textSecondary, 25),
+          borderColor: withAlpha(c.textSecondary, ALPHA_HAIRLINE),
         },
         style,
       ]}

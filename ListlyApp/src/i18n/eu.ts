@@ -165,7 +165,6 @@ export const eu: Translations = {
     `Batu ${count} elementu ${target}(e)ra eta ezabatu ${source}?`,
   list_merged: (name: string) => `${name}(e)ra batuta`,
   list_merge_empty: 'Ez dago batzeko beste zerrendarik',
-  list_collection_label: 'Bilduma',
   list_collection_none: 'Bakarkakoa / Bildumarik gabe',
   list_collection_picker_title: 'Aukeratu bilduma bat',
   list_move_to_collection: 'Eraman bilduma batetara',

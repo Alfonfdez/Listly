@@ -120,7 +120,7 @@ export async function copyItemsInto(
   db: DrizzleDb,
   sourceListId: number,
   targetListId: number,
-): Promise<number[]> {
+): Promise<void> {
   const sourceRows = await db
     .select()
     .from(items)
@@ -135,7 +135,6 @@ export async function copyItemsInto(
   const knownNames = new Set(targetRows.map(row => row.name.trim().toLowerCase()));
   let position = await nextPosition(db, items, items.position, eq(items.list_id, targetListId));
   const stamp = dbTimestamp();
-  const copiedIds: number[] = [];
   for (const row of sourceRows) {
     const name = row.name.trim().toLowerCase();
     if (knownNames.has(name)) continue;
@@ -156,10 +155,8 @@ export async function copyItemsInto(
         quantity: row.quantity,
       })
       .run();
-    copiedIds.push(row.id);
     position += 1;
   }
-  return copiedIds;
 }
 
 async function duplicateItemPictures(pictures: string | null): Promise<string | null> {

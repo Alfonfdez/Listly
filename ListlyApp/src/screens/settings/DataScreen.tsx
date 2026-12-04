@@ -16,6 +16,7 @@ import ConfirmWithTextModal from '../../components/settings/ConfirmWithTextModal
 import SettingsSection from '../../components/settings/SettingsSection';
 import SettingsRow from '../../components/settings/SettingsRow';
 import { settingsStyles } from '../../components/settings/settingsStyles';
+import { ICONS } from '../../constants/icons';
 
 export default function DataScreen() {
   const { activeColors: c, reload } = useConfig();
@@ -209,18 +210,18 @@ export default function DataScreen() {
         <SettingsSection title={labels.settings_data} card={false}>
           <SettingsRow
             label={labels.settings_export_data}
-            icon="share-outline"
+            icon={ICONS.share}
             onPress={() => void handleExport()}
           />
           <SettingsRow
             label={labels.settings_import_data}
-            icon="download-outline"
+            icon={ICONS.download}
             onPress={() => void handleImport()}
           />
           <SettingsRow
             label={labels.settings_delete_all}
             description={labels.settings_delete_all_description}
-            icon="trash-outline"
+            icon={ICONS.delete}
             iconColor={c.red}
             labelColor={c.red}
             showChevron={false}
@@ -229,7 +230,7 @@ export default function DataScreen() {
           <SettingsRow
             label={labels.settings_factory_reset}
             description={labels.settings_factory_reset_description}
-            icon="refresh-outline"
+            icon={ICONS.refresh}
             iconColor={c.red}
             labelColor={c.red}
             showChevron={false}

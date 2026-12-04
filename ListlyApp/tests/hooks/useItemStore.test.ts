@@ -71,6 +71,18 @@ describe('useItemStore', () => {
     expect(result.current.items).toBe(vaultItems);
   });
 
+  it('logs a failed vault save instead of rejecting', async () => {
+    const vault = vaultStub(true, [item(5, 0)]);
+    vault.toggleItem.mockRejectedValueOnce(new Error('save failed'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { result } = await renderHook(() =>
+      useItemStore({ listId: 10, repoItems: [], refresh: vi.fn(async () => true), vault: vault as unknown as Vault }));
+
+    await expect(result.current.toggle(5)).resolves.toBeUndefined();
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
   it('adds via the repo, leaving the position to the write, then refreshes', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>

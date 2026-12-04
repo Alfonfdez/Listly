@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, HIT_SLOP, fieldSurface } from './componentStyles';
 import { MAX_QUANTITY } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import { FIELD_HEIGHT } from '../constants/layout';
 import { TYPE_SCALE } from '../constants/typography';
 
@@ -40,7 +41,7 @@ export default function QuantityStepper({
         accessibilityLabel={decrementLabel}
         hitSlop={HIT_SLOP}
       >
-        <Ionicons name="remove" size={18} color={value <= 0 ? c.textSecondary : c.text} />
+        <Ionicons name={ICONS.minus} size={18} color={value <= 0 ? c.textSecondary : c.text} />
       </TouchableOpacity>
       <Text
         style={[styles.value, { color: c.text, fontSize: fs(TYPE_SCALE.control), minWidth: fs(42) }]}
@@ -57,7 +58,7 @@ export default function QuantityStepper({
         accessibilityLabel={incrementLabel}
         hitSlop={HIT_SLOP}
       >
-        <Ionicons name="add" size={18} color={value >= MAX_QUANTITY ? c.textSecondary : c.text} />
+        <Ionicons name={ICONS.plus} size={18} color={value >= MAX_QUANTITY ? c.textSecondary : c.text} />
       </TouchableOpacity>
     </View>
   );

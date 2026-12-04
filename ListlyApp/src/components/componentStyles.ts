@@ -53,10 +53,13 @@ export const SELECTION_CHECK_RADIUS = 10;
 
 export const ALPHA_TINT = 13;
 export const ALPHA_SELECTED = 15;
-export const ALPHA_BADGE = 18;
 export const ALPHA_TRACK = 20;
 export const ALPHA_SUBTLE = 8;
 export const ALPHA_PIN_HINT = 22;
+/** Hairline around solid entity badges; keeps the circle visible on a matching page. */
+export const ALPHA_HAIRLINE = 25;
+/** Border of the neutral progress track. */
+export const ALPHA_TRACK_BORDER = 40;
 
 export const GRID_GAP = 12;
 export const WIDE_BREAKPOINT = 900;

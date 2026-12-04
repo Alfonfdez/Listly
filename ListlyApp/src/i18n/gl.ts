@@ -165,7 +165,6 @@ export const gl: Translations = {
     `Combinar ${count} elementos en ${target} e eliminar ${source}?`,
   list_merged: (name: string) => `Combinado en ${name}`,
   list_merge_empty: 'Non hai outras listas onde combinar',
-  list_collection_label: 'Colección',
   list_collection_none: 'Independente / Sen colección',
   list_collection_picker_title: 'Escolle unha colección',
   list_move_to_collection: 'Mover a unha colección',

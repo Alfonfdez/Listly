@@ -79,7 +79,7 @@ export default function EntityTile({
 
   const isCard = layout === TILE_LAYOUTS.card;
   const isCollection = entity.kind === ENTITY_KINDS.collection;
-  const showCollection = entity.kind === 'list' && !selectMode;
+  const showCollection = entity.kind === ENTITY_KINDS.list && !selectMode;
   const progressFont = fs(isCard ? 12 : 13);
   const progress = (
     <TileProgress

@@ -108,7 +108,7 @@ export function TileName({ name, pinned, fontSize, starSize = 14, style }: TileN
         {name}
       </Text>
       {isOn(pinned) ? (
-        <Ionicons name="star" size={starSize} color={c.star} accessibilityLabel={labels.home_pinned} />
+        <Ionicons name={ICONS.star} size={starSize} color={c.star} accessibilityLabel={labels.home_pinned} />
       ) : null}
     </View>
   );

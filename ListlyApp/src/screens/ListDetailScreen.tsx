@@ -4,6 +4,7 @@ import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
 import { CommonActions, useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { LIST_KINDS, MERGE_NOTICE, ROUTES, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import type { Item, ListWithCounts } from '../database/types';
 import { listRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -113,8 +114,8 @@ export default function ListDetailScreen() {
           CommonActions.reset({
             index: 1,
             routes: [
-              { name: 'Home' },
-              { name: 'ListDetail', params: { listId: target.id, notice: MERGE_NOTICE } },
+              { name: ROUTES.Home },
+              { name: ROUTES.ListDetail, params: { listId: target.id, notice: MERGE_NOTICE } },
             ],
           }),
         );
@@ -310,7 +311,7 @@ export default function ListDetailScreen() {
       return (
         <ScreenShell>
           <EmptyState
-            icon="lock-closed-outline"
+            icon={ICONS.lock}
             message={labels.vault_unsupported_title}
             hint={labels.vault_unsupported_message}
           />

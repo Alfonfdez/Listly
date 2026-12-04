@@ -165,7 +165,6 @@ export const it: Translations = {
     `Unire ${count} elementi in ${target} ed eliminare ${source}?`,
   list_merged: (name: string) => `Unita in ${name}`,
   list_merge_empty: 'Nessun\u2019altra lista in cui unire',
-  list_collection_label: 'Collezione',
   list_collection_none: 'Indipendente / Nessuna collezione',
   list_collection_picker_title: 'Scegli una collezione',
   list_move_to_collection: 'Sposta in una collezione',

@@ -43,6 +43,14 @@ export const ICONS: {
   star: IconName;
   starOutline: IconName;
   checkmarkCircle: IconName;
+  checkmark: IconName;
+  plus: IconName;
+  minus: IconName;
+  searchFilled: IconName;
+  closeFilled: IconName;
+  share: IconName;
+  download: IconName;
+  refresh: IconName;
   ellipseOutline: IconName;
   squareOutline: IconName;
   checkboxFilled: IconName;
@@ -99,6 +107,14 @@ export const ICONS: {
   star: 'star',
   starOutline: 'star-outline',
   checkmarkCircle: 'checkmark-circle',
+  checkmark: 'checkmark',
+  plus: 'add',
+  minus: 'remove',
+  searchFilled: 'search',
+  closeFilled: 'close',
+  share: 'share-outline',
+  download: 'download-outline',
+  refresh: 'refresh-outline',
   ellipseOutline: 'ellipse-outline',
   squareOutline: 'square-outline',
   checkboxFilled: 'checkbox',
