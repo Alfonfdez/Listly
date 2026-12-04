@@ -11,6 +11,7 @@ import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
 import { useSelectMode } from '../hooks/useSelectMode';
+import { useRelockOnBackground } from '../hooks/useRelockOnBackground';
 import { useDragOrder } from '../hooks/useDragOrder';
 import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
@@ -174,6 +175,7 @@ export default function ListDetailScreen() {
   });
 
   const relock = vault.relock;
+  useRelockOnBackground(vault.unlocked, relock);
   useFocusEffect(
     useCallback(() => {
       void refresh();

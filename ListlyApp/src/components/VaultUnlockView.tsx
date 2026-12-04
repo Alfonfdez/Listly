@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import FieldError from './FieldError';
 import { TYPE_SCALE } from '../constants/typography';
@@ -22,6 +22,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
 
   const [passphrase, setPassphrase] = useState('');
   const [busy, setBusy] = useState(false);
+  const canSubmit = passphrase.length > 0 && !busy;
 
   const run = async (action: (passphrase: string) => Promise<void>) => {
     if (!passphrase) return;
@@ -64,11 +65,12 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         <FieldError message={labels.vault_wrong_passphrase} style={styles.error} />
       ) : null}
       <TouchableOpacity
-        style={[styles.button, { backgroundColor: c.primary }]}
+        style={[styles.button, { backgroundColor: c.primary }, !canSubmit && styles.disabled]}
         onPress={() => void run(onUnlock)}
-        disabled={busy}
+        disabled={!canSubmit}
         accessibilityRole="button"
         accessibilityLabel={labels.list_unlock_action}
+        accessibilityState={{ disabled: !canSubmit }}
       >
         <Ionicons name={ICONS.unlock} size={18} color={c.background} />
         <Text style={[styles.buttonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
@@ -76,11 +78,12 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        style={styles.removeLink}
+        style={[styles.removeLink, !canSubmit && styles.disabled]}
         onPress={() => void run(onRemoveLock)}
-        disabled={busy}
+        disabled={!canSubmit}
         accessibilityRole="button"
         accessibilityLabel={labels.list_remove_lock}
+        accessibilityState={{ disabled: !canSubmit }}
       >
         <Ionicons name={ICONS.removeLock} size={16} color={c.textSecondary} />
         <Text style={[styles.removeText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
@@ -122,6 +125,9 @@ const styles = StyleSheet.create({
   },
   error: {
     fontWeight: '600',
+  },
+  disabled: {
+    opacity: DISABLED_OPACITY,
   },
   button: {
     flexDirection: 'row',

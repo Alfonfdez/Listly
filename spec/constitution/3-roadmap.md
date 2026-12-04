@@ -908,6 +908,15 @@ Status: done.
 
 Spec: spec/features/027-locked-lists/, spec/constitution/4-design-system.md.
 
+## Post-1.2.0 audit round 3 (lock-session UX)
+Status: done.
+
+- **Vault unlock buttons:** `VaultUnlockView` disables *Unlock* and *Remove lock* (dimmed, `accessibilityState.disabled`) while the passphrase field is empty, so neither action can silently no-op; both enable as soon as a character is typed.
+- **Background relock:** new `useRelockOnBackground` relocks an unlocked vault immediately when the app goes to `background`, ignores the transient `inactive` state, subscribes only while a session is unlocked (normal lists are unaffected) and removes its listener on unmount.
+- Tests: disabled/enabled unlock+remove buttons and wrong-passphrase error; relock on background, ignore inactive, no listener while locked, cleanup on unmount. Gate: `npm run test:all` green (110 files / 1012 tests). Phone check: lock/unlock and background/return both re-lock while keeping the passphrase flow intact.
+
+Spec: spec/features/027-locked-lists/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
