@@ -5,6 +5,8 @@ import DetailHeader from '../../src/components/DetailHeader';
 import { resetStub } from '../helpers/configStub';
 import { flattenStyle } from '../helpers/style';
 import { darkColors } from '../../src/constants/themes';
+import { ensureContrast, withAlpha } from '../../src/utils/color';
+import { ALPHA_TRACK } from '../../src/components/componentStyles';
 
 function renderHeader(overrides: Partial<Parameters<typeof DetailHeader>[0]> = {}) {
   const props = {
@@ -72,6 +74,30 @@ describe('DetailHeader', () => {
     expect(view.getByText('3.20 / 22.93')).toBeTruthy();
     expect(view.getByText('13.96 %')).toBeTruthy();
     expect(view.getByLabelText('Value progress: 3.20 / 22.93, 13.96 %')).toBeTruthy();
+  });
+
+  it('keeps the list colour on the fill when it already contrasts, on a neutral bordered track', async () => {
+    const view = await renderHeader();
+    const fill = flattenStyle(view.getByTestId('progress-fill').props.style);
+    const track = flattenStyle(view.getByTestId('progress-track').props.style);
+
+    expect(fill.backgroundColor).toBe('#22D3EE');
+    expect(track.backgroundColor).toBe(withAlpha(darkColors.textSecondary, ALPHA_TRACK));
+    expect(track.borderColor).toBe(withAlpha(darkColors.textSecondary, 40));
+    expect(track.borderWidth).toBe(1);
+  });
+
+  it('adjusts the fill of both bars when the list colour matches the background', async () => {
+    const view = await renderHeader({
+      color: darkColors.background,
+      valueProgress: { percent: 13.956, percentText: '13.96', doneText: '3.20', totalText: '22.93' },
+    });
+    const expected = ensureContrast(darkColors.background, darkColors.background);
+
+    expect(expected).not.toBe(darkColors.background);
+    expect(flattenStyle(view.getByTestId('progress-fill').props.style).backgroundColor).toBe(expected);
+    expect(flattenStyle(view.getByTestId('value-progress-fill').props.style).backgroundColor).toBe(expected);
+    expect(flattenStyle(view.getByTestId('value-progress-track').props.style).borderWidth).toBe(1);
   });
 
   it('renders the value bar in the zero state (0.00 / 0.00 · 0.00 %)', async () => {

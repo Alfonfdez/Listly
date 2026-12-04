@@ -1547,3 +1547,8 @@ pm run test:all green.
 - Replace the labeled inline Delete trigger with a 46px icon-only outlined red bin pinned left; the localized label stays for screen readers and the icon is decorative.
 - Free the language-dependent width in the Edit item footer (German was the tightest) and keep the explicit filled red labeled Delete in the confirmation.
 - Tests: icon-only square/label/border/press and opening the confirmation; design system, harness (108 files / 981 tests), roadmap and changelog updated.
+
+[2026-12-04] fix | ListlyApp/src/utils/color.ts, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/utils/color.test.ts, ListlyApp/tests/components/DetailHeader.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Add contrastRatio (exported) and ensureContrast: keep colours that reach 3:1 and otherwise move only lightness toward white/black, preserving the hue.
+- List-detail header bars (count and numeric value) use the contrast-adjusted list colour for the fill on a neutral textSecondary track with a 1px border, 8px high; the icon badge and name keep the exact colour.
+- Tests: ensureContrast cases and DetailHeader exact/adjusted fills plus the neutral track; design system, harness, roadmap and changelog updated.

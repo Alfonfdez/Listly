@@ -97,6 +97,10 @@ interface ColorPalette {
 - **Collection pill:** a list row shows its collection as a pill filled with the collection colour, with the collection icon and name in `contrastInk(collection.color)` (never colour-on-tint text, which is unreadable for light colours). Height follows the caption line; long names ellipsize.
 - **Locked lists:** no “Locked” text. A 16px lock badge (surface circle + border) sits on the bottom-right of the 40px entity icon badge, the progress line is hidden but keeps its height, and the tile's accessibility label gains the locked state. The list detail unlock screen keeps its explanatory lock view.
 
+## Progress bars
+- The list-detail header bars (item count and numeric value) fill with the list colour, adjusted to at least **3:1** against the theme background (`ensureContrast`) only when the colour is too close to the surface; the icon badge and the list name keep the exact colour.
+- The track is a neutral `textSecondary` tint (20%) with a 1px `textSecondary` 40% border, 8px high with a 6px fill, so an empty bar is still visible in both themes for any list colour.
+
 ## Action buttons
 
 ### Header icon buttons

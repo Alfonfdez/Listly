@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { withAlpha } from '../utils/color';
+import { ensureContrast, withAlpha } from '../utils/color';
 import { ALPHA_TRACK, HIT_SLOP } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
@@ -47,6 +47,11 @@ export default function DetailHeader({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
+  // The bar keeps the list colour but, if that colour is too close to the
+  // surface, moves its lightness just enough to stay readable (>= 3:1).
+  const barColor = ensureContrast(color, c.background);
+  const trackBackground = withAlpha(c.textSecondary, ALPHA_TRACK);
+  const trackBorder = withAlpha(c.textSecondary, TRACK_BORDER_ALPHA);
 
   return (
     <View style={styles.headerBlock}>
@@ -82,8 +87,14 @@ export default function DetailHeader({
             ) : null}
           </View>
           {progressPercent !== undefined ? (
-            <View style={[styles.progressTrack, { backgroundColor: withAlpha(color, ALPHA_TRACK) }]}>
-              <View style={[styles.progressFill, { backgroundColor: color, width: `${progressPercent}%` }]} />
+            <View
+              testID="progress-track"
+              style={[styles.progressTrack, { backgroundColor: trackBackground, borderColor: trackBorder }]}
+            >
+              <View
+                testID="progress-fill"
+                style={[styles.progressFill, { backgroundColor: barColor, width: `${progressPercent}%` }]}
+              />
             </View>
           ) : null}
         </View>
@@ -101,9 +112,13 @@ export default function DetailHeader({
               {valueProgress.percentText} %
             </Text>
           </View>
-          <View style={[styles.progressTrack, { backgroundColor: withAlpha(color, ALPHA_TRACK) }]}>
+          <View
+            testID="value-progress-track"
+            style={[styles.progressTrack, { backgroundColor: trackBackground, borderColor: trackBorder }]}
+          >
             <View
-              style={[styles.progressFill, { backgroundColor: color, width: `${valueProgress.percent}%` }]}
+              testID="value-progress-fill"
+              style={[styles.progressFill, { backgroundColor: barColor, width: `${valueProgress.percent}%` }]}
             />
           </View>
         </View>
@@ -123,7 +138,9 @@ export default function DetailHeader({
 }
 
 const ICON_BADGE_SIZE = 44;
-const PROGRESS_BAR_HEIGHT = 6;
+const PROGRESS_BAR_HEIGHT = 8;
+const PROGRESS_FILL_HEIGHT = PROGRESS_BAR_HEIGHT - 2;
+const TRACK_BORDER_ALPHA = 40;
 const VALUE_ROW_HEIGHT = 16;
 // Caption row + gap + track, so the slot is exactly the value bar's height.
 const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + 4 + PROGRESS_BAR_HEIGHT;
@@ -170,11 +187,12 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: PROGRESS_BAR_HEIGHT,
     borderRadius: PROGRESS_BAR_HEIGHT / 2,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   progressFill: {
-    height: PROGRESS_BAR_HEIGHT,
-    borderRadius: PROGRESS_BAR_HEIGHT / 2,
+    height: PROGRESS_FILL_HEIGHT,
+    borderRadius: PROGRESS_FILL_HEIGHT / 2,
   },
   counterBlock: {
     gap: 4,

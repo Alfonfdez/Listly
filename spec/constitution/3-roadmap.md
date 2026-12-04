@@ -865,6 +865,17 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Contrast-safe progress bars
+Status: done.
+
+- The list-detail header bars (item count and numeric value) fill with a contrast-adjusted list colour: `ensureContrast(color, background, 3)` keeps the colour unchanged when it already reaches 3:1 and otherwise moves only its lightness toward white (dark theme) or black (light theme). The icon badge and list name keep the exact list colour.
+- The track is now a neutral `textSecondary` tint (20%) with a 1px 40% border and grows to 8px (6px fill), so empty bars and the 0% state stay visible in both themes.
+- Tests: `ensureContrast` unchanged/lighten/darken/invalid input; `DetailHeader` keeps a high-contrast fill exact and adjusts both bars when the colour matches the surface, with the neutral bordered track.
+- Web 375: dark theme with a `#0F172A` list and light theme with a `#F8FAFC` numeric list both show the fill and the bordered track at 0/partial/100%; standard and numeric bars share the fix.
+- Gate: `npm run test:all` green (108 files / 987 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
