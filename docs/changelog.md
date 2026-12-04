@@ -1579,3 +1579,8 @@ pm run test:all green.
 [2026-12-04] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EmptyState.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/utils/color.ts, ListlyApp/src/utils/backupIO.web.ts
 - Add EMPTY_ICON_SIZE, PILL_RADIUS, MIN_TAP_TARGET and DANGER_BUTTON_SIZE tokens and use them in the empty/error states, pill chips, modals and selection bar.
 - Add BACKUP_MIME and reuse the exported isValidHexColor in the backup schema instead of a duplicate regex; name the backup picker/revoke delays.
+
+[2026-12-04] feat | ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/hooks/useRelockOnBackground.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/VaultUnlockView.test.tsx, ListlyApp/tests/hooks/useRelockOnBackground.test.ts
+- Disable Unlock and Remove lock while the passphrase is empty (dimmed + accessibility state).
+- Relock an unlocked vault when the app goes to background; ignore the transient inactive state and leave normal lists untouched.
+- Cover the vault buttons and background relock with component/hook tests; refresh the roadmap, spec 027 and harness baseline (110 files / 1012 tests).
