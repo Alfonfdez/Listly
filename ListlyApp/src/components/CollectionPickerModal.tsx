@@ -36,7 +36,7 @@ export default function CollectionPickerModal({
   };
 
   const selectedCheck = (isSelected: boolean) =>
-    isSelected ? <Ionicons name="checkmark" size={20} color={c.primary} /> : null;
+    isSelected ? <Ionicons name={ICONS.checkmark} size={20} color={c.primary} /> : null;
 
   const standaloneBadge = (
     <View

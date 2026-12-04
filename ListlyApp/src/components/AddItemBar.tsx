@@ -159,7 +159,7 @@ export default function AddItemBar({
           accessibilityLabel={labels.item_add}
           accessibilityState={{ disabled: adding }}
         >
-          <Ionicons name="add" size={20} color={c.background} />
+          <Ionicons name={ICONS.plus} size={20} color={c.background} />
           <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
         </Pressable>
       </View>

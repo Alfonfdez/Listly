@@ -88,7 +88,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
               accessibilityRole="button"
               accessibilityLabel={labels.item_photos_remove}
             >
-              <Ionicons name="close" size={metrics.removeIconSize} color={c.background} />
+              <Ionicons name={ICONS.closeFilled} size={metrics.removeIconSize} color={c.background} />
             </Pressable>
           </View>
         ))}

@@ -165,7 +165,6 @@ export const ca: Translations = {
     `Combinar ${count} elements a ${target} i eliminar ${source}?`,
   list_merged: (name: string) => `Combinat a ${name}`,
   list_merge_empty: 'No hi ha altres llistes on combinar',
-  list_collection_label: 'Col·lecció',
   list_collection_none: 'Independent / Sense col·lecció',
   list_collection_picker_title: 'Tria una col·lecció',
   list_move_to_collection: 'Mou a una col·lecció',

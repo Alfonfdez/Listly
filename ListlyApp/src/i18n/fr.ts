@@ -165,7 +165,6 @@ export const fr: Translations = {
     `Fusionner ${count} éléments dans ${target} et supprimer ${source} ?`,
   list_merged: (name: string) => `Fusionné dans ${name}`,
   list_merge_empty: 'Aucune autre liste où fusionner',
-  list_collection_label: 'Collection',
   list_collection_none: 'Indépendante / Aucune collection',
   list_collection_picker_title: 'Choisir une collection',
   list_move_to_collection: 'Déplacer vers une collection',

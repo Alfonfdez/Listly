@@ -166,7 +166,6 @@ export const es: Translations = {
     `¿Combinar ${count} elementos en ${target} y eliminar ${source}?`,
   list_merged: (name: string) => `Combinado en ${name}`,
   list_merge_empty: 'No hay más listas para combinar',
-  list_collection_label: 'Colección',
   list_collection_none: 'Independiente / Sin colección',
   list_collection_picker_title: 'Elegir colección',
   list_move_to_collection: 'Mover a una colección',

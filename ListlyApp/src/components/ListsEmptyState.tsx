@@ -16,7 +16,7 @@ export default function ListsEmptyState({ mode, searching }: Props) {
   const labels = useLabels();
 
   if (searching) {
-    return <EmptyState icon="search-outline" message={labels.home_no_results} />;
+    return <EmptyState icon={ICONS.search} message={labels.home_no_results} />;
   }
   if (mode === LIST_VIEW_MODES.collection) {
     return (
@@ -39,7 +39,7 @@ export default function ListsEmptyState({ mode, searching }: Props) {
   if (mode === LIST_VIEW_MODES.home) {
     return (
       <EmptyState
-        icon="home-outline"
+        icon={ICONS.home}
         message={labels.home_empty_all}
         hint={labels.home_empty_all_hint}
       />

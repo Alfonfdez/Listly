@@ -5,7 +5,7 @@ import {
   serializeBackup,
   type BackupSnapshot,
 } from '../../src/database/backup';
-import { MAX_BACKUP_BYTES } from '../../src/constants/types';
+import { MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_LIST_NAME_LENGTH, MAX_QUANTITY } from '../../src/constants/types';
 import { initSqlJsOnce, resetMockDatabase } from './sqliteMock';
 
 vi.mock('expo-sqlite', async () => {
@@ -140,6 +140,59 @@ describe('backup format', () => {
         snapshot.data.config.push({ ...snapshot.data.config[0] });
       });
       expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+    });
+
+    it('rejects out-of-range amounts and quantities', () => {
+      const negativeAmount = badSnapshot(snapshot => {
+        snapshot.data.items[0].amount_minor = -1;
+      });
+      const hugeAmount = badSnapshot(snapshot => {
+        snapshot.data.items[0].amount_minor = MAX_AMOUNT_MINOR + 1;
+      });
+      const negativeQuantity = badSnapshot(snapshot => {
+        snapshot.data.items[0].quantity = -1;
+      });
+      const hugeQuantity = badSnapshot(snapshot => {
+        snapshot.data.items[0].quantity = MAX_QUANTITY + 1;
+      });
+      for (const json of [negativeAmount, hugeAmount, negativeQuantity, hugeQuantity]) {
+        expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      }
+    });
+
+    it('rejects oversized names and notes', () => {
+      const longName = badSnapshot(snapshot => {
+        snapshot.data.items[0].name = 'x'.repeat(MAX_ITEM_NAME_LENGTH + 1);
+      });
+      const longNote = badSnapshot(snapshot => {
+        snapshot.data.items[0].note = 'x'.repeat(MAX_ITEM_NOTE_LENGTH + 1);
+      });
+      const longListName = badSnapshot(snapshot => {
+        snapshot.data.lists[0].name = 'x'.repeat(MAX_LIST_NAME_LENGTH + 1);
+      });
+      for (const json of [longName, longNote, longListName]) {
+        expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      }
+    });
+
+    it('rejects colours that are not hex', () => {
+      const badListColor = badSnapshot(snapshot => {
+        snapshot.data.lists[0].color = 'red';
+      });
+      const badCollectionColor = badSnapshot(snapshot => {
+        snapshot.data.collections = [{
+          id: 2,
+          name: 'Home',
+          color: '#12',
+          icon: 'folder-outline',
+          created_at: '2026-01-01 00:00:00',
+          position: 0,
+          pinned: 0,
+        }];
+      });
+      for (const json of [badListColor, badCollectionColor]) {
+        expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      }
     });
   });
 });

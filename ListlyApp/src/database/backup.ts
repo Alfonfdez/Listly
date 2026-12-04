@@ -3,9 +3,10 @@ import { z } from 'zod';
 import { collectionSchema, itemSchema, listSchema, vaultSchema } from './schemas';
 import type { Collection, DatabaseHandle, Item, List, Vault } from './types';
 import { runExclusive } from './transaction';
-import { AMOUNT_FORMATS, LIST_KINDS, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_PICTURES } from '../constants/types';
+import { AMOUNT_FORMATS, LIST_KINDS, MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_COLLECTION_NAME_LENGTH, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_ITEM_PICTURES, MAX_LIST_NAME_LENGTH, MAX_QUANTITY } from '../constants/types';
 import { CURRENCY_IDS } from '../constants/currencies';
 import { isImportablePhotoUri, parsePhotoField } from '../utils/photoUri';
+import { toSingleLine } from '../utils/text';
 
 interface ConfigRow {
   key: string;
@@ -20,15 +21,29 @@ const configRowSchema = z.object({
 });
 
 const backupPinnedSchema = z.union([z.literal(0), z.literal(1)]).default(0);
+// Imported rows must respect the same invariants as the UI: a bounded
+// single-line name, a real hex colour and the numeric ranges.
+const backupNameSchema = (maxLength: number) =>
+  z.string().min(1).max(maxLength).transform(value => toSingleLine(value));
+const backupColorSchema = z.string().regex(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/, 'invalid colour');
+const backupIconSchema = z.string().min(1).max(50);
 const backupListKindSchema = z.enum([LIST_KINDS.standard, LIST_KINDS.numeric] as const).default(LIST_KINDS.standard);
 const backupListCurrencySchema = z.enum(CURRENCY_IDS).nullable().default(null);
 const backupListAmountFormatSchema = z
   .enum([AMOUNT_FORMATS.plain, AMOUNT_FORMATS.dot, AMOUNT_FORMATS.comma])
   .nullable()
   .default(null);
-const backupCollectionSchema = collectionSchema.extend({ pinned: backupPinnedSchema });
+const backupCollectionSchema = collectionSchema.extend({
+  name: backupNameSchema(MAX_COLLECTION_NAME_LENGTH),
+  color: backupColorSchema,
+  icon: backupIconSchema,
+  pinned: backupPinnedSchema,
+});
 const backupListSchema = listSchema
   .extend({
+    name: backupNameSchema(MAX_LIST_NAME_LENGTH),
+    color: backupColorSchema,
+    icon: backupIconSchema,
     collection_id: z.number().int().nullable().optional(),
     pinned: backupPinnedSchema,
     kind: backupListKindSchema,
@@ -56,10 +71,12 @@ const backupPicturesSchema = z
 
 const backupItemSchema = itemSchema
   .extend({
+    name: backupNameSchema(MAX_ITEM_NAME_LENGTH),
+    note: z.string().max(MAX_ITEM_NOTE_LENGTH).nullable(),
     pictures: backupPicturesSchema,
     updated_at: z.string().optional(),
-    amount_minor: z.number().int().nullable().default(null),
-    quantity: z.number().int().default(0),
+    amount_minor: z.number().int().min(0).max(MAX_AMOUNT_MINOR).nullable().default(null),
+    quantity: z.number().int().min(0).max(MAX_QUANTITY).default(0),
   })
   .transform(value => ({
     ...value,

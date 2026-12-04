@@ -10,8 +10,35 @@ import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
 import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, writeDeletingPhotos } from './shared';
+import type { DrizzleDb } from '../drizzle/engine';
 
 type NewCollection = Omit<Collection, 'id' | 'created_at' | 'position' | 'pinned'>;
+
+/**
+ * Unlinks the member lists of the given collections and appends them to the
+ * standalone container in a stable order. Positions are per container, so the
+ * moved lists must be renumbered instead of keeping their collection positions.
+ */
+async function moveMembersToStandalone(db: DrizzleDb, collectionIds: number[]): Promise<void> {
+  const members = await db
+    .select({ id: lists.id })
+    .from(lists)
+    .innerJoin(collections, eq(collections.id, lists.collection_id))
+    .where(inArray(lists.collection_id, collectionIds))
+    .orderBy(collections.position, lists.position, lists.id)
+    .all();
+  if (members.length === 0) return;
+
+  let position = await nextPosition(db, lists, lists.position, sql`${lists.collection_id} IS NULL`);
+  for (const member of members) {
+    await db
+      .update(lists)
+      .set({ collection_id: null, position })
+      .where(eq(lists.id, member.id))
+      .run();
+    position += 1;
+  }
+}
 
 export const collectionRepo = {
   async list(): Promise<Collection[]> {
@@ -81,7 +108,7 @@ export const collectionRepo = {
   async delete(id: number, mode: CollectionDeleteMode): Promise<void> {
     if (mode === COLLECTION_DELETE_MODES.move) {
       await write(async db => {
-        await db.update(lists).set({ collection_id: null }).where(eq(lists.collection_id, id)).run();
+        await moveMembersToStandalone(db, [id]);
         await db.delete(collections).where(eq(collections.id, id)).run();
       });
       return;
@@ -104,7 +131,7 @@ export const collectionRepo = {
     if (ids.length === 0) return;
     if (mode === COLLECTION_DELETE_MODES.move) {
       await write(async tx => {
-        await tx.update(lists).set({ collection_id: null }).where(inArray(lists.collection_id, ids)).run();
+        await moveMembersToStandalone(tx, ids);
         await tx.delete(collections).where(inArray(collections.id, ids)).run();
       });
       return;

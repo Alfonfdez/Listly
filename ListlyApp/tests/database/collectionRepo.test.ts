@@ -67,7 +67,23 @@ describe('collectionRepo', () => {
       expect((await b.lists.get(id))?.collection_id).toBeNull();
     }
     expect((await b.lists.get(freeId))?.collection_id).toBeNull();
-    expect(await b.lists.list()).toHaveLength(3);
+    const lists = await b.lists.list();
+    expect(lists).toHaveLength(3);
+    // The moved lists are appended after the existing standalone list instead
+    // of keeping their old collection positions (0, 1).
+    expect(lists.map(list => list.name)).toEqual(['Free', 'Inside A', 'Inside B']);
+    expect(lists.map(list => list.position)).toEqual([0, 1, 2]);
+  });
+
+  it('delete with move mode appends the members to the standalone lists', async () => {
+    const { collectionId, insideIds, freeId } = await seedCollection(b);
+
+    await b.collections.delete(collectionId, 'move');
+
+    expect(await b.collections.get(collectionId)).toBeNull();
+    expect((await b.lists.get(freeId))?.position).toBe(0);
+    expect((await b.lists.get(insideIds[0]))?.position).toBe(1);
+    expect((await b.lists.get(insideIds[1]))?.position).toBe(2);
   });
 
   it('deleteMany in cascade mode removes the member lists and their items', async () => {

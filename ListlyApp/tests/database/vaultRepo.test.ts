@@ -98,6 +98,38 @@ describe('vaultRepo', () => {
     expect(restored[0].note).toBe('cold');
   });
 
+  it('restores vault-only negative ids with fresh ids so two vaults can unlink', async () => {
+    const { listRepo, itemRepo, vaultRepo } = await createBackend();
+    const first = await listRepo.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline' });
+    const second = await listRepo.create({ name: 'B', color: '#22D3EE', icon: 'cart-outline' });
+    const tempItem = (listId: number) => ({
+      id: -1,
+      list_id: listId,
+      name: 'Temp',
+      checked: 0 as const,
+      note: null,
+      position: 0,
+      created_at: 'x',
+      updated_at: 'x',
+      pictures: null,
+      amount_minor: null,
+      quantity: 0,
+    });
+
+    await vaultRepo.lock(first.id, 'secret123', [tempItem(first.id)]);
+    await vaultRepo.lock(second.id, 'secret123', [tempItem(second.id)]);
+    await vaultRepo.removeLock(first.id, 'secret123');
+    await vaultRepo.removeLock(second.id, 'secret123');
+
+    const restoredFirst = await itemRepo.listByList(first.id);
+    const restoredSecond = await itemRepo.listByList(second.id);
+    expect(restoredFirst.map(item => item.name)).toEqual(['Temp']);
+    expect(restoredSecond.map(item => item.name)).toEqual(['Temp']);
+    expect(restoredFirst[0].id).toBeGreaterThan(0);
+    expect(restoredSecond[0].id).toBeGreaterThan(0);
+    expect(restoredFirst[0].id).not.toBe(restoredSecond[0].id);
+  });
+
   it('changes the passphrase: old fails, new works, items intact', async () => {
     const { vaultRepo, listId } = await seedList();
     await vaultRepo.lock(listId, 'oldpass1', await vaultRepo.readPlainItems(listId));

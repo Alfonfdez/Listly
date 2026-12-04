@@ -4,6 +4,7 @@ import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem
 import { useLabels } from '../hooks/useLabels';
 import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, type IconName } from '../constants/types';
 import type { Item } from '../database/types';
+import { ICONS } from '../constants/icons';
 import EmptyState from './EmptyState';
 
 interface Props {
@@ -42,7 +43,7 @@ export default function ItemList({
     >
       {displayItems.length === 0 ? (
         noResults ? (
-          <EmptyState icon="search-outline" message={labels.home_no_results} />
+          <EmptyState icon={ICONS.search} message={labels.home_no_results} />
         ) : (
           <EmptyState
             icon={emptyIcon}

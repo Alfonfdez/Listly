@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ensureContrast, withAlpha } from '../utils/color';
-import { ALPHA_TRACK, HIT_SLOP } from './componentStyles';
+import { ALPHA_TRACK, ALPHA_TRACK_BORDER, HIT_SLOP } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import EntityIconBadge from './EntityIconBadge';
@@ -51,7 +51,7 @@ export default function DetailHeader({
   // surface, moves its lightness just enough to stay readable (>= 3:1).
   const barColor = ensureContrast(color, c.background);
   const trackBackground = withAlpha(c.textSecondary, ALPHA_TRACK);
-  const trackBorder = withAlpha(c.textSecondary, TRACK_BORDER_ALPHA);
+  const trackBorder = withAlpha(c.textSecondary, ALPHA_TRACK_BORDER);
 
   return (
     <View style={styles.headerBlock}>
@@ -140,7 +140,6 @@ export default function DetailHeader({
 const ICON_BADGE_SIZE = 44;
 const PROGRESS_BAR_HEIGHT = 8;
 const PROGRESS_FILL_HEIGHT = PROGRESS_BAR_HEIGHT - 2;
-const TRACK_BORDER_ALPHA = 40;
 const VALUE_ROW_HEIGHT = 16;
 // Caption row + gap + track, so the slot is exactly the value bar's height.
 const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + 4 + PROGRESS_BAR_HEIGHT;

@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
 import { LIST_ICONS } from '../constants/listIcons';
 import { QUICK_COLORS } from '../constants/listColors';
-import { LIST_KINDS, type AmountFormat, type IconName, type ListKind, type NavigationProp, type RootStackParamList } from '../constants/types';
+import { LIST_KINDS, ROUTES, type AmountFormat, type IconName, type ListKind, type NavigationProp, type RootStackParamList } from '../constants/types';
 import type { CurrencyId } from '../constants/currencies';
 import { listRepo } from '../database';
 import { makeListCopyName } from '../utils/copyList';
@@ -48,7 +48,7 @@ export default function CreateListScreen() {
           collection_id: collectionIdToUse ?? collectionId ?? null,
         });
         await refresh();
-        navigation.replace('ListDetail', { listId: created.id });
+        navigation.replace(ROUTES.ListDetail, { listId: created.id });
         return;
       } catch (error) {
         logError(ERROR_SCOPE.duplicateList, error);

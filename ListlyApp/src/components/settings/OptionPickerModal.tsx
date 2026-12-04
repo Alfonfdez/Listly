@@ -81,7 +81,7 @@ export default function OptionPickerModal<T extends string>({
     >
       {searchable ? (
         <View style={[styles.search, { borderColor: c.border, backgroundColor: c.surface }]}>
-          <Ionicons name="search" size={16} color={c.textSecondary} />
+          <Ionicons name={ICONS.searchFilled} size={16} color={c.textSecondary} />
           <TextInput
             value={query}
             onChangeText={setQuery}

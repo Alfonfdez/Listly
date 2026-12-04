@@ -1,7 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, vaults } from '../drizzle/schema';
-import type { Vault } from '../types';
+import type { Item, Vault } from '../types';
 import { itemSchema, vaultSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
@@ -10,20 +10,8 @@ import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError,
 const VAULT_NOT_FOUND = 'vault not found';
 const VAULT_PAYLOAD_INVALID = 'vault payload is not a list';
 
-export interface VaultItemRecord {
-  id: number;
-  list_id: number;
-  name: string;
-  checked: 0 | 1;
-  note: string | null;
-  position: number;
-  created_at: string;
-  updated_at: string;
-  pictures: string | null;
-  amount_minor: number | null;
-  quantity: number;
-}
-
+/** Vault payload rows are full items; keep one type for both stores. */
+export type VaultItemRecord = Item;
 export type UnlockedItems = VaultItemRecord[];
 
 function serializeItems(unlocked: UnlockedItems): string {
@@ -150,7 +138,10 @@ export const vaultRepo = {
         await tx
           .insert(items)
           .values({
-            id: item.id,
+            // Vault-only temp ids are negative and can repeat across vaults;
+            // let SQLite assign a fresh positive id instead. Positive ids keep
+            // their value, so a normal lock/unlock round-trip is stable.
+            ...(item.id > 0 ? { id: item.id } : {}),
             list_id: listId,
             name: item.name,
             checked: item.checked,
