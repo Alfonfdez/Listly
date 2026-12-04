@@ -130,6 +130,32 @@ describe('vaultRepo', () => {
     expect(restoredFirst[0].id).not.toBe(restoredSecond[0].id);
   });
 
+  it('rejects a malformed decrypted payload', async () => {
+    const { vaultRepo, listId } = await seedList();
+    await vaultRepo.lock(listId, 'secret123', [{ id: 'nope' } as never]);
+
+    await expect(vaultRepo.unlock(listId, 'secret123')).rejects.toThrow('vault payload is not a list');
+  });
+
+  it('refuses to copy or merge into or from a locked list', async () => {
+    const { listRepo, itemRepo, vaultRepo } = await createBackend();
+    const source = await listRepo.create({ name: 'Source', color: '#22D3EE', icon: 'cart-outline' });
+    const target = await listRepo.create({ name: 'Target', color: '#34D399', icon: 'cart-outline' });
+    await itemRepo.create({ list_id: source.id, name: 'Milk', checked: 0, note: null, pictures: null, position: 0 });
+    await vaultRepo.lock(target.id, 'secret123', await vaultRepo.readPlainItems(target.id));
+
+    await expect(itemRepo.duplicateItems(source.id, target.id)).rejects.toThrow('locked list');
+    await expect(itemRepo.mergeInto(source.id, target.id)).rejects.toThrow('locked list');
+    expect(await itemRepo.listByList(target.id)).toHaveLength(0);
+    expect((await itemRepo.listByList(source.id)).map(item => item.name)).toEqual(['Milk']);
+    expect(await listRepo.get(source.id)).not.toBeNull();
+
+    await vaultRepo.removeLock(target.id, 'secret123');
+    await vaultRepo.lock(source.id, 'secret123', await vaultRepo.readPlainItems(source.id));
+    await expect(itemRepo.mergeInto(source.id, target.id)).rejects.toThrow('locked list');
+    expect(await listRepo.get(source.id)).not.toBeNull();
+  });
+
   it('changes the passphrase: old fails, new works, items intact', async () => {
     const { vaultRepo, listId } = await seedList();
     await vaultRepo.lock(listId, 'oldpass1', await vaultRepo.readPlainItems(listId));

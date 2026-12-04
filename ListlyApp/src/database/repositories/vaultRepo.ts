@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { asc, eq } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, vaults } from '../drizzle/schema';
@@ -19,9 +20,15 @@ function serializeItems(unlocked: UnlockedItems): string {
 }
 
 function deserializeItems(json: string): UnlockedItems {
-  const parsed: unknown = JSON.parse(json);
-  if (!Array.isArray(parsed)) throw new Error(VAULT_PAYLOAD_INVALID);
-  return parsed as UnlockedItems;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    throw new Error(VAULT_PAYLOAD_INVALID);
+  }
+  const result = z.array(itemSchema).safeParse(parsed);
+  if (!result.success) throw new Error(VAULT_PAYLOAD_INVALID);
+  return result.data;
 }
 
 function sealedOf(row: Vault): SealedVault {

@@ -1,6 +1,6 @@
 import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { act, render, userEvent } from '@testing-library/react-native';
+import { act, render, userEvent, waitFor } from '@testing-library/react-native';
 import ItemFormModal from '../../src/components/ItemFormModal';
 import { resetStub, setConfig } from '../helpers/configStub';
 import { darkColors } from '../../src/constants/themes';
@@ -44,7 +44,26 @@ const baseProps = {
 };
 
 describe('ItemFormModal', () => {
-  beforeEach(() => resetStub());
+  beforeEach(() => {
+    resetStub();
+    photoMocks.finalizePhotos.mockClear();
+  });
+
+  it('does not finalize photos when the vault save fails', async () => {
+    const onSave = vi.fn(async () => {
+      throw new Error('save failed');
+    });
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const view = await render(<ItemFormModal {...baseProps} onSave={onSave} />);
+
+    await user.press(view.getByLabelText('Save'));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(photoMocks.finalizePhotos).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
 
   it('shows the note and photo fields by default', async () => {
     const view = await render(<ItemFormModal {...baseProps} />);

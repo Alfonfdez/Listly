@@ -41,7 +41,8 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const add = useCallback(
     async (data: ItemDraft) => {
       if (unlocked) {
-        await runSafelyAsync(vault.addItem(data), ERROR_SCOPE.saveLockedList);
+        // Let the form keep the draft when the encrypted save fails.
+        await vault.addItem(data);
         return;
       }
       await itemRepo.create({ list_id: listId, checked: 0, ...data });
@@ -53,7 +54,8 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const update = useCallback(
     async (id: number, data: ItemUpdate) => {
       if (unlocked) {
-        await runSafelyAsync(vault.updateItem(id, data), ERROR_SCOPE.saveLockedList);
+        // The item form catches this and stays open.
+        await vault.updateItem(id, data);
         return;
       }
       await runRepo(itemRepo.update(id, data), ERROR_SCOPE.updateItem);
@@ -64,7 +66,8 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const remove = useCallback(
     async (id: number) => {
       if (unlocked) {
-        await runSafelyAsync(vault.deleteItem(id), ERROR_SCOPE.saveLockedList);
+        // The edit modal catches this and stays open.
+        await vault.deleteItem(id);
         return;
       }
       await runRepo(itemRepo.delete(id), ERROR_SCOPE.deleteItem);

@@ -6,6 +6,7 @@ import { runExclusive } from './transaction';
 import { AMOUNT_FORMATS, LIST_KINDS, MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_COLLECTION_NAME_LENGTH, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_ITEM_PICTURES, MAX_LIST_NAME_LENGTH, MAX_QUANTITY } from '../constants/types';
 import { CURRENCY_IDS } from '../constants/currencies';
 import { isImportablePhotoUri, parsePhotoField } from '../utils/photoUri';
+import { isValidHexColor } from '../utils/color';
 import { toSingleLine } from '../utils/text';
 
 interface ConfigRow {
@@ -25,7 +26,7 @@ const backupPinnedSchema = z.union([z.literal(0), z.literal(1)]).default(0);
 // single-line name, a real hex colour and the numeric ranges.
 const backupNameSchema = (maxLength: number) =>
   z.string().min(1).max(maxLength).transform(value => toSingleLine(value));
-const backupColorSchema = z.string().regex(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/, 'invalid colour');
+const backupColorSchema = z.string().refine(isValidHexColor, 'invalid colour');
 const backupIconSchema = z.string().min(1).max(50);
 const backupListKindSchema = z.enum([LIST_KINDS.standard, LIST_KINDS.numeric] as const).default(LIST_KINDS.standard);
 const backupListCurrencySchema = z.enum(CURRENCY_IDS).nullable().default(null);

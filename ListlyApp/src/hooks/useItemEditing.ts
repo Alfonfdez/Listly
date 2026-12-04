@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { uniqueNormalizedNames } from '../utils/validation';
 import { serializeItemPhotos } from '../utils/itemPhotos';
+import { logError, ERROR_SCOPE } from '../utils/errors';
 import type { Item } from '../database/types';
 import type { ItemUpdate } from './useItemStore';
 
@@ -41,8 +42,13 @@ export function useItemEditing({ items, update, remove }: Options) {
 
   const deleteItem = useCallback(async () => {
     if (!editing) return;
-    await remove(editing.id);
-    setEditing(null);
+    try {
+      await remove(editing.id);
+      setEditing(null);
+    } catch (error) {
+      // Keep the modal open so the user can retry or cancel.
+      logError(ERROR_SCOPE.deleteItem, error);
+    }
   }, [editing, remove]);
 
   return { editing, setEditing, editingExclusiveNames, saveEdit, deleteItem };

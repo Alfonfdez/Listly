@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ICONS } from '../constants/icons';
-import { ALPHA_SELECTED } from './componentStyles';
+import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
 import { withAlpha } from '../utils/color';
 import { SORT_DIRECTIONS, type SortDirection } from '../utils/itemSort';
 import type { IconName } from '../constants/types';
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: PILL_RADIUS,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },

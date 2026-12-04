@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { ALPHA_TINT } from './componentStyles';
+import { ALPHA_TINT, PILL_RADIUS } from './componentStyles';
 import { NBSP } from '../constants/text';
 import { ICONS } from '../constants/icons';
 import { contrastInk, withAlpha } from '../utils/color';
@@ -244,7 +244,7 @@ export const tileStyles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: PILL_RADIUS,
     maxWidth: '100%',
   },
   collectionName: {

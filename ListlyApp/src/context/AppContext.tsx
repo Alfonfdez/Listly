@@ -54,6 +54,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setBaseLists(data.baseLists);
     setItemNamesByListId(data.itemNamesByListId);
     setLockedListIds(data.lockedListIds);
+    // Drop full item rows (and their photos) of lists that no longer exist.
+    const listIds = new Set(data.lists.map(list => list.id));
+    for (const listId of [...listFetchSeq.current.keys()]) {
+      if (!listIds.has(listId)) listFetchSeq.current.delete(listId);
+    }
+    setItemsByListId(current => {
+      if (current.size === 0) return current;
+      let removed = false;
+      const next = new Map<number, Item[]>();
+      for (const [listId, rows] of current) {
+        if (listIds.has(listId)) {
+          next.set(listId, rows);
+        } else {
+          removed = true;
+        }
+      }
+      return removed ? next : current;
+    });
     setDataVersion(version => version + 1);
   }, []);
 

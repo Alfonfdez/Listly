@@ -51,6 +51,15 @@ export const HIT_SLOP_SMALL = 4;
 export const SELECTION_CHECK_SIZE = 20;
 export const SELECTION_CHECK_RADIUS = 10;
 
+/** Pill/circle radius used by chips and badges. */
+export const PILL_RADIUS = 999;
+/** Shared minimum tap target (44px per the design system). */
+export const MIN_TAP_TARGET = 44;
+/** Square icon-only destructive trigger in a modal footer. */
+export const DANGER_BUTTON_SIZE = 46;
+/** 64px empty/error illustration icon. */
+export const EMPTY_ICON_SIZE = 64;
+
 export const ALPHA_TINT = 13;
 export const ALPHA_SELECTED = 15;
 export const ALPHA_TRACK = 20;

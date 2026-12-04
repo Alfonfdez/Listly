@@ -93,6 +93,30 @@ describe('ConfigContext', () => {
     expect(errorSpy).toHaveBeenCalled();
   });
 
+  it('keeps a newer setting when an older save fails', async () => {
+    let rejectFirst!: (error: unknown) => void;
+    const firstSave = new Promise<void>((_resolve, reject) => {
+      rejectFirst = reject;
+    });
+    configSave
+      .mockImplementationOnce(() => firstSave)
+      .mockResolvedValueOnce(undefined);
+    const { result } = await renderHook(() => useConfig(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    await act(async () => {
+      const first = result.current.updateConfig({ theme: 'light' });
+      const second = result.current.updateConfig({ textSize: 'large' });
+      rejectFirst(new Error('boom'));
+      await Promise.allSettled([first, second]);
+    });
+
+    expect(result.current.config.theme).toBe('system');
+    expect(result.current.config.textSize).toBe('large');
+    expect(configSave).toHaveBeenNthCalledWith(1, { theme: 'light' });
+    expect(configSave).toHaveBeenNthCalledWith(2, { textSize: 'large' });
+  });
+
   it('ignores an invalid patch entirely', async () => {
     const { result } = await renderHook(() => useConfig(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));

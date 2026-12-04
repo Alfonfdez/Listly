@@ -40,6 +40,8 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [activeColors, setActiveColors] = useState<ColorPalette>(() => resolveColors(DEFAULT_CONFIG.theme));
   const configRef = useRef<Config>(DEFAULT_CONFIG);
+  // Saves are chained so their order matches the user's actions.
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
 
   const applyConfig = useCallback((next: Config) => {
     configRef.current = next;
@@ -84,11 +86,23 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     configRef.current = next;
     setConfig(next);
     if (valid.language) setLanguage(valid.language);
+    const run = saveQueue.current.then(() => configRepo.save(valid));
+    saveQueue.current = run.then(
+      () => undefined,
+      () => undefined,
+    );
     try {
-      await configRepo.save(valid);
+      await run;
     } catch (error) {
       logError(ERROR_SCOPE.saveConfig, error);
-      applyConfig(previous);
+      // Roll back only the keys this failed write introduced and that a newer
+      // write has not already changed.
+      const current = configRef.current;
+      let rollback: Config = current;
+      for (const key of Object.keys(valid) as (keyof Config)[]) {
+        if (current[key] === next[key]) rollback = { ...rollback, [key]: previous[key] };
+      }
+      if (rollback !== current) applyConfig(rollback);
     }
   }, [applyConfig]);
 

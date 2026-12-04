@@ -13,11 +13,15 @@ export function useVaultSession(listId: number) {
   // (PBKDF2), so two taps in a row would otherwise both start from the render
   // closure and lose the first change (or reuse a temp id).
   const itemsRef = useRef<UnlockedItems>([]);
+  // Last snapshot that reached the vault; the UI only ever publishes this one.
+  const publishedRef = useRef<UnlockedItems>([]);
+  // Bumped by unlock/relock so a late save cannot repopulate a closed session.
+  const sessionRef = useRef(0);
   // Writes are chained so an older seal can never land after a newer one.
   const writeQueue = useRef<Promise<void>>(Promise.resolve());
 
-  const setItemsState = useCallback((next: UnlockedItems) => {
-    itemsRef.current = next;
+  const publish = useCallback((next: UnlockedItems) => {
+    publishedRef.current = next;
     setItems(next);
   }, []);
 
@@ -25,23 +29,36 @@ export function useVaultSession(listId: number) {
     async (nextItems: UnlockedItems) => {
       const passphrase = passphraseRef.current;
       if (!passphrase) return;
-      setItemsState(nextItems);
+      const session = sessionRef.current;
+      itemsRef.current = nextItems;
       const run = writeQueue.current.then(() => vaultRepo.saveUnlocked(listId, passphrase, nextItems));
       writeQueue.current = run.then(
         () => undefined,
         () => undefined,
       );
-      await run;
+      try {
+        await run;
+        if (sessionRef.current === session) {
+          publishedRef.current = nextItems;
+          setItems(nextItems);
+        }
+      } catch (error) {
+        // Drop the unsaved snapshot unless a newer mutation already replaced it.
+        if (itemsRef.current === nextItems) itemsRef.current = publishedRef.current;
+        throw error;
+      }
     },
-    [listId, setItemsState],
+    [listId],
   );
 
   const unlock = useCallback(
     async (passphrase: string) => {
       try {
         const decrypted = await vaultRepo.unlock(listId, passphrase);
+        sessionRef.current += 1;
         passphraseRef.current = passphrase;
-        setItemsState(decrypted);
+        itemsRef.current = decrypted;
+        publish(decrypted);
         setWrongPassphrase(false);
         setUnlocked(true);
       } catch (error) {
@@ -52,15 +69,17 @@ export function useVaultSession(listId: number) {
         throw error;
       }
     },
-    [listId, setItemsState],
+    [listId, publish],
   );
 
   const relock = useCallback(() => {
+    sessionRef.current += 1;
     passphraseRef.current = null;
+    itemsRef.current = [];
+    publish([]);
     setUnlocked(false);
-    setItemsState([]);
     setWrongPassphrase(false);
-  }, [setItemsState]);
+  }, [publish]);
 
   const removeLock = useCallback(
     async (passphrase: string): Promise<boolean> => {
