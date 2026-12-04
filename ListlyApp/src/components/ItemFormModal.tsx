@@ -18,6 +18,7 @@ import {
   MAX_ITEM_NOTE_LENGTH,
 } from '../constants/types';
 import { useItemDraft, type ItemDraftSeed } from '../hooks/useItemDraft';
+import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { currencySuffixWidth, getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
 import type { AmountFormatOptions } from '../utils/numeric';
@@ -159,6 +160,9 @@ export default function ItemFormModal({
         payload.quantity,
       );
       await finalizePhotos();
+    } catch (error) {
+      // Keep the modal and its photos so the user can retry or cancel.
+      logError(ERROR_SCOPE.saveEntity, error);
     } finally {
       setSaving(false);
     }

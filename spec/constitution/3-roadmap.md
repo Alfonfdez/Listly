@@ -897,6 +897,17 @@ Status: done.
 
 Spec: spec/constitution/2-tech-stack.md, spec/constitution/4-design-system.md.
 
+## Post-1.2.0 audit round 2
+Status: done.
+
+- **Locked targets:** the copy/merge pickers omit every locked list, and `copyItemsInto` rejects a source or target that has a vault row, so plaintext can never enter a locked list. Tests cover both pickers and the repository guard.
+- **Vault failures:** saves publish only after a successful queued seal (guarded by a session token, so a late save cannot repopulate a relocked list); a failed save reverts the unsaved pending snapshot, and `add`/`update`/`remove` propagate so the add bar keeps its draft and the item modal stays open. Decrypted payloads are validated with Zod before use.
+- **Data fixes:** `withAlpha` expands 3-digit hex; config saves are serialized with a per-key rollback; copy feedback only appears after success; the web export delays `revokeObjectURL` and native exports delete their temporary file; `AppContext` prunes cached items for deleted lists.
+- **Tokens:** `BACKUP_MIME`, shared `isValidHexColor`, `EMPTY_ICON_SIZE`, `PILL_RADIUS`, `MIN_TAP_TARGET`, `DANGER_BUTTON_SIZE`, and named backup-picker timing constants.
+- Tests: locked targets, failed-save publishing/retry, failure propagation, malformed vault payload, 3-digit alpha, config race, cache prune, modal photo finalization. Gate: `npm run test:all` green (108 files / 1006 tests).
+
+Spec: spec/features/027-locked-lists/, spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

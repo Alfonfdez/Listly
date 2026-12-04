@@ -1,7 +1,7 @@
 import { and, eq, inArray, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { write } from '../access';
 import type { DrizzleDb } from '../drizzle/engine';
-import { collections, items, lists } from '../drizzle/schema';
+import { collections, items, lists, vaults } from '../drizzle/schema';
 import { deleteItemPhotos, duplicateItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
@@ -121,6 +121,16 @@ export async function copyItemsInto(
   sourceListId: number,
   targetListId: number,
 ): Promise<void> {
+  // Defence in depth: the UI hides locked lists from the pickers, and the
+  // repository refuses them too, so plaintext can never enter a vault.
+  const locked = await db
+    .select({ listId: vaults.list_id })
+    .from(vaults)
+    .where(inArray(vaults.list_id, [sourceListId, targetListId]))
+    .all();
+  if (locked.length > 0) {
+    throw new Error('Cannot copy items from or into a locked list');
+  }
   const sourceRows = await db
     .select()
     .from(items)

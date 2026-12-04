@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import ScreenShell from './ScreenShell';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, EMPTY_ICON_SIZE, PRESSED_OPACITY } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 import { ICONS } from '../constants/icons';
 
@@ -16,7 +16,7 @@ function ErrorFallback({ onRetry }: { onRetry: () => void }) {
 
   return (
     <ScreenShell style={styles.container}>
-      <Ionicons name={ICONS.alertCircle} size={64} color={c.textSecondary} />
+      <Ionicons name={ICONS.alertCircle} size={EMPTY_ICON_SIZE} color={c.textSecondary} />
       <Text style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}>
         {labels.error_boundary_title}
       </Text>

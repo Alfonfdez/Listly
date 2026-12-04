@@ -10,6 +10,11 @@ describe('withAlpha', () => {
     expect(withAlpha('#000000', 0)).toBe('#00000000');
   });
 
+  it('expands 3-digit hex before appending alpha', () => {
+    expect(withAlpha('#fff', 50)).toBe('#ffffff80');
+    expect(withAlpha('#F0A', 100)).toBe('#FF00AAff');
+  });
+
   it('clamps percent out of range', () => {
     expect(withAlpha('#22D3EE', 130)).toBe('#22D3EEff');
     expect(withAlpha('#22D3EE', -5)).toBe('#22D3EE00');

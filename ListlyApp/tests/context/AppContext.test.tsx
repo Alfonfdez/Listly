@@ -154,6 +154,28 @@ describe('AppContext', () => {
     expect(result.current.itemsByListId.get(1)?.map(i => i.name)).toEqual(['Milk']);
   });
 
+  it('drops cached items for lists that no longer exist on refresh', async () => {
+    loadAppData.mockResolvedValue(data({ lists: [list(1, 'Groceries'), list(2, 'Work')] }));
+    const { result } = await renderHook(() => useApp(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    listByList
+      .mockResolvedValueOnce([item(5, 1, 'Milk')])
+      .mockResolvedValueOnce([item(6, 2, 'Task')]);
+    await act(async () => {
+      await result.current.ensureListItems(1);
+      await result.current.ensureListItems(2);
+    });
+    expect(result.current.itemsByListId.size).toBe(2);
+
+    loadAppData.mockResolvedValue(data({ lists: [list(1, 'Groceries')] }));
+    await act(async () => {
+      await result.current.refresh();
+    });
+
+    expect([...result.current.itemsByListId.keys()]).toEqual([1]);
+  });
+
   it('lets a newer list read win over a slower older one', async () => {
     const { result } = await renderHook(() => useApp(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));

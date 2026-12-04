@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
 import { vaultRepo } from '../database';
@@ -135,10 +136,16 @@ export default function ListDetailModals({
   lock,
   info,
 }: Props) {
-  const { lists, collections, refresh } = useApp();
+  const { lists, collections, refresh, lockedListIds } = useApp();
   const labels = useLabels();
   const list = lists.find(candidate => candidate.id === listId);
   const selectedCollectionId = list?.collection_id ?? null;
+  // A locked list must never be the target of a copy or a merge: its items
+  // may only exist encrypted (spec 027 §5).
+  const unlockedLists = useMemo(
+    () => lists.filter(candidate => !lockedListIds.has(candidate.id)),
+    [lists, lockedListIds],
+  );
 
   return (
     <>
@@ -198,7 +205,7 @@ export default function ListDetailModals({
         visible={copyPicker.visible}
         title={labels.list_copy_to}
         icon={ICONS.copyToList}
-        options={lists}
+        options={unlockedLists}
         excludeListId={listId}
         cancelLabel={labels.common_cancel}
         onSelect={copyPicker.onSelect}
@@ -235,7 +242,7 @@ export default function ListDetailModals({
         title={labels.list_merge_into}
         icon={ICONS.merge}
         iconTone="warning"
-        options={lists}
+        options={unlockedLists}
         excludeListId={listId}
         cancelLabel={labels.common_cancel}
         emptyLabel={labels.list_merge_empty}

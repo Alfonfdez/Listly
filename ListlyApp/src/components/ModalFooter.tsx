@@ -2,7 +2,7 @@ import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, fieldSurface } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DANGER_BUTTON_SIZE, MIN_TAP_TARGET, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { TYPE_SCALE } from '../constants/typography';
 import { ICONS } from '../constants/icons';
@@ -147,8 +147,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   dangerButton: {
-    width: 46,
-    minHeight: 44,
+    width: DANGER_BUTTON_SIZE,
+    minHeight: MIN_TAP_TARGET,
     alignSelf: 'stretch',
     paddingHorizontal: 0,
     paddingVertical: 0,

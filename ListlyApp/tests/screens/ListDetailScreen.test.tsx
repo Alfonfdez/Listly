@@ -777,6 +777,62 @@ describe('ListDetailScreen', () => {
     expect(view.queryByLabelText('Groceries')).toBeNull();
   });
 
+  it('excludes locked lists from the copy picker', async () => {
+    const user = userEvent.setup();
+    const unlocked: ListWithCounts = {
+      id: 2,
+      name: 'Work Tasks',
+      color: '#34D399',
+      icon: 'briefcase-outline',
+      collection_id: null,
+      created_at: 'x',
+      position: 1,
+      pinned: 0,
+      kind: 'standard',
+      total: 2,
+      completed: 0,
+    };
+    const locked: ListWithCounts = { ...unlocked, id: 3, name: 'Secret' };
+    setLists([LIST, unlocked, locked]);
+    setLockedListIds([3]);
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Copy items to another list'));
+
+    expect(await view.findByLabelText('Work Tasks')).toBeTruthy();
+    expect(view.queryByLabelText('Secret')).toBeNull();
+  });
+
+  it('excludes locked lists from the merge picker', async () => {
+    const user = userEvent.setup();
+    const unlocked: ListWithCounts = {
+      id: 2,
+      name: 'Work Tasks',
+      color: '#34D399',
+      icon: 'briefcase-outline',
+      collection_id: null,
+      created_at: 'x',
+      position: 1,
+      pinned: 0,
+      kind: 'standard',
+      total: 2,
+      completed: 0,
+    };
+    const locked: ListWithCounts = { ...unlocked, id: 3, name: 'Secret' };
+    setLists([LIST, unlocked, locked]);
+    setLockedListIds([3]);
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Merge into…'));
+
+    expect(await view.findByLabelText('Work Tasks')).toBeTruthy();
+    expect(view.queryByLabelText('Secret')).toBeNull();
+  });
+
   it('copies all items into a chosen list and confirms with a feedback label', async () => {
     const user = userEvent.setup();
     const other: ListWithCounts = {

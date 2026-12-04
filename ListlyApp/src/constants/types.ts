@@ -92,6 +92,8 @@ export const AMOUNT_FORMATS = {
 export type AmountFormat = keyof typeof AMOUNT_FORMATS;
 
 export const DESTRUCTIVE_CONFIRMATION = 'DELETE';
+/** MIME type for backup files (export, import, share). */
+export const BACKUP_MIME = 'application/json';
 
 export const DEBOUNCE_MS = 300;
 export const COPY_FEEDBACK_MS = 1500;
