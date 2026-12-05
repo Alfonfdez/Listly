@@ -938,6 +938,20 @@ Status: done.
 
 Spec: spec/constitution/2-tech-stack.md.
 
+## Post-1.2.0 structural refactor (UI)
+Status: done.
+
+- **Progress:** `ProgressBar` extracted from `DetailHeader` (same track/fill testIDs, 8px geometry, contrast-adjusted fill, neutral bordered track).
+- **List detail:** split into `useListDetailActions` (menu/lock/move/delete/notice), `useListDetailVault` (session + focus/background relock + error handling), `useListDetailProgress`, `ListDetailHeader`, `ListDetailLockGate` and `listDetailStyles`; `ListDetailScreen` drops from 579 to 451 lines with the same testIDs and behaviour.
+- **Item modal:** `ItemFormFields` owns the scrollable name/numeric/note/photo area; `ItemFormModal` drops from 388 to 211 lines and keeps submit/delete/photo lifecycle.
+- **Pickers:** one `EntityPickerModal` (badge rows, navigate vs select mode, source exclusion, standalone row, empty label) backs `ListPickerModal` and `CollectionPickerModal` with unchanged props.
+- **Shared logic:** `otherUnlockedLists` used by the screen and the modal host; repo helpers `caseInsensitiveEquals` and `inCollection` replace the repeated `LOWER(…)` and `IS NULL` expressions.
+- **Toast:** `ToastProvider` is error-driven only; the unused `useToast` context/hook is gone.
+- **Tokens:** `BACKUP_APP`/`BACKUP_KIND`, `KEYBOARD_SETTLE_MS`/`PRESSED_MAX_MS`, `CollectionDeleteModal` height derived from row constants, shared flag geometry and an `ICON_SIZES` map (53 literals replaced, values unchanged).
+- Tests: `ProgressBar` and `listFilters` suites added; existing screen/component/repo suites unchanged in behaviour. Gate: `npm run test:all` green (112 files / 1023 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

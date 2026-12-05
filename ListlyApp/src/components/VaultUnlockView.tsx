@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import FieldError from './FieldError';
 import { TYPE_SCALE } from '../constants/typography';
 
@@ -39,7 +39,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
   return (
     <View style={styles.wrap}>
       <View style={[styles.badge, { backgroundColor: c.surface }]}>
-        <Ionicons name={ICONS.lockFilled} size={40} color={c.primary} />
+        <Ionicons name={ICONS.lockFilled} size={ICON_SIZES.hero} color={c.primary} />
       </View>
       <Text style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}>{labels.list_unlock_title}</Text>
       <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>{labels.list_unlock_hint}</Text>
@@ -72,7 +72,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         accessibilityLabel={labels.list_unlock_action}
         accessibilityState={{ disabled: !canSubmit }}
       >
-        <Ionicons name={ICONS.unlock} size={18} color={c.background} />
+        <Ionicons name={ICONS.unlock} size={ICON_SIZES.sm} color={c.background} />
         <Text style={[styles.buttonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {labels.list_unlock_action}
         </Text>
@@ -85,7 +85,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         accessibilityLabel={labels.list_remove_lock}
         accessibilityState={{ disabled: !canSubmit }}
       >
-        <Ionicons name={ICONS.removeLock} size={16} color={c.textSecondary} />
+        <Ionicons name={ICONS.removeLock} size={ICON_SIZES.xs} color={c.textSecondary} />
         <Text style={[styles.removeText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
           {labels.list_remove_lock}
         </Text>

@@ -4,7 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
 import { TYPE_SCALE } from '../../constants/typography';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 
 interface Props {
   label: string;
@@ -27,7 +27,7 @@ export default function SettingsPickerRow({ label, value, onPress }: Props) {
         accessibilityLabel={label}
       >
         <Text style={[styles.value, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{value}</Text>
-        <Ionicons name={ICONS.chevronDown} size={18} color={c.textSecondary} />
+        <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.sm} color={c.textSecondary} />
       </TouchableOpacity>
     </View>
   );

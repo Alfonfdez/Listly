@@ -9,7 +9,7 @@ import { PickerModal, PickerRow, pickerStyles } from '../PickerModal';
 import ModalFooter from '../ModalFooter';
 import type { Option } from './SelectorInline';
 import type { IconName } from '../../constants/types';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 import type { ModalTone } from '../ModalHeader';
 import { TYPE_SCALE } from '../../constants/typography';
 
@@ -81,7 +81,7 @@ export default function OptionPickerModal<T extends string>({
     >
       {searchable ? (
         <View style={[styles.search, { borderColor: c.border, backgroundColor: c.surface }]}>
-          <Ionicons name={ICONS.searchFilled} size={16} color={c.textSecondary} />
+          <Ionicons name={ICONS.searchFilled} size={ICON_SIZES.xs} color={c.textSecondary} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -106,7 +106,7 @@ export default function OptionPickerModal<T extends string>({
               <View style={pickerStyles.leading}>
                 <Ionicons
                   name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                  size={22}
+                  size={ICON_SIZES.lg}
                   color={isSelected ? c.primary : c.textSecondary}
                 />
                 {option.icon ? <View style={pickerStyles.leadingIconWrap}>{option.icon}</View> : null}

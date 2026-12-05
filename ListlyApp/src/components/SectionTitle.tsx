@@ -3,7 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { TYPE_SCALE } from '../constants/typography';
+import { ICON_SIZES } from '../constants/icons';
 
 interface Props {
   icon: IconName;
@@ -16,7 +17,7 @@ export default function SectionTitle({ icon, label }: Props) {
 
   return (
     <View style={styles.row}>
-      <Ionicons name={icon} size={14} color={c.textSecondary} />
+      <Ionicons name={icon} size={ICON_SIZES.xxs} color={c.textSecondary} />
       <Text style={[styles.title, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>{label}</Text>
     </View>
   );

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { ToastProvider, useToast } from '../../src/context/ToastContext';
+import { ToastProvider } from '../../src/context/ToastContext';
 import { TOAST_DURATION_MS } from '../../src/constants/types';
 import { resetStub } from '../helpers/configStub';
 
@@ -30,50 +30,29 @@ vi.mock('../../src/components/Toast', async () => {
 
 const ERROR_MESSAGE = 'Something went wrong. Please try again.';
 
-const showToastRef = { current: null as null | ((message: string) => void) };
-
-function Probe() {
-  const { showToast } = useToast();
-  showToastRef.current = showToast;
-  return <Text>content</Text>;
-}
-
 async function wait(ms: number) {
   await act(async () => {
     await new Promise(resolve => setTimeout(resolve, ms));
   });
 }
 
-describe('ToastContext', () => {
+async function renderProvider() {
+  return await render(
+    <ToastProvider>
+      <Text>content</Text>
+    </ToastProvider>,
+  );
+}
+
+describe('ToastProvider', () => {
   beforeEach(() => {
     resetStub();
     subscribeSpy.mockClear();
     listenerRef.current = null;
   });
 
-  it('shows a toast and hides it after the toast duration', async () => {
-    const view = await render(
-      <ToastProvider>
-        <Probe />
-      </ToastProvider>,
-    );
-    await act(async () => {});
-
-    await act(async () => {
-      showToastRef.current?.('Saved');
-    });
-    expect(showToastRef.current).not.toBeNull();
-    expect(view.getByText('Saved')).toBeTruthy();
-    await wait(TOAST_DURATION_MS + 100);
-    expect(view.queryByText('Saved')).toBeNull();
-  });
-
-  it('subscribes to errors and shows the generic message', async () => {
-    const view = await render(
-      <ToastProvider>
-        <Probe />
-      </ToastProvider>,
-    );
+  it('subscribes to errors and hides the toast after the duration', async () => {
+    const view = await renderProvider();
     await act(async () => {});
     expect(subscribeSpy).toHaveBeenCalledTimes(1);
     expect(listenerRef.current).not.toBeNull();
@@ -82,5 +61,15 @@ describe('ToastContext', () => {
       listenerRef.current?.();
     });
     expect(view.getByText(ERROR_MESSAGE)).toBeTruthy();
+
+    await wait(TOAST_DURATION_MS + 100);
+    expect(view.queryByText(ERROR_MESSAGE)).toBeNull();
+  });
+
+  it('renders the children and no toast before an error', async () => {
+    const view = await renderProvider();
+    await act(async () => {});
+    expect(view.getByText('content')).toBeTruthy();
+    expect(view.queryByText(ERROR_MESSAGE)).toBeNull();
   });
 });

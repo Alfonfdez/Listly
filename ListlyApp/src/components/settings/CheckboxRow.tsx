@@ -4,7 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { PRESSED_OPACITY } from '../componentStyles';
 import { TYPE_SCALE } from '../../constants/typography';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 
 interface Props {
   checked: boolean;
@@ -27,7 +27,7 @@ export default function CheckboxRow({ checked, onToggle, label }: Props) {
     >
       <Ionicons
         name={checked ? ICONS.checkboxFilled : ICONS.squareOutline}
-        size={22}
+        size={ICON_SIZES.lg}
         color={checked ? c.primary : c.textSecondary}
       />
       <Text style={[styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>

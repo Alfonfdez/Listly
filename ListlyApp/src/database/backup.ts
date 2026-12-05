@@ -16,6 +16,9 @@ interface ConfigRow {
 }
 
 export const BACKUP_FORMAT_VERSION = 1;
+/** Exported in every backup and checked on import. */
+export const BACKUP_APP = 'Listly';
+export const BACKUP_KIND = 'backup';
 
 const configRowSchema = z.object({
   key: z.string().min(1).max(100),
@@ -86,8 +89,8 @@ const backupItemSchema = itemSchema
   }));
 
 const snapshotSchema = z.object({
-  app: z.literal('Listly'),
-  kind: z.literal('backup'),
+  app: z.literal(BACKUP_APP),
+  kind: z.literal(BACKUP_KIND),
   formatVersion: z.literal(BACKUP_FORMAT_VERSION),
   exportedAt: z.string(),
   schema: z.number().int(),
@@ -231,8 +234,8 @@ export async function buildBackup(db: DatabaseHandle, schemaVersion: number): Pr
     ]);
 
     return {
-      app: 'Listly',
-      kind: 'backup',
+      app: BACKUP_APP,
+      kind: BACKUP_KIND,
       formatVersion: BACKUP_FORMAT_VERSION,
       exportedAt: new Date().toISOString(),
       schema: schemaVersion,

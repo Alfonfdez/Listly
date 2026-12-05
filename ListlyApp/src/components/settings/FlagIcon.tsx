@@ -1,6 +1,11 @@
 import { Text, View } from 'react-native';
 import Svg, { Rect, Line } from 'react-native-svg';
 import { flagColors } from '../../constants/flagColors';
+import {
+  BASQUE_BAND_RATIO,
+  FLAG_ASPECT_RATIO,
+  GALICIAN_BAND_RATIO,
+} from '../../constants/flagGeometry';
 import { LANGUAGES, type LanguageId } from '../../constants/languages';
 
 interface Props {
@@ -12,7 +17,7 @@ interface Props {
 // SVG (on native and web alike), mirroring Finly's Regional screen.
 function SenyeraFlag({ size }: { size: number }) {
   return (
-    <View style={{ width: size, height: size * 0.75, borderRadius: 2, overflow: 'hidden' }}>
+    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: 2, overflow: 'hidden' }}>
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
       <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
@@ -26,19 +31,19 @@ function SenyeraFlag({ size }: { size: number }) {
 
 function GalicianFlag({ size }: { size: number }) {
   const w = size;
-  const h = size * 0.75;
+  const h = size * FLAG_ASPECT_RATIO;
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       <Rect width={w} height={h} fill={flagColors.galicianWhite} />
-      <Line x1={0} y1={0} x2={w} y2={h} stroke={flagColors.galicianBlue} strokeWidth={h * 0.28} />
+      <Line x1={0} y1={0} x2={w} y2={h} stroke={flagColors.galicianBlue} strokeWidth={h * GALICIAN_BAND_RATIO} />
     </Svg>
   );
 }
 
 function BasqueFlag({ size }: { size: number }) {
   const w = size;
-  const h = size * 0.75;
-  const band = w * 0.086;
+  const h = size * FLAG_ASPECT_RATIO;
+  const band = w * BASQUE_BAND_RATIO;
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       <Rect width={w} height={h} fill={flagColors.basqueRed} />

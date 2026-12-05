@@ -14,7 +14,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ALPHA_TINT, PILL_RADIUS } from './componentStyles';
 import { NBSP } from '../constants/text';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { contrastInk, withAlpha } from '../utils/color';
 import { isOn } from '../utils/flags';
 import SortablePressable from './SortablePressable';
@@ -156,7 +156,7 @@ export function TileBadge({ icon, color, locked = false }: { icon: string; color
 
   return (
     <View style={tileStyles.badgeWrap}>
-      <EntityIconBadge icon={icon} color={color} size={BADGE_SIZE} iconSize={22} />
+      <EntityIconBadge icon={icon} color={color} size={BADGE_SIZE} iconSize={ICON_SIZES.lg} />
       {locked ? (
         <View
           testID="tile-lock"

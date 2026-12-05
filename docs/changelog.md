@@ -1596,3 +1596,10 @@ pm run test:all green.
 - Enable type-aware @typescript-eslint/no-deprecated for src and tests; verify toThrowError is reported.
 - Move the deprecated pointerEvents prop into style (Toast, RemoveFromCollectionTarget) and ban the prop via no-restricted-syntax.
 - Suppress the react-native-svg Rect x/y type collision in FlagIcon.web.tsx; document the guard in AGENTS and the harness.
+
+[2026-12-05] refactor | ListlyApp/src/components/ProgressBar.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/ListDetailHeader.tsx, ListlyApp/src/components/ListDetailLockGate.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/src/components/ListPickerModal.tsx, ListlyApp/src/components/CollectionPickerModal.tsx, ListlyApp/src/hooks/useListDetailActions.ts, ListlyApp/src/hooks/useListDetailVault.ts, ListlyApp/src/hooks/useListDetailProgress.ts, ListlyApp/src/utils/listFilters.ts, ListlyApp/src/context/ToastContext.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/constants/flagGeometry.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/screens/ListDetailScreen.tsx
+- Extract ProgressBar and split the list detail into actions/vault/progress hooks, header, lock gate and styles (579->451 lines, same behaviour).
+- Extract ItemFormFields from ItemFormModal (388->211) and share one EntityPickerModal for the list/collection pickers.
+- Share otherUnlockedLists and the caseInsensitiveEquals/inCollection repo helpers.
+- Drop the unused useToast context; keep the error-driven ToastProvider.
+- Name BACKUP_APP/BACKUP_KIND, KEYBOARD_SETTLE_MS/PRESSED_MAX_MS, flag geometry, the collection-delete height and the ICON_SIZES map (53 literals, values unchanged).

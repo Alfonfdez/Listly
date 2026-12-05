@@ -17,7 +17,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ROUTES, type RootStackParamList, type IconName } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import HomeScreen from '../screens/HomeScreen';
 import ListsScreen from '../screens/ListsScreen';
 import CollectionsScreen from '../screens/CollectionsScreen';
@@ -53,7 +53,7 @@ const HeaderTitle = memo(function HeaderTitle({ icon, title }: { icon?: IconName
   const { activeColors: c } = useConfig();
   return (
     <View style={styles.headerTitleRow}>
-      {icon ? <Ionicons name={icon} size={20} color={c.text} /> : null}
+      {icon ? <Ionicons name={icon} size={ICON_SIZES.md} color={c.text} /> : null}
       <Text style={[styles.headerTitleText, { color: c.text, fontSize: fs(17) }]}>{title}</Text>
     </View>
   );

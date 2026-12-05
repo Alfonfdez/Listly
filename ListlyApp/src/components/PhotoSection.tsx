@@ -11,7 +11,7 @@ import ConfirmModal from './ConfirmModal';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 
@@ -126,7 +126,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             accessibilityRole="button"
             accessibilityLabel={labels.item_photos_take}
           >
-            <Ionicons name={ICONS.camera} size={24} color={c.primary} />
+            <Ionicons name={ICONS.camera} size={ICON_SIZES.xl} color={c.primary} />
             <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
               {labels.item_photos_take}
             </Text>
@@ -138,7 +138,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           accessibilityRole="button"
           accessibilityLabel={labels.item_photos_gallery}
         >
-          <Ionicons name={ICONS.images} size={24} color={c.primary} />
+          <Ionicons name={ICONS.images} size={ICON_SIZES.xl} color={c.primary} />
           <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
             {labels.item_photos_gallery}
           </Text>

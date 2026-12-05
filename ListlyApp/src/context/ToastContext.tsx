@@ -1,21 +1,14 @@
-import { createContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
-import { useRequiredContext } from '../hooks/useRequiredContext';
 import { subscribeToErrors } from '../utils/errors';
 import { TOAST_DURATION_MS } from '../constants/types';
 import Toast from '../components/Toast';
 
-interface ToastContextType {
-  showToast: (message: string) => void;
-}
-
-const ToastContext = createContext<ToastContextType | null>(null);
-
-export function useToast() {
-  return useRequiredContext(ToastContext, 'useToast', 'ToastProvider');
-}
-
+/**
+ * Renders the app and the single toast. Toasts are driven by logged errors
+ * (`logError`), so screens report failures once and never import Toast.
+ */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const labels = useLabels();
   const [message, setMessage] = useState<string | null>(null);
@@ -39,15 +32,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const value = useMemo(() => ({ showToast }), [showToast]);
-
   return (
-    <ToastContext.Provider value={value}>
-      <View style={styles.root}>
-        {children}
-        <Toast message={message} />
-      </View>
-    </ToastContext.Provider>
+    <View style={styles.root}>
+      {children}
+      <Toast message={message} />
+    </View>
   );
 }
 

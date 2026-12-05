@@ -19,15 +19,6 @@ function nextPositionSql(positionColumn: AnyColumn): SQL<number> {
 
 type RepoTable = typeof lists | typeof collections | typeof items;
 
-export async function countRows(db: DrizzleDb, table: RepoTable, conditions: SQL[]): Promise<number> {
-  const rows = await db
-    .select({ count: sql<number>`COUNT(*)` })
-    .from(table)
-    .where(and(...conditions))
-    .all();
-  return rows[0]?.count ?? 0;
-}
-
 /**
  * Validates the row an `INSERT … RETURNING` wrote. A missing or invalid row here
  * is a write bug, so it throws instead of skipping like the read path does.
@@ -36,6 +27,25 @@ export function requireCreatedRow<T>(schema: z.ZodType<T>, table: string, rows: 
   const row = parseRowOrNull(schema, table, rows[0]);
   if (!row) throw new Error(`Insert into ${table} did not return a valid row`);
   return row;
+}
+
+/** `LOWER(column) = LOWER(value)`: the shared uniqueness check of the repos. */
+export function caseInsensitiveEquals(column: AnyColumn, value: string): SQL {
+  return sql`LOWER(${column}) = LOWER(${value})`;
+}
+
+/** Rows in one collection, or the standalone ones when `collectionId` is null. */
+export function inCollection(column: AnyColumn, collectionId: number | null): SQL {
+  return collectionId === null ? sql`${column} IS NULL` : eq(column, collectionId);
+}
+
+export async function countRows(db: DrizzleDb, table: RepoTable, conditions: SQL[]): Promise<number> {
+  const rows = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(table)
+    .where(and(...conditions))
+    .all();
+  return rows[0]?.count ?? 0;
 }
 
 export async function nextPosition(

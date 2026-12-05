@@ -7,7 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { CURRENCY_OPTIONS, type CurrencyId } from '../constants/currencies';
 import { AMOUNT_FORMATS, type AmountFormat } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
@@ -146,7 +146,7 @@ function Trigger({
       >
         {label}
       </Text>
-      <Ionicons name={ICONS.chevronForward} size={18} color={c.textSecondary} />
+      <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
     </Pressable>
   );
 }

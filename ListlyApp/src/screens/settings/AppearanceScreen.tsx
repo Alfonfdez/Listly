@@ -8,7 +8,8 @@ import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
 import SelectorInline, { type Option } from '../../components/settings/SelectorInline';
 import { settingsStyles } from '../../components/settings/settingsStyles';
-import { TYPE_SCALE } from '../../constants/typography';
+import { TYPE_SCALE } from '../../constants/typography';
+import { ICON_SIZES } from '../../constants/icons';
 
 export default function AppearanceScreen() {
   const { config, activeColors: c, updateConfig } = useConfig();
@@ -16,7 +17,7 @@ export default function AppearanceScreen() {
   const labels = useLabels();
 
   const icon = (name: keyof typeof Ionicons.glyphMap) => (
-    <Ionicons name={name} size={16} color={c.text} />
+    <Ionicons name={name} size={ICON_SIZES.xs} color={c.text} />
   );
 
   const sizeIcon = (size: number) => (

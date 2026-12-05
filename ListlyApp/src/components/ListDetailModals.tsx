@@ -5,6 +5,7 @@ import { vaultRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { isWrongPassphrase } from '../utils/vaultCrypto';
 import { parseItemPhotos } from '../utils/itemPhotos';
+import { otherUnlockedLists } from '../utils/listFilters';
 import type { AmountFormatOptions } from '../utils/numeric';
 import type { Item, ListWithCounts } from '../database/types';
 import type { ItemSortValue } from '../utils/itemSort';
@@ -143,8 +144,8 @@ export default function ListDetailModals({
   // A locked list must never be the target of a copy or a merge: its items
   // may only exist encrypted (spec 027 §5).
   const unlockedLists = useMemo(
-    () => lists.filter(candidate => !lockedListIds.has(candidate.id)),
-    [lists, lockedListIds],
+    () => otherUnlockedLists(lists, listId, lockedListIds),
+    [lists, listId, lockedListIds],
   );
 
   return (

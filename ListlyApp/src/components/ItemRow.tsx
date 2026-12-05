@@ -9,7 +9,7 @@ import { useAmountFormat } from '../hooks/useAmountFormat';
 import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY, HIT_SLOP, HIT_SLOP_SMALL } from './componentStyles';
 import type { Item } from '../database/types';
 import { MAX_ITEM_PICTURES } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { withAlpha } from '../utils/color';
 import { isOn } from '../utils/flags';
@@ -51,7 +51,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
   ) : (
     <Ionicons
       name={isDone ? ICONS.checkmarkCircle : ICONS.ellipseOutline}
-      size={24}
+      size={ICON_SIZES.xl}
       color={isDone ? c.green : c.border}
       style={styles.checkbox}
     />
@@ -95,7 +95,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
               accessibilityLabel={labels.item_edit_title}
               hitSlop={HIT_SLOP}
             >
-              <Ionicons name={ICONS.edit} size={16} color={c.primary} />
+              <Ionicons name={ICONS.edit} size={ICON_SIZES.xs} color={c.primary} />
             </SortablePressable>
           ) : null}
         </View>

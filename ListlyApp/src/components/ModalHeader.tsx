@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS } from './componentStyles';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
 
@@ -53,7 +53,7 @@ export default function ModalHeader({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Ionicons name={icon} size={18} color={color} />
+          <Ionicons name={icon} size={ICON_SIZES.sm} color={color} />
         </View>
         <Text
           testID="modal-header-title"

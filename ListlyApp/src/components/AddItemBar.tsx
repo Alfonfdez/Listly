@@ -18,7 +18,7 @@ import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuant
 import ItemPhotosField from './ItemPhotosField';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
@@ -140,7 +140,7 @@ export default function AddItemBar({
           >
             <Ionicons
               name={ICONS.chevronDown}
-              size={18}
+              size={ICON_SIZES.sm}
               color={c.textSecondary}
               style={noteExpanded ? styles.chevronOpen : undefined}
             />
@@ -159,7 +159,7 @@ export default function AddItemBar({
           accessibilityLabel={labels.item_add}
           accessibilityState={{ disabled: adding }}
         >
-          <Ionicons name={ICONS.plus} size={20} color={c.background} />
+          <Ionicons name={ICONS.plus} size={ICON_SIZES.md} color={c.background} />
           <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
         </Pressable>
       </View>

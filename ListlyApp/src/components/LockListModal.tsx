@@ -11,7 +11,7 @@ import { BUTTON_BORDER_RADIUS, fieldBorderColor, MODAL_PADDING, MODAL_SIZES } fr
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import FormField from './FormField';
 import FieldError from './FieldError';
 import { TYPE_SCALE } from '../constants/typography';
@@ -161,7 +161,7 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
           >
             <Ionicons
               name={acknowledged ? ICONS.checkboxFilled : ICONS.squareOutline}
-              size={20}
+              size={ICON_SIZES.md}
               color={acknowledged ? c.primary : c.textSecondary}
             />
             <Text style={[styles.checkText, { color: c.text, fontSize: fs(TYPE_SCALE.label) }]}>

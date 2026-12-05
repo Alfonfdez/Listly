@@ -97,6 +97,10 @@ export const BACKUP_MIME = 'application/json';
 
 export const DEBOUNCE_MS = 300;
 export const COPY_FEEDBACK_MS = 1500;
+/** Wait for the keyboard animation before scrolling a field into view. */
+export const KEYBOARD_SETTLE_MS = 300;
+/** Upper bound for the press/drag feedback highlight. */
+export const PRESSED_MAX_MS = 600;
 /** The three clipboard actions that can show a header confirmation. */
 export const COPY_ACTIONS = {
   names: 'names',
