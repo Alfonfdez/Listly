@@ -917,6 +917,16 @@ Status: done.
 
 Spec: spec/features/027-locked-lists/.
 
+## Post-1.2.0 audit round 4 (data hardening)
+Status: done.
+
+- **Cache invalidation:** `AppContext` exposes `clearListItemsCache()` (drops every cached item row and invalidates in-flight per-list reads); Settings → Data calls it after a successful import, delete-all and factory reset, so a reused list id cannot flash the previous install's items/photos.
+- **Backup import:** config rows with an unknown key are rejected with `invalid_format` before anything is deleted (known keys come from `DB_KEY_OF`); app-generated backups and every stored setting still import.
+- **Creates:** `listRepo.create`/`duplicate`, `itemRepo.create` and `collectionRepo.create` use `INSERT … RETURNING` and return the row SQLite wrote (validated with the Zod row schemas) instead of hand-built objects with JS timestamps, removing the `created_at`/`updated_at` drift.
+- Tests: cache clear + stale in-flight read, import/reset cache calls, unknown config key, stored-row fidelity for the three creates, invalid sort value falls back to the default. Gate: `npm run test:all` green (110 files / 1018 tests).
+
+Spec: spec/constitution/2-tech-stack.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

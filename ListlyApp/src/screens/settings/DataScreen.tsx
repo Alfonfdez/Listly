@@ -20,7 +20,7 @@ import { ICONS } from '../../constants/icons';
 
 export default function DataScreen() {
   const { activeColors: c, reload } = useConfig();
-  const { refresh } = useApp();
+  const { refresh, clearListItemsCache } = useApp();
   const labels = useLabels();
 
   const [pendingImport, setPendingImport] = useState<string | null>(null);
@@ -97,6 +97,9 @@ export default function DataScreen() {
     setBusy(true);
     try {
       await importBackup(pendingImport);
+      // A backup can reuse list ids from the current install: drop the cached
+      // rows (and photos) before the refresh loads the imported data.
+      clearListItemsCache();
       // The data is already applied: a failed reload must not be reported as a
       // failed import, or the user retries an import that actually landed.
       const refreshed = await refresh();
@@ -124,7 +127,7 @@ export default function DataScreen() {
       setConfirmAction(null);
       setBusy(false);
     }
-  }, [pendingImport, busy, refresh, reload, isTooLarge, labels]);
+  }, [pendingImport, busy, refresh, reload, clearListItemsCache, isTooLarge, labels]);
 
   const runDeleteAll = useCallback(async () => {
     if (busy) return;
@@ -138,6 +141,7 @@ export default function DataScreen() {
         Alert.alert(labels.settings_delete_all_error);
         return;
       }
+      clearListItemsCache();
       // The rows are gone; a failed read only means the screen is stale.
       if ((await refresh()) === false) {
         Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
@@ -147,7 +151,7 @@ export default function DataScreen() {
       setTypedDeleteAllVisible(false);
       setBusy(false);
     }
-  }, [busy, refresh, labels]);
+  }, [busy, refresh, clearListItemsCache, labels]);
 
   const runFactoryReset = useCallback(async () => {
     if (busy) return;
@@ -160,6 +164,7 @@ export default function DataScreen() {
         Alert.alert(labels.settings_factory_reset_error);
         return;
       }
+      clearListItemsCache();
       const refreshed = await refresh();
       const reloaded = await reload();
       if (refreshed === false || reloaded === false) {
@@ -169,7 +174,7 @@ export default function DataScreen() {
       setTypedResetVisible(false);
       setBusy(false);
     }
-  }, [busy, refresh, reload, labels]);
+  }, [busy, refresh, reload, clearListItemsCache, labels]);
 
   const confirmContent =
     confirmAction === CONFIRM_ACTIONS.import

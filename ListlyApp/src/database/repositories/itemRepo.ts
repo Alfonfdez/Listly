@@ -1,14 +1,13 @@
 import { and, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, lists } from '../drizzle/schema';
-import { runResultOf } from '../drizzle/proxy';
 import type { Item, ItemSearchRow } from '../types';
 import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
-import { countRows, nextPosition, reorderPositions, copyItemsInto, writeDeletingPhotos } from './shared';
+import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, writeDeletingPhotos } from './shared';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
@@ -63,7 +62,7 @@ export const itemRepo = {
       const quantity = data.quantity ?? 0;
       const position = data.position
         ?? await nextPosition(db, items, items.position, eq(items.list_id, data.list_id));
-      const result = await db
+      const rows = await db
         .insert(items)
         .values({
           list_id: data.list_id,
@@ -75,16 +74,9 @@ export const itemRepo = {
           amount_minor: amountMinor,
           quantity,
         })
-        .run();
-      return {
-        ...data,
-        position,
-        amount_minor: amountMinor,
-        quantity,
-        id: runResultOf(result).lastInsertRowId,
-        created_at: dbTimestamp(),
-        updated_at: dbTimestamp(),
-      };
+        .returning()
+        .all();
+      return requireCreatedRow(itemSchema, 'items', rows);
     });
   },
 

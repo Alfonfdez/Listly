@@ -24,6 +24,11 @@ interface AppContextType {
   dataVersion: number;
   /** Loads one list's items into `itemsByListId`; later calls win. */
   ensureListItems: (listId: number) => Promise<void>;
+  /**
+   * Drops every cached item row (and photos). Call after import/reset so a
+   * reused list id cannot show the previous install's items before a refetch.
+   */
+  clearListItemsCache: () => void;
   /** Reloads lists/collections/names; `false` means the read failed and the UI kept old data. */
   refresh: () => Promise<boolean>;
 }
@@ -91,6 +96,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const clearListItemsCache = useCallback(() => {
+    // Clearing the sequence map also makes any in-flight fetch land as stale.
+    listFetchSeq.current.clear();
+    setItemsByListId(current => (current.size === 0 ? current : new Map()));
+  }, []);
+
   useEffect(() => {
     let active = true;
     async function initialLoad() {
@@ -130,6 +141,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       loading,
       dataVersion,
       ensureListItems,
+      clearListItemsCache,
       refresh,
     }),
     [
@@ -143,6 +155,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       loading,
       dataVersion,
       ensureListItems,
+      clearListItemsCache,
       refresh,
     ],
   );

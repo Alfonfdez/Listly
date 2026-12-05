@@ -165,6 +165,14 @@ describe('collectionRepo', () => {
     expect(collection.pinned).toBe(0);
   });
 
+  it('returns the stored row with its SQLite timestamp', async () => {
+    const collection = await b.collections.create({ name: 'New', color: '#A855F7', icon: 'folder-outline' });
+    const stored = await b.collections.get(collection.id);
+
+    expect(collection.created_at).toBe(stored?.created_at);
+    expect(collection).toEqual(stored);
+  });
+
   it('setPinned marks a collection and list()/withCounts() order pinned first preserving positions', async () => {
     await b.collections.create({ name: 'One', color: '#A855F7', icon: 'folder-outline' });
     const pinned = await b.collections.create({ name: 'Two', color: '#34D399', icon: 'gift-outline' });

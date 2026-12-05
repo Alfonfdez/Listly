@@ -11,6 +11,7 @@ interface AppStubState {
   lockedListIds: Set<number>;
   loading: boolean;
   refresh: ReturnType<typeof vi.fn>;
+  clearListItemsCache: ReturnType<typeof vi.fn>;
   reset: () => void;
 }
 
@@ -35,6 +36,7 @@ function createStub(): AppStubState {
     lockedListIds: new Set<number>(),
     loading: false,
     refresh: vi.fn(async () => true),
+    clearListItemsCache: vi.fn(),
     reset: () => {
       state.lists = [];
       state.collections = [];
@@ -45,6 +47,7 @@ function createStub(): AppStubState {
       state.lockedListIds = new Set<number>();
       state.loading = false;
       state.refresh.mockClear();
+      state.clearListItemsCache.mockClear();
     },
   };
   return state;
@@ -67,6 +70,7 @@ export function buildAppMock() {
     dataVersion: 0,
     ensureListItems: async () => {},
     refresh: s.refresh,
+    clearListItemsCache: s.clearListItemsCache,
   };
 }
 

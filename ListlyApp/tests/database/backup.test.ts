@@ -142,6 +142,13 @@ describe('backup format', () => {
       expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
     });
 
+    it('rejects an unknown config key', () => {
+      const json = badSnapshot(snapshot => {
+        snapshot.data.config.push({ key: 'unknown_setting', value: 'x' });
+      });
+      expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+    });
+
     it('rejects out-of-range amounts and quantities', () => {
       const negativeAmount = badSnapshot(snapshot => {
         snapshot.data.items[0].amount_minor = -1;

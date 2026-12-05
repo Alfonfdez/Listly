@@ -1,7 +1,6 @@
 import { desc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { lists, items } from '../drizzle/schema';
-import { runResultOf } from '../drizzle/proxy';
 import type { List, ListWithCounts } from '../types';
 import { LIST_KINDS, type AmountFormat, type ListKind } from '../../constants/types';
 import { toFlag } from '../../utils/flags';
@@ -9,8 +8,7 @@ import { pickDefined } from '../../utils/pickDefined';
 import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { dbTimestamp } from '../../utils/formatters';
-import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, picturesOfLists, writeDeletingPhotos } from './shared';
+import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, picturesOfLists, requireCreatedRow, writeDeletingPhotos } from './shared';
 
 export type NewList = Omit<
   List,
@@ -46,7 +44,7 @@ export const listRepo = {
         lists.position,
         collectionId !== null ? eq(lists.collection_id, collectionId) : sql`${lists.collection_id} IS NULL`,
       );
-      const result = await db
+      const rows = await db
         .insert(lists)
         .values({
           name: data.name,
@@ -58,18 +56,9 @@ export const listRepo = {
           currency: data.currency ?? null,
           amount_format: data.amount_format ?? null,
         })
-        .run();
-      return {
-        ...data,
-        collection_id: collectionId,
-        kind: data.kind ?? LIST_KINDS.standard,
-        currency: data.currency ?? null,
-        amount_format: data.amount_format ?? null,
-        id: runResultOf(result).lastInsertRowId,
-        created_at: dbTimestamp(),
-        position,
-        pinned: 0,
-      };
+        .returning()
+        .all();
+      return requireCreatedRow(listSchema, 'lists', rows);
     });
   },
 
@@ -93,7 +82,7 @@ export const listRepo = {
         lists.position,
         collectionId !== null ? eq(lists.collection_id, collectionId) : sql`${lists.collection_id} IS NULL`,
       );
-      const created = await db
+      const rows = await db
         .insert(lists)
         .values({
           name: data.name,
@@ -105,20 +94,11 @@ export const listRepo = {
           currency: sourceCurrency,
           amount_format: sourceAmountFormat,
         })
-        .run();
-      const newId = runResultOf(created).lastInsertRowId;
-      await copyItemsInto(db, id, newId);
-      return {
-        ...data,
-        collection_id: collectionId,
-        kind: sourceKind,
-        currency: sourceCurrency,
-        amount_format: sourceAmountFormat,
-        id: newId,
-        created_at: dbTimestamp(),
-        position,
-        pinned: 0,
-      };
+        .returning()
+        .all();
+      const created = requireCreatedRow(listSchema, 'lists', rows);
+      await copyItemsInto(db, id, created.id);
+      return created;
     });
   },
 

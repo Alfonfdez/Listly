@@ -187,6 +187,7 @@ describe('DataScreen', () => {
     await user.press(view.getByLabelText('Import'));
 
     await waitFor(() => expect(backupMocks.importBackup).toHaveBeenCalledWith('{"app":"Listly"}'));
+    expect(getAppStub().clearListItemsCache).toHaveBeenCalled();
     expect(getAppStub().refresh).toHaveBeenCalled();
     expect(getConfigStub().reload).toHaveBeenCalled();
     await waitFor(() =>
@@ -257,6 +258,7 @@ describe('DataScreen', () => {
 
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith('Invalid backup', 'The selected file is not a valid Listly backup.'));
+    expect(getAppStub().clearListItemsCache).not.toHaveBeenCalled();
   });
 
   it('reports a backup from a newer version', async () => {
@@ -301,6 +303,7 @@ describe('DataScreen', () => {
     await user.press(view.getByLabelText('Delete'));
 
     await waitFor(() => expect(dbMocks.clearDataKeepSettings).toHaveBeenCalled());
+    expect(getAppStub().clearListItemsCache).toHaveBeenCalled();
     expect(getAppStub().refresh).toHaveBeenCalled();
     expect(getConfigStub().reload).not.toHaveBeenCalled();
     // No success dialog: the emptied lists are the feedback (and it fought the keyboard).
@@ -386,6 +389,7 @@ describe('DataScreen', () => {
     await user.press(view.getByLabelText('Delete'));
 
     await waitFor(() => expect(dbMocks.resetDatabase).toHaveBeenCalled());
+    expect(getAppStub().clearListItemsCache).toHaveBeenCalled();
     expect(getAppStub().refresh).toHaveBeenCalled();
     expect(getConfigStub().reload).toHaveBeenCalled();
     expect(alertSpy).not.toHaveBeenCalled();

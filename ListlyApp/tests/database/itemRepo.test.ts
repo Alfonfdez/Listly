@@ -86,6 +86,16 @@ describe('itemRepo.updated_at', () => {
     expectStamped(item.updated_at, before, after);
   });
 
+  it('returns the stored row with its SQLite timestamps', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const item = await b.items.create({ list_id: list.id, name: 'x', checked: 0, note: null, position: 0, pictures: null });
+    const stored = await b.items.get(item.id);
+
+    expect(item.created_at).toBe(stored?.created_at);
+    expect(item.updated_at).toBe(stored?.updated_at);
+    expect(item).toEqual(stored);
+  });
+
   it('stamps updated_at on update, toggle, reorder and setAllChecked without touching created_at', async () => {
     const createdBefore = dbTimestamp();
     const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });

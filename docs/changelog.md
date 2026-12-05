@@ -1584,3 +1584,9 @@ pm run test:all green.
 - Disable Unlock and Remove lock while the passphrase is empty (dimmed + accessibility state).
 - Relock an unlocked vault when the app goes to background; ignore the transient inactive state and leave normal lists untouched.
 - Cover the vault buttons and background relock with component/hook tests; refresh the roadmap, spec 027 and harness baseline (110 files / 1012 tests).
+
+[2026-12-05] fix | ListlyApp/src/context/AppContext.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/database/backup.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/tests/context/AppContext.test.tsx, ListlyApp/tests/screens/settings/DataScreen.test.tsx, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/listRepo.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/collectionRepo.test.ts, ListlyApp/tests/utils/itemSort.test.ts, ListlyApp/tests/helpers/appStub.ts
+- Clear the cached item rows after import, delete-all and factory reset so reused list ids cannot show stale items/photos.
+- Reject backup config rows with an unknown key before import (known keys from DB_KEY_OF).
+- Return the stored row from list/item/collection creates via INSERT ... RETURNING and Zod validation instead of JS timestamps.
+- Strengthen the invalid-sort fallback test; refresh the roadmap and harness baseline (110 files / 1018 tests).
