@@ -68,16 +68,16 @@ describe('backup format', () => {
   });
 
   it('rejects invalid JSON', () => {
-    expect(() => parseBackup('not json')).toThrowError(
+    expect(() => parseBackup('not json')).toThrow(
       expect.objectContaining({ code: 'invalid_json' }),
     );
   });
 
   it('rejects a payload that is not a Listly backup', () => {
-    expect(() => parseBackup('{}')).toThrowError(
+    expect(() => parseBackup('{}')).toThrow(
       expect.objectContaining({ code: 'invalid_format' }),
     );
-    expect(() => parseBackup(JSON.stringify(makeSnapshot({ app: 'Other' } as never)))).toThrowError(
+    expect(() => parseBackup(JSON.stringify(makeSnapshot({ app: 'Other' } as never)))).toThrow(
       expect.objectContaining({ code: 'invalid_format' }),
     );
   });
@@ -85,19 +85,19 @@ describe('backup format', () => {
   it('rejects a malformed data payload', () => {
     const snapshot = makeSnapshot();
     const malformed = { ...snapshot, data: { ...snapshot.data, items: [{ id: 'x' }] } };
-    expect(() => parseBackup(JSON.stringify(malformed))).toThrowError(
+    expect(() => parseBackup(JSON.stringify(malformed))).toThrow(
       expect.objectContaining({ code: 'invalid_format' }),
     );
   });
 
   it('rejects a backup bigger than the byte limit before parsing it', () => {
-    expect(() => parseBackup('{"app":"Listly"}', { maxBytes: 4, maxRows: 100 })).toThrowError(
+    expect(() => parseBackup('{"app":"Listly"}', { maxBytes: 4, maxRows: 100 })).toThrow(
       expect.objectContaining({ code: 'too_large' }),
     );
   });
 
   it('rejects a backup with more rows than the limit', () => {
-    expect(() => parseBackup(serializeBackup(makeSnapshot()), { maxBytes: MAX_BACKUP_BYTES, maxRows: 1 })).toThrowError(
+    expect(() => parseBackup(serializeBackup(makeSnapshot()), { maxBytes: MAX_BACKUP_BYTES, maxRows: 1 })).toThrow(
       expect.objectContaining({ code: 'too_large' }),
     );
   });
@@ -113,40 +113,40 @@ describe('backup format', () => {
       const json = badSnapshot(snapshot => {
         snapshot.data.lists[0].collection_id = 42;
       });
-      expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
     });
 
     it('rejects an item pointing at a missing list', () => {
       const json = badSnapshot(snapshot => {
         snapshot.data.items[0].list_id = 42;
       });
-      expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
     });
 
     it('rejects duplicate ids in a table', () => {
       const duplicateList = badSnapshot(snapshot => {
         snapshot.data.lists.push({ ...snapshot.data.lists[0] });
       });
-      expect(() => parseBackup(duplicateList)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      expect(() => parseBackup(duplicateList)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
 
       const duplicateItem = badSnapshot(snapshot => {
         snapshot.data.items.push({ ...snapshot.data.items[0] });
       });
-      expect(() => parseBackup(duplicateItem)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      expect(() => parseBackup(duplicateItem)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
     });
 
     it('rejects a duplicated config key', () => {
       const json = badSnapshot(snapshot => {
         snapshot.data.config.push({ ...snapshot.data.config[0] });
       });
-      expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
     });
 
     it('rejects an unknown config key', () => {
       const json = badSnapshot(snapshot => {
         snapshot.data.config.push({ key: 'unknown_setting', value: 'x' });
       });
-      expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
     });
 
     it('rejects out-of-range amounts and quantities', () => {
@@ -163,7 +163,7 @@ describe('backup format', () => {
         snapshot.data.items[0].quantity = MAX_QUANTITY + 1;
       });
       for (const json of [negativeAmount, hugeAmount, negativeQuantity, hugeQuantity]) {
-        expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+        expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
       }
     });
 
@@ -178,7 +178,7 @@ describe('backup format', () => {
         snapshot.data.lists[0].name = 'x'.repeat(MAX_LIST_NAME_LENGTH + 1);
       });
       for (const json of [longName, longNote, longListName]) {
-        expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+        expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
       }
     });
 
@@ -198,7 +198,7 @@ describe('backup format', () => {
         }];
       });
       for (const json of [badListColor, badCollectionColor]) {
-        expect(() => parseBackup(json)).toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+        expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
       }
     });
   });
@@ -610,9 +610,9 @@ describe('backup service', () => {
 
     // An arbitrary path the app must not be able to touch later.
     expect(() => parseBackup(withPictures(JSON.stringify(['file:///data/user/0/com.listly.app/databases/listly.db']))))
-      .toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
     expect(() => parseBackup(withPictures(JSON.stringify(['not-a-uri']))))
-      .toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
     // More photos than the UI can create.
     expect(() =>
       parseBackup(withPictures(JSON.stringify([
@@ -621,7 +621,7 @@ describe('backup service', () => {
         'data:image/jpeg;base64,CC',
         'data:image/jpeg;base64,DD',
       ]))))
-      .toThrowError(expect.objectContaining({ code: 'invalid_format' }));
+      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
   });
 });
 

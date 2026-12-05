@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- react-native-svg merges the deprecated TransformProps `x`/`y` into Rect's shape props; these are SVG coordinates. */
 import { View } from 'react-native';
 import Svg, { Rect, Line } from 'react-native-svg';
 import { flagColors } from '../../constants/flagColors';

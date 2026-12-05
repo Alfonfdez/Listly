@@ -25,10 +25,12 @@ export default function Toast({ message }: Props) {
 
   return (
     <Animated.View
-      pointerEvents="none"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      style={[styles.container, { opacity, backgroundColor: c.surface, borderColor: c.border }]}
+      style={[
+        styles.container,
+        { opacity, backgroundColor: c.surface, borderColor: c.border, pointerEvents: 'none' },
+      ]}
     >
       <Text style={[styles.text, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={2}>
         {message ?? ''}

@@ -927,6 +927,17 @@ Status: done.
 
 Spec: spec/constitution/2-tech-stack.md.
 
+## Post-1.2.0 audit round 5 (deprecation guard)
+Status: done.
+
+- **Deprecated aliases:** the 18 `toThrowError(...)` assertions in `tests/database/backup.test.ts` use `toThrow(...)`; the other Vitest aliases (`toBeCalled*`, `toReturn*`, `toMatchTypeOf`) were already unused.
+- **Detection:** type-aware `@typescript-eslint/no-deprecated` now runs on `src/**` and `tests/**`, so any API marked `@deprecated` in its types fails `npm run lint` (verified with a probe: `toThrowError` is reported with "Use `toThrow` instead"). Lint stays fast with the cache (~6 s warm).
+- **Runtime deprecation:** the `pointerEvents` JSX prop moved into `style` in `Toast` and `RemoveFromCollectionTarget` (RN warns about the prop); `no-restricted-syntax` bans it. No legacy `expo-file-system` imports remain (already `File`/`Paths`), and the image picker already uses the `mediaTypes: ['images']` form.
+- One inline suppression in `FlagIcon.web.tsx`: react-native-svg merges the deprecated transform `x`/`y` into `Rect`'s shape props, so the rule reports SVG coordinates.
+- Gate: `npm run test:all` green (110 files / 1018 tests; no test count change).
+
+Spec: spec/constitution/2-tech-stack.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
