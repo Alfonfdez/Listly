@@ -1603,3 +1603,8 @@ pm run test:all green.
 - Share otherUnlockedLists and the caseInsensitiveEquals/inCollection repo helpers.
 - Drop the unused useToast context; keep the error-driven ToastProvider.
 - Name BACKUP_APP/BACKUP_KIND, KEYBOARD_SETTLE_MS/PRESSED_MAX_MS, flag geometry, the collection-delete height and the ICON_SIZES map (53 literals, values unchanged).
+
+[2026-12-05] chore | ListlyApp/app.json, ListlyApp/package.json, ListlyApp/package-lock.json, ListlyApp/scripts/screenshots/manifest.mjs, ListlyApp/tests/tooling/screenshots.test.ts, images/screenshots, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, docs/screenshots.md, AGENTS.md, spec/constitution/3-roadmap.md
+- Bump the app to 1.3.0 (versionCode 4, iOS buildNumber 1.3.0) and align package.json/package-lock and the 9 README version rows.
+- Recapture the screenshot set as v1.3.0 (23 screens), add 07-d-list-actions, fix the Edit-list caption and remove the v1.2.0 set.
+- Update SET, the screenshot tooling test, docs/screenshots.md, AGENTS and the harness; add the Release 1.3.0 roadmap entry.

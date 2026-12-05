@@ -586,6 +586,21 @@ Status: released (2026-11-29).
 
 Spec: spec/features/037-currency-format/, spec/features/003-list-detail-screen/.
 
+## Release 1.3.0
+Status: release candidate.
+
+- Version bumped to **1.3.0** (`app.json` version + `ios.buildNumber`, `android.versionCode 4`, `package.json`, `package-lock.json`); the 9 READMEs show `1.3.0`.
+- Screenshot set re-captured as `v1.3.0-*` (**23** screens, 375x812, English, dark) from the schema-10 fixture; it adds the **list actions menu** (`07-d-list-actions`) and corrects the Edit-list caption (duplicate/merge/delete live in More actions). The previous `v1.2.0` set was removed; `SET`, READMEs, docs and AGENTS updated.
+- Release contents since 1.2.0:
+  - **List actions:** one More-actions menu for copy items to another list, move to a collection, merge, duplicate and delete; moving a list between collections appends it at the end.
+  - **Performance and ordering:** per-list item loading (only the open list is fetched), per-container list positions, drag-session reducer, accessible reordering.
+  - **UI standardisation:** modal headers/footers, selection action bar layout, typography and modal-size tokens, readable entity badges/tiles, contrast-safe progress bars and empty state, item delete button, item-modal focus ring, collection pill and lock badge polish.
+  - **Security and data integrity:** vault writes serialized with optimistic snapshots and session guards, decrypted payload validation, locked lists excluded as copy/merge targets, background relock; backup-import bounds and unknown-key rejection; per-list item cache cleared on import/reset; photo lifecycle and write-path safety; config save ordering; web persistence.
+  - **Tooling:** deprecated typed APIs and the `pointerEvents` prop fail lint; structural refactor (`ProgressBar`, list-detail hooks/header/gate, `ItemFormFields`, shared entity picker, repo helpers, `ICON_SIZES`).
+- Gate: `npm run test:all` green (112 files / 1023 tests); screenshot capture green.
+
+Spec: spec/features/027-locked-lists/, spec/features/003-list-detail-screen/, spec/constitution/4-design-system.md.
+
 ## Keyboard-aware modals
 Status: done.
 

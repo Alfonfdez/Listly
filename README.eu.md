@@ -31,28 +31,29 @@ Dena **gailuan** exekutatzen da: zure datuak tokiko SQLite datu-basean bizi dira
 
 ## Pantaila-argazkiak
 
-![Hasierako pantaila](images/screenshots/v1.2.0-01-a-home-empty.png)<br>*Hasierako pantaila, kolekzio edo zerrendarik oraindik ez dagoenean.*<br><br>
-![Hasiera datuekin](images/screenshots/v1.2.0-01-b-home.png)<br>*Hasiera bi kolekziorekin eta zerrenda solteekin, kolekzio bakoitzaren aurrerapenarekin.*<br><br>
-![Alboko menua](images/screenshots/v1.2.0-02-hamburger.png)<br>*Alboko menua Hasiera, Kolekzioak, Zerrendak eta Ezarpenekin — eta apparen bertsioa behean.*<br><br>
-![Zerrenda sortu](images/screenshots/v1.2.0-03-create-list-v2.png)<br>*Zerrenda sortu: izena, mota (Estandarra edo Numerikoa), ikonoa eta kolorea.*<br><br>
-![Zerrenda-xehetasuna](images/screenshots/v1.2.0-04-a-list-detail.png)<br>*Zerrenda estandar bat, markatutako elementuekin, oharrekin, argazki batekin, ordena-kontrolarekin eta lote-ekintzekin — goiburukoa finko mantentzen da korritzen duzunean.*<br><br>
-![Zerrenda numerikoa](images/screenshots/v1.2.0-04-b-numeric-list.png)<br>*Zerrenda numeriko bat balioaren aurrerapen-barra batekin, lerro-totalekin eta zenbateko/kantitate errenkadarekin.*<br><br>
-![Zerrenda editatu](images/screenshots/v1.2.0-05-edit-list-v2.png)<br>*Zerrenda editatzeko pantaila: izena, mota, ikonoa eta kolorea aldatu, zerrenda kolekzio batera eraman, eta bikoiztu, batu edo ezabatu zerrenda.*<br><br>
-![Gehitu elementua zabalik](images/screenshots/v1.2.0-06-a-add-item-expanded-v2.png)<br>*Gehitzeko barra zabaldua, elementu berriari oharra eta argazkiak eransteko.*<br><br>
-![Elementua editatu](images/screenshots/v1.2.0-06-b-item-edit-v2.png)<br>*Elementu bat editatzen: bi lerroko izena, oharra eta argazkiak.*<br><br>
-![Zerrendak](images/screenshots/v1.2.0-07-a-lists.png)<br>*Zerrenden pantaila, kolekzio-egozpena eta zerrendako aurrerapena erakutsita.*<br><br>
-![Kolekzioak](images/screenshots/v1.2.0-07-b-collections.png)<br>*Kolekzioen pantaila.*<br><br>
-![Kolekzio-xehetasuna](images/screenshots/v1.2.0-07-c-collection-detail.png)<br>*Kolekzio bat bere kide diren zerrendekin.*<br><br>
-![Zerrenda blokeatu](images/screenshots/v1.2.0-08-a-lock-list.png)<br>*Zerrenda bat pasahitz batekin blokeatzea.*<br><br>
-![Blokeatutako zerrenda](images/screenshots/v1.2.0-08-b-locked-list.png)<br>*Blokeatutako zerrenda bat, pasahitzaren zain.*<br><br>
-![Hautapen modua](images/screenshots/v1.2.0-09-select-mode.png)<br>*Hautapen modua beheko ekintza-barrarekin.*<br><br>
-![Ezarpenak](images/screenshots/v1.2.0-10-a-settings.png)<br>*Ezarpenak: Itxura, Eskualdea, Pertsonalizazioa eta Datuak.*<br><br>
-![Itxura-ezarpenak](images/screenshots/v1.2.0-10-b-appearance.png)<br>*Itxura: gaia eta testu-tamaina.*<br><br>
-![Eskualde-ezarpenak](images/screenshots/v1.2.0-10-c-regional.png)<br>*Eskualde-ezarpenak: hizkuntza.*<br><br>
-![Hizkuntza-hautatzailea](images/screenshots/v1.2.0-10-d-language.png)<br>*Hizkuntza-hautatzailea, bederatzi hizkuntzekin eta haien banderekin.*<br><br>
-![Moneta-hautatzailea](images/screenshots/v1.2.0-10-e-currency-picker.png)<br>*Moneta-hautatzailea: erabilgarri dauden moneta guztiak beren ikurrarekin, bilaketarekin.*<br><br>
-![Pertsonalizazio-ezarpenak](images/screenshots/v1.2.0-10-f-personalization.png)<br>*Pertsonalizazioa: pantaila bakoitzeko diseinuak eta zerrenda mota bakoitzeko eremu aukerakoak.*<br><br>
-![Datu-ezarpenak](images/screenshots/v1.2.0-10-g-data.png)<br>*Datuak: esportatu/inportatu eta ezabaketa eta berrezarpen babestutako ekintzak.*<br><br>
+![Hasierako pantaila](images/screenshots/v1.3.0-01-a-home-empty.png)<br>*Hasierako pantaila, kolekzio edo zerrendarik oraindik ez dagoenean.*<br><br>
+![Hasiera datuekin](images/screenshots/v1.3.0-01-b-home.png)<br>*Hasiera bi kolekziorekin eta zerrenda solteekin, kolekzio bakoitzaren aurrerapenarekin.*<br><br>
+![Alboko menua](images/screenshots/v1.3.0-02-hamburger.png)<br>*Alboko menua Hasiera, Kolekzioak, Zerrendak eta Ezarpenekin — eta apparen bertsioa behean.*<br><br>
+![Zerrenda sortu](images/screenshots/v1.3.0-03-create-list-v2.png)<br>*Zerrenda sortu: izena, mota (Estandarra edo Numerikoa), ikonoa eta kolorea.*<br><br>
+![Zerrenda-xehetasuna](images/screenshots/v1.3.0-04-a-list-detail.png)<br>*Zerrenda estandar bat, markatutako elementuekin, oharrekin, argazki batekin, ordena-kontrolarekin eta lote-ekintzekin — goiburukoa finko mantentzen da korritzen duzunean.*<br><br>
+![Zerrenda numerikoa](images/screenshots/v1.3.0-04-b-numeric-list.png)<br>*Zerrenda numeriko bat balioaren aurrerapen-barra batekin, lerro-totalekin eta zenbateko/kantitate errenkadarekin.*<br><br>
+![Zerrenda editatu](images/screenshots/v1.3.0-05-edit-list-v2.png)<br>*Zerrenda editatzeko pantaila: izena, mota, ikonoa eta kolorea aldatu, eta zerrenda kolekzio batera eraman.*<br><br>
+![Gehitu elementua zabalik](images/screenshots/v1.3.0-06-a-add-item-expanded-v2.png)<br>*Gehitzeko barra zabaldua, elementu berriari oharra eta argazkiak eransteko.*<br><br>
+![Elementua editatu](images/screenshots/v1.3.0-06-b-item-edit-v2.png)<br>*Elementu bat editatzen: bi lerroko izena, oharra eta argazkiak.*<br><br>
+![Zerrendak](images/screenshots/v1.3.0-07-a-lists.png)<br>*Zerrenden pantaila, kolekzio-egozpena eta zerrendako aurrerapena erakutsita.*<br><br>
+![Kolekzioak](images/screenshots/v1.3.0-07-b-collections.png)<br>*Kolekzioen pantaila.*<br><br>
+![Kolekzio-xehetasuna](images/screenshots/v1.3.0-07-c-collection-detail.png)<br>*Kolekzio bat bere kide diren zerrendekin.*<br><br>
+![Zerrendaren ekintzak](images/screenshots/v1.3.0-07-d-list-actions.png)<br>*Zerrendaren ekintzen menua: elementuak beste zerrenda batera kopiatu, kolekzio batera eraman, batu, bikoiztu edo zerrenda ezabatu.*<br><br>
+![Zerrenda blokeatu](images/screenshots/v1.3.0-08-a-lock-list.png)<br>*Zerrenda bat pasahitz batekin blokeatzea.*<br><br>
+![Blokeatutako zerrenda](images/screenshots/v1.3.0-08-b-locked-list.png)<br>*Blokeatutako zerrenda bat, pasahitzaren zain.*<br><br>
+![Hautapen modua](images/screenshots/v1.3.0-09-select-mode.png)<br>*Hautapen modua beheko ekintza-barrarekin.*<br><br>
+![Ezarpenak](images/screenshots/v1.3.0-10-a-settings.png)<br>*Ezarpenak: Itxura, Eskualdea, Pertsonalizazioa eta Datuak.*<br><br>
+![Itxura-ezarpenak](images/screenshots/v1.3.0-10-b-appearance.png)<br>*Itxura: gaia eta testu-tamaina.*<br><br>
+![Eskualde-ezarpenak](images/screenshots/v1.3.0-10-c-regional.png)<br>*Eskualde-ezarpenak: hizkuntza.*<br><br>
+![Hizkuntza-hautatzailea](images/screenshots/v1.3.0-10-d-language.png)<br>*Hizkuntza-hautatzailea, bederatzi hizkuntzekin eta haien banderekin.*<br><br>
+![Moneta-hautatzailea](images/screenshots/v1.3.0-10-e-currency-picker.png)<br>*Moneta-hautatzailea: erabilgarri dauden moneta guztiak beren ikurrarekin, bilaketarekin.*<br><br>
+![Pertsonalizazio-ezarpenak](images/screenshots/v1.3.0-10-f-personalization.png)<br>*Pertsonalizazioa: pantaila bakoitzeko diseinuak eta zerrenda mota bakoitzeko eremu aukerakoak.*<br><br>
+![Datu-ezarpenak](images/screenshots/v1.3.0-10-g-data.png)<br>*Datuak: esportatu/inportatu eta ezabaketa eta berrezarpen babestutako ekintzak.*<br><br>
 
 ## Teknologiak
 
