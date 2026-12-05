@@ -1,18 +1,34 @@
-import { and, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, ne, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, lists } from '../drizzle/schema';
-import { runResultOf } from '../drizzle/proxy';
-import type { Item } from '../types';
-import { itemSchema } from '../schemas';
+import type { Item, ItemSearchRow } from '../types';
+import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { deletePhotosOfItems, countRows, reorderPositions, copyItemsInto } from './shared';
+import { toFlag } from '../../utils/flags';
+import { pickDefined } from '../../utils/pickDefined';
+import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, writeDeletingPhotos } from './shared';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
     return read(async db => {
       const rows = await db.select().from(items).orderBy(items.position, items.id).all();
       return parseRows(itemSchema, 'items', rows);
+    });
+  },
+
+  /**
+   * Search projection: every item name grouped later by list. Avoids reading
+   * (and parsing) `pictures`, which can be large base64 strings on web.
+   */
+  async searchNames(): Promise<ItemSearchRow[]> {
+    return read(async db => {
+      const rows = await db
+        .select({ list_id: items.list_id, name: items.name })
+        .from(items)
+        .orderBy(items.list_id, items.position)
+        .all();
+      return parseRows(itemSearchRowSchema, 'items', rows);
     });
   },
 
@@ -35,14 +51,18 @@ export const itemRepo = {
     });
   },
 
-  async create(data: Omit<Item, 'id' | 'created_at' | 'updated_at' | 'amount_minor' | 'quantity'> & {
+  async create(data: Omit<Item, 'id' | 'created_at' | 'updated_at' | 'amount_minor' | 'quantity' | 'position'> & {
+    /** Defaults to the next position at the end of the list, inside the write. */
+    position?: number;
     amount_minor?: number | null;
     quantity?: number;
   }): Promise<Item> {
-    return read(async db => {
+    return write(async db => {
       const amountMinor = data.amount_minor ?? null;
       const quantity = data.quantity ?? 0;
-      const result = await db
+      const position = data.position
+        ?? await nextPosition(db, items, items.position, eq(items.list_id, data.list_id));
+      const rows = await db
         .insert(items)
         .values({
           list_id: data.list_id,
@@ -50,19 +70,13 @@ export const itemRepo = {
           checked: data.checked ?? 0,
           note: data.note ?? null,
           pictures: data.pictures ?? null,
-          position: data.position ?? 0,
+          position,
           amount_minor: amountMinor,
           quantity,
         })
-        .run();
-      return {
-        ...data,
-        amount_minor: amountMinor,
-        quantity,
-        id: runResultOf(result).lastInsertRowId,
-        created_at: dbTimestamp(),
-        updated_at: dbTimestamp(),
-      };
+        .returning()
+        .all();
+      return requireCreatedRow(itemSchema, 'items', rows);
     });
   },
 
@@ -76,40 +90,40 @@ export const itemRepo = {
   },
 
   async update(id: number, data: Partial<Omit<Item, 'id' | 'created_at'>>): Promise<void> {
-    await read(async db => {
-      const set: Partial<typeof items.$inferInsert> = {};
-      if (data.name !== undefined) set.name = data.name;
-      if (data.checked !== undefined) set.checked = data.checked;
-      if (data.note !== undefined) set.note = data.note;
-      if (data.pictures !== undefined) set.pictures = data.pictures;
-      if (data.amount_minor !== undefined) set.amount_minor = data.amount_minor;
-      if (data.quantity !== undefined) set.quantity = data.quantity;
-      if (data.position !== undefined) set.position = data.position;
+    await write(async db => {
+      const set = pickDefined({
+        name: data.name,
+        checked: data.checked,
+        note: data.note,
+        pictures: data.pictures,
+        amount_minor: data.amount_minor,
+        quantity: data.quantity,
+        position: data.position,
+      });
       if (Object.keys(set).length === 0) return;
       await db.update(items).set({ ...set, updated_at: dbTimestamp() }).where(eq(items.id, id)).run();
     });
   },
 
   async delete(id: number): Promise<void> {
-    const photos = await read(async db => {
+    await writeDeletingPhotos(async db => {
       const row = await db.select({ pictures: items.pictures }).from(items).where(eq(items.id, id)).get();
       await db.delete(items).where(eq(items.id, id)).run();
       return row ? [row] : [];
     });
-    await deletePhotosOfItems(photos);
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    await write(async db => {
+    await writeDeletingPhotos(async db => {
       const rows = await db.select({ pictures: items.pictures }).from(items).where(inArray(items.id, ids)).all();
       await db.delete(items).where(inArray(items.id, ids)).run();
-      await deletePhotosOfItems(rows);
+      return rows;
     });
   },
 
   async toggle(id: number): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       const row = await db.select({ checked: items.checked }).from(items).where(eq(items.id, id)).get();
       if (!row) return;
       await db
@@ -121,17 +135,17 @@ export const itemRepo = {
   },
 
   async setAllChecked(listId: number, checked: boolean): Promise<void> {
-    await read(async db => {
+    await write(async db => {
       await db
         .update(items)
-        .set({ checked: checked ? 1 : 0, updated_at: dbTimestamp() })
+        .set({ checked: toFlag(checked), updated_at: dbTimestamp() })
         .where(eq(items.list_id, listId))
         .run();
     });
   },
 
   async deleteCompleted(listId: number): Promise<void> {
-    await write(async db => {
+    await writeDeletingPhotos(async db => {
       const rows = await db
         .select({ pictures: items.pictures })
         .from(items)
@@ -141,7 +155,7 @@ export const itemRepo = {
         .delete(items)
         .where(and(eq(items.list_id, listId), eq(items.checked, 1)))
         .run();
-      await deletePhotosOfItems(rows);
+      return rows;
     });
   },
 
@@ -155,21 +169,21 @@ export const itemRepo = {
     if (sourceListId === targetListId) {
       throw new Error('Cannot merge a list into itself');
     }
-    await write(async db => {
+    await writeDeletingPhotos(async db => {
       await copyItemsInto(db, sourceListId, targetListId);
       const sourceRows = await db
         .select({ pictures: items.pictures })
         .from(items)
         .where(eq(items.list_id, sourceListId))
         .all();
-      await deletePhotosOfItems(sourceRows);
       await db.delete(lists).where(eq(lists.id, sourceListId)).run();
+      return sourceRows;
     });
   },
 
   async existsByName(listId: number, name: string, excludeId?: number): Promise<boolean> {
     return read(async db => {
-      const conditions: SQL[] = [eq(items.list_id, listId), sql`LOWER(${items.name}) = LOWER(${name})`];
+      const conditions: SQL[] = [eq(items.list_id, listId), caseInsensitiveEquals(items.name, name)];
       if (excludeId !== undefined) conditions.push(ne(items.id, excludeId));
       return (await countRows(db, items, conditions)) > 0;
     });

@@ -3,10 +3,10 @@ import { Alert, ScrollView } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { useConfig } from '../../context/ConfigContext';
 import { useLabels } from '../../hooks/useLabels';
-import { DESTRUCTIVE_CONFIRMATION } from '../../constants/types';
+import { CONFIRM_ACTIONS, DESTRUCTIVE_CONFIRMATION, type ConfirmAction } from '../../constants/types';
 import { ShareResult } from '../../constants/shareResult';
 import { isAndroidPlatform } from '../../utils/platform';
-import { logError, ERROR_SCOPE } from '../../utils/errors';
+import { logError, ERROR_SCOPE, BackupFileTooLargeError } from '../../utils/errors';
 import { clearDataKeepSettings, resetDatabase } from '../../database/database';
 import { BackupValidationError, exportBackup, importBackup } from '../../database/backupService';
 import { pickBackupFile, saveBackupFile, saveBackupToDownloads } from '../../utils/backupIO';
@@ -16,12 +16,11 @@ import ConfirmWithTextModal from '../../components/settings/ConfirmWithTextModal
 import SettingsSection from '../../components/settings/SettingsSection';
 import SettingsRow from '../../components/settings/SettingsRow';
 import { settingsStyles } from '../../components/settings/settingsStyles';
-
-type ConfirmAction = 'import' | 'deleteAll' | 'reset';
+import { ICONS } from '../../constants/icons';
 
 export default function DataScreen() {
   const { activeColors: c, reload } = useConfig();
-  const { refresh } = useApp();
+  const { refresh, clearListItemsCache } = useApp();
   const labels = useLabels();
 
   const [pendingImport, setPendingImport] = useState<string | null>(null);
@@ -70,23 +69,37 @@ export default function DataScreen() {
     }
   }, [labels, runShareFlow]);
 
+  const isTooLarge = useCallback(
+    (error: unknown): boolean =>
+      error instanceof BackupFileTooLargeError
+      || (error instanceof BackupValidationError && error.code === 'too_large'),
+    [],
+  );
+
   const handleImport = useCallback(async () => {
     try {
       const json = await pickBackupFile();
       if (!json) return;
       setPendingImport(json);
-      setConfirmAction('import');
+      setConfirmAction(CONFIRM_ACTIONS.import);
     } catch (error) {
+      if (isTooLarge(error)) {
+        Alert.alert(labels.settings_import_too_large_title, labels.settings_import_too_large_message);
+        return;
+      }
       logError(ERROR_SCOPE.importBackup, error);
       Alert.alert(labels.settings_import_error_title, labels.settings_import_error_message);
     }
-  }, [labels]);
+  }, [isTooLarge, labels]);
 
   const runImport = useCallback(async () => {
     if (!pendingImport || busy) return;
     setBusy(true);
     try {
       await importBackup(pendingImport);
+      // A backup can reuse list ids from the current install: drop the cached
+      // rows (and photos) before the refresh loads the imported data.
+      clearListItemsCache();
       // The data is already applied: a failed reload must not be reported as a
       // failed import, or the user retries an import that actually landed.
       const refreshed = await refresh();
@@ -97,7 +110,9 @@ export default function DataScreen() {
         Alert.alert(labels.settings_import_success_title, labels.settings_import_success_message);
       }
     } catch (error) {
-      if (error instanceof BackupValidationError) {
+      if (isTooLarge(error)) {
+        Alert.alert(labels.settings_import_too_large_title, labels.settings_import_too_large_message);
+      } else if (error instanceof BackupValidationError) {
         const [title, message] =
           error.code === 'newer_version'
             ? [labels.settings_import_newer_title, labels.settings_import_newer_message]
@@ -112,7 +127,7 @@ export default function DataScreen() {
       setConfirmAction(null);
       setBusy(false);
     }
-  }, [pendingImport, busy, refresh, reload, labels]);
+  }, [pendingImport, busy, refresh, reload, clearListItemsCache, isTooLarge, labels]);
 
   const runDeleteAll = useCallback(async () => {
     if (busy) return;
@@ -126,6 +141,7 @@ export default function DataScreen() {
         Alert.alert(labels.settings_delete_all_error);
         return;
       }
+      clearListItemsCache();
       // The rows are gone; a failed read only means the screen is stale.
       if ((await refresh()) === false) {
         Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
@@ -135,7 +151,7 @@ export default function DataScreen() {
       setTypedDeleteAllVisible(false);
       setBusy(false);
     }
-  }, [busy, refresh, labels]);
+  }, [busy, refresh, clearListItemsCache, labels]);
 
   const runFactoryReset = useCallback(async () => {
     if (busy) return;
@@ -148,6 +164,7 @@ export default function DataScreen() {
         Alert.alert(labels.settings_factory_reset_error);
         return;
       }
+      clearListItemsCache();
       const refreshed = await refresh();
       const reloaded = await reload();
       if (refreshed === false || reloaded === false) {
@@ -157,10 +174,10 @@ export default function DataScreen() {
       setTypedResetVisible(false);
       setBusy(false);
     }
-  }, [busy, refresh, reload, labels]);
+  }, [busy, refresh, reload, clearListItemsCache, labels]);
 
   const confirmContent =
-    confirmAction === 'import'
+    confirmAction === CONFIRM_ACTIONS.import
       ? {
         title: labels.settings_import_confirm_title,
         message: labels.settings_import_confirm_message,
@@ -168,7 +185,7 @@ export default function DataScreen() {
         destructive: false,
         onConfirm: () => void runImport(),
       }
-      : confirmAction === 'deleteAll'
+      : confirmAction === CONFIRM_ACTIONS.deleteAll
         ? {
           title: labels.settings_delete_all_confirm_title,
           message: labels.settings_delete_all_confirm_message,
@@ -179,7 +196,7 @@ export default function DataScreen() {
             setTypedDeleteAllVisible(true);
           },
         }
-        : confirmAction === 'reset'
+        : confirmAction === CONFIRM_ACTIONS.reset
           ? {
             title: labels.settings_factory_reset_confirm_title,
             message: labels.settings_factory_reset_confirm_message,
@@ -198,31 +215,31 @@ export default function DataScreen() {
         <SettingsSection title={labels.settings_data} card={false}>
           <SettingsRow
             label={labels.settings_export_data}
-            icon="share-outline"
+            icon={ICONS.share}
             onPress={() => void handleExport()}
           />
           <SettingsRow
             label={labels.settings_import_data}
-            icon="download-outline"
+            icon={ICONS.download}
             onPress={() => void handleImport()}
           />
           <SettingsRow
             label={labels.settings_delete_all}
             description={labels.settings_delete_all_description}
-            icon="trash-outline"
+            icon={ICONS.delete}
             iconColor={c.red}
             labelColor={c.red}
             showChevron={false}
-            onPress={() => setConfirmAction('deleteAll')}
+            onPress={() => setConfirmAction(CONFIRM_ACTIONS.deleteAll)}
           />
           <SettingsRow
             label={labels.settings_factory_reset}
             description={labels.settings_factory_reset_description}
-            icon="refresh-outline"
+            icon={ICONS.refresh}
             iconColor={c.red}
             labelColor={c.red}
             showChevron={false}
-            onPress={() => setConfirmAction('reset')}
+            onPress={() => setConfirmAction(CONFIRM_ACTIONS.reset)}
           />
         </SettingsSection>
       </ScrollView>

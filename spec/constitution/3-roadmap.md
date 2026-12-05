@@ -586,6 +586,22 @@ Status: released (2026-11-29).
 
 Spec: spec/features/037-currency-format/, spec/features/003-list-detail-screen/.
 
+## Release 1.3.0
+Status: released (2026-12-05).
+
+- Version bumped to **1.3.0** (`app.json` version + `ios.buildNumber`, `android.versionCode 4`, `package.json`, `package-lock.json`); the 9 READMEs show `1.3.0`.
+- Screenshot set re-captured as `v1.3.0-*` (**23** screens, 375x812, English, dark) from the schema-10 fixture; it adds the **list actions menu** (`07-d-list-actions`) and corrects the Edit-list caption (duplicate/merge/delete live in More actions). The previous `v1.2.0` set was removed; `SET`, READMEs, docs and AGENTS updated.
+- Release contents since 1.2.0:
+  - **List actions:** one More-actions menu for copy items to another list, move to a collection, merge, duplicate and delete; moving a list between collections appends it at the end.
+  - **Performance and ordering:** per-list item loading (only the open list is fetched), per-container list positions, drag-session reducer, accessible reordering.
+  - **UI standardisation:** modal headers/footers, selection action bar layout, typography and modal-size tokens, readable entity badges/tiles, contrast-safe progress bars and empty state, item delete button, item-modal focus ring, collection pill and lock badge polish.
+  - **Security and data integrity:** vault writes serialized with optimistic snapshots and session guards, decrypted payload validation, locked lists excluded as copy/merge targets, background relock; backup-import bounds and unknown-key rejection; per-list item cache cleared on import/reset; photo lifecycle and write-path safety; config save ordering; web persistence.
+  - **Tooling:** deprecated typed APIs and the `pointerEvents` prop fail lint; structural refactor (`ProgressBar`, list-detail hooks/header/gate, `ItemFormFields`, shared entity picker, repo helpers, `ICON_SIZES`).
+- Gate: `npm run test:all` green (112 files / 1023 tests); screenshot capture green.
+- Artifacts from the release tree (`19c0fc1`, tagged `v1.3.0` on the main merge commit): Android `preview` build `14a79fcb-cec1-4818-a86b-084a50c532b0` (versionCode 4, APK 140.5 MB, SHA-256 `0F85F29EE796AA76BD86B70A33A71E2E267605DC3FC8234E74169917327FAB6B`); iOS `preview-simulator` build `b12660b2-03b6-4196-adfe-77a5961e9783` (30.7 MB, SHA-256 `AA300889B9269CDC7DA9A98F3F14D4F4153B0AE4397AB51BDD37967038AF81F6`). The EAS 1.3.0 preview installed over the EAS 1.2.0 preview in place and kept every row; device and upgrade result in `docs/upgrade-testing.md`.
+
+Spec: spec/features/027-locked-lists/, spec/features/003-list-detail-screen/, spec/constitution/4-design-system.md.
+
 ## Keyboard-aware modals
 Status: done.
 
@@ -625,6 +641,332 @@ Status: done.
 - Tests: `tests/utils/photoUri.test.ts`, the extended `itemPhotos` tests, `useItemPhotos` lifecycle tests and two backup cases. Gate: `npm run test:all` green (91 files / 869 tests).
 
 Spec: spec/features/011-item-pictures/.
+
+## Write-path and photo-file safety
+Status: done.
+
+- Every repository mutation now runs through `write()` (`withTransaction`): `create()` computes `MAX(position)+1` and inserts in one transaction, and no write can execute inside another caller's open transaction (which the single-connection web engine would roll back while the caller's promise had already resolved). `read()` is queries only.
+- `writeDeletingPhotos()` in `repositories/shared.ts` collects the affected `pictures` inside the transaction and deletes the files after it commits; `itemRepo.delete/deleteMany/deleteCompleted/mergeInto`, `listRepo.delete/deleteMany` and `collectionRepo.delete/deleteMany` all use it. A rolled-back write leaves the files untouched.
+- `collectionRepo.delete/deleteMany` resolve their list ids inside the transaction, closing the read→write race.
+- `duplicateItemPhotos` no longer falls back to the original URI when the copy fails: a photo is dropped instead of two rows sharing one file (deleting either would have removed the other's image).
+- Tests: `tests/tooling/noWritesInRead.test.ts` (source scan, with fixture cases), `itemRepo` photo-cleanup oracles (the rows are already gone when the files are deleted; a failed transaction does not call `deleteItemPhotos`), and the `duplicateItemPhotos` copy-failure case. Gate: `npm run test:all` green (92 files / 879 tests).
+
+Spec: spec/features/002-db-design/.
+
+## Web persistence
+Status: done.
+
+- `SqlJsDatabase` (web) no longer exports the database after every statement: writes mark it dirty and one microtask persists a single snapshot, so a burst of writes (or a whole import) produces one IndexedDB write instead of one per statement. Transactions persist once after `COMMIT` and not while open; a rolled-back transaction persists nothing.
+- A failed snapshot retries once, reports through `onPersistenceError` at most once per session, and never rejects the statement: the row was already committed in memory, so surfacing a "failed write" invited duplicate retries. `flush()` is the explicit durability point and `engine.web.ts` calls it on `visibilitychange` (hidden) and `pagehide`.
+- `BEGIN` now runs before the transaction counter is incremented, so a failed `BEGIN` cannot disable persistence for the rest of the session; a rejected `sql.js` load is no longer cached, so a retry can succeed.
+- Tests: `tests/database/sqliteWeb.test.ts` runs the real sql.js engine and covers coalescing, commit-only persistence, rollback, nested/BEGIN failures, retry, one-time reporting, and the no-storage / already-clean flush paths. Gate: `npm run test:all` green (92 files / 886 tests).
+
+Spec: spec/features/002-db-design/.
+
+## Backup import hardening
+Status: done.
+
+- `parseBackup` checks `MAX_BACKUP_BYTES` (50 MB) before `JSON.parse`, and `assertImportableBackup` rejects more than `MAX_BACKUP_ROWS` (250k) rows, duplicate ids per table, duplicate vault/config keys and dangling `lists.collection_id` / `items.list_id` / `vaults.list_id` references. It runs from `parseBackup` and again at the top of `applyBackup`, before any `DELETE`, so a hand-built snapshot cannot corrupt the database. `config` values are capped at `MAX_CONFIG_VALUE_LENGTH`.
+- `buildBackup` reads every table inside one transaction (consistent snapshot); `backupService` uses `initDatabase()` so migrations and foreign keys are in place, and after a successful import deletes the previous photo files the snapshot no longer references (re-importing on the same device keeps the files it keeps).
+- The pickers reject an oversized file by its `size` before reading it (`BackupFileTooLargeError`), and the Data screen shows `settings_import_too_large_*` for either path. Drizzle errors are logged through `describeError`, which walks the `cause` chain to the real SQLite message.
+- Tests: size/row limits, duplicate ids, dangling references, duplicate config keys, `applyBackup` refusing an inconsistent snapshot without deleting, import photo cleanup both ways, the two too-large alerts, and `describeError`. Gate: `npm run test:all` green (93 files / 898 tests).
+
+Spec: spec/features/005-settings-screen/, spec/features/015-settings-sections/.
+
+## Config resilience
+Status: done.
+
+- `configDefaults` now owns a typed storage vocabulary: `DB_KEY_OF` is `as const satisfies Record<keyof Config, string>` (a new `Config` field fails typecheck until it has a key) and `DB_KEY_MAP` is derived from it, so the drift/screenshot tests keep their shape.
+- Reads decode and validate each setting independently: a corrupt `theme` falls back to the default theme while `language`, layouts and toggles keep their stored values; unknown storage keys are ignored; booleans accept only `true`/`1` and `false`/`0` (anything else is invalid instead of silently `false`).
+- `sanitizeConfig` repairs field by field (it used to return `DEFAULT_CONFIG` if any key failed) and the new `sanitizeConfigPatch` drops invalid keys from an update, so `ConfigContext.updateConfig` never persists a value that would be rejected on read.
+- Tests: per-field repair, strict boolean decoding, `toConfigRows` covering every key, and `configRepo.get()` with one corrupt row plus one valid non-default row. Gate: `npm run test:all` green (94 files / 908 tests).
+
+Spec: spec/features/002-db-design/.
+
+## Accessible reordering
+Status: done.
+
+- Lists and collections can now be reordered without the drag gesture: every tile exposes `Move up` / `Move down` accessibility actions (only the directions available at that edge), each carrying a localized label in the nine packs.
+- The action goes through the same `reorderFromDrag` + `resolvePinOnDrop` path as a drag, so moving an unpinned list above the pinned block still pins it and moving a pinned list below still unpins it - drag and screen reader produce identical order and pin state.
+- `src/utils/order.ts` (`moveWithinOrder`) computes the new id order and reports the from/to indices; `useDragSession.handleListMove` and `useListsViewData.moveCollectionBy` persist it for lists and collections.
+- Tests: pure helper edges/unknown id, `EntityTile` action wiring (and absent without handlers), the hook's persistence + pin case + edge no-op, and an isolated `ListsView` integration test. Gate: `npm run test:all` green (96 files / 921 tests).
+
+Spec: spec/features/021-pin-favorites/.
+
+## Move a list between collections
+Status: done.
+
+- The list actions menu gains a *Move to collection* row (`albums-outline`) that opens the shared `CollectionPickerModal` with the current collection preselected and a *Standalone / No collection* row; it is hidden when the list is standalone and no collections exist.
+- Choosing a different collection persists through `listRepo.moveToCollection`, the standalone row through `listRepo.removeFromCollection`, then refreshes and **stays on the list detail** with a transient *Moved to …* line in the header feedback slot. Choosing the current collection is a no-op and a failed write logs without navigating.
+- Tests: `ListDetailScreen` move flows (into a collection, between collections, out of one, stays on the list with its confirmation, current-collection no-op, hidden row, failure). Gate: `npm run test:all` green (96 files / 922 tests).
+
+Spec: spec/features/016-collections/.
+
+## List actions menu
+Status: done.
+
+- The list detail header gains a *More actions* (`ellipsis-horizontal`) button that opens a menu ordered *Move to collection → Copy items → Duplicate list → Merge into… → Delete list*; each row carries a one-line description and its own tone (move neutral, copy primary, duplicate accent, merge warning, delete red). Copy is hidden without items or another list, move is hidden when the list cannot move, merge is hidden when it cannot merge, and duplicate is hidden for locked lists. The header keeps only the clipboard copies, the lock and the menu.
+- The copy-to-list picker loses its subtitle (the explanation is the menu row) and its list is still excluded from the targets; the copy feedback stays in the reserved header slot.
+- Edit List becomes a pure form (name, icon, color, type, currency/format) with only *Save*; the collection row, merge, duplicate and delete move out of it, and the now-unused `CollectionSelectRow` is removed.
+- Delete confirms, removes the list, refreshes and returns Home; merge reuses `useMergeFlow` (reset to the target list); duplicate opens Create List with `duplicateFromListId`.
+- The merge and passphrase-changed confirmations now render in the reserved header feedback slot (right-aligned, one line, no height change) instead of a centered line under the header.
+- Tests: the actions menu contents/order and conditions, duplicate navigation, delete confirm/cancel + `popToTop`, merge into a target with the reset notice, merge and passphrase notices in the header slot, and Edit List no longer rendering the secondary actions. Gate: `npm run test:all` green (96 files / 922 tests).
+
+Spec: spec/features/016-collections/.
+
+## Modal headers and footers
+Status: done.
+
+- New `ModalHeader`: a tinted icon badge (32×32, tone-tinted, hidden from screen readers) followed by a centered title (`fs(18)`/700, two lines max) and an optional centered subtitle (`fs(13)`), with the badge vertically centered with the title block.
+- Every dialog now carries a header icon: pickers (more/copy/move/merge/sort/language/currency/separator), item form, lock/change passphrase, color picker, add chooser, photo source, confirms (trash or merge) and the delete-all warning. The fullscreen note/photo viewers stay title-less.
+- `ModalFooter` gains a neutral single-action close (`closeLabel`) and a left-aligned tertiary action; single-action dialogs no longer render their close as a primary button. Item Form and the photo source chooser use the shared footer, and the item form keeps its left destructive *Delete item* text action.
+- The design system documents the action-button rules (header icons, More actions order/tones, footer hierarchy) and the modal standard (primitives, header, icon map, geometry, viewers).
+- Tests: `ModalHeader` (centered title/subtitle, tone tint) and `ModalFooter` (neutral close, destructive tertiary) plus the existing modal suites. Gate: `npm run test:all` green (98 files / 926 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
+## Readable entity badges and tile polish
+Status: done.
+
+- Entity icons render in a solid circle of the entity colour with a white or near-black glyph chosen by WCAG contrast (`contrastInk`): grid cards get the same 40px circle as list rows, detail headers and list/collection pickers use the solid badge, and the create/edit icon grid previews the chosen colour (selected tile). Colour-swatch checks and the “more colours” glyph follow the same ink rule.
+- The collection delete modal uses theme ink for names, a 28px solid badge per collection row and a neutral circle around the action icons; the list fits exactly four 40px rows (184px) and shows the scroll indicator only when more than four collections are selected.
+- List detail select mode adds the 8px top gap that the hidden batch toolbar used to provide.
+- Tests: `contrastInk` (quick colours, dark colours, invalid input), `IconGrid` selected-colour preview, `EntityTile` badge ink, and `CollectionDeleteModal` four-row sizing plus indicator. Gate: `npm run test:all` green (100 files / 932 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
+## Item delete button
+Status: done.
+
+- The Edit item modal footer now renders *Delete item* as an outlined red button beside Cancel and Save, matching the Edit List/Collection delete triggers, instead of a plain red text action.
+- The final “Delete this item?” confirmation keeps the filled red button; the design system states that destructive triggers are outlined red and confirmations filled red, never plain text.
+- Audit result: this was the only plain-text action inside a modal; every other delete surface already used a button, row or confirmation. The screen-level *Remove lock* link stays as-is.
+- Tests: `ModalFooter` asserts the outlined destructive button (border and ink) and its press. Gate: `npm run test:all` green (100 files / 932 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
+## Item modal focus ring
+Status: done.
+
+- Web: focusing the Edit item name/note/amount fields showed Chrome's focus ring with its left and right sides clipped, because the fields are exactly as wide as the modal's `ScrollView` (`overflow: hidden auto`) and the ring is painted outside the field box.
+- Fix: the item modal scroller pulls its clip box 4px into the card padding (`marginHorizontal: -4`) and its content adds the same padding back, so the fields keep their exact position and width while the ring has room on all four sides. No other modal changes the focus treatment; the other scroll container (entity form) already insets its fields.
+- The platform focus ring is kept (not restyled); the design system records the 4px room rule for any horizontally clipping container around full-width fields.
+- Tests: the RN test renderer has no CSS overflow, so this is verified in the browser (light/dark, 375 and 748px); gate `npm run test:all` green (100 files / 932 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
+## Lists view split
+Status: done.
+
+- `ListsView` (517 lines) is now a 192-line composition: `ListsSections` owns the sortable collections/lists grids, section titles, empty state choice and the remove-from-collection target; `ListsActions` owns the add FAB or selection bar plus the add chooser and delete confirmation; `ListsEmptyState` picks the search/mode placeholder.
+- Tile rendering, sortable keys (`useFrozenKey`), column count and the screen-reader move actions moved into `ListsSections`, next to the data they render; `useListsDrag` exports `ListsDragHandlers` so the section component receives the drag surface as one typed object.
+- No behaviour change: the same grids render in the same order, the same drag/selection hooks stay in `ListsView`, and the existing `ListsView`/reorder/Home tests pass unchanged. Gate: `npm run test:all` green (100 files / 932 tests); web checked at 375px (Home, Lists, Collections empty, collection detail empty, search/no-results, select mode, add chooser).
+
+Spec: spec/constitution/3-roadmap.md.
+
+## Per-list item loading
+Status: done.
+
+- `loadAppData` no longer reads every item row: the global search uses a new `itemRepo.searchNames()` projection (`list_id`, `name`, validated by `itemSearchRowSchema`) and the app data carries `itemNamesByListId` instead of a full item map.
+- `AppContext.itemNamesByListId` feeds search; `AppContext.itemsByListId` is now a per-list cache filled by `ensureListItems(listId)`, and `dataVersion` re-fetches the open list after any refresh/mutation. `ListDetailScreen` ensures its list on mount and shows a spinner only until that first read, so opening a list never loads other lists' photos.
+- Local benchmark (sql.js, 300 items × 80 KB photo, 10 runs): full `SELECT *` median **13.97 ms / 24.58 M chars** vs projection **0.12 ms / 2.6 K chars**.
+- Tests: new `appData` suite (sections, names, locked ids, no `listAll`, failure propagation), `itemRepo.searchNames` projection test, names-based filter tests; existing ListDetail/ListsView suites unchanged via the stub. Gate: `npm run test:all` green (101 files / 937 tests). Web and device checked (Home, search by item name, open list, toggle item survives the refresh).
+
+Spec: spec/features/002-db-design/.
+
+## Per-container list positions
+Status: done.
+
+- `listRepo.reorder` and `reorderFromDrag` now number positions **per container** (`collection_id`, with standalone lists as their own container) instead of writing a global `0..n` over the dragged ids. A mixed order from the Lists tab keeps each container's sequence, so collection members never inherit base-list positions; single-container grids behave as before and the pin logic is unchanged.
+- Collection drops still append (`moveToCollection`/`removeFromCollection` via `nextPosition`): a collection card is a container target, not a slot, so there is no index to pass. The audit's "drop index" item is closed as intentional.
+- `itemRepo.create` computes the next position at the end of its list inside the same write when the caller omits it; `useItemStore`, `AddItemBar` (its `position` prop is gone) and `ListDetailScreen` no longer compute `max + 1`. The vault keeps its own computation because encrypted items never touch the SQL table.
+- Tests: `listRepo` per-container `reorder` and `reorderFromDrag` + pin, `itemRepo.create` append/per-list/explicit position, composer/store assertions that no client position is sent. Gate: `npm run test:all` green (101 files / 941 tests). Web check: adding an item appended it at the end and it was removed cleanly. Device check: adding an item to a list appended it; no logcat errors.
+
+Spec: spec/features/002-db-design/, spec/features/003-list-detail-screen/, spec/features/009-reorder-lists/.
+
+## Drag session reducer
+Status: done.
+
+- `useCollectionDropZones` (five refs, two drop signals) is replaced by `useDragSession`, a `useReducer` state machine with explicit phases (`idle` → `dragging` → `dropping`), a typed action list and pure `dragSessionReducer` exported for tests. `useListsDrag` is now `useDragSession` + `useDragOrder`.
+- The handler surface (`start`/`end`/zone/remove/reset/`handleListMove`) is unchanged, so `ListsSections`/`ListsView` did not change. Persistence and `refresh()` stay in the hook.
+- One `stateRef` mirror remains, on purpose: the sortable library can fire `onItemDrop` and `onDragEnd` in the same tick, so drag end must see the handled drop before React commits. Every transition goes through `dispatchSync`, keeping the mirror in step with the reducer.
+- Tests: new `dragSessionReducer` transitions (start list/collection, hover, handled drop, remove drop, end-while-pending, reset preserves the pending write) plus the migrated behaviour suite (`useDragSession.test.ts`, 20 cases). `useListsDrag` and the `ListsView` integration suites are unchanged. Gate: `npm run test:all` green (101 files / 947 tests).
+- Web 375: long-press drag reordered two lists, the order survived a reload. Device: two temporary lists were drag-reordered and then deleted; no logcat errors.
+
+Spec: spec/features/009-reorder-lists/, spec/features/021-pin-favorites/.
+
+## Typography and modal size tokens
+Status: done.
+
+- New `TYPE_SCALE` (`constants/typography.ts`): micro 11, caption 12, label 13, body 14, control 15, subtitle 16, heading 18. All 92 mapped `fs(<literal>)` sites across 42 files now use `fs(TYPE_SCALE.<role>)`; the one-offs (17/19/20/22/24/42) stay literal because they are icon sizes, line heights or a fixed slot width. Values are unchanged, so there is no visual diff.
+- New modal presets in `componentStyles.ts`: `MODAL_SIZES` (narrow/default/wide), `MODAL_PADDING` (compact/default/comfortable), `MODAL_OVERLAY_PADDING` (none/compact/default) and `MODAL_MAX_HEIGHT` (default/tall). `ModalShell` defaults and the seven dialogs with explicit geometry now take presets that keep their current values.
+- `MINOR_UNITS` and `DECIMALS` in `utils/numeric.ts` replace the money literals in parsing and formatting.
+- A tooling test (`tests/tooling/typeScale.test.ts`) fails if a mapped `fs()` literal reintroduces a size outside the scale.
+- Tests: existing style/format suites pass unchanged (same values); new type-scale guard. Gate: `npm run test:all` green (102 files / 948 tests). Web and device spot check for no visual change.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Route, icon and palette vocabulary
+Status: done.
+
+- `ROUTES` in `constants/types.ts` mirrors `RootStackParamList` via `satisfies`; all `navigate('X')` literals and the navigator's screen/drawer names use it (`Main` stays literal because it is the drawer wrapper, not a stack route).
+- `ICONS` gains the drawer/settings group (`home`, `settings`, `appearance`, `regional`, `personalization`, `data`, `checkbox`) and shared glyphs (`chevronForward(+Outline)`, `menu`, `alertCircle`, `camera`, `images`, `search`, `closeCircle`, `close`, `star(+Outline)`, `checkmarkCircle`, `ellipseOutline`, `squareOutline`, `checkboxFilled`); the inline names and the duplicated settings icons in `AppNavigator`/`SettingsScreen` now come from it.
+- `constants/listColors.ts` defines the quick colours once as ordered `{ value, label }` pairs; `QUICK_COLORS` and `QUICK_COLOR_LABELS` are derived. `flagColors.ts` gains the French/German/Portuguese/Italian triads used by `FlagIcon.web`.
+- Tests: `tests/constants/vocabulary.test.ts` (route keys equal values, every icon is a valid name, every quick colour has a label). Existing component suites pass unchanged. Gate: `npm run test:all` green (103 files / 951 tests). Web and device spot check for no visual change.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Domain enums and update helpers
+Status: done.
+
+- `ENTITY_KINDS`, `TILE_LAYOUTS`, `VAULT_MODES` and `CONFIRM_ACTIONS` join the shared vocabulary (`key = value as const`, derived types). `EntityTile`/`ListsSections` use the entity/layout constants, `useDragSession` reuses `EntityKind`, `LockListModal` uses `VaultMode`, and the Data screen uses `ConfirmAction`.
+- `LIST_KINDS.standard` now feeds the three `listRepo` kind defaults and the Drizzle `kind` default (the frozen `001_initial` DDL is untouched).
+- Boolean columns go through `toFlag()` on every write (item toggle, pin/unpin, drag pin change) instead of inline `? 1 : 0`.
+- New `pickDefined()` (`utils/pickDefined.ts`) replaces the hand-written `if (x !== undefined)` chains in `itemRepo`/`listRepo`/`collectionRepo` updates, keeping `null`, `0`, `false` and `''`.
+- Tests: `pickDefined` (drops only `undefined`, keeps falsy values, no mutation) and the vocabulary test also checks every enum is keyed by its value. Gate: `npm run test:all` green (104 files / 955 tests). Web and device spot check for no behaviour change.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Context and collection-screen tests
+Status: done.
+
+- `AppContext` now has direct coverage: initial load (lists/collections/names/locked ids + `dataVersion`), refresh success/failure (old data kept, `false` returned), `ensureListItems` caching, and a slow first read never overwriting a newer one.
+- `ConfigContext` is tested against the real provider (the global test stub is unmocked in that file): defaults while loading → stored config/colors/language, valid patch persisted + palette swapped, rollback + log on save failure, invalid patch ignored, `reload()` true/false keeping values on failure. `useToast` was exported so the toast timer can be tested directly; the error subscription is covered too.
+- `CreateCollectionScreen` has its missing tests: form defaults, create with the selected icon/colour → repo call, `refresh()` and `goBack()`, duplicate-name rejection, and a failed create staying on the screen with the error logged.
+- No behaviour change (only the new `useToast` export). Gate: `npm run test:all` green (108 files / 971 tests).
+
+Spec: spec/constitution/3-roadmap.md.
+
+## Database tests through the migration chain
+Status: done.
+
+- New `tests/database/migrateTestDatabase.ts` opens the real chain (`migrateDatabase`) instead of hand-running `createSchema` + `010_list_amount_format`; `listRepo`, `itemRepo`, `collectionRepo`, `vaultRepo` and the sql.js contract suite now fail if a future `SCHEMA_VERSION` step is not applied to their fixtures.
+- Removed the duplicated "single-column list" case in `CollectionDetailScreen.test.tsx`.
+- Harness baseline updated (108 files / 970 tests). Deferred: consolidating the repeated expo-sqlite/AppContext mocks and an `AppNavigator` render test.
+- Gate: `npm run test:all` green.
+
+Spec: spec/constitution/3-roadmap.md.
+
+## UI polish: collection pill, lock badge, form and footer
+Status: done.
+
+- Lists rows show the collection as a solid pill in the collection colour, with the icon and name in `contrastInk`, so light collections stay readable over the list's tinted tile; the hidden placeholder keeps row alignment.
+- Locked lists lose the name lock and the "Locked" text: a 16px lock badge sits on the entity icon badge (card and row), the progress line is hidden but keeps its height, and the tile label announces the state. `list_locked_progress` was removed from the nine packs.
+- `EntityForm` derives required/max validation during render and keys the debounced duplicate result to the name it checked, so the first keystroke no longer paints the empty field's error; typing also drops a stale duplicate hint immediately.
+- `ModalFooter`: the inline destructive trigger (Edit item) is pinned left and sized to its content, with Cancel/Save grouped on the right; confirmations keep Cancel left / filled Delete right and the selection bar is unchanged.
+- Tests: EntityTile pill ink + lock badge/label, ModalFooter placement, first-keystroke and duplicate-clearing cases. Gate: `npm run test:all` green (108 files / 974 tests).
+- Web 375 check with the screenshot fixture: Home/Lists pills readable with both inks, locked row and card show only the lock badge, the first typed character leaves the field clean, and the Edit item footer puts Delete on the left.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Selection action bar layout
+Status: done.
+
+- The select-mode bottom bar is now two rows: the count (`N selected`) alone on top, left-aligned, and the actions below it.
+- Delete (filled red) sits at the left; Pin and Cancel keep their natural widths on the right. When the measured buttons do not fit (narrow width, large text, long translations such as German *Anheftung aufheben*), all buttons fill the row equally, Delete still first.
+- Fit detection seeds from `width < 360 || fontScale > 1.2`, then measures the row and the natural button widths (`selectionBarNeedsCompact`), resetting on width/font-scale changes; no wrapping.
+- The bar stays visible at 0 selected with the buttons dimmed, and the count is announced (`accessibilityLiveRegion`).
+- Tests: count/actions rows, button order, disabled state, compact seed and fit helper. Gate: `npm run test:all` green (108 files / 980 tests).
+- Web 375: Spanish 3-button bar (Delete left, Unpin/Cancel right), German unpin falls back to equal full-row buttons, and the item bar keeps Delete left / Cancel right.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Icon-only delete trigger in the item modal
+Status: done.
+
+- `ModalFooter`'s inline destructive trigger is now a 46px icon-only outlined red button (trash icon) pinned to the left, instead of a labeled Delete button. The localized label stays as the accessibility label; the icon is decorative.
+- Removes the language-dependent trigger width (German was the tightest footer) and frees space for Cancel/Save; the in-modal confirmation keeps the explicit filled red labeled Delete.
+- Tests: ModalFooter asserts the icon-only square, label, border and press; ItemFormModal opens the confirmation from the trigger. Gate: `npm run test:all` green (108 files / 981 tests).
+- Web 375 (German): 46×45 outlined red bin at the left, Cancel/Save right, confirmation unchanged.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Contrast-safe progress bars
+Status: done.
+
+- The list-detail header bars (item count and numeric value) fill with a contrast-adjusted list colour: `ensureContrast(color, background, 3)` keeps the colour unchanged when it already reaches 3:1 and otherwise moves only its lightness toward white (dark theme) or black (light theme). The icon badge and list name keep the exact list colour.
+- The track is now a neutral `textSecondary` tint (20%) with a 1px 40% border and grows to 8px (6px fill), so empty bars and the 0% state stay visible in both themes.
+- Tests: `ensureContrast` unchanged/lighten/darken/invalid input; `DetailHeader` keeps a high-contrast fill exact and adjusts both bars when the colour matches the surface, with the neutral bordered track.
+- Web 375: dark theme with a `#0F172A` list and light theme with a `#F8FAFC` numeric list both show the fill and the bordered track at 0/partial/100%; standard and numeric bars share the fix.
+- Gate: `npm run test:all` green (108 files / 987 tests).
+
+Spec: spec/constitution/4-design-system.md.
+
+## Contrast-safe empty state and icon badges
+Status: done.
+
+- The List detail empty state paints its 64px icon with `c.textSecondary` instead of the list colour; `EmptyState` no longer accepts a colour and `ItemList`/`ListDetailScreen` drop `emptyColor`. The list icon shape stays, and the identity colour remains in the header badge/name.
+- `EntityIconBadge` gains a 1px `withAlpha(textSecondary, 25)` hairline around the solid circle, so the badge stays visible when the entity colour matches the page; the glyph keeps `contrastInk`.
+- Tests: the List detail empty icon uses theme ink; the badge asserts the 1px neutral border. Gate: `npm run test:all` green (108 files / 987 tests).
+- Web 375: a `#0F172A` empty list on dark and a `#F8FAFC` empty list on light show the neutral empty icon and a visible badge ring.
+
+Spec: spec/constitution/4-design-system.md.
+
+## Post-1.2.0 audit fixes
+Status: done.
+
+- **Vault:** mutations now read a synchronous `itemsRef` and save through a promise queue, so overlapping toggles/adds keep every change, temp ids stay distinct and an older seal cannot land last; `changePassphrase`/`removeLock` flush the queue first. Failed encrypted saves are logged through `saveLockedList` instead of rejecting unhandled. `removeLock` gives negative vault-only ids fresh values (two vaults can both hold `-1`), and `reorder` keeps items missing from a partial order. Tests: overlapping toggles/adds, partial reorder, failed-save logging, two vaults with `-1`.
+- **Collections:** deleting a collection with "move lists out" (single or bulk) now appends the members to the standalone container with fresh `0..n` positions instead of keeping their collection positions. Tests assert the resulting order.
+- **Backup import:** validates item amount/quantity ranges, name/note max lengths, and hex list/collection colours before touching the database; legacy valid backups are unaffected.
+- **Vocabulary/cleanup:** routes in resets/replace and the drawer route, entity kinds, sort keys/directions and the remaining Ionicons are constants; `list_collection_label` and `ALPHA_BADGE` removed; badge-hairline/track-border alphas are tokens; `copyItemsInto` no longer returns unused source ids; search parses terms once.
+- Gate: `npm run test:all` green (108 files / 996 tests). No visual change (same glyphs and values).
+
+Spec: spec/constitution/2-tech-stack.md, spec/constitution/4-design-system.md.
+
+## Post-1.2.0 audit round 2
+Status: done.
+
+- **Locked targets:** the copy/merge pickers omit every locked list, and `copyItemsInto` rejects a source or target that has a vault row, so plaintext can never enter a locked list. Tests cover both pickers and the repository guard.
+- **Vault failures:** saves publish only after a successful queued seal (guarded by a session token, so a late save cannot repopulate a relocked list); a failed save reverts the unsaved pending snapshot, and `add`/`update`/`remove` propagate so the add bar keeps its draft and the item modal stays open. Decrypted payloads are validated with Zod before use.
+- **Data fixes:** `withAlpha` expands 3-digit hex; config saves are serialized with a per-key rollback; copy feedback only appears after success; the web export delays `revokeObjectURL` and native exports delete their temporary file; `AppContext` prunes cached items for deleted lists.
+- **Tokens:** `BACKUP_MIME`, shared `isValidHexColor`, `EMPTY_ICON_SIZE`, `PILL_RADIUS`, `MIN_TAP_TARGET`, `DANGER_BUTTON_SIZE`, and named backup-picker timing constants.
+- Tests: locked targets, failed-save publishing/retry, failure propagation, malformed vault payload, 3-digit alpha, config race, cache prune, modal photo finalization. Gate: `npm run test:all` green (108 files / 1006 tests).
+
+Spec: spec/features/027-locked-lists/, spec/constitution/4-design-system.md.
+
+## Post-1.2.0 audit round 3 (lock-session UX)
+Status: done.
+
+- **Vault unlock buttons:** `VaultUnlockView` disables *Unlock* and *Remove lock* (dimmed, `accessibilityState.disabled`) while the passphrase field is empty, so neither action can silently no-op; both enable as soon as a character is typed.
+- **Background relock:** new `useRelockOnBackground` relocks an unlocked vault immediately when the app goes to `background`, ignores the transient `inactive` state, subscribes only while a session is unlocked (normal lists are unaffected) and removes its listener on unmount.
+- Tests: disabled/enabled unlock+remove buttons and wrong-passphrase error; relock on background, ignore inactive, no listener while locked, cleanup on unmount. Gate: `npm run test:all` green (110 files / 1012 tests). Phone check: lock/unlock and background/return both re-lock while keeping the passphrase flow intact.
+
+Spec: spec/features/027-locked-lists/.
+
+## Post-1.2.0 audit round 4 (data hardening)
+Status: done.
+
+- **Cache invalidation:** `AppContext` exposes `clearListItemsCache()` (drops every cached item row and invalidates in-flight per-list reads); Settings → Data calls it after a successful import, delete-all and factory reset, so a reused list id cannot flash the previous install's items/photos.
+- **Backup import:** config rows with an unknown key are rejected with `invalid_format` before anything is deleted (known keys come from `DB_KEY_OF`); app-generated backups and every stored setting still import.
+- **Creates:** `listRepo.create`/`duplicate`, `itemRepo.create` and `collectionRepo.create` use `INSERT … RETURNING` and return the row SQLite wrote (validated with the Zod row schemas) instead of hand-built objects with JS timestamps, removing the `created_at`/`updated_at` drift.
+- Tests: cache clear + stale in-flight read, import/reset cache calls, unknown config key, stored-row fidelity for the three creates, invalid sort value falls back to the default. Gate: `npm run test:all` green (110 files / 1018 tests).
+
+Spec: spec/constitution/2-tech-stack.md.
+
+## Post-1.2.0 audit round 5 (deprecation guard)
+Status: done.
+
+- **Deprecated aliases:** the 18 `toThrowError(...)` assertions in `tests/database/backup.test.ts` use `toThrow(...)`; the other Vitest aliases (`toBeCalled*`, `toReturn*`, `toMatchTypeOf`) were already unused.
+- **Detection:** type-aware `@typescript-eslint/no-deprecated` now runs on `src/**` and `tests/**`, so any API marked `@deprecated` in its types fails `npm run lint` (verified with a probe: `toThrowError` is reported with "Use `toThrow` instead"). Lint stays fast with the cache (~6 s warm).
+- **Runtime deprecation:** the `pointerEvents` JSX prop moved into `style` in `Toast` and `RemoveFromCollectionTarget` (RN warns about the prop); `no-restricted-syntax` bans it. No legacy `expo-file-system` imports remain (already `File`/`Paths`), and the image picker already uses the `mediaTypes: ['images']` form.
+- One inline suppression in `FlagIcon.web.tsx`: react-native-svg merges the deprecated transform `x`/`y` into `Rect`'s shape props, so the rule reports SVG coordinates.
+- Gate: `npm run test:all` green (110 files / 1018 tests; no test count change).
+
+Spec: spec/constitution/2-tech-stack.md.
+
+## Post-1.2.0 structural refactor (UI)
+Status: done.
+
+- **Progress:** `ProgressBar` extracted from `DetailHeader` (same track/fill testIDs, 8px geometry, contrast-adjusted fill, neutral bordered track).
+- **List detail:** split into `useListDetailActions` (menu/lock/move/delete/notice), `useListDetailVault` (session + focus/background relock + error handling), `useListDetailProgress`, `ListDetailHeader`, `ListDetailLockGate` and `listDetailStyles`; `ListDetailScreen` drops from 579 to 451 lines with the same testIDs and behaviour.
+- **Item modal:** `ItemFormFields` owns the scrollable name/numeric/note/photo area; `ItemFormModal` drops from 388 to 211 lines and keeps submit/delete/photo lifecycle.
+- **Pickers:** one `EntityPickerModal` (badge rows, navigate vs select mode, source exclusion, standalone row, empty label) backs `ListPickerModal` and `CollectionPickerModal` with unchanged props.
+- **Shared logic:** `otherUnlockedLists` used by the screen and the modal host; repo helpers `caseInsensitiveEquals` and `inCollection` replace the repeated `LOWER(…)` and `IS NULL` expressions.
+- **Toast:** `ToastProvider` is error-driven only; the unused `useToast` context/hook is gone.
+- **Tokens:** `BACKUP_APP`/`BACKUP_KIND`, `KEYBOARD_SETTLE_MS`/`PRESSED_MAX_MS`, `CollectionDeleteModal` height derived from row constants, shared flag geometry and an `ICON_SIZES` map (53 literals replaced, values unchanged).
+- Tests: `ProgressBar` and `listFilters` suites added; existing screen/component/repo suites unchanged in behaviour. Gate: `npm run test:all` green (112 files / 1023 tests).
+
+Spec: spec/constitution/4-design-system.md.
 
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.

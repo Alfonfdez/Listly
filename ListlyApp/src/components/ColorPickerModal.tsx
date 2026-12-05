@@ -1,13 +1,14 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import ColorPicker, { Panel1, HueSlider, OpacitySlider, Preview } from 'reanimated-color-picker';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { useLabels } from '../hooks/useLabels';
-import { CARD_BORDER_RADIUS } from './componentStyles';
+import { CARD_BORDER_RADIUS, MODAL_OVERLAY_PADDING, MODAL_PADDING } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
+import { ICONS } from '../constants/icons';
 
 interface Props {
   visible: boolean;
@@ -18,7 +19,6 @@ interface Props {
 
 export default function ColorPickerModal({ visible, selectedColor, onSelect, onClose }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
   const [tempColor, setTempColor] = useState(selectedColor ?? c.primary);
 
@@ -37,12 +37,17 @@ export default function ColorPickerModal({ visible, selectedColor, onSelect, onC
   };
 
   return (
-    <ModalShell visible={visible} onClose={onClose} padding={20} overlayPadding={0}>
-      <View style={[styles.header, { borderBottomColor: c.border }]}>
-        <Text style={[styles.title, { color: c.text, fontSize: fs(16) }]}>
-          {labels.color_picker_title}
-        </Text>
-      </View>
+    <ModalShell
+      visible={visible}
+      onClose={onClose}
+      padding={MODAL_PADDING.default}
+      overlayPadding={MODAL_OVERLAY_PADDING.none}
+    >
+      <ModalHeader
+        icon={ICONS.color}
+        title={labels.color_picker_title}
+        style={styles.header}
+      />
 
       <View style={styles.pickerContainer}>
         <ColorPicker
@@ -73,13 +78,7 @@ const SLIDER_HEIGHT = 30;
 
 const styles = StyleSheet.create({
   header: {
-    borderBottomWidth: 1,
-    paddingBottom: 12,
     marginBottom: 16,
-  },
-  title: {
-    fontWeight: '600',
-    textAlign: 'center',
   },
   pickerContainer: {
     alignItems: 'center',

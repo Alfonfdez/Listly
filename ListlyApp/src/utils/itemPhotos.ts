@@ -1,5 +1,6 @@
 import { File, Paths } from './fileIo';
 import { isWeb } from './platform';
+import { logError, ERROR_SCOPE } from './errors';
 import { fileUriPath, parsePhotoFilePath, parsePhotoField } from './photoUri';
 
 let photoCounter = 0;
@@ -66,8 +67,9 @@ export async function duplicateItemPhotos(photos: string[]): Promise<string[]> {
     try {
       copies.push(await copyItemPhotoToStorage(uri));
     } catch (error) {
-      console.warn('Failed to duplicate photo:', uri, error);
-      copies.push(uri);
+      // Never fall back to the original URI: two rows would share one file, and
+      // deleting either item would remove the other one's photo.
+      logError(ERROR_SCOPE.duplicatePhotos, error);
     }
   }
   return copies;

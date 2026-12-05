@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { SELECTION_CHECK_SIZE, SELECTION_CHECK_RADIUS } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
+import { ICONS } from '../constants/icons';
 
 interface Props {
   selected: boolean;
@@ -24,7 +25,7 @@ export default function SelectionCheck({ selected, style, iconSize = 12, unselec
         style,
       ]}
     >
-      {selected ? <Ionicons name="checkmark" size={iconSize} color={c.background} /> : null}
+      {selected ? <Ionicons name={ICONS.checkmark} size={iconSize} color={c.background} /> : null}
     </View>
   );
 }

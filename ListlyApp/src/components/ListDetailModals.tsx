@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
 import { vaultRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { isWrongPassphrase } from '../utils/vaultCrypto';
 import { parseItemPhotos } from '../utils/itemPhotos';
+import { otherUnlockedLists } from '../utils/listFilters';
 import type { AmountFormatOptions } from '../utils/numeric';
 import type { Item, ListWithCounts } from '../database/types';
 import type { ItemSortValue } from '../utils/itemSort';
@@ -13,8 +15,11 @@ import InfoModal from './InfoModal';
 import ItemFormModal from './ItemFormModal';
 import ConfirmModal from './ConfirmModal';
 import ListPickerModal from './ListPickerModal';
+import CollectionPickerModal from './CollectionPickerModal';
+import ListActionsModal from './ListActionsModal';
 import LockListModal from './LockListModal';
 import OptionPickerModal from './settings/OptionPickerModal';
+import { ICONS } from '../constants/icons';
 
 interface EditState {
   /** The item being edited; the modal is visible while it is non-null. */
@@ -51,6 +56,39 @@ interface CopyPickerState {
   onClose: () => void;
 }
 
+interface MovePickerState {
+  visible: boolean;
+  onSelect: (collectionId: number | null) => void;
+  onClose: () => void;
+}
+
+interface ActionsMenuState {
+  visible: boolean;
+  canCopyToList: boolean;
+  canMove: boolean;
+  canMerge: boolean;
+  canDuplicate: boolean;
+  onCopyToList: () => void;
+  onMove: () => void;
+  onMerge: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+}
+
+interface MergePickerState {
+  visible: boolean;
+  onSelect: (list: ListWithCounts) => void;
+  onClose: () => void;
+}
+
+interface MergeConfirmState {
+  target: ListWithCounts | null;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
 interface LockState {
   visible: boolean;
   onClose: () => void;
@@ -70,6 +108,11 @@ interface Props {
   clearCompleted: ConfirmState & { done: number };
   sort: SortState;
   copyPicker: CopyPickerState;
+  movePicker: MovePickerState;
+  actionsMenu: ActionsMenuState;
+  mergePicker: MergePickerState;
+  mergeConfirm: MergeConfirmState;
+  deleteConfirm: ConfirmState;
   lock: LockState;
   info: { visible: boolean; onClose: () => void };
 }
@@ -86,11 +129,24 @@ export default function ListDetailModals({
   clearCompleted,
   sort,
   copyPicker,
+  movePicker,
+  actionsMenu,
+  mergePicker,
+  mergeConfirm,
+  deleteConfirm,
   lock,
   info,
 }: Props) {
-  const { lists, refresh } = useApp();
+  const { lists, collections, refresh, lockedListIds } = useApp();
   const labels = useLabels();
+  const list = lists.find(candidate => candidate.id === listId);
+  const selectedCollectionId = list?.collection_id ?? null;
+  // A locked list must never be the target of a copy or a merge: its items
+  // may only exist encrypted (spec 027 §5).
+  const unlockedLists = useMemo(
+    () => otherUnlockedLists(lists, listId, lockedListIds),
+    [lists, listId, lockedListIds],
+  );
 
   return (
     <>
@@ -137,6 +193,7 @@ export default function ListDetailModals({
       <OptionPickerModal
         visible={sort.visible}
         title={labels.item_sort}
+        icon={ICONS.sort}
         options={sort.options}
         selected={sort.value}
         cancelLabel={labels.common_cancel}
@@ -148,12 +205,83 @@ export default function ListDetailModals({
       <ListPickerModal
         visible={copyPicker.visible}
         title={labels.list_copy_to}
-        subtitle={labels.list_copy_picker_subtitle}
-        options={lists}
+        icon={ICONS.copyToList}
+        options={unlockedLists}
         excludeListId={listId}
         cancelLabel={labels.common_cancel}
         onSelect={copyPicker.onSelect}
         onClose={copyPicker.onClose}
+      />
+
+      <CollectionPickerModal
+        visible={movePicker.visible}
+        title={labels.list_collection_picker_title}
+        options={collections}
+        selectedId={selectedCollectionId}
+        standaloneLabel={labels.list_collection_none}
+        cancelLabel={labels.common_cancel}
+        onSelect={movePicker.onSelect}
+        onClose={movePicker.onClose}
+      />
+
+      <ListActionsModal
+        visible={actionsMenu.visible}
+        canCopyToList={actionsMenu.canCopyToList}
+        canMove={actionsMenu.canMove}
+        canMerge={actionsMenu.canMerge}
+        canDuplicate={actionsMenu.canDuplicate}
+        onCopyToList={actionsMenu.onCopyToList}
+        onMove={actionsMenu.onMove}
+        onMerge={actionsMenu.onMerge}
+        onDuplicate={actionsMenu.onDuplicate}
+        onDelete={actionsMenu.onDelete}
+        onClose={actionsMenu.onClose}
+      />
+
+      <ListPickerModal
+        visible={mergePicker.visible}
+        title={labels.list_merge_into}
+        icon={ICONS.merge}
+        iconTone="warning"
+        options={unlockedLists}
+        excludeListId={listId}
+        cancelLabel={labels.common_cancel}
+        emptyLabel={labels.list_merge_empty}
+        onSelect={mergePicker.onSelect}
+        onClose={mergePicker.onClose}
+      />
+
+      <ConfirmModal
+        visible={mergeConfirm.target !== null}
+        title={labels.list_merge_confirm_title}
+        icon={ICONS.merge}
+        iconTone="warning"
+        message={
+          mergeConfirm.target
+            ? labels.list_merge_confirm_message(
+              list?.total ?? 0,
+              mergeConfirm.target.name,
+              list?.name ?? '',
+            )
+            : undefined
+        }
+        cancelLabel={labels.common_cancel}
+        confirmLabel={labels.list_merge_confirm}
+        onCancel={mergeConfirm.onCancel}
+        onConfirm={mergeConfirm.onConfirm}
+        destructive
+        confirmDisabled={mergeConfirm.busy}
+      />
+
+      <ConfirmModal
+        visible={deleteConfirm.visible}
+        title={labels.list_delete_confirm}
+        message={labels.list_delete_message}
+        cancelLabel={labels.common_cancel}
+        confirmLabel={labels.list_delete_label}
+        onCancel={deleteConfirm.onCancel}
+        onConfirm={deleteConfirm.onConfirm}
+        destructive
       />
 
       <LockListModal
@@ -185,6 +313,7 @@ export default function ListDetailModals({
         visible={info.visible}
         title={labels.vault_unsupported_title}
         message={labels.vault_unsupported_message}
+        icon={ICONS.lock}
         closeLabel={labels.common_close}
         onClose={info.onClose}
       />

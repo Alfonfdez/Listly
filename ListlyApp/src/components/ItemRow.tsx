@@ -9,7 +9,7 @@ import { useAmountFormat } from '../hooks/useAmountFormat';
 import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY, HIT_SLOP, HIT_SLOP_SMALL } from './componentStyles';
 import type { Item } from '../database/types';
 import { MAX_ITEM_PICTURES } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { withAlpha } from '../utils/color';
 import { isOn } from '../utils/flags';
@@ -19,6 +19,7 @@ import SelectionCheck from './SelectionCheck';
 import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import { ItemLineTotal } from './ItemFields';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   item: Item;
@@ -49,8 +50,8 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
     <SelectionCheck selected={selected} style={styles.check} />
   ) : (
     <Ionicons
-      name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
-      size={24}
+      name={isDone ? ICONS.checkmarkCircle : ICONS.ellipseOutline}
+      size={ICON_SIZES.xl}
       color={isDone ? c.green : c.border}
       style={styles.checkbox}
     />
@@ -77,7 +78,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
               styles.name,
               {
                 color: isDone ? c.textSecondary : c.text,
-                fontSize: fs(16),
+                fontSize: fs(TYPE_SCALE.subtitle),
                 lineHeight: fs(20),
               },
             ]}
@@ -94,7 +95,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
               accessibilityLabel={labels.item_edit_title}
               hitSlop={HIT_SLOP}
             >
-              <Ionicons name={ICONS.edit} size={16} color={c.primary} />
+              <Ionicons name={ICONS.edit} size={ICON_SIZES.xs} color={c.primary} />
             </SortablePressable>
           ) : null}
         </View>
@@ -102,14 +103,14 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
           <View style={styles.numericRow}>
             <Text
               numberOfLines={1}
-              style={[styles.numericDetail, { color: c.textSecondary, fontSize: fs(12) }]}
+              style={[styles.numericDetail, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
             >
               {`${formatAmount(item.amount_minor, format)} × ${item.quantity}`}
             </Text>
             <ItemLineTotal
               amountMinor={item.amount_minor}
               quantity={item.quantity}
-              fontSize={fs(14)}
+              fontSize={fs(TYPE_SCALE.body)}
               currency={format.currency}
               amountFormat={format.amountFormat}
               style={[styles.numericTotal, { color: isDone ? c.textSecondary : c.text }]}
@@ -125,7 +126,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
             hitSlop={HIT_SLOP_SMALL}
           >
             <Text
-              style={[styles.notePreview, { color: c.textSecondary, fontSize: fs(13), lineHeight: fs(18) }]}
+              style={[styles.notePreview, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label), lineHeight: fs(TYPE_SCALE.heading) }]}
               numberOfLines={3}
               ellipsizeMode="tail"
             >

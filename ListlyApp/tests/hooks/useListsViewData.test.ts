@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react-native';
 import { useListsViewData } from '../../src/hooks/useListsViewData';
 import { LIST_VIEW_MODES } from '../../src/constants/types';
-import type { CollectionWithCounts, Item, ListWithCounts } from '../../src/database/types';
+import type { CollectionWithCounts, ListWithCounts } from '../../src/database/types';
 
 const { reorder } = vi.hoisted(() => ({ reorder: vi.fn(async () => {}) }));
 
@@ -30,7 +30,7 @@ function collection(id: number, name: string): CollectionWithCounts {
   return { id, name, color: '#A855F7', icon: 'albums-outline', created_at: 'x', position: id, pinned: 0, total: 0, completed: 0 };
 }
 
-const noItems = new Map<number, Item[]>();
+const noItemNames = new Map<number, string[]>();
 
 describe('useListsViewData', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -40,7 +40,7 @@ describe('useListsViewData', () => {
     collections: [collection(5, 'Home'), collection(6, 'Study')],
     listsByCollectionId: new Map([[5, [list(2, 'Work', 5)]]]),
     baseLists: [list(1, 'Groceries')],
-    itemsByListId: noItems,
+    itemNamesByListId: noItemNames,
     query: '',
     refresh: vi.fn(async () => true),
   };
@@ -70,6 +70,17 @@ describe('useListsViewData', () => {
     const { result } = await renderHook(() =>
       useListsViewData({ ...base, mode: LIST_VIEW_MODES.home, query: 'stu' }));
     expect(result.current.displayCollections.map(c => c.id)).toEqual([6]);
+  });
+
+  it('filters lists by their item names', async () => {
+    const { result } = await renderHook(() =>
+      useListsViewData({
+        ...base,
+        mode: LIST_VIEW_MODES.home,
+        query: 'milk',
+        itemNamesByListId: new Map([[1, ['Milk', 'Coffee beans']]]),
+      }));
+    expect(result.current.filteredLists.map(l => l.id)).toEqual([1]);
   });
 
   it('reorders collections and refreshes', async () => {

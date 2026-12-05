@@ -23,7 +23,7 @@ Listly 1.0 screens. Each maps to a feature spec (`spec/features/<NNN>-…/`) wit
 - Search, drag-reorder, FAB → Create Collection, header select toggle.
 
 ## 4. List detail (003-list-detail-screen, 008, 011, 012, 013, 017, 020, 022, 034)
-- Header block: list icon/name/color + N/total progress (numeric lists add a value-weight progress bar carrying the Total/Done sums) + edit pencil; copy buttons (names / names+notes / copy-to-list) when items exist.
+- Header block: list icon/name/color + N/total progress (numeric lists add a value-weight progress bar carrying the Total/Done sums) + edit pencil; clipboard copy buttons (names / names+notes) and a *More actions* menu when items exist (Move, Copy, Duplicate, Merge, Delete — see the design system).
 - **Sticky top area**: the header (icon/name/buttons + progress bars), transient notices, and the batch toolbar stay pinned above the scrolling items and above the pinned add/selection bar; on Android the body keeps `paddingBottom = keyboard height` so the pinned area stays above the keyboard.
 - Batch toolbar (single non-wrapping row, when items exist, outside select/search modes): icon-only **sort** pill (022) + **All**, **None**, **Clear** (short labels; full names as a11y labels). *All* checks every item, *None* unchecks every item, *Clear* deletes the checked items after a confirmation dialog showing their count.
 - Item list: checkbox toggle, name (faded secondary color + faint green row wash when checked, no strikethrough), circular edit button, note preview, photo thumbnails.

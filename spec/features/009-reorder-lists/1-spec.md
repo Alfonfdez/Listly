@@ -13,7 +13,7 @@
 - Seed lists carry explicit positions (0..5).
 - `listRepo.list()` and `listRepo.withCounts()` order by `position` (then `id` for stability).
 - `listRepo.create()` appends new lists at the end (`position = max + 1`).
-- New `listRepo.reorder(orderedIds: number[])` persists the new order atomically.
+- New `listRepo.reorder(orderedIds: number[])` persists the new order atomically, numbering **per container** (`collection_id`, with standalone lists as their own container) so a mixed order on the Lists tab keeps each container's `0..n` sequence. `reorderFromDrag` follows the same rule and keeps the pin change.
 
 ### 2. Drag-to-reorder (Home grid + Lists rows)
 - Both the grid (Home) and the rows (Lists) are draggable via the list's sortable container.
@@ -48,3 +48,4 @@
 - [x] A list created afterwards is appended at the end.
 - [x] Tap still opens list detail; searching keeps filtering; all theme/text-size behavior is unchanged.
 - [x] Dragging near the top/bottom edge auto-scrolls the screen so a list can be moved across a long screen in one gesture.
+- [x] Reordering a mixed order (Lists tab) numbers each container independently, so collection members never inherit base-list positions.

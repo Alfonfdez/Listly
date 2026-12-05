@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
+import { migrateTestDatabase } from './migrateTestDatabase';
 
 vi.mock('expo-sqlite', async () => {
   const mod = await import('./sqliteMock');
@@ -14,10 +15,7 @@ async function createBackend() {
   resetMockDatabase();
   const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
   await db.execAsync('PRAGMA foreign_keys = ON;');
-  const { createSchema } = await import('../../src/database/migrations/001_initial');
-  await createSchema(db);
-  const { addListAmountFormat } = await import('../../src/database/migrations/010_list_amount_format');
-  await addListAmountFormat(db);
+  await migrateTestDatabase(db);
   const { listRepo } = await import('../../src/database/repositories/listRepo');
   const { itemRepo } = await import('../../src/database/repositories/itemRepo');
   const { vaultRepo } = await import('../../src/database/repositories/vaultRepo');
@@ -98,6 +96,64 @@ describe('vaultRepo', () => {
     expect(restored.map(i => i.name)).toEqual(['Milk', 'Eggs']);
     expect(restored[0].checked).toBe(1);
     expect(restored[0].note).toBe('cold');
+  });
+
+  it('restores vault-only negative ids with fresh ids so two vaults can unlink', async () => {
+    const { listRepo, itemRepo, vaultRepo } = await createBackend();
+    const first = await listRepo.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline' });
+    const second = await listRepo.create({ name: 'B', color: '#22D3EE', icon: 'cart-outline' });
+    const tempItem = (listId: number) => ({
+      id: -1,
+      list_id: listId,
+      name: 'Temp',
+      checked: 0 as const,
+      note: null,
+      position: 0,
+      created_at: 'x',
+      updated_at: 'x',
+      pictures: null,
+      amount_minor: null,
+      quantity: 0,
+    });
+
+    await vaultRepo.lock(first.id, 'secret123', [tempItem(first.id)]);
+    await vaultRepo.lock(second.id, 'secret123', [tempItem(second.id)]);
+    await vaultRepo.removeLock(first.id, 'secret123');
+    await vaultRepo.removeLock(second.id, 'secret123');
+
+    const restoredFirst = await itemRepo.listByList(first.id);
+    const restoredSecond = await itemRepo.listByList(second.id);
+    expect(restoredFirst.map(item => item.name)).toEqual(['Temp']);
+    expect(restoredSecond.map(item => item.name)).toEqual(['Temp']);
+    expect(restoredFirst[0].id).toBeGreaterThan(0);
+    expect(restoredSecond[0].id).toBeGreaterThan(0);
+    expect(restoredFirst[0].id).not.toBe(restoredSecond[0].id);
+  });
+
+  it('rejects a malformed decrypted payload', async () => {
+    const { vaultRepo, listId } = await seedList();
+    await vaultRepo.lock(listId, 'secret123', [{ id: 'nope' } as never]);
+
+    await expect(vaultRepo.unlock(listId, 'secret123')).rejects.toThrow('vault payload is not a list');
+  });
+
+  it('refuses to copy or merge into or from a locked list', async () => {
+    const { listRepo, itemRepo, vaultRepo } = await createBackend();
+    const source = await listRepo.create({ name: 'Source', color: '#22D3EE', icon: 'cart-outline' });
+    const target = await listRepo.create({ name: 'Target', color: '#34D399', icon: 'cart-outline' });
+    await itemRepo.create({ list_id: source.id, name: 'Milk', checked: 0, note: null, pictures: null, position: 0 });
+    await vaultRepo.lock(target.id, 'secret123', await vaultRepo.readPlainItems(target.id));
+
+    await expect(itemRepo.duplicateItems(source.id, target.id)).rejects.toThrow('locked list');
+    await expect(itemRepo.mergeInto(source.id, target.id)).rejects.toThrow('locked list');
+    expect(await itemRepo.listByList(target.id)).toHaveLength(0);
+    expect((await itemRepo.listByList(source.id)).map(item => item.name)).toEqual(['Milk']);
+    expect(await listRepo.get(source.id)).not.toBeNull();
+
+    await vaultRepo.removeLock(target.id, 'secret123');
+    await vaultRepo.lock(source.id, 'secret123', await vaultRepo.readPlainItems(source.id));
+    await expect(itemRepo.mergeInto(source.id, target.id)).rejects.toThrow('locked list');
+    expect(await listRepo.get(source.id)).not.toBeNull();
   });
 
   it('changes the passphrase: old fails, new works, items intact', async () => {

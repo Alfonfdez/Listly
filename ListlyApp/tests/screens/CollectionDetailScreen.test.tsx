@@ -140,12 +140,6 @@ describe('CollectionDetailScreen', () => {
     expect(lastGrid()?.columns).toBe(1);
   });
 
-  it('renders member lists as a single-column list when the collection detail layout is list', async () => {
-    setConfig({ collectionDetailLayout: 'list' });
-    await render(<CollectionDetailScreen />);
-    expect(lastGrid()?.columns).toBe(1);
-  });
-
   it('renders member lists as a multi-column grid by default', async () => {
     await render(<CollectionDetailScreen />);
     expect(lastGrid()?.columns).toBeGreaterThan(1);

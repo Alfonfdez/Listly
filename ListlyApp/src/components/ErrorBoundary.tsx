@@ -5,7 +5,9 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import ScreenShell from './ScreenShell';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, EMPTY_ICON_SIZE, PRESSED_OPACITY } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
+import { ICONS } from '../constants/icons';
 
 function ErrorFallback({ onRetry }: { onRetry: () => void }) {
   const { activeColors: c } = useConfig();
@@ -14,11 +16,11 @@ function ErrorFallback({ onRetry }: { onRetry: () => void }) {
 
   return (
     <ScreenShell style={styles.container}>
-      <Ionicons name="alert-circle-outline" size={64} color={c.textSecondary} />
-      <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>
+      <Ionicons name={ICONS.alertCircle} size={EMPTY_ICON_SIZE} color={c.textSecondary} />
+      <Text style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}>
         {labels.error_boundary_title}
       </Text>
-      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(14) }]}>
+      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
         {labels.error_boundary_message}
       </Text>
       <Pressable
@@ -27,7 +29,7 @@ function ErrorFallback({ onRetry }: { onRetry: () => void }) {
         accessibilityRole="button"
         accessibilityLabel={labels.error_boundary_retry}
       >
-        <Text style={[styles.buttonText, { color: c.background, fontSize: fs(15) }]}>
+        <Text style={[styles.buttonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {labels.error_boundary_retry}
         </Text>
       </Pressable>

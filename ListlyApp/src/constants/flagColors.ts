@@ -10,4 +10,13 @@ export const flagColors = {
   basqueRed: '#D52B1E',
   basqueGreen: '#009B48',
   basqueWhite: '#FFFFFF',
+  frenchBlue: '#0055A4',
+  frenchRed: '#EF4135',
+  germanBlack: '#000000',
+  germanRed: '#DD0000',
+  germanGold: '#FFCE00',
+  portugueseGreen: '#046A38',
+  portugueseRed: '#DA291C',
+  italianGreen: '#009246',
+  italianRed: '#CE2B37',
 };

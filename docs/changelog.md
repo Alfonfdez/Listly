@@ -1385,3 +1385,230 @@ pm run test:all green.
 [2026-11-29] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
 - Record the 1.2.0 verification: Android preview build 1335b16c (versionCode 3, commit 72bca07, APK SHA-256), the iOS simulator build 1ea6ec6e, and the in-place upgrade over 1.1.0 with data, photos and settings preserved.
 - Mark Release 1.2.0 as released in the roadmap with the real gate (91 files / 871 tests), the fixes added before the tag and both artifact IDs.
+
+[2026-12-03] fix | ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/utils/errors.ts, ListlyApp/tests/tooling/noWritesInRead.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/utils/itemPhotos.test.ts, spec/features/002-db-design/1-spec.md, spec/constitution/3-roadmap.md
+- Run every repository mutation through write()/withTransaction (create computes the position and inserts atomically) and add a tooling test that fails when insert/update/delete appears inside read().
+- Delete item photo files only after the transaction commits (writeDeletingPhotos) and stop duplicating a photo by sharing the original file when the copy fails.
+
+[2026-12-03] docs | AGENTS.md
+- Document the post-implementation handoff in COMMIT CONVENTION: inspect the work with read-only git status/diff and reply with the suggested branch name plus a Conventional Commit whose body is a bullet list of the real changes, naming untracked files and anything already staged.
+
+[2026-12-03] fix | ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/database/engine.web.ts, ListlyApp/tests/database/sqliteWeb.test.ts, spec/features/002-db-design/1-spec.md, spec/constitution/3-roadmap.md
+- Coalesce web persistence: a burst of statements produces one IndexedDB snapshot instead of a full export per write, transactions persist once after COMMIT, and a rollback persists nothing.
+- Never fail a committed statement when the snapshot fails (retry once, report once per session), run BEGIN before the transaction counter, uncache a rejected sql.js load, and flush on visibilitychange/pagehide.
+
+[2026-12-03] fix | ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/database/wipe.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/utils/backupIO.ts, ListlyApp/src/utils/backupIO.web.ts, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/backupService.test.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, ListlyApp/tests/utils/errors.test.ts, spec/features/005-settings-screen/1-spec.md, spec/features/015-settings-sections/1-spec.md, spec/constitution/3-roadmap.md
+- Cap and validate imports before they touch the data: 50 MB / 250k rows, duplicate ids, dangling collection/list/vault references and duplicate config keys, with a dedicated too-large message and a picker that refuses oversized files before reading them.
+- Export inside one transaction, run import through initDatabase, and delete the previous photo files the snapshot no longer references after it commits; log Drizzle failures through the cause chain.
+
+[2026-12-03] fix | ListlyApp/src/database/configDefaults.ts, ListlyApp/src/database/repositories/configRepo.ts, ListlyApp/src/context/ConfigContext.tsx, ListlyApp/tests/database/configRepo.test.ts, ListlyApp/tests/database/schemas.test.ts, spec/features/002-db-design/1-spec.md, spec/constitution/3-roadmap.md
+- Decode and validate each config key on its own: a corrupt value resets only that setting, unknown storage keys are ignored, and booleans accept only true/1 and false/0.
+- Type the storage key map (satisfies Record<keyof Config, string>) and sanitize partial updates before saving, so an invalid value is never persisted.
+
+[2026-12-03] feat | ListlyApp/src/utils/order.ts, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/hooks/useCollectionDropZones.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/utils/order.test.ts, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/components/ListsView.test.tsx, ListlyApp/tests/components/ListsViewReorder.test.tsx, ListlyApp/tests/hooks/useCollectionDropZones.test.ts, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
+- Expose Move up / Move down accessibility actions on every list and collection tile, so reordering no longer requires the drag gesture; each action persists through the same reorderFromDrag + pin-boundary path as a drag.
+- Add moveWithinOrder (pure order helper) and handleListMove/moveCollectionBy, plus localized labels in the nine packs.
+
+[2026-12-03] feat | ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md, AGENTS.md
+- Add a Move to collection action to the list detail header, hidden when the list is standalone and no collections exist.
+- Persist the move through listRepo.moveToCollection / removeFromCollection, then refresh and go back; choosing the current collection is a no-op.
+- Reuse CollectionPickerModal from ListDetailModals, localize the label in the nine packs, and document the prebuild step a local version bump needs.
+
+[2026-12-03] fix | ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Keep the list detail open after moving a list to another collection or to standalone, instead of going back to a screen where the list just disappeared.
+- Confirm the move with a transient line in the header feedback slot (Moved to <collection> / Moved to Lists) that reuses the reserved height and clears after the copy-feedback delay.
+- Update the move tests to assert no navigation, the confirmation text, and the between-collections case; refresh the collections spec and roadmap.
+
+[2026-12-03] refactor | ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/CollectionSelectRow.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/screens/EditListScreen.test.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Add a More actions button to the list detail header opening a menu with Merge into, Duplicate list and Delete list, each with a one-line description in the nine packs.
+- Move merge/duplicate/delete out of Edit List: it is now a pure form with Save only, and the unused CollectionSelectRow is removed.
+- Wire delete to listRepo.delete + refresh + popToTop, duplicate to CreateList with duplicateFromListId, and merge to the shared useMergeFlow reset.
+- Extend PickerRow with a description and destructive tone; add merge/delete/more icons; update the list detail and edit list tests and the collections spec/roadmap.
+
+[2026-12-03] fix | ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Show the merge and passphrase-changed confirmations in the reserved header feedback slot, right-aligned and one line, instead of a centered notice line that changed the header height.
+- Drop the centered notices block and its style now that every transient confirmation shares the copy-feedback slot and timeout; add tests for both messages.
+
+[2026-12-03] refactor | ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Move the Move to collection action from the list header into the More actions menu as its first row, with a description, leaving the header at five icons.
+- Hide the move row when the list is standalone and no collections exist; keep the move flow (picker, persistence, stay on the list, confirmation) unchanged.
+- Add the list_move_description label to the nine packs and update the move tests to open the menu first.
+
+[2026-12-03] refactor | ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/features/016-collections/1-spec.md, spec/features/023-copy-lists/1-spec.md, spec/constitution/3-roadmap.md, spec/constitution/6-screens.md
+- Move Copy items to another list into the More actions menu as its first row, with a description; the header keeps only the clipboard copies, the lock and the menu.
+- Show the copy row only when the list has items and another list exists; the picker keeps its title but drops the subtitle, and the copy feedback stays in the reserved header slot.
+- Add a distinct documents-outline icon for Duplicate list, add list_copy_description in the nine packs, and remove the now-unused list_picker_hint and list_copy_picker_subtitle keys.
+- Update the copy-to-list tests to open the menu first and refresh the list-detail, copy-lists, collections and screens specs.
+
+[2026-12-03] style | ListlyApp/src/components/ListActionsModal.tsx, spec/features/016-collections/1-spec.md, spec/constitution/3-roadmap.md
+- Reorder More actions to Move, Copy, Duplicate, Merge, Delete so reversible actions come first and destructive ones last.
+- Give every row a distinct tone: move neutral, copy primary, duplicate accent, merge warning, delete red.
+
+[2026-12-03] refactor | ListlyApp/src/components/ModalHeader.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/ColorPickerModal.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/ListPickerModal.tsx, ListlyApp/src/components/CollectionPickerModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/tests/components/ModalHeader.test.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, spec/constitution/4-design-system.md, spec/constitution/6-screens.md, spec/constitution/3-roadmap.md
+- Add ModalHeader: tinted icon badge plus a centered title and optional subtitle, badge top-aligned for two-line titles and hidden from screen readers; every dialog adopts it with a context icon.
+- Extend ModalFooter with a neutral single-action close and a left-aligned tertiary action; single-action dialogs no longer look like primary actions, and Item Form / photo source use the shared footer.
+- Document the action-button rules (header icons, More actions order/tones, footer hierarchy) and the modal standard (primitives, header, icon map, geometry, viewers) in the design system.
+- Tests: ModalHeader tone/centering and ModalFooter close/tertiary.
+
+[2026-12-03] fix | ListlyApp/src/components/ModalHeader.tsx, ListlyApp/tests/components/ModalHeader.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Center the modal header title vertically with the icon badge; it was top-aligned, so the 18px title line sat above the badge's centre.
+- Add a title testID for geometry checks; the design system and roadmap now describe the badge as centred with the title block (two-line titles included).
+
+[2026-12-03] feat | ListlyApp/src/utils/color.ts, ListlyApp/src/components/EntityIconBadge.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/ListPickerModal.tsx, ListlyApp/src/components/CollectionPickerModal.tsx, ListlyApp/src/components/IconGrid.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ColorGrid.tsx, ListlyApp/tests/utils/color.test.ts, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/components/IconGrid.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add contrastInk (WCAG) and EntityIconBadge: entity icons sit in a solid colour circle with a white or near-black glyph, readable in both themes for every chosen colour.
+- Use the solid badge in grid cards (same 40px circle as rows), detail headers, list/collection pickers and the collection delete rows; colour-swatch checks follow the same ink rule.
+- Preview the chosen colour in the create/edit icon grid (selected tile) and add a 40px preview badge next to the Icon label.
+
+[2026-12-03] fix | ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/tests/components/CollectionDeleteModal.test.tsx, spec/constitution/3-roadmap.md
+- Make collection delete rows readable: names use theme ink and each row gets a 28px solid colour badge; action icons sit in neutral circles.
+- Size the scroll list to exactly four 40px rows (184px) and show the scroll indicator only when more than four collections are selected.
+
+[2026-12-03] fix | ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, spec/constitution/3-roadmap.md
+- Add the batch toolbar's 8px top gap to the item list in select mode, so the first item no longer touches the header.
+
+[2026-12-03] refactor | ListlyApp/src/components/EntityForm.tsx, spec/constitution/3-roadmap.md
+- Remove the redundant icon preview badge next to the Icon label; the selected icon tile already previews the chosen colour with the contrast ink.
+
+[2026-12-03] style | ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Replace the plain red Delete text in the Edit item modal with an outlined red third footer button (Delete item / Cancel / Save).
+- ModalFooter: new dangerAction prop rendered as a bordered red button; drop the text-only tertiary action; the final delete confirmation keeps the filled red button.
+- Design system: destructive triggers are outlined red buttons, confirmations filled red, never plain text; audit found no other plain-text action inside modals.
+- Tests: ModalFooter asserts the outlined destructive button border and ink; roadmap entry added.
+
+[2026-12-03] fix | ListlyApp/src/components/ItemFormModal.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Fix the web focus ring in the Edit item modal: the fields are as wide as the modal ScrollView, whose horizontal clip cut the ring's left and right sides.
+- ScrollView gets marginHorizontal -4 and its content the same padding, so name/note/amount keep their exact position and width while the ring has room on every side.
+- Design system documents the 4px room rule for horizontally clipping containers around full-width fields; roadmap entry added.
+
+[2026-12-03] refactor | ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/src/components/ListsEmptyState.tsx, ListlyApp/src/hooks/useListsDrag.ts, spec/constitution/3-roadmap.md
+- Split ListsView (517 lines) into ListsSections (grids, keys, tile renderers, remove target), ListsActions (FAB or selection bar plus add chooser and delete confirm) and ListsEmptyState (search/mode placeholder); ListsView is now a 192-line composition.
+- Move column count, frozen sortable keys and screen-reader move actions into ListsSections; useListsDrag exports the ListsDragHandlers type passed as one prop.
+- No behaviour change; ListsView, reorder and Home tests pass unchanged (100 files / 932 tests).
+
+[2026-12-03] perf | ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/appData.ts, ListlyApp/src/database/schemas.ts, ListlyApp/src/database/types.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/utils/errors.ts, ListlyApp/src/utils/search.ts, ListlyApp/tests/database/appData.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/helpers/appStub.ts, ListlyApp/tests/hooks/useListsViewData.test.ts, ListlyApp/tests/utils/search.test.ts, spec/constitution/3-roadmap.md
+- loadAppData stops reading every item (and its base64 photos): search uses itemRepo.searchNames (list_id + name, itemSearchRowSchema) and the context exposes itemNamesByListId.
+- AppContext keeps itemsByListId as a per-list cache filled by ensureListItems(listId); dataVersion re-fetches the open list after refresh, and ListDetailScreen ensures its list on mount with a spinner only until the first read.
+- Search filters lists by their item-name index instead of full Item rows; new loadItems error scope for the per-list read.
+- Tests: appData suite (sections/names/locked ids, no listAll, failure propagation), searchNames projection, names-based search filtering; benchmark 300 items x 80 KB: 13.97 ms vs 0.12 ms, 24.6M vs 2.6K chars.
+
+[2026-12-03] fix | ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/hooks/useItemStore.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/database/listRepo.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/hooks/useItemStore.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/002-db-design/1-spec.md, spec/features/003-list-detail-screen/1-spec.md, spec/features/009-reorder-lists/1-spec.md, spec/constitution/3-roadmap.md
+- listRepo.reorder and reorderFromDrag now number positions per container (collection_id, standalone lists as their own), so a mixed Lists-tab order keeps each container's 0..n sequence; pin logic unchanged.
+- itemRepo.create computes the next position inside the write when the caller omits it; useItemStore, AddItemBar and ListDetailScreen no longer compute max+1 (the AddItemBar position prop is gone).
+- Collection drops keep appending by design (a collection card is a container target, not a slot); documented with the repo call.
+- Tests: per-container reorder and reorderFromDrag+pin, create append/per-list/explicit position, composer/store assertions; specs 002/003/009 updated.
+
+[2026-12-03] refactor | ListlyApp/src/hooks/useDragSession.ts, ListlyApp/src/hooks/useListsDrag.ts, ListlyApp/tests/hooks/useDragSession.test.ts, spec/constitution/2-tech-stack.md, spec/constitution/3-roadmap.md
+- Replace useCollectionDropZones (five refs, two drop signals) with useDragSession: a useReducer state machine (idle -> dragging -> dropping) with a typed action list and pure dragSessionReducer.
+- Keep the same handler surface so ListsSections/ListsView are untouched; persistence and refresh stay in the hook, and one synchronous state mirror preserves onItemDrop -> onDragEnd ordering.
+- Tests: reducer transition suite plus the migrated 20-case behaviour suite; useListsDrag and ListsView integration tests unchanged. Tech-stack hook list and roadmap updated.
+
+[2026-12-03] refactor | ListlyApp/src/constants/typography.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/ModalShell.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/ColorPickerModal.tsx, ListlyApp/src/utils/numeric.ts, ListlyApp/tests/tooling/typeScale.test.ts, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Add TYPE_SCALE (micro 11 .. heading 18) and replace all 92 mapped fs() literals across 42 files; one-off icon sizes, line heights and slot widths stay literal.
+- Add modal presets (MODAL_SIZES / MODAL_PADDING / MODAL_OVERLAY_PADDING / MODAL_MAX_HEIGHT) and use them in ModalShell plus the seven dialogs with explicit geometry, keeping every current value.
+- Add MINOR_UNITS (100) and DECIMALS (2) to utils/numeric.ts for money parsing/formatting.
+- Tooling test fails if a mapped fs() literal returns; design system, harness baseline, roadmap and changelog updated. Same values, no visual change.
+
+[2026-12-03] refactor | ListlyApp/src/constants/types.ts, ListlyApp/src/constants/icons.ts, ListlyApp/src/constants/listColors.ts, ListlyApp/src/constants/flagColors.ts, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/screens/SettingsScreen.tsx, ListlyApp/src/components/DrawerMenuButton.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/components/SearchBar.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/src/components/settings/SettingsRow.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/settings/CheckboxRow.tsx, ListlyApp/src/components/settings/FlagIcon.web.tsx, ListlyApp/tests/constants/vocabulary.test.ts, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add ROUTES derived from RootStackParamList and replace every navigate() literal plus the navigator screen/drawer names (Main stays literal: it is the drawer wrapper).
+- Extend ICONS with the drawer/settings group and shared glyphs (chevrons, menu, alert, camera, images, search, close, star, check/box, checkbox); AppNavigator and SettingsScreen stop duplicating settings icons.
+- Derive QUICK_COLORS / QUICK_COLOR_LABELS from one ordered definition and move the French/German/Portuguese/Italian flag triads into flagColors.
+- Add a vocabulary test (route parity, icon shapes, quick-colour labels); design system, roadmap and changelog updated. Values unchanged.
+
+[2026-12-03] refactor | ListlyApp/src/constants/types.ts, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/drizzle/schema.ts, ListlyApp/src/utils/pickDefined.ts, ListlyApp/tests/utils/pickDefined.test.ts, ListlyApp/tests/constants/vocabulary.test.ts, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add ENTITY_KINDS, TILE_LAYOUTS, VAULT_MODES and CONFIRM_ACTIONS and use them in EntityTile/ListsSections, useDragSession, LockListModal and the Data screen.
+- Use LIST_KINDS.standard for the listRepo kind defaults and the Drizzle kind default (the frozen initial DDL is untouched).
+- Route pinned/checked writes through toFlag and replace the repo update if-chains with pickDefined(), which drops only undefined.
+- Tests: pickDefined behaviour plus enum parity in the vocabulary test; design system, roadmap and changelog updated.
+
+[2026-12-04] test | ListlyApp/tests/context/AppContext.test.tsx, ListlyApp/tests/context/ConfigContext.test.tsx, ListlyApp/tests/context/ToastContext.test.tsx, ListlyApp/tests/screens/CreateCollectionScreen.test.tsx, ListlyApp/src/context/ToastContext.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Cover AppContext directly: initial load, refresh success/failure with dataVersion, ensureListItems cache and the stale-read guard.
+- Cover the real ConfigContext (setup stub unmocked): defaults vs stored config, sanitized update + save, rollback on save failure, invalid patch ignored, reload true/false.
+- Export useToast and cover the toast: show + auto-dismiss and the error subscription showing the generic message.
+- Add CreateCollectionScreen tests: defaults, create + goBack, duplicate rejection, failed create stays with the error logged. Harness baseline and roadmap updated.
+
+[2026-12-04] test | ListlyApp/tests/database/migrateTestDatabase.ts, ListlyApp/tests/database/listRepo.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/collectionRepo.test.ts, ListlyApp/tests/database/vaultRepo.test.ts, ListlyApp/tests/database/listContract.test.ts, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add migrateTestDatabase and run the five repo/contract suites through the real migration chain instead of hand-running createSchema + 010.
+- Remove the duplicated CollectionDetailScreen single-column test; harness baseline is now 108 files / 970 tests.
+- Roadmap updated; deferred shared sqlite/app mocks and an AppNavigator render test.
+
+[2026-12-04] fix | ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/i18n/*.ts, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, ListlyApp/tests/screens/CreateListScreen.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Lists rows: show collection membership as a solid pill in the collection colour with contrastInk icon/name, so light collections stay readable over the tinted tile.
+- Locked lists: replace the name lock and 'Locked' text with a 16px lock badge on the entity icon badge, hide the progress line (height kept) and announce the state in the tile label; drop list_locked_progress from the nine packs.
+- EntityForm: derive required/max validation during render and key the debounced duplicate result to the checked name, removing the first-keystroke error flash and stale duplicate hints.
+- ModalFooter: pin the inline destructive trigger (Edit item) to the left edge at content width, keeping Cancel/Save right; confirmations and the selection bar unchanged.
+- Tests and docs: pill ink, lock badge/label, footer placement, first-keystroke and duplicate-clearing cases; design system, harness baseline and roadmap updated.
+
+[2026-12-04] feat | ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/components/SelectionActionBar.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Select-mode bar: split into a count row (left-aligned) and an actions row, with Delete filled red at the left and Pin/Cancel on the right.
+- Add a measured compact fallback: when the natural button widths do not fit (narrow screen, large text, long translations), all buttons fill the row equally, Delete still first; seed from width < 360 or fontScale > 1.2.
+- Tests for row structure, button order, disabled state and the compact/fit helpers; design system, harness (108 files / 980 tests), roadmap and changelog updated.
+
+[2026-12-04] feat | ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Replace the labeled inline Delete trigger with a 46px icon-only outlined red bin pinned left; the localized label stays for screen readers and the icon is decorative.
+- Free the language-dependent width in the Edit item footer (German was the tightest) and keep the explicit filled red labeled Delete in the confirmation.
+- Tests: icon-only square/label/border/press and opening the confirmation; design system, harness (108 files / 981 tests), roadmap and changelog updated.
+
+[2026-12-04] fix | ListlyApp/src/utils/color.ts, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/utils/color.test.ts, ListlyApp/tests/components/DetailHeader.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Add contrastRatio (exported) and ensureContrast: keep colours that reach 3:1 and otherwise move only lightness toward white/black, preserving the hue.
+- List-detail header bars (count and numeric value) use the contrast-adjusted list colour for the fill on a neutral textSecondary track with a 1px border, 8px high; the icon badge and name keep the exact colour.
+- Tests: ensureContrast cases and DetailHeader exact/adjusted fills plus the neutral track; design system, harness, roadmap and changelog updated.
+
+[2026-12-04] fix | ListlyApp/src/components/EmptyState.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/components/EntityIconBadge.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/components/EntityTile.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- List detail empty state: paint the 64px icon with textSecondary instead of the list colour; EmptyState drops the color prop and ItemList/ListDetailScreen drop emptyColor.
+- EntityIconBadge: add a 1px textSecondary 25% hairline so the circle stays visible when the entity colour matches the page; the glyph keeps contrastInk.
+- Tests: empty icon uses theme ink; badge border; design system, roadmap, changelog and harness updated.
+
+[2026-12-04] fix | ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/src/hooks/useItemStore.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/backup.ts, ListlyApp/tests/hooks/useVaultSession.test.ts, ListlyApp/tests/hooks/useItemStore.test.ts, ListlyApp/tests/database/vaultRepo.test.ts, ListlyApp/tests/database/collectionRepo.test.ts, ListlyApp/tests/database/backup.test.ts, spec/constitution/3-roadmap.md
+- Vault: mutations read a synchronous itemsRef and save through a promise queue, so overlapping toggles/adds keep every change and temp ids stay distinct; changePassphrase/removeLock flush the queue, and failed saves log saveLockedList instead of rejecting unhandled.
+- Vault: removeLock gives negative vault-only ids fresh values (two vaults can both hold -1) and reorder keeps items missing from a partial order.
+- Collections: move-mode delete (single and bulk) appends member lists to the standalone container with fresh positions.
+- Backup import: reject out-of-range amounts/quantities, oversized names/notes and non-hex colours before writing.
+- Tests for overlapping vault writes, negative-id restore, partial reorder, failed-save logging, move-mode positions and backup ranges.
+
+[2026-12-04] refactor | ListlyApp/src/constants/icons.ts, ListlyApp/src/constants/layout.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/EntityIconBadge.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/TypeBadge.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Fab.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/SelectionCheck.tsx, ListlyApp/src/components/FullscreenViewer.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/ColorGrid.tsx, ListlyApp/src/components/CollectionPickerModal.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListsEmptyState.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/screens/CreateListScreen.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/utils/itemSort.ts, ListlyApp/src/hooks/useItemSort.tsx, ListlyApp/src/utils/search.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/i18n/*.ts, ListlyApp/src/database/repositories/shared.ts
+- Extend ICONS with plus/minus/checkmark/searchFilled/closeFilled/share/download/refresh and replace the remaining raw Ionicons; PHOTO_METRICS uses ICONS.images.
+- Use ROUTES in resets/replace, a DRAWER_ROUTE constant and a derived drawer type; entity kinds and sort keys/directions are constants, with a validated parseItemSortValue and a typed BatchToolbar direction.
+- Remove the dead list_collection_label key and ALPHA_BADGE; add ALPHA_HAIRLINE/ALPHA_TRACK_BORDER tokens; drop the unused removePhoto scope.
+- copyItemsInto returns void (it returned unused source ids); search parses the query terms once per filter.
+
+[2026-12-04] fix | ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/src/hooks/useItemStore.ts, ListlyApp/src/hooks/useItemEditing.ts, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/utils/color.ts, ListlyApp/src/context/ConfigContext.tsx, ListlyApp/src/hooks/useClipboardCopy.ts, ListlyApp/src/utils/backupIO.ts, ListlyApp/src/utils/backupIO.web.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/database/vaultRepo.test.ts, ListlyApp/tests/hooks/useVaultSession.test.ts, ListlyApp/tests/hooks/useItemStore.test.ts, ListlyApp/tests/components/ItemFormModal.test.tsx, ListlyApp/tests/context/ConfigContext.test.tsx, ListlyApp/tests/context/AppContext.test.tsx, ListlyApp/tests/utils/color.test.ts
+- Locked lists can no longer be copy/merge targets: the pickers omit locked ids and copyItemsInto rejects any source or target with a vault row.
+- Vault saves publish only after a successful seal (session-guarded), failed saves revert the pending snapshot, and add/update/remove propagate so forms keep their draft/modal; decrypted payloads are validated with Zod.
+- Expand 3-digit hex in withAlpha; serialize config saves and roll back only failed keys; show copy feedback after success; delay the web blob revoke and delete native temp exports; prune deleted-list item caches.
+
+[2026-12-04] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EmptyState.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/utils/color.ts, ListlyApp/src/utils/backupIO.web.ts
+- Add EMPTY_ICON_SIZE, PILL_RADIUS, MIN_TAP_TARGET and DANGER_BUTTON_SIZE tokens and use them in the empty/error states, pill chips, modals and selection bar.
+- Add BACKUP_MIME and reuse the exported isValidHexColor in the backup schema instead of a duplicate regex; name the backup picker/revoke delays.
+
+[2026-12-04] feat | ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/hooks/useRelockOnBackground.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/VaultUnlockView.test.tsx, ListlyApp/tests/hooks/useRelockOnBackground.test.ts
+- Disable Unlock and Remove lock while the passphrase is empty (dimmed + accessibility state).
+- Relock an unlocked vault when the app goes to background; ignore the transient inactive state and leave normal lists untouched.
+- Cover the vault buttons and background relock with component/hook tests; refresh the roadmap, spec 027 and harness baseline (110 files / 1012 tests).
+
+[2026-12-05] fix | ListlyApp/src/context/AppContext.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/database/backup.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/tests/context/AppContext.test.tsx, ListlyApp/tests/screens/settings/DataScreen.test.tsx, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/listRepo.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/collectionRepo.test.ts, ListlyApp/tests/utils/itemSort.test.ts, ListlyApp/tests/helpers/appStub.ts
+- Clear the cached item rows after import, delete-all and factory reset so reused list ids cannot show stale items/photos.
+- Reject backup config rows with an unknown key before import (known keys from DB_KEY_OF).
+- Return the stored row from list/item/collection creates via INSERT ... RETURNING and Zod validation instead of JS timestamps.
+- Strengthen the invalid-sort fallback test; refresh the roadmap and harness baseline (110 files / 1018 tests).
+
+[2026-12-05] chore | ListlyApp/tests/database/backup.test.ts, ListlyApp/eslint.config.mjs, ListlyApp/src/components/Toast.tsx, ListlyApp/src/components/RemoveFromCollectionTarget.tsx, ListlyApp/src/components/settings/FlagIcon.web.tsx, AGENTS.md, docs/harnesses.md
+- Replace the 18 deprecated toThrowError assertions with toThrow.
+- Enable type-aware @typescript-eslint/no-deprecated for src and tests; verify toThrowError is reported.
+- Move the deprecated pointerEvents prop into style (Toast, RemoveFromCollectionTarget) and ban the prop via no-restricted-syntax.
+- Suppress the react-native-svg Rect x/y type collision in FlagIcon.web.tsx; document the guard in AGENTS and the harness.
+
+[2026-12-05] refactor | ListlyApp/src/components/ProgressBar.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/ListDetailHeader.tsx, ListlyApp/src/components/ListDetailLockGate.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/src/components/ListPickerModal.tsx, ListlyApp/src/components/CollectionPickerModal.tsx, ListlyApp/src/hooks/useListDetailActions.ts, ListlyApp/src/hooks/useListDetailVault.ts, ListlyApp/src/hooks/useListDetailProgress.ts, ListlyApp/src/utils/listFilters.ts, ListlyApp/src/context/ToastContext.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/constants/flagGeometry.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/screens/ListDetailScreen.tsx
+- Extract ProgressBar and split the list detail into actions/vault/progress hooks, header, lock gate and styles (579->451 lines, same behaviour).
+- Extract ItemFormFields from ItemFormModal (388->211) and share one EntityPickerModal for the list/collection pickers.
+- Share otherUnlockedLists and the caseInsensitiveEquals/inCollection repo helpers.
+- Drop the unused useToast context; keep the error-driven ToastProvider.
+- Name BACKUP_APP/BACKUP_KIND, KEYBOARD_SETTLE_MS/PRESSED_MAX_MS, flag geometry, the collection-delete height and the ICON_SIZES map (53 literals, values unchanged).
+
+[2026-12-05] chore | ListlyApp/app.json, ListlyApp/package.json, ListlyApp/package-lock.json, ListlyApp/scripts/screenshots/manifest.mjs, ListlyApp/tests/tooling/screenshots.test.ts, images/screenshots, README.md, README.es.md, README.ca.md, README.gl.md, README.eu.md, README.fr.md, README.de.md, README.pt.md, README.it.md, docs/screenshots.md, AGENTS.md, spec/constitution/3-roadmap.md
+- Bump the app to 1.3.0 (versionCode 4, iOS buildNumber 1.3.0) and align package.json/package-lock and the 9 README version rows.
+- Recapture the screenshot set as v1.3.0 (23 screens), add 07-d-list-actions, fix the Edit-list caption and remove the v1.2.0 set.
+- Update SET, the screenshot tooling test, docs/screenshots.md, AGENTS and the harness; add the Release 1.3.0 roadmap entry.
+
+[2026-12-05] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
+- Record the 1.3.0 EAS build IDs and SHA-256 hashes (Android preview versionCode 4, iOS simulator).
+- Record the in-place 1.2.0 -> 1.3.0 upgrade result (data preserved, schema unchanged) and mark the 1.3.0 release as released.

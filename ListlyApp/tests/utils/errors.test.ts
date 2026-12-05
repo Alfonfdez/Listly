@@ -1,9 +1,18 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { logError, runSafely, subscribeToErrors, ERROR_SCOPE } from '../../src/utils/errors';
+import { describeError, logError, runSafely, subscribeToErrors, ERROR_SCOPE } from '../../src/utils/errors';
 
 describe('errors utils', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('describes the root cause of a wrapped error', () => {
+    const root = new Error('FOREIGN KEY constraint failed');
+    const wrapped = new Error('insert failed', { cause: root });
+    const outer = new Error('import failed', { cause: wrapped });
+
+    expect(describeError(outer)).toBe('Error: FOREIGN KEY constraint failed');
+    expect(describeError('plain string')).toBe('plain string');
   });
 
   it('logError logs and notifies subscribers', () => {

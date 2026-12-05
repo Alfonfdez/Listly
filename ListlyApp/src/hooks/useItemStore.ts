@@ -26,7 +26,7 @@ interface Options {
 export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const unlocked = vault.unlocked;
   const items = useMemo<Item[]>(
-    () => (unlocked ? (vault.items as unknown as Item[]) : repoItems),
+    () => (unlocked ? vault.items : repoItems),
     [unlocked, vault.items, repoItems],
   );
 
@@ -41,19 +41,20 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const add = useCallback(
     async (data: ItemDraft) => {
       if (unlocked) {
+        // Let the form keep the draft when the encrypted save fails.
         await vault.addItem(data);
         return;
       }
-      const position = repoItems.reduce((max, item) => Math.max(max, item.position), -1) + 1;
-      await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
+      await itemRepo.create({ list_id: listId, checked: 0, ...data });
       await refresh();
     },
-    [unlocked, vault, repoItems, listId, refresh],
+    [unlocked, vault, listId, refresh],
   );
 
   const update = useCallback(
     async (id: number, data: ItemUpdate) => {
       if (unlocked) {
+        // The item form catches this and stays open.
         await vault.updateItem(id, data);
         return;
       }
@@ -65,6 +66,7 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const remove = useCallback(
     async (id: number) => {
       if (unlocked) {
+        // The edit modal catches this and stays open.
         await vault.deleteItem(id);
         return;
       }
@@ -73,12 +75,11 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
     [unlocked, vault, runRepo],
   );
 
-  // `removeMany` is called by `useSelectMode`, which logs failures
-  // (`deleteSelectedItems`) and refreshes afterwards.
+  // `removeMany` is called by `useSelectMode`, which refreshes afterwards.
   const removeMany = useCallback(
     async (ids: number[]) => {
       if (unlocked) {
-        await vault.deleteMany(ids);
+        await runSafelyAsync(vault.deleteMany(ids), ERROR_SCOPE.saveLockedList);
         return;
       }
       await itemRepo.deleteMany(ids);
@@ -89,7 +90,7 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const toggle = useCallback(
     async (id: number) => {
       if (unlocked) {
-        await vault.toggleItem(id);
+        await runSafelyAsync(vault.toggleItem(id), ERROR_SCOPE.saveLockedList);
         return;
       }
       await runRepo(itemRepo.toggle(id), ERROR_SCOPE.toggleItem);
@@ -100,7 +101,7 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const setAllChecked = useCallback(
     async (checked: boolean) => {
       if (unlocked) {
-        await vault.setAllChecked(checked);
+        await runSafelyAsync(vault.setAllChecked(checked), ERROR_SCOPE.saveLockedList);
         return;
       }
       await runRepo(
@@ -114,7 +115,7 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const deleteCompleted = useCallback(
     async () => {
       if (unlocked) {
-        await vault.deleteCompleted();
+        await runSafelyAsync(vault.deleteCompleted(), ERROR_SCOPE.saveLockedList);
         return;
       }
       await runRepo(itemRepo.deleteCompleted(listId), ERROR_SCOPE.clearCompletedItems);
@@ -125,7 +126,7 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   const reorder = useCallback(
     async (orderedIds: number[]) => {
       if (unlocked) {
-        await vault.reorder(orderedIds);
+        await runSafelyAsync(vault.reorder(orderedIds), ERROR_SCOPE.saveLockedList);
         return;
       }
       await runRepo(itemRepo.reorder(listId, orderedIds), ERROR_SCOPE.reorderItems);

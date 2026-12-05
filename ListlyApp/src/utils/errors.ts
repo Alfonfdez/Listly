@@ -1,5 +1,6 @@
 export const ERROR_SCOPE = {
   loadLists: 'load lists',
+  loadItems: 'load items',
   refreshLists: 'refresh lists',
   loadConfig: 'load config',
   saveConfig: 'save config',
@@ -11,7 +12,7 @@ export const ERROR_SCOPE = {
   toggleItem: 'toggle item',
   deleteItem: 'delete item',
   addPhoto: 'add photo',
-  removePhoto: 'remove photo',
+  duplicatePhotos: 'duplicate photos',
   reorderLists: 'reorder lists',
   reorderItems: 'reorder items',
   reorderCollections: 'reorder collections',
@@ -46,6 +47,26 @@ export type ErrorScope = (typeof ERROR_SCOPE)[keyof typeof ERROR_SCOPE];
 
 type ErrorListener = (scope: ErrorScope, error: unknown) => void;
 
+/** Thrown by the file picker before a too-large backup is read into memory. */
+export class BackupFileTooLargeError extends Error {
+  constructor() {
+    super('Backup file is too large to import');
+    this.name = 'BackupFileTooLargeError';
+  }
+}
+
+/** Root cause of a wrapped error chain (Drizzle wraps SQLite errors in `cause`). */
+export function describeError(error: unknown, depth = 3): string {
+  let current = error;
+  for (let i = 0; i < depth; i += 1) {
+    const cause = current instanceof Error ? (current as Error & { cause?: unknown }).cause : undefined;
+    if (cause === undefined || cause === null) break;
+    current = cause;
+  }
+  if (current instanceof Error) return `${current.name}: ${current.message}`;
+  return String(current);
+}
+
 let errorListener: ErrorListener | null = null;
 
 export function subscribeToErrors(listener: ErrorListener): () => void {
@@ -56,7 +77,7 @@ export function subscribeToErrors(listener: ErrorListener): () => void {
 }
 
 export function logError(scope: ErrorScope, error: unknown): void {
-  console.error(`Failed to ${scope}:`, error);
+  console.error(`Failed to ${scope}: ${describeError(error)}`);
   errorListener?.(scope, error);
 }
 

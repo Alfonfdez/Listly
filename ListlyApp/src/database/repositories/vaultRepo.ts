@@ -1,7 +1,8 @@
+import { z } from 'zod';
 import { asc, eq } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, vaults } from '../drizzle/schema';
-import type { Vault } from '../types';
+import type { Item, Vault } from '../types';
 import { itemSchema, vaultSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
@@ -10,20 +11,8 @@ import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError,
 const VAULT_NOT_FOUND = 'vault not found';
 const VAULT_PAYLOAD_INVALID = 'vault payload is not a list';
 
-export interface VaultItemRecord {
-  id: number;
-  list_id: number;
-  name: string;
-  checked: 0 | 1;
-  note: string | null;
-  position: number;
-  created_at: string;
-  updated_at: string;
-  pictures: string | null;
-  amount_minor: number | null;
-  quantity: number;
-}
-
+/** Vault payload rows are full items; keep one type for both stores. */
+export type VaultItemRecord = Item;
 export type UnlockedItems = VaultItemRecord[];
 
 function serializeItems(unlocked: UnlockedItems): string {
@@ -31,9 +20,15 @@ function serializeItems(unlocked: UnlockedItems): string {
 }
 
 function deserializeItems(json: string): UnlockedItems {
-  const parsed: unknown = JSON.parse(json);
-  if (!Array.isArray(parsed)) throw new Error(VAULT_PAYLOAD_INVALID);
-  return parsed as UnlockedItems;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    throw new Error(VAULT_PAYLOAD_INVALID);
+  }
+  const result = z.array(itemSchema).safeParse(parsed);
+  if (!result.success) throw new Error(VAULT_PAYLOAD_INVALID);
+  return result.data;
 }
 
 function sealedOf(row: Vault): SealedVault {
@@ -109,7 +104,7 @@ export const vaultRepo = {
       row.kdf_iterations,
       row.kdf_digest,
     );
-    await read(async db => {
+    await write(async db => {
       await db
         .update(vaults)
         .set({ salt: sealed.salt, verifier: sealed.verifier, payload: sealed.payload, updated_at: dbTimestamp() })
@@ -127,7 +122,7 @@ export const vaultRepo = {
     }
     const json = await vaultCrypto.unseal(sealed, currentPassphrase);
     const resealed = await vaultCrypto.seal(newPassphrase, json, row.kdf_iterations, row.kdf_digest);
-    await read(async db => {
+    await write(async db => {
       await db
         .update(vaults)
         .set({
@@ -150,7 +145,10 @@ export const vaultRepo = {
         await tx
           .insert(items)
           .values({
-            id: item.id,
+            // Vault-only temp ids are negative and can repeat across vaults;
+            // let SQLite assign a fresh positive id instead. Positive ids keep
+            // their value, so a normal lock/unlock round-trip is stable.
+            ...(item.id > 0 ? { id: item.id } : {}),
             list_id: listId,
             name: item.name,
             checked: item.checked,

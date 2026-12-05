@@ -50,6 +50,39 @@ export const LIST_KINDS = {
 
 export type ListKind = keyof typeof LIST_KINDS;
 
+/** Entity tiles render a list or a collection. */
+export const ENTITY_KINDS = {
+  list: 'list',
+  collection: 'collection',
+} as const;
+
+export type EntityKind = keyof typeof ENTITY_KINDS;
+
+/** Tile presentations, independent of the configured grid/list screen layout. */
+export const TILE_LAYOUTS = {
+  card: 'card',
+  row: 'row',
+} as const;
+
+export type TileLayout = keyof typeof TILE_LAYOUTS;
+
+/** Lock modal modes: create a lock or change its passphrase. */
+export const VAULT_MODES = {
+  lock: 'lock',
+  change: 'change',
+} as const;
+
+export type VaultMode = keyof typeof VAULT_MODES;
+
+/** Destructive Data-screen confirmations. */
+export const CONFIRM_ACTIONS = {
+  import: 'import',
+  deleteAll: 'deleteAll',
+  reset: 'reset',
+} as const;
+
+export type ConfirmAction = keyof typeof CONFIRM_ACTIONS;
+
 export const AMOUNT_FORMATS = {
   plain: 'plain',
   dot: 'dot',
@@ -59,9 +92,15 @@ export const AMOUNT_FORMATS = {
 export type AmountFormat = keyof typeof AMOUNT_FORMATS;
 
 export const DESTRUCTIVE_CONFIRMATION = 'DELETE';
+/** MIME type for backup files (export, import, share). */
+export const BACKUP_MIME = 'application/json';
 
 export const DEBOUNCE_MS = 300;
 export const COPY_FEEDBACK_MS = 1500;
+/** Wait for the keyboard animation before scrolling a field into view. */
+export const KEYBOARD_SETTLE_MS = 300;
+/** Upper bound for the press/drag feedback highlight. */
+export const PRESSED_MAX_MS = 600;
 /** The three clipboard actions that can show a header confirmation. */
 export const COPY_ACTIONS = {
   names: 'names',
@@ -87,6 +126,13 @@ export const MAX_ITEM_NAME_LENGTH = 200;
 export const MAX_ITEM_NOTE_LENGTH = 2000;
 export const MAX_ITEM_PICTURES = 3;
 
+/** A backup can embed base64 photos, so the cap is generous but bounded. */
+export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+/** Total rows across every table in one backup. */
+export const MAX_BACKUP_ROWS = 250_000;
+/** Guards against a config value used as a blob store. */
+export const MAX_CONFIG_VALUE_LENGTH = 100_000;
+
 export const MAX_AMOUNT_MINOR = 99_999_999;
 export const MAX_QUANTITY = 99_999;
 export const DEFAULT_QUANTITY = 1;
@@ -110,3 +156,21 @@ export type RootStackParamList = {
 
 export type NavigationProp<RouteName extends keyof RootStackParamList> =
   NativeStackNavigationProp<RootStackParamList, RouteName>;
+
+/** Screen names as constants: a typo is a type error, not a runtime warning. */
+export const ROUTES = {
+  Home: 'Home',
+  Lists: 'Lists',
+  Collections: 'Collections',
+  ListDetail: 'ListDetail',
+  CreateList: 'CreateList',
+  EditList: 'EditList',
+  CollectionDetail: 'CollectionDetail',
+  CreateCollection: 'CreateCollection',
+  EditCollection: 'EditCollection',
+  Settings: 'Settings',
+  SettingsAppearance: 'SettingsAppearance',
+  SettingsRegional: 'SettingsRegional',
+  SettingsPersonalization: 'SettingsPersonalization',
+  SettingsData: 'SettingsData',
+} as const satisfies Record<keyof RootStackParamList, keyof RootStackParamList>;

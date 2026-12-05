@@ -8,6 +8,7 @@ import ListDetailScreen from '../../src/screens/ListDetailScreen';
 import {
   buildAppMock,
   resetAppStub,
+  setCollections,
   setItemsByListId,
   setLists,
   setLockedListIds,
@@ -16,7 +17,7 @@ import {
 import { resetStub } from '../helpers/configStub';
 
 import { fireGridDragEnd, lastGrid } from '../mocks/react-native-sortables';
-import type { Item, ListWithCounts } from '../../src/database/types';
+import type { CollectionWithCounts, Item, ListWithCounts } from '../../src/database/types';
 import type { UnlockedItems } from '../../src/database/repositories/vaultRepo';
 import { darkColors } from '../../src/constants/themes';
 import { ALPHA_SELECTED } from '../../src/components/componentStyles';
@@ -39,6 +40,8 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     delete: vi.fn(),
     deleteMany: vi.fn(),
     reorder: vi.fn(),
+    moveToCollection: vi.fn(),
+    removeFromCollection: vi.fn(),
   },
   vaultRepositoryMock: {
     lock: vi.fn(),
@@ -70,6 +73,8 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     navigate: vi.fn(),
     goBack: vi.fn(),
     replace: vi.fn(),
+    popToTop: vi.fn(),
+    dispatch: vi.fn(),
   },
   clipboardMock: {
     setStringAsync: vi.fn(async () => true),
@@ -139,6 +144,9 @@ vi.mock('@react-navigation/native', async () => {
     useFocusEffect: (cb: () => void | (() => void)) => {
       React.useEffect(cb, [cb]);
     },
+    CommonActions: {
+      reset: (payload: unknown) => ({ type: 'RESET', payload }),
+    },
   };
 });
 
@@ -168,6 +176,26 @@ const OTHER_LIST: ListWithCounts = {
   kind: 'standard',
   total: 1,
   completed: 0,
+};
+
+const COLLECTION: CollectionWithCounts = {
+  id: 7,
+  name: 'Kitchen',
+  color: '#A855F7',
+  icon: 'folder-outline',
+  created_at: 'x',
+  position: 0,
+  pinned: 0,
+  total: 0,
+  completed: 0,
+};
+
+const GARDEN: CollectionWithCounts = {
+  ...COLLECTION,
+  id: 8,
+  name: 'Garden',
+  icon: 'leaf-outline',
+  position: 1,
 };
 
 const ITEMS: Item[] = [
@@ -200,10 +228,17 @@ describe('ListDetailScreen', () => {
     itemRepositoryMock.mergeInto.mockResolvedValue(undefined);
     listRepositoryMock.delete.mockReset();
     listRepositoryMock.delete.mockResolvedValue(undefined);
+    listRepositoryMock.moveToCollection.mockReset();
+    listRepositoryMock.moveToCollection.mockResolvedValue(undefined);
+    listRepositoryMock.removeFromCollection.mockReset();
+    listRepositoryMock.removeFromCollection.mockResolvedValue(undefined);
     selectMocks.toggleSelectMode.mockReset();
     nav.setOptions.mockReset();
     nav.goBack.mockReset();
     nav.replace.mockReset();
+    nav.popToTop.mockReset();
+    nav.dispatch.mockReset();
+    nav.navigate.mockReset();
     routeParams.value = { listId: 1 };
     clipboardMock.setStringAsync.mockReset();
     clipboardMock.setStringAsync.mockResolvedValue(true);
@@ -287,7 +322,6 @@ describe('ListDetailScreen', () => {
         note: null,
         pictures: null,
         checked: 0,
-        position: 2,
         amount_minor: null,
         quantity: 0,
       }));
@@ -399,7 +433,6 @@ describe('ListDetailScreen', () => {
         note: null,
         pictures: '["data:image/png;base64,AA"]',
         checked: 0,
-        position: 2,
         amount_minor: null,
         quantity: 0,
       }));
@@ -423,7 +456,6 @@ describe('ListDetailScreen', () => {
         note: 'green tea',
         pictures: null,
         checked: 0,
-        position: 2,
         amount_minor: null,
         quantity: 0,
       }));
@@ -496,6 +528,11 @@ describe('ListDetailScreen', () => {
     expect(await view.findByText('No items yet')).toBeTruthy();
     expect(view.getByText('Type below to add your first item')).toBeTruthy();
     expect(view.getByText('0/0')).toBeTruthy();
+    // The empty-icon uses theme ink, never the list colour (readability).
+    const emptyIcon = view
+      .getAllByText('cart-outline')
+      .find(icon => icon.props.color === darkColors.textSecondary);
+    expect(emptyIcon).toBeTruthy();
   });
 
   it('hides the header actions and batch toolbar while the keyboard is open', async () => {
@@ -656,10 +693,13 @@ describe('ListDetailScreen', () => {
 
   it('shows copy icons only when the list has items', async () => {
     setItemsByListId(new Map([[1, []]]));
+    const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('No items yet');
     expect(view.queryByLabelText('Copy list')).toBeNull();
     expect(view.queryByLabelText('Copy list with notes')).toBeNull();
+
+    await user.press(view.getByLabelText('More actions'));
     expect(view.queryByLabelText('Copy items to another list')).toBeNull();
   });
 
@@ -730,10 +770,67 @@ describe('ListDetailScreen', () => {
     setLists([LIST, other]);
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Copy items to another list'));
 
     expect(await view.findByLabelText('Work Tasks')).toBeTruthy();
     expect(view.queryByLabelText('Groceries')).toBeNull();
+  });
+
+  it('excludes locked lists from the copy picker', async () => {
+    const user = userEvent.setup();
+    const unlocked: ListWithCounts = {
+      id: 2,
+      name: 'Work Tasks',
+      color: '#34D399',
+      icon: 'briefcase-outline',
+      collection_id: null,
+      created_at: 'x',
+      position: 1,
+      pinned: 0,
+      kind: 'standard',
+      total: 2,
+      completed: 0,
+    };
+    const locked: ListWithCounts = { ...unlocked, id: 3, name: 'Secret' };
+    setLists([LIST, unlocked, locked]);
+    setLockedListIds([3]);
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Copy items to another list'));
+
+    expect(await view.findByLabelText('Work Tasks')).toBeTruthy();
+    expect(view.queryByLabelText('Secret')).toBeNull();
+  });
+
+  it('excludes locked lists from the merge picker', async () => {
+    const user = userEvent.setup();
+    const unlocked: ListWithCounts = {
+      id: 2,
+      name: 'Work Tasks',
+      color: '#34D399',
+      icon: 'briefcase-outline',
+      collection_id: null,
+      created_at: 'x',
+      position: 1,
+      pinned: 0,
+      kind: 'standard',
+      total: 2,
+      completed: 0,
+    };
+    const locked: ListWithCounts = { ...unlocked, id: 3, name: 'Secret' };
+    setLists([LIST, unlocked, locked]);
+    setLockedListIds([3]);
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Merge into…'));
+
+    expect(await view.findByLabelText('Work Tasks')).toBeTruthy();
+    expect(view.queryByLabelText('Secret')).toBeNull();
   });
 
   it('copies all items into a chosen list and confirms with a feedback label', async () => {
@@ -754,6 +851,7 @@ describe('ListDetailScreen', () => {
     setLists([LIST, other]);
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+    await user.press(view.getByLabelText('More actions'));
     await user.press(view.getByLabelText('Copy items to another list'));
 
     await user.press(await view.findByLabelText('Work Tasks'));
@@ -762,18 +860,241 @@ describe('ListDetailScreen', () => {
   });
 
   it('hides copy-to-list when there is no other list', async () => {
+    const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
     expect(view.queryByLabelText('Copy items to another list')).toBeNull();
     expect(view.getByLabelText('Copy list')).toBeTruthy();
     expect(view.getByLabelText('Copy list with notes')).toBeTruthy();
   });
 
-  it('shows copy-to-list when another list exists', async () => {
+  it('shows copy-to-list in the actions menu when another list exists', async () => {
     setLists([LIST, OTHER_LIST]);
+    const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
     expect(view.getByLabelText('Copy items to another list')).toBeTruthy();
+    expect(view.getByText('Keeps this list; adds its items to the one you pick')).toBeTruthy();
+  });
+
+  it('hides the move action when there is nowhere to move the list', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
+    expect(view.queryByLabelText('Move to collection')).toBeNull();
+    expect(view.getByLabelText('Duplicate list')).toBeTruthy();
+    expect(view.getByLabelText('Delete list')).toBeTruthy();
+  });
+
+  it('moves a standalone list into a chosen collection and stays on the list', async () => {
+    setCollections([COLLECTION]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    getAppStub().refresh.mockClear();
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Kitchen'));
+
+    await waitFor(() => expect(listRepositoryMock.moveToCollection).toHaveBeenCalledWith(1, 7));
+    expect(listRepositoryMock.removeFromCollection).not.toHaveBeenCalled();
+    await waitFor(() => expect(getAppStub().refresh).toHaveBeenCalled());
+    expect(await view.findByText('Moved to "Kitchen"')).toBeTruthy();
+    expect(view.getByText('Milk')).toBeTruthy();
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('moves a list between collections and stays on the list', async () => {
+    setCollections([COLLECTION, GARDEN]);
+    setLists([{ ...LIST, collection_id: 7 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Garden'));
+
+    await waitFor(() => expect(listRepositoryMock.moveToCollection).toHaveBeenCalledWith(1, 8));
+    expect(await view.findByText('Moved to "Garden"')).toBeTruthy();
+    expect(view.getByText('Milk')).toBeTruthy();
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('moves a list back to standalone and stays on the list', async () => {
+    setCollections([COLLECTION]);
+    setLists([{ ...LIST, collection_id: 7 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Standalone / No collection'));
+
+    await waitFor(() => expect(listRepositoryMock.removeFromCollection).toHaveBeenCalledWith(1));
+    expect(listRepositoryMock.moveToCollection).not.toHaveBeenCalled();
+    expect(await view.findByText('Moved to Lists')).toBeTruthy();
+    expect(view.getByText('Milk')).toBeTruthy();
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('shows the move action for a list in a collection even with no other collections', async () => {
+    setLists([{ ...LIST, collection_id: 7 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
+    expect(view.getByLabelText('Move to collection')).toBeTruthy();
+  });
+
+  it('does nothing when the chosen collection is the current one', async () => {
+    setCollections([COLLECTION]);
+    setLists([{ ...LIST, collection_id: 7 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Kitchen'));
+
+    expect(listRepositoryMock.moveToCollection).not.toHaveBeenCalled();
+    expect(listRepositoryMock.removeFromCollection).not.toHaveBeenCalled();
+    expect(view.queryByText(/Moved to/)).toBeNull();
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('logs a failed move and stays on the list', async () => {
+    setCollections([COLLECTION]);
+    listRepositoryMock.moveToCollection.mockRejectedValueOnce(new Error('db error'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    getAppStub().refresh.mockClear();
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Move to collection'));
+    await user.press(await view.findByLabelText('Kitchen'));
+
+    await waitFor(() => expect(listRepositoryMock.moveToCollection).toHaveBeenCalledWith(1, 7));
+    expect(errorSpy.mock.calls.map((call) => String(call[0])).some((line) => line.includes('move list'))).toBe(true);
+    expect(getAppStub().refresh).not.toHaveBeenCalled();
+    expect(view.queryByText(/Moved to/)).toBeNull();
+    expect(nav.goBack).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('shows the actions menu with copy, move, merge, duplicate and delete', async () => {
+    setCollections([COLLECTION]);
+    setLists([LIST, OTHER_LIST]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
+    expect(await view.findByLabelText('Copy items to another list')).toBeTruthy();
+    expect(view.getByText('Keeps this list; adds its items to the one you pick')).toBeTruthy();
+    expect(view.getByLabelText('Move to collection')).toBeTruthy();
+    expect(view.getByText('Move this list to a collection or back to Lists')).toBeTruthy();
+    expect(view.getByLabelText('Merge into…')).toBeTruthy();
+    expect(view.getByLabelText('Duplicate list')).toBeTruthy();
+    expect(view.getByLabelText('Delete list')).toBeTruthy();
+    expect(view.getByText('Creates a copy of this list with the same items')).toBeTruthy();
+  });
+
+  it('hides merge in the actions menu when there is no other list', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+
+    expect(view.queryByLabelText('Merge into…')).toBeNull();
+    expect(view.getByLabelText('Duplicate list')).toBeTruthy();
+    expect(view.getByLabelText('Delete list')).toBeTruthy();
+  });
+
+  it('opens a duplicate draft from the actions menu', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Duplicate list'));
+
+    expect(nav.navigate).toHaveBeenCalledWith('CreateList', { duplicateFromListId: 1 });
+  });
+
+  it('deletes the list after confirming from the actions menu', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    getAppStub().refresh.mockClear();
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Delete list'));
+    expect(await view.findByText('Delete list?')).toBeTruthy();
+    expect(listRepositoryMock.delete).not.toHaveBeenCalled();
+
+    const buttons = view.getAllByLabelText('Delete list');
+    await user.press(buttons[buttons.length - 1]);
+
+    await waitFor(() => expect(listRepositoryMock.delete).toHaveBeenCalledWith(1));
+    expect(getAppStub().refresh).toHaveBeenCalled();
+    expect(nav.popToTop).toHaveBeenCalled();
+  });
+
+  it('cancelling the delete confirmation keeps the list', async () => {
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Delete list'));
+    await view.findByText('Delete list?');
+    const cancels = view.getAllByLabelText('Cancel');
+    await user.press(cancels[cancels.length - 1]);
+
+    expect(listRepositoryMock.delete).not.toHaveBeenCalled();
+    expect(nav.popToTop).not.toHaveBeenCalled();
+    expect(view.getByText('Milk')).toBeTruthy();
+  });
+
+  it('merges into a chosen list from the actions menu and resets to the target', async () => {
+    setLists([LIST, OTHER_LIST]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('More actions'));
+    await user.press(view.getByLabelText('Merge into…'));
+    await user.press(await view.findByLabelText('Recipes'));
+    expect(await view.findByText('Merge 5 items into Recipes and delete Groceries?')).toBeTruthy();
+    await user.press(view.getByLabelText('Merge'));
+
+    await waitFor(() => expect(itemRepositoryMock.mergeInto).toHaveBeenCalledWith(1, 2));
+    await waitFor(() => expect(nav.dispatch).toHaveBeenCalled());
+    const action = nav.dispatch.mock.calls[0][0] as { payload: { routes: { name: string; params?: unknown }[] } };
+    expect(action.payload.routes[0]).toEqual({ name: 'Home' });
+    expect(action.payload.routes[1]).toEqual({
+      name: 'ListDetail',
+      params: { listId: 2, notice: 'merged' },
+    });
   });
 
   it('reorders items through the repository when the grid drag ends', async () => {
@@ -1197,6 +1518,38 @@ describe('ListDetailScreen', () => {
 
     expect(view.getByLabelText('Change passphrase')).toBeTruthy();
     expect(view.queryByLabelText('Lock list')).toBeNull();
+  });
+
+  it('shows the merge notice in the reserved header feedback slot', async () => {
+    routeParams.value = { listId: 1, notice: 'merged' };
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    expect(within(view.getByTestId('header-feedback')).getByText('Merged into Groceries')).toBeTruthy();
+    expect(view.getAllByText('Merged into Groceries')).toHaveLength(1);
+  });
+
+  it('shows the passphrase notice in the reserved header feedback slot', async () => {
+    setLockedListIds([1]);
+    setItemsByListId(new Map());
+    vaultRepositoryMock.unlock.mockResolvedValueOnce([{ ...ITEMS[0], id: 10, list_id: 1 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Locked list');
+    await user.type(view.getByLabelText('Passphrase'), 'secret123');
+    await user.press(view.getByLabelText('Unlock'));
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('Change passphrase'));
+    await user.type(view.getByLabelText('Current passphrase'), 'secret123');
+    await user.type(view.getByLabelText('Passphrase'), 'newsecret');
+    await user.type(view.getByLabelText('Confirm passphrase'), 'newsecret');
+    await user.press(view.getByLabelText('I understand this passphrase cannot be recovered'));
+    await user.press(view.getByLabelText('Change'));
+
+    await waitFor(() => expect(vaultRepositoryMock.changePassphrase).toHaveBeenCalledWith(1, 'secret123', 'newsecret'));
+    expect(await within(view.getByTestId('header-feedback')).findByText('Passphrase changed')).toBeTruthy();
+    expect(view.getAllByText('Passphrase changed')).toHaveLength(1);
   });
 
   it('changes the passphrase through the vault session', async () => {

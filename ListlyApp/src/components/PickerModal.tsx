@@ -1,13 +1,19 @@
 import { type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_PADDING, MODAL_SIZES, PRESSED_OPACITY } from './componentStyles';
 import ModalShell from './ModalShell';
+import ModalHeader, { type ModalTone } from './ModalHeader';
+import { ICONS } from '../constants/icons';
+import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface PickerModalProps {
   visible: boolean;
+  icon?: IconName;
+  iconTone?: ModalTone;
   title: string;
   subtitle?: string;
   onClose: () => void;
@@ -16,16 +22,25 @@ interface PickerModalProps {
   scrollStyle?: StyleProp<ViewStyle>;
 }
 
-export function PickerModal({ visible, title, subtitle, onClose, children, footer, scrollStyle }: PickerModalProps) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-
+export function PickerModal({
+  visible,
+  icon = ICONS.list,
+  iconTone = 'primary',
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  scrollStyle,
+}: PickerModalProps) {
   return (
-    <ModalShell visible={visible} onClose={onClose} maxWidth={380} padding={20}>
-      <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>{title}</Text>
-      {subtitle ? (
-        <Text style={[styles.subtitle, { color: c.textSecondary, fontSize: fs(13) }]}>{subtitle}</Text>
-      ) : null}
+    <ModalShell
+      visible={visible}
+      onClose={onClose}
+      maxWidth={MODAL_SIZES.default}
+      padding={MODAL_PADDING.default}
+    >
+      <ModalHeader icon={icon} tone={iconTone} title={title} subtitle={subtitle} />
       <ScrollView style={[styles.scroll, scrollStyle]} showsVerticalScrollIndicator={false}>
         {children}
       </ScrollView>
@@ -43,6 +58,10 @@ interface PickerRowProps {
   leading?: ReactNode;
   trailing?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Optional second line under the label, e.g. what an action does. */
+  description?: string;
+  /** Colors the label red (destructive rows). */
+  destructive?: boolean;
 }
 
 export function PickerRow({
@@ -54,6 +73,8 @@ export function PickerRow({
   leading,
   trailing,
   style,
+  description,
+  destructive = false,
 }: PickerRowProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -73,9 +94,25 @@ export function PickerRow({
       accessibilityLabel={accessibilityLabel}
     >
       {leading}
-      <Text style={[pickerStyles.label, { color: selected ? c.primary : c.text, fontSize: fs(15) }]} numberOfLines={1}>
-        {label}
-      </Text>
+      <View style={pickerStyles.text}>
+        <Text
+          style={[
+            pickerStyles.label,
+            { color: destructive ? c.red : selected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.control) },
+          ]}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+        {description ? (
+          <Text
+            style={[pickerStyles.description, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
+            numberOfLines={2}
+          >
+            {description}
+          </Text>
+        ) : null}
+      </View>
       {trailing}
     </TouchableOpacity>
   );
@@ -92,8 +129,14 @@ export const pickerStyles = StyleSheet.create({
     borderRadius: 8,
   },
   label: {
-    flex: 1,
     fontWeight: '600',
+  },
+  text: {
+    flex: 1,
+  },
+  description: {
+    fontWeight: '500',
+    marginTop: 2,
   },
   iconBadge: {
     width: 36,
@@ -119,15 +162,6 @@ export const pickerStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  title: {
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontWeight: '500',
-    textAlign: 'center',
-    marginTop: 6,
-  },
   scroll: {
     marginTop: 12,
     flexGrow: 0,

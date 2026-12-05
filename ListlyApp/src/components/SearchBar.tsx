@@ -4,6 +4,8 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 
 interface Props {
   placeholder: string;
@@ -20,9 +22,9 @@ export default function SearchBar({ placeholder, value, onChangeText, onClose, a
 
   return (
     <View style={[styles.container, { backgroundColor: c.surface, borderColor: c.border }]}>
-      <Ionicons name="search-outline" size={20} color={c.textSecondary} style={styles.icon} />
+      <Ionicons name={ICONS.search} size={ICON_SIZES.md} color={c.textSecondary} style={styles.icon} />
       <TextInput
-        style={[styles.input, { color: c.text, fontSize: fs(15) }]}
+        style={[styles.input, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
         placeholder={placeholder}
         placeholderTextColor={c.textSecondary}
         value={value}
@@ -30,7 +32,7 @@ export default function SearchBar({ placeholder, value, onChangeText, onClose, a
         autoFocus={autoFocus}
       />
       <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel={labels.common_close}>
-        <Ionicons name="close-circle" size={20} color={c.textSecondary} />
+        <Ionicons name={ICONS.closeCircle} size={ICON_SIZES.md} color={c.textSecondary} />
       </TouchableOpacity>
     </View>
   );

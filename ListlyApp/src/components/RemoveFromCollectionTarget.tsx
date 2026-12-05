@@ -5,8 +5,9 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { ALPHA_TINT, ALPHA_SUBTLE, FAB_SIZE, FAB_BOTTOM_OFFSET } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   active: boolean;
@@ -43,15 +44,15 @@ export default function RemoveFromCollectionTarget({
           backgroundColor: hover
             ? withAlpha(c.primary, ALPHA_TINT)
             : withAlpha(c.textSecondary, ALPHA_SUBTLE),
+          pointerEvents: active ? 'auto' : 'none',
         },
       ]}
-      pointerEvents={active ? 'auto' : 'none'}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={active ? hint : undefined}
     >
-      <Ionicons name={ICONS.removeFromCollection} size={20} color={hover ? c.primary : c.textSecondary} />
-      <Text style={[styles.removeTargetText, { color: hover ? c.primary : c.textSecondary, fontSize: fs(13) }]}>
+      <Ionicons name={ICONS.removeFromCollection} size={ICON_SIZES.md} color={hover ? c.primary : c.textSecondary} />
+      <Text style={[styles.removeTargetText, { color: hover ? c.primary : c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
         {label}
       </Text>
     </Sortable.BaseZone>

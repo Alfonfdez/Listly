@@ -1,14 +1,14 @@
-import { desc, eq, ne, sql, type SQL } from 'drizzle-orm';
+import { desc, eq, inArray, ne, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { lists, items } from '../drizzle/schema';
-import { runResultOf } from '../drizzle/proxy';
 import type { List, ListWithCounts } from '../types';
-import type { AmountFormat, ListKind } from '../../constants/types';
+import { LIST_KINDS, type AmountFormat, type ListKind } from '../../constants/types';
+import { toFlag } from '../../utils/flags';
+import { pickDefined } from '../../utils/pickDefined';
 import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { dbTimestamp } from '../../utils/formatters';
-import { countRows, countsSelection, deletePhotosOfItems, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, copyItemsInto } from './shared';
+import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, picturesOfLists, requireCreatedRow, caseInsensitiveEquals, inCollection, writeDeletingPhotos } from './shared';
 
 export type NewList = Omit<
   List,
@@ -36,15 +36,15 @@ export const listRepo = {
   },
 
   async create(data: NewList): Promise<List> {
-    return read(async db => {
+    return write(async db => {
       const collectionId = data.collection_id ?? null;
       const position = await nextPosition(
         db,
         lists,
         lists.position,
-        collectionId !== null ? eq(lists.collection_id, collectionId) : sql`${lists.collection_id} IS NULL`,
+        inCollection(lists.collection_id, collectionId),
       );
-      const result = await db
+      const rows = await db
         .insert(lists)
         .values({
           name: data.name,
@@ -52,22 +52,13 @@ export const listRepo = {
           icon: data.icon,
           collection_id: collectionId,
           position,
-          kind: data.kind ?? 'standard',
+          kind: data.kind ?? LIST_KINDS.standard,
           currency: data.currency ?? null,
           amount_format: data.amount_format ?? null,
         })
-        .run();
-      return {
-        ...data,
-        collection_id: collectionId,
-        kind: data.kind ?? 'standard',
-        currency: data.currency ?? null,
-        amount_format: data.amount_format ?? null,
-        id: runResultOf(result).lastInsertRowId,
-        created_at: dbTimestamp(),
-        position,
-        pinned: 0,
-      };
+        .returning()
+        .all();
+      return requireCreatedRow(listSchema, 'lists', rows);
     });
   },
 
@@ -82,16 +73,16 @@ export const listRepo = {
         .from(lists)
         .where(eq(lists.id, id))
         .get();
-      const sourceKind = source?.kind ?? 'standard';
+      const sourceKind = source?.kind ?? LIST_KINDS.standard;
       const sourceCurrency = source?.currency ?? null;
       const sourceAmountFormat = source?.amount_format ?? null;
       const position = await nextPosition(
         db,
         lists,
         lists.position,
-        collectionId !== null ? eq(lists.collection_id, collectionId) : sql`${lists.collection_id} IS NULL`,
+        inCollection(lists.collection_id, collectionId),
       );
-      const created = await db
+      const rows = await db
         .insert(lists)
         .values({
           name: data.name,
@@ -103,42 +94,70 @@ export const listRepo = {
           currency: sourceCurrency,
           amount_format: sourceAmountFormat,
         })
-        .run();
-      const newId = runResultOf(created).lastInsertRowId;
-      await copyItemsInto(db, id, newId);
-      return {
-        ...data,
-        collection_id: collectionId,
-        kind: sourceKind,
-        currency: sourceCurrency,
-        amount_format: sourceAmountFormat,
-        id: newId,
-        created_at: dbTimestamp(),
-        position,
-        pinned: 0,
-      };
+        .returning()
+        .all();
+      const created = requireCreatedRow(listSchema, 'lists', rows);
+      await copyItemsInto(db, id, created.id);
+      return created;
     });
   },
 
   async reorder(orderedIds: number[]): Promise<void> {
-    await reorderPositions(orderedIds, (db, id, i) =>
-      db.update(lists).set({ position: i }).where(eq(lists.id, id)).run());
+    if (orderedIds.length === 0) return;
+    await write(async db => {
+      const rows = await db
+        .select({ id: lists.id, collection_id: lists.collection_id })
+        .from(lists)
+        .where(inArray(lists.id, orderedIds))
+        .all();
+      const positions = positionsPerContainer(
+        orderedIds,
+        new Map(rows.map(row => [row.id, row.collection_id])),
+      );
+      for (const id of orderedIds) {
+        await db
+          .update(lists)
+          .set({ position: positions.get(id) ?? 0 })
+          .where(eq(lists.id, id))
+          .run();
+      }
+    });
   },
 
-  // Drag reorder with an optional pin change (spec 021 "A2"). See `reorderWithPin`.
+  // Drag reorder with an optional pin change (spec 021 "A2"). Positions are
+  // per container, like `reorder`; the pin applies to the dragged list.
   async reorderFromDrag(orderedIds: number[], draggedId: number, pin: boolean | null): Promise<void> {
-    await reorderWithPin(
-      orderedIds,
-      draggedId,
-      pin,
-      (db, id, pinned) => db.update(lists).set({ pinned }).where(eq(lists.id, id)).run(),
-      (db, id, index) => db.update(lists).set({ position: index }).where(eq(lists.id, id)).run(),
-    );
+    if (orderedIds.length === 0) return;
+    await write(async db => {
+      const rows = await db
+        .select({ id: lists.id, collection_id: lists.collection_id })
+        .from(lists)
+        .where(inArray(lists.id, orderedIds))
+        .all();
+      const positions = positionsPerContainer(
+        orderedIds,
+        new Map(rows.map(row => [row.id, row.collection_id])),
+      );
+      if (pin !== null) {
+        await db
+          .update(lists)
+          .set({ pinned: toFlag(!!pin) })
+          .where(eq(lists.id, draggedId))
+          .run();
+      }
+      for (const id of orderedIds) {
+        await db
+          .update(lists)
+          .set({ position: positions.get(id) ?? 0 })
+          .where(eq(lists.id, id))
+          .run();
+      }
+    });
   },
 
   async setPinned(id: number, pinned: boolean): Promise<void> {
-    await read(async db => {
-      await db.update(lists).set({ pinned: pinned ? 1 : 0 }).where(eq(lists.id, id)).run();
+    await write(async db => {
+      await db.update(lists).set({ pinned: toFlag(pinned) }).where(eq(lists.id, id)).run();
     });
   },
 
@@ -151,44 +170,41 @@ export const listRepo = {
 
   async removeFromCollection(listId: number): Promise<void> {
     await write(async db => {
-      const position = await nextPosition(db, lists, lists.position, sql`${lists.collection_id} IS NULL`);
+      const position = await nextPosition(db, lists, lists.position, inCollection(lists.collection_id, null));
       await db.update(lists).set({ collection_id: null, position }).where(eq(lists.id, listId)).run();
     });
   },
 
   async update(id: number, data: Partial<Omit<NewList, 'collection_id'>>): Promise<void> {
-    await read(async db => {
-      const set: Partial<typeof lists.$inferInsert> = {};
-      if (data.name !== undefined) set.name = data.name;
-      if (data.color !== undefined) set.color = data.color;
-      if (data.icon !== undefined) set.icon = data.icon;
-      if (data.kind !== undefined) set.kind = data.kind;
-      if (data.currency !== undefined) set.currency = data.currency;
-      if (data.amount_format !== undefined) set.amount_format = data.amount_format;
+    await write(async db => {
+      const set = pickDefined({
+        name: data.name,
+        color: data.color,
+        icon: data.icon,
+        kind: data.kind,
+        currency: data.currency,
+        amount_format: data.amount_format,
+      });
       if (Object.keys(set).length === 0) return;
       await db.update(lists).set(set).where(eq(lists.id, id)).run();
     });
   },
 
   async delete(id: number): Promise<void> {
-    let photos: { pictures: string | null }[] = [];
-    await write(async db => {
-      photos = await picturesOfLists(db, [id]);
+    await writeDeletingPhotos(async db => {
+      const photos = await picturesOfLists(db, [id]);
       await db.delete(lists).where(eq(lists.id, id)).run();
+      return photos;
     });
-    await deletePhotosOfItems(photos);
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    let photos: { pictures: string | null }[] = [];
-    await write(async db => {
-      photos = await picturesOfLists(db, ids);
-      for (const id of ids) {
-        await db.delete(lists).where(eq(lists.id, id)).run();
-      }
+    await writeDeletingPhotos(async db => {
+      const photos = await picturesOfLists(db, ids);
+      await db.delete(lists).where(inArray(lists.id, ids)).run();
+      return photos;
     });
-    await deletePhotosOfItems(photos);
   },
 
   async withCounts(): Promise<ListWithCounts[]> {
@@ -217,7 +233,7 @@ export const listRepo = {
 
   async existsByName(name: string, excludeId?: number): Promise<boolean> {
     return read(async db => {
-      const conditions: SQL[] = [sql`LOWER(${lists.name}) = LOWER(${name})`];
+      const conditions: SQL[] = [caseInsensitiveEquals(lists.name, name)];
       if (excludeId !== undefined) conditions.push(ne(lists.id, excludeId));
       return (await countRows(db, lists, conditions)) > 0;
     });

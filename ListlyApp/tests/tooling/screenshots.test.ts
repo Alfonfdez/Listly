@@ -63,7 +63,7 @@ describe('screenshot workflow', () => {
 
   it('keeps the 9 READMEs on the exact ordered screenshot set', () => {
     expect(readmes).toHaveLength(9);
-    expect(SCREENS).toHaveLength(22);
+    expect(SCREENS).toHaveLength(23);
     expect(new Set(SCREENS.map(screen => screen.key)).size).toBe(SCREENS.length);
     for (const screen of SCREENS) {
       expect(screen.phase === 'empty' || screen.phase === 'fixture').toBe(true);

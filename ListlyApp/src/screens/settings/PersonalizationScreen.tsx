@@ -10,6 +10,7 @@ import CheckboxRow from '../../components/settings/CheckboxRow';
 import { settingsStyles } from '../../components/settings/settingsStyles';
 import { SECTION_SUBTITLE_FONT_SIZE, SECTION_TITLE_FONT_SIZE, textStyles } from '../../components/textStyles';
 import type { Option } from '../../components/settings/SelectorInline';
+import { TYPE_SCALE } from '../../constants/typography';
 
 type FlagKey = 'showNotes' | 'showPhotos' | 'editShowNotes' | 'editShowPhotos'
   | 'showNotesNumeric' | 'showPhotosNumeric' | 'editShowNotesNumeric' | 'editShowPhotosNumeric';
@@ -52,7 +53,7 @@ export default function PersonalizationScreen() {
   ];
 
   const groupHeading = (label: string) => (
-    <Text style={[textStyles.sectionTitle, { color: c.textSecondary, fontSize: fs(12) }]}>{label}</Text>
+    <Text style={[textStyles.sectionTitle, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>{label}</Text>
   );
 
   const flag = (key: FlagKey) => ({

@@ -9,7 +9,11 @@ import { PHOTO_METRICS } from '../constants/layout';
 import { isNative } from '../utils/platform';
 import ConfirmModal from './ConfirmModal';
 import ModalShell from './ModalShell';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
+import { ICONS, ICON_SIZES } from '../constants/icons';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   photos: string[];
@@ -84,7 +88,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
               accessibilityRole="button"
               accessibilityLabel={labels.item_photos_remove}
             >
-              <Ionicons name="close" size={metrics.removeIconSize} color={c.background} />
+              <Ionicons name={ICONS.closeFilled} size={metrics.removeIconSize} color={c.background} />
             </Pressable>
           </View>
         ))}
@@ -110,7 +114,11 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         onClose={() => setSourceModalVisible(false)}
         backgroundColor={c.background}
       >
-        <Text style={[styles.modalTitle, { color: c.text, fontSize: fs(18) }]}>{labels.item_photos_add}</Text>
+        <ModalHeader
+          icon={ICONS.image}
+          title={labels.item_photos_add}
+          style={styles.sourceHeader}
+        />
         {isNative && (
           <Pressable
             style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && styles.pressed]}
@@ -118,8 +126,8 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             accessibilityRole="button"
             accessibilityLabel={labels.item_photos_take}
           >
-            <Ionicons name="camera-outline" size={24} color={c.primary} />
-            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(15) }]}>
+            <Ionicons name={ICONS.camera} size={ICON_SIZES.xl} color={c.primary} />
+            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
               {labels.item_photos_take}
             </Text>
           </Pressable>
@@ -130,23 +138,12 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           accessibilityRole="button"
           accessibilityLabel={labels.item_photos_gallery}
         >
-          <Ionicons name="images-outline" size={24} color={c.primary} />
-          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(15) }]}>
+          <Ionicons name={ICONS.images} size={ICON_SIZES.xl} color={c.primary} />
+          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
             {labels.item_photos_gallery}
           </Text>
         </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.modalCancelButton,
-            { ...fieldSurface(c), borderWidth: 1 },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => setSourceModalVisible(false)}
-          accessibilityRole="button"
-          accessibilityLabel={labels.common_cancel}
-        >
-          <Text style={[styles.modalCancelText, { color: c.text, fontSize: fs(14) }]}>{labels.common_cancel}</Text>
-        </Pressable>
+        <ModalFooter closeLabel={labels.common_cancel} onClose={() => setSourceModalVisible(false)} />
       </ModalShell>
 
       <ConfirmModal
@@ -194,9 +191,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 1,
   },
-  modalTitle: {
-    fontWeight: '700',
-    textAlign: 'center',
+  sourceHeader: {
     marginBottom: 12,
   },
   modalOption: {
@@ -209,16 +204,6 @@ const styles = StyleSheet.create({
   },
   modalOptionText: {
     fontWeight: '500',
-  },
-  modalCancelButton: {
-    padding: 12,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    alignItems: 'center',
-    marginTop: 8,
-    width: '100%',
-  },
-  modalCancelText: {
-    fontWeight: '600',
   },
   pressed: {
     opacity: PRESSED_OPACITY,

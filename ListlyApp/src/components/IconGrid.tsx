@@ -2,17 +2,19 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { TRANSPARENT } from '../constants/themes';
-import { withAlpha } from '../utils/color';
-import { ALPHA_SELECTED, CARD_BORDER_RADIUS } from './componentStyles';
-import type { IconName } from '../constants/types';
+import { contrastInk } from '../utils/color';
+import { CARD_BORDER_RADIUS } from './componentStyles';
+import type { IconName } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
 
 interface Props {
   options: IconName[];
   selected: IconName;
+  color: string;
   onSelect: (icon: IconName) => void;
 }
 
-export default function IconGrid({ options, selected, onSelect }: Props) {
+export default function IconGrid({ options, selected, color, onSelect }: Props) {
   const { activeColors: c } = useConfig();
 
   return (
@@ -29,12 +31,16 @@ export default function IconGrid({ options, selected, onSelect }: Props) {
             style={[
               styles.iconOption,
               {
-                borderColor: isSelected ? c.primary : TRANSPARENT,
-                backgroundColor: isSelected ? withAlpha(c.primary, ALPHA_SELECTED) : c.surface,
+                borderColor: isSelected ? color : TRANSPARENT,
+                backgroundColor: isSelected ? color : c.surface,
               },
             ]}
           >
-            <Ionicons name={option} size={20} color={isSelected ? c.primary : c.text} />
+            <Ionicons
+              name={option}
+              size={ICON_SIZES.md}
+              color={isSelected ? contrastInk(color) : c.text}
+            />
           </Pressable>
         );
       })}

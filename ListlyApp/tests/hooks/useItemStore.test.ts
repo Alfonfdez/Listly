@@ -4,7 +4,7 @@ import { useItemStore, type ItemDraft } from '../../src/hooks/useItemStore';
 import type { Item } from '../../src/database/types';
 
 const itemRepoMock = vi.hoisted(() => ({
-  create: vi.fn(async () => ({})),
+  create: vi.fn(async (_data: Record<string, unknown>) => ({})),
   update: vi.fn(async () => {}),
   delete: vi.fn(async () => {}),
   deleteMany: vi.fn(async () => {}),
@@ -71,7 +71,33 @@ describe('useItemStore', () => {
     expect(result.current.items).toBe(vaultItems);
   });
 
-  it('adds via the repo, computing the next position, then refreshes', async () => {
+  it('propagates a failed vault add/update/remove so the form can keep its draft', async () => {
+    const vault = vaultStub(true, [item(5, 0)]);
+    vault.addItem.mockRejectedValueOnce(new Error('add failed'));
+    vault.updateItem.mockRejectedValueOnce(new Error('update failed'));
+    vault.deleteItem.mockRejectedValueOnce(new Error('delete failed'));
+    const { result } = await renderHook(() =>
+      useItemStore({ listId: 10, repoItems: [], refresh: vi.fn(async () => true), vault: vault as unknown as Vault }));
+
+    await expect(result.current.add(DRAFT)).rejects.toThrow('add failed');
+    await expect(result.current.update(5, { name: 'x', note: null, pictures: null, amount_minor: null, quantity: 0 }))
+      .rejects.toThrow('update failed');
+    await expect(result.current.remove(5)).rejects.toThrow('delete failed');
+  });
+
+  it('logs a failed vault save instead of rejecting', async () => {
+    const vault = vaultStub(true, [item(5, 0)]);
+    vault.toggleItem.mockRejectedValueOnce(new Error('save failed'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { result } = await renderHook(() =>
+      useItemStore({ listId: 10, repoItems: [], refresh: vi.fn(async () => true), vault: vault as unknown as Vault }));
+
+    await expect(result.current.toggle(5)).resolves.toBeUndefined();
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('adds via the repo, leaving the position to the write, then refreshes', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useItemStore({ listId: 10, repoItems: [item(1, 0), item(2, 1)], refresh, vault: vaultStub(false) as unknown as Vault }));
@@ -79,8 +105,9 @@ describe('useItemStore', () => {
     await result.current.add(DRAFT);
 
     expect(itemRepoMock.create).toHaveBeenCalledWith(
-      expect.objectContaining({ list_id: 10, checked: 0, position: 2, name: 'New' }),
+      expect.objectContaining({ list_id: 10, checked: 0, name: 'New' }),
     );
+    expect(itemRepoMock.create.mock.calls[0][0]).not.toHaveProperty('position');
     expect(refresh).toHaveBeenCalled();
   });
 

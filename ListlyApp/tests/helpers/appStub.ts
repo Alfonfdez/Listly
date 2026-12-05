@@ -7,9 +7,11 @@ interface AppStubState {
   listsByCollectionId: Map<number, ListWithCounts[]>;
   baseLists: ListWithCounts[];
   itemsByListId: Map<number, Item[]>;
+  itemNamesByListId: Map<number, string[]>;
   lockedListIds: Set<number>;
   loading: boolean;
   refresh: ReturnType<typeof vi.fn>;
+  clearListItemsCache: ReturnType<typeof vi.fn>;
   reset: () => void;
 }
 
@@ -19,6 +21,10 @@ interface GlobalWithAppStub {
 
 const EMPTY_MAP = new Map<number, never[]>();
 
+function namesOf(itemsByListId: Map<number, Item[]>): Map<number, string[]> {
+  return new Map([...itemsByListId].map(([listId, items]) => [listId, items.map(item => item.name)]));
+}
+
 function createStub(): AppStubState {
   const state: AppStubState = {
     lists: [],
@@ -26,18 +32,22 @@ function createStub(): AppStubState {
     listsByCollectionId: new Map(),
     baseLists: [],
     itemsByListId: EMPTY_MAP,
+    itemNamesByListId: EMPTY_MAP,
     lockedListIds: new Set<number>(),
     loading: false,
     refresh: vi.fn(async () => true),
+    clearListItemsCache: vi.fn(),
     reset: () => {
       state.lists = [];
       state.collections = [];
       state.listsByCollectionId = new Map();
       state.baseLists = [];
       state.itemsByListId = EMPTY_MAP;
+      state.itemNamesByListId = EMPTY_MAP;
       state.lockedListIds = new Set<number>();
       state.loading = false;
       state.refresh.mockClear();
+      state.clearListItemsCache.mockClear();
     },
   };
   return state;
@@ -54,9 +64,13 @@ export function buildAppMock() {
     listsByCollectionId: s.listsByCollectionId,
     baseLists: s.baseLists,
     itemsByListId: s.itemsByListId,
+    itemNamesByListId: s.itemNamesByListId,
     lockedListIds: s.lockedListIds,
     loading: s.loading,
+    dataVersion: 0,
+    ensureListItems: async () => {},
     refresh: s.refresh,
+    clearListItemsCache: s.clearListItemsCache,
   };
 }
 
@@ -88,6 +102,7 @@ export function setBaseLists(data: ListWithCounts[]): void {
 
 export function setItemsByListId(map: Map<number, Item[]>): void {
   currentStub().itemsByListId = map;
+  currentStub().itemNamesByListId = namesOf(map);
 }
 
 export function setLockedListIds(ids: Iterable<number>): void {

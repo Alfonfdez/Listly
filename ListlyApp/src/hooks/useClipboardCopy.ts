@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { itemRepo } from '../database';
-import { logError, runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
+import { logError, ERROR_SCOPE } from '../utils/errors';
 import { buildListCopyText } from '../utils/copyList';
 import { resolveListAmountFormat } from '../utils/numeric';
 import { useLabels } from './useLabels';
@@ -27,7 +27,10 @@ export function useClipboardCopy({ list, items, refresh }: Options) {
     setCopiedAction(action);
     setCopiedToName(targetName);
     if (copyTimeout.current) clearTimeout(copyTimeout.current);
-    copyTimeout.current = setTimeout(() => setCopiedAction(null), COPY_FEEDBACK_MS);
+    copyTimeout.current = setTimeout(() => {
+      setCopiedAction(null);
+      setCopiedToName(null);
+    }, COPY_FEEDBACK_MS);
   }, []);
 
   const copyList = useCallback(
@@ -39,8 +42,9 @@ export function useClipboardCopy({ list, items, refresh }: Options) {
         labels: { total: labels.list_total_label, done: labels.list_done_total_label },
         format: resolveListAmountFormat(list, globalFormat),
       });
-      void Clipboard.setStringAsync(text).catch(error => logError(ERROR_SCOPE.copyToClipboard, error));
-      startFeedback(withNotes ? 'all' : 'names');
+      void Clipboard.setStringAsync(text)
+        .then(() => startFeedback(withNotes ? 'all' : 'names'))
+        .catch(error => logError(ERROR_SCOPE.copyToClipboard, error));
     },
     [list, items, labels, globalFormat, startFeedback],
   );
@@ -48,10 +52,14 @@ export function useClipboardCopy({ list, items, refresh }: Options) {
   const copyToList = useCallback(
     (target: ListWithCounts) => {
       if (!list) return;
-      startFeedback('to-list', target.name);
       void (async () => {
-        await runSafelyAsync(itemRepo.duplicateItems(list.id, target.id), ERROR_SCOPE.copyItemsToList);
-        await refresh();
+        try {
+          await itemRepo.duplicateItems(list.id, target.id);
+          startFeedback('to-list', target.name);
+          await refresh();
+        } catch (error) {
+          logError(ERROR_SCOPE.copyItemsToList, error);
+        }
       })();
     },
     [list, refresh, startFeedback],

@@ -3,6 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
+import { TYPE_SCALE } from '../../constants/typography';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 
 interface Props {
   label: string;
@@ -16,7 +18,7 @@ export default function SettingsPickerRow({ label, value, onPress }: Props) {
 
   return (
     <View style={styles.wrapper}>
-      <Text style={[styles.label, { color: c.text, fontSize: fs(14) }]}>{label}</Text>
+      <Text style={[styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>
       <TouchableOpacity
         style={[styles.trigger, { borderColor: c.border }]}
         onPress={onPress}
@@ -24,8 +26,8 @@ export default function SettingsPickerRow({ label, value, onPress }: Props) {
         accessibilityRole="button"
         accessibilityLabel={label}
       >
-        <Text style={[styles.value, { color: c.text, fontSize: fs(15) }]}>{value}</Text>
-        <Ionicons name="chevron-down" size={18} color={c.textSecondary} />
+        <Text style={[styles.value, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{value}</Text>
+        <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.sm} color={c.textSecondary} />
       </TouchableOpacity>
     </View>
   );

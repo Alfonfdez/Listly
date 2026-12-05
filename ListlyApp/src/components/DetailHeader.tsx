@@ -4,11 +4,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, ALPHA_TRACK, HIT_SLOP } from './componentStyles';
-import { ICONS } from '../constants/icons';
+import { ensureContrast, withAlpha } from '../utils/color';
+import { ALPHA_TRACK, ALPHA_TRACK_BORDER, HIT_SLOP } from './componentStyles';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
+import EntityIconBadge from './EntityIconBadge';
+import ProgressBar, { PROGRESS_BAR_HEIGHT } from './ProgressBar';
 import type { IconName } from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   icon: IconName;
@@ -45,15 +48,18 @@ export default function DetailHeader({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
+  // The bar keeps the list colour but, if that colour is too close to the
+  // surface, moves its lightness just enough to stay readable (>= 3:1).
+  const barColor = ensureContrast(color, c.background);
+  const trackBackground = withAlpha(c.textSecondary, ALPHA_TRACK);
+  const trackBorder = withAlpha(c.textSecondary, ALPHA_TRACK_BORDER);
 
   return (
     <View style={styles.headerBlock}>
       <View style={styles.titleRow}>
-        <View style={[styles.iconBadge, { backgroundColor: withAlpha(color, ALPHA_TINT) }]}>
-          <Ionicons name={icon} size={24} color={color} />
-        </View>
+        <EntityIconBadge icon={icon} color={color} size={ICON_BADGE_SIZE} iconSize={ICON_SIZES.xl} />
         <Text
-          style={[styles.name, { color: c.text, fontSize: fs(18) }]}
+          style={[styles.name, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}
           numberOfLines={2}
           ellipsizeMode="tail"
         >
@@ -66,25 +72,30 @@ export default function DetailHeader({
           accessibilityLabel={editAccessibilityLabel}
           hitSlop={HIT_SLOP}
         >
-          <Ionicons name={ICONS.edit} size={20} color={c.text} />
+          <Ionicons name={ICONS.edit} size={ICON_SIZES.md} color={c.text} />
         </Pressable>
       </View>
       {progressLabel ? (
         <View style={styles.counterBlock}>
           <View testID="header-count-row" style={styles.counterRow}>
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {progressLabel}
             </Text>
             {progressPercentText ? (
-              <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+              <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
                 {progressPercentText} %
               </Text>
             ) : null}
           </View>
           {progressPercent !== undefined ? (
-            <View style={[styles.progressTrack, { backgroundColor: withAlpha(color, ALPHA_TRACK) }]}>
-              <View style={[styles.progressFill, { backgroundColor: color, width: `${progressPercent}%` }]} />
-            </View>
+            <ProgressBar
+              trackTestID="progress-track"
+              fillTestID="progress-fill"
+              percent={progressPercent}
+              barColor={barColor}
+              trackBackground={trackBackground}
+              trackBorder={trackBorder}
+            />
           ) : null}
         </View>
       ) : null}
@@ -94,18 +105,21 @@ export default function DetailHeader({
             style={styles.counterRow}
             accessibilityLabel={`${labels.list_value_progress_label}: ${valueProgress.doneText} / ${valueProgress.totalText}, ${valueProgress.percentText} %`}
           >
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {valueProgress.doneText} / {valueProgress.totalText}
             </Text>
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(12) }]}>
+            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {valueProgress.percentText} %
             </Text>
           </View>
-          <View style={[styles.progressTrack, { backgroundColor: withAlpha(color, ALPHA_TRACK) }]}>
-            <View
-              style={[styles.progressFill, { backgroundColor: color, width: `${valueProgress.percent}%` }]}
-            />
-          </View>
+          <ProgressBar
+            trackTestID="value-progress-track"
+            fillTestID="value-progress-fill"
+            percent={valueProgress.percent}
+            barColor={barColor}
+            trackBackground={trackBackground}
+            trackBorder={trackBorder}
+          />
         </View>
       ) : null}
       {trailing ? (
@@ -123,7 +137,6 @@ export default function DetailHeader({
 }
 
 const ICON_BADGE_SIZE = 44;
-const PROGRESS_BAR_HEIGHT = 6;
 const VALUE_ROW_HEIGHT = 16;
 // Caption row + gap + track, so the slot is exactly the value bar's height.
 const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + 4 + PROGRESS_BAR_HEIGHT;
@@ -137,13 +150,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  iconBadge: {
-    width: ICON_BADGE_SIZE,
-    height: ICON_BADGE_SIZE,
-    borderRadius: ICON_BADGE_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   name: {
     flex: 1,
@@ -173,15 +179,6 @@ const styles = StyleSheet.create({
   },
   editButton: {
     padding: 6,
-  },
-  progressTrack: {
-    height: PROGRESS_BAR_HEIGHT,
-    borderRadius: PROGRESS_BAR_HEIGHT / 2,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: PROGRESS_BAR_HEIGHT,
-    borderRadius: PROGRESS_BAR_HEIGHT / 2,
   },
   counterBlock: {
     gap: 4,

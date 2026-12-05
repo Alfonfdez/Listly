@@ -92,6 +92,34 @@ Verified 2026-11-29 against the EAS builds (tag `v1.2.0`, commit `72bca07`):
   items, notes, photos, the vault and the settings were all preserved; the schema
   stays at 10, so no migration runs on top of the released baseline.
 
+## 1.3.0 verification result
+
+Verified 2026-12-05 against the EAS builds (release tree `19c0fc1`; tag applied after the merge):
+
+- Android `preview` (versionCode 4, build
+  `14a79fcb-cec1-4818-a86b-084a50c532b0`): APK 140.5 MB, SHA-256
+  `0F85F29EE796AA76BD86B70A33A71E2E267605DC3FC8234E74169917327FAB6B`.
+  Installed and exercised on a device: lists/collections totals, the numeric
+  header bars (`18/21 · 85,71 %` and `68,77 € / 68,77 € · 100,00 %`), the More
+  actions menu (copy/merge entries) and the locked-list gate all render; the
+  drawer footer shows `v1.3.0`.
+- iOS `preview-simulator` (build `b12660b2-03b6-4196-adfe-77a5961e9783`):
+  `.tar.gz`, 30.7 MB, SHA-256
+  `AA300889B9269CDC7DA9A98F3F14D4F4153B0AE4397AB51BDD37967038AF81F6`;
+  compiles cleanly (not signed for devices). EAS warns that
+  `ios.infoPlist.ITSAppUsesNonExemptEncryption` is unset - answer it in App
+  Store Connect if the app is ever submitted.
+- Upgrade over the 1.2.0 APK: the EAS 1.2.0 preview (versionCode 3) was installed
+  with an imported backup and the 1.3.0 preview (versionCode 4) was installed
+  **over it without uninstalling** (same EAS signing key, `adb install -r`,
+  3.4 s). The package reports `versionName 1.3.0` / `versionCode 4` and the data
+  (collections, lists, items, notes, amounts, the vault and settings) was
+  preserved. The schema stays at 10, so no migration runs on top of the released
+  baseline.
+- The imported backup had one list under the `Test` collection; it was moved
+  back to `Compras` after the upgrade, restoring the pre-test totals
+  (Compras 55/60, Viajes 9/10, Develop 0/1, Otros 2/3, Test 0/3).
+
 ## Adding the next migration
 
 1. Append one step to `MIGRATIONS` in

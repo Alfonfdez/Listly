@@ -16,8 +16,8 @@ import {
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import type { RootStackParamList, IconName } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ROUTES, type RootStackParamList, type IconName } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import HomeScreen from '../screens/HomeScreen';
 import ListsScreen from '../screens/ListsScreen';
 import CollectionsScreen from '../screens/CollectionsScreen';
@@ -33,6 +33,7 @@ import RegionalScreen from '../screens/settings/RegionalScreen';
 import PersonalizationScreen from '../screens/settings/PersonalizationScreen';
 import DataScreen from '../screens/settings/DataScreen';
 import DrawerMenuButton from '../components/DrawerMenuButton';
+import { TYPE_SCALE } from '../constants/typography';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
@@ -52,7 +53,7 @@ const HeaderTitle = memo(function HeaderTitle({ icon, title }: { icon?: IconName
   const { activeColors: c } = useConfig();
   return (
     <View style={styles.headerTitleRow}>
-      {icon ? <Ionicons name={icon} size={20} color={c.text} /> : null}
+      {icon ? <Ionicons name={icon} size={ICON_SIZES.md} color={c.text} /> : null}
       <Text style={[styles.headerTitleText, { color: c.text, fontSize: fs(17) }]}>{title}</Text>
     </View>
   );
@@ -63,14 +64,16 @@ const StackHeaderLeft = memo(function StackHeaderLeft() {
   return <DrawerMenuButton accessibilityLabel={labels.home_open_menu} />;
 });
 
-type DrawerScreenName = 'Home' | 'Lists' | 'Collections' | 'Settings';
+type DrawerScreenName = typeof ROUTES.Home | typeof ROUTES.Lists | typeof ROUTES.Collections | typeof ROUTES.Settings;
+
+const DRAWER_ROUTE = 'Main' as const;
 
 type DrawerItemDef =
   | { label: string; icon: IconName; screen: DrawerScreenName }
   | { separator: true };
 
 function openDrawerScreen(navigation: DrawerContentComponentProps['navigation'], screen: DrawerScreenName) {
-  if (screen === 'Home' || screen === 'Lists' || screen === 'Collections') {
+  if (screen === ROUTES.Home || screen === ROUTES.Lists || screen === ROUTES.Collections) {
     if (_stackNav) {
       _stackNav.dispatch(
         CommonActions.reset({
@@ -80,7 +83,7 @@ function openDrawerScreen(navigation: DrawerContentComponentProps['navigation'],
       );
     }
   } else {
-    navigation.navigate('Main', { screen });
+    navigation.navigate(DRAWER_ROUTE, { screen });
   }
   navigation.closeDrawer();
 }
@@ -91,11 +94,11 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
   const labels = useLabels();
 
   const drawerItems: DrawerItemDef[] = [
-    { label: labels.nav_home, icon: 'home-outline', screen: 'Home' },
-    { label: labels.nav_collections, icon: ICONS.collection, screen: 'Collections' },
-    { label: labels.nav_lists, icon: ICONS.list, screen: 'Lists' },
+    { label: labels.nav_home, icon: ICONS.home, screen: ROUTES.Home },
+    { label: labels.nav_collections, icon: ICONS.collection, screen: ROUTES.Collections },
+    { label: labels.nav_lists, icon: ICONS.list, screen: ROUTES.Lists },
     { separator: true },
-    { label: labels.nav_settings, icon: 'settings-outline', screen: 'Settings' },
+    { label: labels.nav_settings, icon: ICONS.settings, screen: ROUTES.Settings },
   ];
 
   return (
@@ -116,12 +119,12 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
               label={item.label}
               onPress={() => openDrawerScreen(props.navigation, item.screen)}
               icon={({ color, size }) => <Ionicons name={item.icon} size={size} color={color} />}
-              labelStyle={{ color: c.text, fontSize: fs(14) }}
+              labelStyle={{ color: c.text, fontSize: fs(TYPE_SCALE.body) }}
               inactiveTintColor={c.primary}
             />
           ))}
       </DrawerContentScrollView>
-      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(11) }]}>
+      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}>
         v{appConfig.expo.version}
       </Text>
     </View>
@@ -151,20 +154,20 @@ const HomeStack = memo(function HomeStack() {
   }), [c.surface, c.text]);
 
   const screens = useMemo<ScreenDef[]>(() => [
-    { name: 'Home', component: HomeNavCapture, title: labels.app_name, icon: 'home-outline', headerLeft: true },
-    { name: 'Lists', component: ListsNavCapture, title: labels.nav_lists, icon: ICONS.list, headerLeft: true },
-    { name: 'Collections', component: CollectionsNavCapture, title: labels.nav_collections, icon: ICONS.collection, headerLeft: true },
-    { name: 'ListDetail', component: ListDetailScreen, title: labels.list_detail_title, icon: 'checkbox-outline' },
-    { name: 'CreateList', component: CreateListScreen, title: labels.create_list_title, icon: 'add-circle-outline' },
-    { name: 'EditList', component: EditListScreen, title: labels.edit_list_title, icon: ICONS.edit },
-    { name: 'CollectionDetail', component: CollectionDetailScreen, title: labels.collection_detail_title, icon: ICONS.collection },
-    { name: 'CreateCollection', component: CreateCollectionScreen, title: labels.create_collection_title, icon: ICONS.collection },
-    { name: 'EditCollection', component: EditCollectionScreen, title: labels.edit_collection_title, icon: ICONS.edit },
-    { name: 'Settings', component: SettingsScreen, title: labels.settings_title, icon: 'settings-outline' },
-    { name: 'SettingsAppearance', component: AppearanceScreen, title: labels.settings_appearance, icon: 'color-palette-outline' },
-    { name: 'SettingsRegional', component: RegionalScreen, title: labels.settings_regional, icon: 'globe-outline' },
-    { name: 'SettingsPersonalization', component: PersonalizationScreen, title: labels.settings_personalization, icon: 'options-outline' },
-    { name: 'SettingsData', component: DataScreen, title: labels.settings_data, icon: 'server-outline' },
+    { name: ROUTES.Home, component: HomeNavCapture, title: labels.app_name, icon: ICONS.home, headerLeft: true },
+    { name: ROUTES.Lists, component: ListsNavCapture, title: labels.nav_lists, icon: ICONS.list, headerLeft: true },
+    { name: ROUTES.Collections, component: CollectionsNavCapture, title: labels.nav_collections, icon: ICONS.collection, headerLeft: true },
+    { name: ROUTES.ListDetail, component: ListDetailScreen, title: labels.list_detail_title, icon: ICONS.checkbox },
+    { name: ROUTES.CreateList, component: CreateListScreen, title: labels.create_list_title, icon: ICONS.add },
+    { name: ROUTES.EditList, component: EditListScreen, title: labels.edit_list_title, icon: ICONS.edit },
+    { name: ROUTES.CollectionDetail, component: CollectionDetailScreen, title: labels.collection_detail_title, icon: ICONS.collection },
+    { name: ROUTES.CreateCollection, component: CreateCollectionScreen, title: labels.create_collection_title, icon: ICONS.collection },
+    { name: ROUTES.EditCollection, component: EditCollectionScreen, title: labels.edit_collection_title, icon: ICONS.edit },
+    { name: ROUTES.Settings, component: SettingsScreen, title: labels.settings_title, icon: ICONS.settings },
+    { name: ROUTES.SettingsAppearance, component: AppearanceScreen, title: labels.settings_appearance, icon: ICONS.appearance },
+    { name: ROUTES.SettingsRegional, component: RegionalScreen, title: labels.settings_regional, icon: ICONS.regional },
+    { name: ROUTES.SettingsPersonalization, component: PersonalizationScreen, title: labels.settings_personalization, icon: ICONS.personalization },
+    { name: ROUTES.SettingsData, component: DataScreen, title: labels.settings_data, icon: ICONS.data },
   ], [labels]);
 
   return (
@@ -194,13 +197,13 @@ function AppDrawer() {
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
         drawerStyle: { backgroundColor: c.surface, width: 260 },
-        drawerLabelStyle: { color: c.text, fontSize: fs(16) },
+        drawerLabelStyle: { color: c.text, fontSize: fs(TYPE_SCALE.subtitle) },
         drawerActiveTintColor: c.primary,
         drawerInactiveTintColor: c.textSecondary,
       }}
     >
       <Drawer.Screen
-        name="Main"
+        name={DRAWER_ROUTE}
         component={HomeStack}
         options={{ headerShown: false, drawerLabel: labels.nav_home }}
       />

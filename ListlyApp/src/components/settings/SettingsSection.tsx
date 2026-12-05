@@ -3,6 +3,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { settingsStyles } from './settingsStyles';
 import type { ReactNode } from 'react';
+import { TYPE_SCALE } from '../../constants/typography';
 
 interface Props {
   title: string;
@@ -16,7 +17,7 @@ export default function SettingsSection({ title, card = true, children }: Props)
 
   return (
     <View>
-      <Text style={[settingsStyles.sectionTitle, { color: c.textSecondary, fontSize: fs(12) }]}>
+      <Text style={[settingsStyles.sectionTitle, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
         {title}
       </Text>
       {card ? (

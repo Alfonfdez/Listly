@@ -8,6 +8,10 @@ import { useResetOnOpen } from '../../hooks/useResetOnOpen';
 import { PickerModal, PickerRow, pickerStyles } from '../PickerModal';
 import ModalFooter from '../ModalFooter';
 import type { Option } from './SelectorInline';
+import type { IconName } from '../../constants/types';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
+import type { ModalTone } from '../ModalHeader';
+import { TYPE_SCALE } from '../../constants/typography';
 
 interface Props<T extends string> {
   visible: boolean;
@@ -19,6 +23,8 @@ interface Props<T extends string> {
   onSelect: (value: T) => void;
   onClose: () => void;
   searchable?: boolean;
+  icon?: IconName;
+  iconTone?: ModalTone;
 }
 
 export default function OptionPickerModal<T extends string>({
@@ -31,6 +37,8 @@ export default function OptionPickerModal<T extends string>({
   onSelect,
   onClose,
   searchable = false,
+  icon = ICONS.list,
+  iconTone = 'primary',
 }: Props<T>) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
@@ -58,6 +66,8 @@ export default function OptionPickerModal<T extends string>({
   return (
     <PickerModal
       visible={visible}
+      icon={icon}
+      iconTone={iconTone}
       title={title}
       onClose={onClose}
       footer={
@@ -71,13 +81,13 @@ export default function OptionPickerModal<T extends string>({
     >
       {searchable ? (
         <View style={[styles.search, { borderColor: c.border, backgroundColor: c.surface }]}>
-          <Ionicons name="search" size={16} color={c.textSecondary} />
+          <Ionicons name={ICONS.searchFilled} size={ICON_SIZES.xs} color={c.textSecondary} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder={labels.common_search}
             placeholderTextColor={c.textSecondary}
-            style={[styles.searchInput, { color: c.text, fontSize: fs(15) }]}
+            style={[styles.searchInput, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
             accessibilityLabel={labels.common_search}
             autoCorrect={false}
           />
@@ -96,7 +106,7 @@ export default function OptionPickerModal<T extends string>({
               <View style={pickerStyles.leading}>
                 <Ionicons
                   name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                  size={22}
+                  size={ICON_SIZES.lg}
                   color={isSelected ? c.primary : c.textSecondary}
                 />
                 {option.icon ? <View style={pickerStyles.leadingIconWrap}>{option.icon}</View> : null}

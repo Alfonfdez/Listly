@@ -18,11 +18,12 @@ import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuant
 import ItemPhotosField from './ItemPhotosField';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import { ICONS, ICON_SIZES } from '../constants/icons';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   listId: number;
   existingNames: ReadonlySet<string>;
-  position: number;
   numeric?: boolean;
   photosAllowed?: boolean;
   /** Resolved per-list display format; falls back to the global config. */
@@ -40,7 +41,6 @@ interface Props {
 export default function AddItemBar({
   listId,
   existingNames,
-  position,
   numeric = false,
   photosAllowed = true,
   amountFormat,
@@ -97,7 +97,7 @@ export default function AddItemBar({
         if (onSubmitOverride) {
           await onSubmitOverride(data);
         } else {
-          await itemRepo.create({ list_id: listId, checked: 0, position, ...data });
+          await itemRepo.create({ list_id: listId, checked: 0, ...data });
         }
         await draft.finalizePhotos();
         draft.reset();
@@ -139,8 +139,8 @@ export default function AddItemBar({
             accessibilityLabel={labels.item_add_note_toggle}
           >
             <Ionicons
-              name="chevron-down"
-              size={18}
+              name={ICONS.chevronDown}
+              size={ICON_SIZES.sm}
               color={c.textSecondary}
               style={noteExpanded ? styles.chevronOpen : undefined}
             />
@@ -159,8 +159,8 @@ export default function AddItemBar({
           accessibilityLabel={labels.item_add}
           accessibilityState={{ disabled: adding }}
         >
-          <Ionicons name="add" size={20} color={c.background} />
-          <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(15) }]}>{labels.item_add}</Text>
+          <Ionicons name={ICONS.plus} size={ICON_SIZES.md} color={c.background} />
+          <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
         </Pressable>
       </View>
       {numeric ? (
@@ -176,7 +176,7 @@ export default function AddItemBar({
           <ItemLineTotal
             amountMinor={draft.amountMinor}
             quantity={draft.quantity}
-            fontSize={fs(15)}
+            fontSize={fs(TYPE_SCALE.control)}
             currency={format.currency}
             amountFormat={format.amountFormat}
             style={styles.lineTotal}

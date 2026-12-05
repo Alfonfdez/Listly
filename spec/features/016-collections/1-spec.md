@@ -61,8 +61,10 @@
 - Home renders collections with the `homeCollectionsLayout` variant and standalone lists with `homeListsLayout`; the Collections screen uses `collectionsLayout`; the Lists screen uses `listsLayout`.
 
 ### 10. Detail-screen header cleanup
-- List detail: `headerRight` shows only search and select toggles, and only when the list has items; the delete action lives on the Edit List screen.
+- List detail: `headerRight` shows only search and select toggles, and only when the list has items; the delete action lives in the list's actions menu.
 - Collection detail: `headerRight` shows only search and select toggles, and only while the collection has member lists; the delete action lives on the Edit Collection screen.
+- The list detail header actions include a *More actions* (`ellipsis-horizontal`) button that opens a menu ordered **Move to collection → Copy items → Duplicate list → Merge into… → Delete list**, each row carrying a one-line description and its own tone (move neutral, copy primary, duplicate accent, merge warning, delete red); copy is hidden without items or another list, move is hidden when the list cannot move (standalone and no collections), merge is hidden when the list cannot be merged, and duplicate is hidden for locked lists. The header no longer carries separate copy-to-list or move icons.
+- Edit List is a pure form (name, icon, color, type, currency/format) with only *Save*: it no longer hosts the collection row, merge, duplicate or delete. Moving a list between collections is done from the list actions menu.
 
 ### 11. Collection/list visual polish (icons, empty state, type badge, accent bar, section titles, membership hint)
 - The collection identity icon is `albums-outline` everywhere a folder icon used to appear: the Collections screen and collection-detail empty states, the Create collection / Collection detail header icons, and the Home FAB *Add collection* chooser row.
@@ -75,6 +77,12 @@
 
 ### 12. i18n
 - All new strings live in `en` and `es` (`collection_*`, `collections_empty`, `home_add_collection`, `home_add_choice_title`, `home_section_lists`, `home_empty_all` / `home_empty_all_hint`, `collection_delete_*` (single/many/combined variants + messages), `settings_collections_screen`, `settings_list_layout`, `layout_grid`, `layout_list`) and are read through `useLabels()`.
+- `list_move_to_collection` labels the list-detail move action in all nine packs.
+
+### 13. Move a list between collections
+- The list actions menu includes a *Move to collection* row (`albums-outline`) with a one-line description, hidden when the list is standalone and no collection exists (nowhere to move it).
+- It opens the shared `CollectionPickerModal` with the current collection preselected and the *Standalone / No collection* row: picking a different collection persists through `listRepo.moveToCollection`, picking standalone through `listRepo.removeFromCollection`, then refreshes and stays on the list detail (the list remains editable), showing a transient *Moved to …* confirmation in the header feedback line. Picking the current collection is a no-op.
+- The action stays available for locked lists (membership metadata is not encrypted); a failed write is logged through the toast channel and keeps the screen.
 
 ---
 
@@ -101,12 +109,14 @@
 - [x] Home select mode selects collections and standalone lists together, the count combines them, and *Delete* shows a single modal: the `Delete N collections?` chooser (Move lists to Lists / Delete lists too) when a selected collection has lists, or a `Delete N collections and M lists?` confirm when none do — with no second modal for the standalone lists.
 - [x] Cancelling the collection chooser deletes nothing and keeps the selection intact.
 - [x] Personalization offers Grid/List for Home *Collections*, Home *Lists*, the Collections screen, and the Lists screen; toggling a layout changes the corresponding section and persists across a reload (new installs start with the documented defaults).
-- [x] List detail and collection detail headers show only search and select toggles (no delete icon); the delete action lives on the Edit List / Edit Collection screens.
-- [x] Edit List and Edit Collection render an outlined-red delete button above Save, wired to the confirm/chooser and returning to the overview after deletion.
+- [x] List detail and collection detail headers show only search and select toggles (no delete icon); the list delete action lives in the list's actions menu and the collection delete action on the Edit Collection screen.
+- [x] Edit Collection renders an outlined-red delete button above Save, wired to the confirm/chooser and returning to the overview after deletion.
+- [x] The list detail header carries a *More actions* menu, ordered Move to collection → Copy items → Duplicate list → Merge into… → Delete list, each with a description and its tone; Edit List shows only the form and Save, with no collection row or secondary actions.
 - [x] Collections and lists carry a fixed type badge (`albums-outline` / `list-outline`) in both grid and list layouts so they are visually distinguishable; collections additionally carry a colored accent bar (top edge on grid cards, left edge on list rows).
 - [x] Tile names wrap to up to 2 lines and every tile reserves two lines of height, so cards and rows stay the same height whether a name is one or two lines.
 - [x] The collection identity icon `albums-outline` appears in the Add-chooser row, the Create/Detail headers, and the Collections/collection-detail empty states; Home's fully-empty state shows a combined "no collections or lists" message with the `home-outline` icon.
 - [x] On Home, the *Collections* and *Lists* section titles show their type icon, and the *Lists* title appears even when there are only lists (no collections).
 - [x] On the Lists screen, a list inside a collection shows its collection name (collection color) under the list name; standalone lists show no hint.
+- [x] A list can be moved into, out of, or between collections from its actions menu through a picker; the detail screen stays open (with a transient "Moved to …" confirmation), the row is hidden when there is nowhere to move it, and choosing the current collection changes nothing.
 - [x] Switching to Spanish shows the translated collection labels, layout and delete-chooser labels.
 - [x] `npm run test:all` passes.

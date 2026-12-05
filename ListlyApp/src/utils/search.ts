@@ -5,26 +5,29 @@ export function searchTerms(query: string): string[] {
 }
 
 export function matchesAllTerms(query: string, ...haystacks: string[]): boolean {
-  const terms = searchTerms(query);
+  return matchesTerms(searchTerms(query), ...haystacks);
+}
+
+function matchesTerms(terms: string[], ...haystacks: string[]): boolean {
   if (terms.length === 0) return true;
   return terms.every(term => haystacks.some(haystack => haystack.toLowerCase().includes(term)));
 }
 
 export function filterListsByQuery(
   lists: ListWithCounts[],
-  itemsByListId: ReadonlyMap<number, Item[]>,
+  itemNamesByListId: ReadonlyMap<number, string[]>,
   query: string,
 ): ListWithCounts[] {
-  if (searchTerms(query).length === 0) return lists;
+  const terms = searchTerms(query);
+  if (terms.length === 0) return lists;
   return lists.filter(list => {
-    if (matchesAllTerms(query, list.name)) return true;
-    const items = itemsByListId.get(list.id) ?? [];
-    const itemNames = items.map(item => item.name);
-    return matchesAllTerms(query, ...itemNames);
+    if (matchesTerms(terms, list.name)) return true;
+    return matchesTerms(terms, ...(itemNamesByListId.get(list.id) ?? []));
   });
 }
 
 export function filterItemsByQuery(items: Item[], query: string): Item[] {
-  if (searchTerms(query).length === 0) return items;
-  return items.filter(item => matchesAllTerms(query, item.name, item.note ?? ''));
+  const terms = searchTerms(query);
+  if (terms.length === 0) return items;
+  return items.filter(item => matchesTerms(terms, item.name, item.note ?? ''));
 }

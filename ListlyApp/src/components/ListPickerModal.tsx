@@ -1,14 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
-import { useLabels } from '../hooks/useLabels';
-import { withAlpha } from '../utils/color';
-import { ALPHA_TINT } from './componentStyles';
-import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
-import ModalFooter from './ModalFooter';
+import EntityPickerModal from './EntityPickerModal';
 import type { ListWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
+import type { ModalTone } from './ModalHeader';
 
 interface Props {
   visible: boolean;
@@ -20,8 +13,11 @@ interface Props {
   onClose: () => void;
   subtitle?: string;
   emptyLabel?: string;
+  icon?: IconName;
+  iconTone?: ModalTone;
 }
 
+/** Picks another list to copy/merge into; the source list is hidden. */
 export default function ListPickerModal({
   visible,
   title,
@@ -32,53 +28,30 @@ export default function ListPickerModal({
   onClose,
   subtitle,
   emptyLabel,
+  icon,
+  iconTone,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const labels = useLabels();
-
-  const available = options.filter(list => list.id !== excludeListId);
-
-  const handleSelect = (list: ListWithCounts) => {
-    onSelect(list);
-    onClose();
-  };
-
   return (
-    <PickerModal
+    <EntityPickerModal
       visible={visible}
       title={title}
       subtitle={subtitle}
+      icon={icon}
+      iconTone={iconTone}
+      options={options.map(list => ({
+        id: list.id,
+        name: list.name,
+        icon: list.icon,
+        color: list.color,
+      }))}
+      excludeId={excludeListId}
+      cancelLabel={cancelLabel}
+      emptyLabel={emptyLabel}
+      onSelect={id => {
+        const list = options.find(candidate => candidate.id === id);
+        if (list) onSelect(list);
+      }}
       onClose={onClose}
-      footer={<ModalFooter cancelLabel={cancelLabel} onCancel={onClose} onConfirm={onClose} />}
-    >
-      {available.length === 0 ? (
-        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(14) }]}>
-          {emptyLabel ?? labels.list_picker_empty}
-        </Text>
-      ) : (
-        available.map(list => (
-          <PickerRow
-            key={list.id}
-            label={list.name}
-            onPress={() => handleSelect(list)}
-            accessibilityLabel={list.name}
-            leading={
-              <View style={[pickerStyles.iconBadge, { backgroundColor: withAlpha(list.color, ALPHA_TINT) }]}>
-                <Ionicons name={list.icon as IconName} size={18} color={list.color} />
-              </View>
-            }
-            trailing={<Ionicons name="chevron-forward" size={18} color={c.textSecondary} />}
-          />
-        ))
-      )}
-    </PickerModal>
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  empty: {
-    textAlign: 'center',
-    paddingVertical: 20,
-  },
-});

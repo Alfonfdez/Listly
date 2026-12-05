@@ -4,6 +4,7 @@ import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem
 import { useLabels } from '../hooks/useLabels';
 import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, type IconName } from '../constants/types';
 import type { Item } from '../database/types';
+import { ICONS } from '../constants/icons';
 import EmptyState from './EmptyState';
 
 interface Props {
@@ -14,8 +15,9 @@ interface Props {
   onDragEnd: SortableGridDragEndCallback<Item>;
   noResults: boolean;
   emptyIcon: IconName;
-  emptyColor: string;
   scrollRef: AnimatedRef<ScrollView>;
+  /** Select mode hides the batch toolbar; keep the same gap above the grid. */
+  selectMode?: boolean;
 }
 
 /** Scrolling item list with the empty / no-results states and drag reordering. */
@@ -26,8 +28,8 @@ export default function ItemList({
   onDragEnd,
   noResults,
   emptyIcon,
-  emptyColor,
   scrollRef,
+  selectMode = false,
 }: Props) {
   const labels = useLabels();
 
@@ -35,19 +37,18 @@ export default function ItemList({
     <Animated.ScrollView
       ref={scrollRef}
       style={styles.list}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, selectMode && styles.selectContent]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
       {displayItems.length === 0 ? (
         noResults ? (
-          <EmptyState icon="search-outline" message={labels.home_no_results} />
+          <EmptyState icon={ICONS.search} message={labels.home_no_results} />
         ) : (
           <EmptyState
             icon={emptyIcon}
             message={labels.item_empty}
             hint={labels.item_empty_hint}
-            color={emptyColor}
           />
         )
       ) : (
@@ -77,5 +78,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: 12,
     paddingBottom: 12,
+  },
+  selectContent: {
+    paddingTop: 8,
   },
 });

@@ -7,11 +7,13 @@ import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { CURRENCY_OPTIONS, type CurrencyId } from '../constants/currencies';
 import { AMOUNT_FORMATS, type AmountFormat } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
+import { TYPE_SCALE } from '../constants/typography';
 
 type CurrencyChoice = 'inherit' | CurrencyId;
 type FormatChoice = 'inherit' | AmountFormat;
@@ -64,7 +66,7 @@ export default function NumericListFormatFields({
 
   const currencyOptions: Option<CurrencyChoice>[] = [
     { label: labels.list_use_global(currencyLabel(globalFormat.currency)), value: 'inherit' },
-    ...buildCurrencyOptions(labels, c.text, fs(16)),
+    ...buildCurrencyOptions(labels, c.text, fs(TYPE_SCALE.subtitle)),
   ];
   const formatOptions: Option<FormatChoice>[] = [
     { label: labels.list_use_global(formatName(globalFormat.amountFormat)), value: 'inherit' },
@@ -91,6 +93,7 @@ export default function NumericListFormatFields({
       <OptionPickerModal
         visible={picker === 'currency'}
         title={labels.settings_currency}
+        icon={ICONS.cash}
         options={currencyOptions}
         selected={currency ?? 'inherit'}
         cancelLabel={labels.common_cancel}
@@ -102,6 +105,7 @@ export default function NumericListFormatFields({
       <OptionPickerModal
         visible={picker === 'format'}
         title={labels.settings_decimal_sep}
+        icon={ICONS.numeric}
         options={formatOptions}
         selected={amountFormat ?? 'inherit'}
         cancelLabel={labels.common_cancel}
@@ -138,11 +142,11 @@ function Trigger({
     >
       <Text
         numberOfLines={1}
-        style={[styles.triggerText, { color: c.text, fontSize: fs(15) }]}
+        style={[styles.triggerText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
       >
         {label}
       </Text>
-      <Ionicons name="chevron-forward" size={18} color={c.textSecondary} />
+      <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
     </Pressable>
   );
 }

@@ -9,12 +9,44 @@ export function useVaultSession(listId: number) {
   const [items, setItems] = useState<UnlockedItems>([]);
   const [wrongPassphrase, setWrongPassphrase] = useState(false);
   const passphraseRef = useRef<string | null>(null);
+  // Mutations must read the latest snapshot synchronously: the seal is slow
+  // (PBKDF2), so two taps in a row would otherwise both start from the render
+  // closure and lose the first change (or reuse a temp id).
+  const itemsRef = useRef<UnlockedItems>([]);
+  // Last snapshot that reached the vault; the UI only ever publishes this one.
+  const publishedRef = useRef<UnlockedItems>([]);
+  // Bumped by unlock/relock so a late save cannot repopulate a closed session.
+  const sessionRef = useRef(0);
+  // Writes are chained so an older seal can never land after a newer one.
+  const writeQueue = useRef<Promise<void>>(Promise.resolve());
+
+  const publish = useCallback((next: UnlockedItems) => {
+    publishedRef.current = next;
+    setItems(next);
+  }, []);
 
   const persist = useCallback(
     async (nextItems: UnlockedItems) => {
-      if (!passphraseRef.current) return;
-      await vaultRepo.saveUnlocked(listId, passphraseRef.current, nextItems);
-      setItems(nextItems);
+      const passphrase = passphraseRef.current;
+      if (!passphrase) return;
+      const session = sessionRef.current;
+      itemsRef.current = nextItems;
+      const run = writeQueue.current.then(() => vaultRepo.saveUnlocked(listId, passphrase, nextItems));
+      writeQueue.current = run.then(
+        () => undefined,
+        () => undefined,
+      );
+      try {
+        await run;
+        if (sessionRef.current === session) {
+          publishedRef.current = nextItems;
+          setItems(nextItems);
+        }
+      } catch (error) {
+        // Drop the unsaved snapshot unless a newer mutation already replaced it.
+        if (itemsRef.current === nextItems) itemsRef.current = publishedRef.current;
+        throw error;
+      }
     },
     [listId],
   );
@@ -23,8 +55,10 @@ export function useVaultSession(listId: number) {
     async (passphrase: string) => {
       try {
         const decrypted = await vaultRepo.unlock(listId, passphrase);
+        sessionRef.current += 1;
         passphraseRef.current = passphrase;
-        setItems(decrypted);
+        itemsRef.current = decrypted;
+        publish(decrypted);
         setWrongPassphrase(false);
         setUnlocked(true);
       } catch (error) {
@@ -35,19 +69,23 @@ export function useVaultSession(listId: number) {
         throw error;
       }
     },
-    [listId],
+    [listId, publish],
   );
 
   const relock = useCallback(() => {
+    sessionRef.current += 1;
     passphraseRef.current = null;
+    itemsRef.current = [];
+    publish([]);
     setUnlocked(false);
-    setItems([]);
     setWrongPassphrase(false);
-  }, []);
+  }, [publish]);
 
   const removeLock = useCallback(
     async (passphrase: string): Promise<boolean> => {
       try {
+        // Flush queued mutations first, or the restore reads a stale payload.
+        await writeQueue.current;
         await vaultRepo.removeLock(listId, passphrase);
         relock();
         return true;
@@ -64,6 +102,9 @@ export function useVaultSession(listId: number) {
 
   const changePassphrase = useCallback(
     async (currentPassphrase: string, newPassphrase: string) => {
+      // A queued save was sealed with the current passphrase; applying it after
+      // the change would leave a payload that the new passphrase cannot open.
+      await writeQueue.current;
       await vaultRepo.changePassphrase(listId, currentPassphrase, newPassphrase);
       passphraseRef.current = newPassphrase;
     },
@@ -72,10 +113,9 @@ export function useVaultSession(listId: number) {
 
   const mutate = useCallback(
     async (updater: (current: UnlockedItems) => UnlockedItems) => {
-      const next = updater(items);
-      await persist(next);
+      await persist(updater(itemsRef.current));
     },
-    [items, persist],
+    [persist],
   );
 
   const addItem = useCallback(
@@ -86,13 +126,14 @@ export function useVaultSession(listId: number) {
       amount_minor: number | null;
       quantity: number;
     }) => {
+      const current = itemsRef.current;
       const stamp = dbTimestamp();
       // Temp ids stay negative so they never collide with SQLite (positive)
       // ids; derive each new id below the smallest existing one so a fresh
       // session cannot reuse an id already persisted in the vault.
-      const id = items.reduce((min, item) => Math.min(min, item.id), 0) - 1;
+      const id = current.reduce((min, item) => Math.min(min, item.id), 0) - 1;
       const next = [
-        ...items,
+        ...current,
         {
           id,
           list_id: listId,
@@ -100,7 +141,7 @@ export function useVaultSession(listId: number) {
           checked: 0 as const,
           note: data.note,
           pictures: data.pictures,
-          position: items.reduce((max, i) => Math.max(max, i.position), -1) + 1,
+          position: current.reduce((max, i) => Math.max(max, i.position), -1) + 1,
           created_at: stamp,
           updated_at: stamp,
           amount_minor: data.amount_minor,
@@ -109,7 +150,7 @@ export function useVaultSession(listId: number) {
       ];
       await persist(next);
     },
-    [items, listId, persist],
+    [listId, persist],
   );
 
   const updateItem = useCallback(
@@ -171,7 +212,11 @@ export function useVaultSession(listId: number) {
             return item ? { ...item, position: index, updated_at: stamp } : null;
           })
           .filter((item): item is VaultItemRecord => item !== null);
-        return ordered;
+        // Never drop rows the caller did not mention: only the given ids get a
+        // new position, like `itemRepo.reorder`.
+        const seen = new Set(orderedIds);
+        const rest = current.filter(item => !seen.has(item.id));
+        return [...ordered, ...rest];
       });
     },
     [mutate],

@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
+import { migrateTestDatabase } from './migrateTestDatabase';
 import type { collectionRepo } from '../../src/database/repositories/collectionRepo';
 import type { listRepo } from '../../src/database/repositories/listRepo';
 import type { itemRepo } from '../../src/database/repositories/itemRepo';
@@ -29,10 +30,7 @@ async function createBackend(): Promise<Backend> {
   const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
   await db.execAsync('PRAGMA foreign_keys = ON;');
 
-  const { createSchema } = await import('../../src/database/migrations/001_initial');
-  await createSchema(db);
-  const { addListAmountFormat } = await import('../../src/database/migrations/010_list_amount_format');
-  await addListAmountFormat(db);
+  await migrateTestDatabase(db);
 
   const { collectionRepo: collections } = await import('../../src/database/repositories/collectionRepo');
   const { listRepo: lists } = await import('../../src/database/repositories/listRepo');
@@ -69,7 +67,23 @@ describe('collectionRepo', () => {
       expect((await b.lists.get(id))?.collection_id).toBeNull();
     }
     expect((await b.lists.get(freeId))?.collection_id).toBeNull();
-    expect(await b.lists.list()).toHaveLength(3);
+    const lists = await b.lists.list();
+    expect(lists).toHaveLength(3);
+    // The moved lists are appended after the existing standalone list instead
+    // of keeping their old collection positions (0, 1).
+    expect(lists.map(list => list.name)).toEqual(['Free', 'Inside A', 'Inside B']);
+    expect(lists.map(list => list.position)).toEqual([0, 1, 2]);
+  });
+
+  it('delete with move mode appends the members to the standalone lists', async () => {
+    const { collectionId, insideIds, freeId } = await seedCollection(b);
+
+    await b.collections.delete(collectionId, 'move');
+
+    expect(await b.collections.get(collectionId)).toBeNull();
+    expect((await b.lists.get(freeId))?.position).toBe(0);
+    expect((await b.lists.get(insideIds[0]))?.position).toBe(1);
+    expect((await b.lists.get(insideIds[1]))?.position).toBe(2);
   });
 
   it('deleteMany in cascade mode removes the member lists and their items', async () => {
@@ -149,6 +163,14 @@ describe('collectionRepo', () => {
   it('create returns pinned 0', async () => {
     const collection = await b.collections.create({ name: 'New', color: '#A855F7', icon: 'folder-outline' });
     expect(collection.pinned).toBe(0);
+  });
+
+  it('returns the stored row with its SQLite timestamp', async () => {
+    const collection = await b.collections.create({ name: 'New', color: '#A855F7', icon: 'folder-outline' });
+    const stored = await b.collections.get(collection.id);
+
+    expect(collection.created_at).toBe(stored?.created_at);
+    expect(collection).toEqual(stored);
   });
 
   it('setPinned marks a collection and list()/withCounts() order pinned first preserving positions', async () => {

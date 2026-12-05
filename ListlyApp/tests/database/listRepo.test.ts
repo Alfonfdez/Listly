@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
+import { migrateTestDatabase } from './migrateTestDatabase';
 import type { collectionRepo } from '../../src/database/repositories/collectionRepo';
 import type { listRepo } from '../../src/database/repositories/listRepo';
 import type { itemRepo } from '../../src/database/repositories/itemRepo';
@@ -33,10 +34,7 @@ async function createBackend(): Promise<Backend> {
   const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
   await db.execAsync('PRAGMA foreign_keys = ON;');
 
-  const { createSchema } = await import('../../src/database/migrations/001_initial');
-  await createSchema(db);
-  const { addListAmountFormat } = await import('../../src/database/migrations/010_list_amount_format');
-  await addListAmountFormat(db);
+  await migrateTestDatabase(db);
 
   const { collectionRepo: collections } = await import('../../src/database/repositories/collectionRepo');
   const { listRepo: lists } = await import('../../src/database/repositories/listRepo');
@@ -62,6 +60,14 @@ describe('listRepo.moveToCollection', () => {
 
   beforeEach(async () => {
     b = await createBackend();
+  });
+
+  it('returns the stored row with its SQLite timestamp', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const stored = await b.lists.get(list.id);
+
+    expect(list.created_at).toBe(stored?.created_at);
+    expect(list).toEqual(stored);
   });
 
   it('moves a standalone list into a collection appending it at the end', async () => {
@@ -112,6 +118,49 @@ describe('listRepo.moveToCollection', () => {
     const moved = await b.lists.get(free.id);
     expect(moved?.collection_id).toBe(a.id);
     expect((await b.lists.get(a2.id))?.position).toBe(1);
+  });
+});
+
+describe('listRepo.reorder positions', () => {
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('numbers each container from 0 when the order mixes containers (Lists tab)', async () => {
+    const { a1, a2, free } = await seedTwoCollections(b);
+    const other = await b.lists.create({
+      name: 'Other',
+      color: '#F472B6',
+      icon: 'star-outline',
+      collection_id: null,
+    });
+
+    await b.lists.reorder([free.id, a1.id, other.id, a2.id]);
+
+    // Standalone container: free, other.
+    expect((await b.lists.get(free.id))?.position).toBe(0);
+    expect((await b.lists.get(other.id))?.position).toBe(1);
+    // The collection keeps its own 0..n sequence.
+    expect((await b.lists.get(a1.id))?.position).toBe(0);
+    expect((await b.lists.get(a2.id))?.position).toBe(1);
+  });
+
+  it('reorderFromDrag keeps per-container positions and applies the pin', async () => {
+    const { a1, a2, free } = await seedTwoCollections(b);
+
+    await b.lists.reorderFromDrag([a2.id, a1.id, free.id], a2.id, true);
+
+    const dragged = await b.lists.get(a2.id);
+    expect(dragged?.position).toBe(0);
+    expect(dragged?.pinned).toBe(1);
+    expect((await b.lists.get(a1.id))?.position).toBe(1);
+    expect((await b.lists.get(free.id))?.position).toBe(0);
   });
 });
 

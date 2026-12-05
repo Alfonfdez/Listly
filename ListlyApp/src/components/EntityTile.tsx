@@ -10,8 +10,6 @@ import {
   TileName,
   TileCollection,
   TileProgress,
-  TileLocked,
-  TileIcon,
   TileBadge,
   tileStyles,
   tileBadgeSize,
@@ -20,10 +18,16 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { Flag } from '../utils/flags';
-import { LIST_KINDS, type ListKind } from '../constants/types';
-
-type EntityKind = 'list' | 'collection';
-type EntityLayout = 'card' | 'row';
+import {
+  ENTITY_KINDS,
+  LIST_KINDS,
+  TILE_LAYOUTS,
+  type EntityKind,
+  type ListKind,
+  type TileLayout,
+} from '../constants/types';
+import { TYPE_SCALE } from '../constants/typography';
+import { ICON_SIZES } from '../constants/icons';
 
 export interface TileEntity {
   id: number;
@@ -41,7 +45,7 @@ export interface TileEntity {
 
 interface Props {
   entity: TileEntity;
-  layout: EntityLayout;
+  layout: TileLayout;
   selectMode: boolean;
   selected: boolean;
   onPress: () => void;
@@ -50,6 +54,13 @@ interface Props {
   // While dragging a non-pinned card, the pinned block is tinted to hint
   // "drop here to pin" (spec 021 §5).
   pinZoneHint?: boolean;
+  /** Screen-reader reordering (the drag gesture is not available there). */
+  moveActions?: TileMoveActions;
+}
+
+export interface TileMoveActions {
+  up?: () => void;
+  down?: () => void;
 }
 
 export default function EntityTile({
@@ -61,29 +72,42 @@ export default function EntityTile({
   reserveCollectionLine = false,
   dropTarget = false,
   pinZoneHint = false,
+  moveActions,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
 
-  const isCard = layout === 'card';
-  const isCollection = entity.kind === 'collection';
-  const showCollection = entity.kind === 'list' && !selectMode;
+  const isCard = layout === TILE_LAYOUTS.card;
+  const isCollection = entity.kind === ENTITY_KINDS.collection;
+  const showCollection = entity.kind === ENTITY_KINDS.list && !selectMode;
   const progressFont = fs(isCard ? 12 : 13);
-  const progress = entity.locked ? (
-    <TileLocked fontSize={progressFont} />
-  ) : (
-    <TileProgress completed={entity.completed} total={entity.total} fontSize={progressFont} />
+  const progress = (
+    <TileProgress
+      completed={entity.completed}
+      total={entity.total}
+      fontSize={progressFont}
+      hidden={entity.locked}
+    />
   );
+
+  const actions: { name: string; label: string; run: () => void }[] = [];
+  if (moveActions?.up) actions.push({ name: 'moveUp', label: labels.list_move_up, run: moveActions.up });
+  if (moveActions?.down) actions.push({ name: 'moveDown', label: labels.list_move_down, run: moveActions.down });
 
   return (
     <TileShell
       name={entity.name}
       selectMode={selectMode}
       selected={selected}
+      locked={entity.locked}
       onPress={onPress}
       dropTarget={dropTarget}
       accessibilityHint={dropTarget ? labels.home_drop_hint : undefined}
+      accessibilityActions={actions.length > 0 ? actions.map(action => ({ name: action.name, label: action.label })) : undefined}
+      onAccessibilityAction={actions.length > 0
+        ? event => actions.find(action => action.name === event.nativeEvent.actionName)?.run()
+        : undefined}
       style={[
         isCard ? styles.card : styles.row,
         isCollection && styles.clip,
@@ -96,15 +120,15 @@ export default function EntityTile({
       ) : null}
       {isCard ? (
         <>
-          {selectMode ? <SelectionCheck selected={selected} style={tileStyles.check} iconSize={14} /> : null}
+          {selectMode ? <SelectionCheck selected={selected} style={tileStyles.check} iconSize={ICON_SIZES.xxs} /> : null}
           {!selectMode ? (
             <View style={tileStyles.typeBadge}>
               {entity.listKind === LIST_KINDS.numeric ? <NumericBadge /> : null}
               <TypeBadge type={entity.kind} />
             </View>
           ) : null}
-          <TileIcon icon={entity.icon} color={entity.color} />
-          <TileName name={entity.name} pinned={entity.pinned} locked={entity.locked} fontSize={fs(14)} />
+          <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
+          <TileName name={entity.name} pinned={entity.pinned} fontSize={fs(TYPE_SCALE.body)} />
           {showCollection ? (
             <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
           ) : null}
@@ -113,7 +137,7 @@ export default function EntityTile({
       ) : (
         <>
           <View style={styles.badgeWrap}>
-            <TileBadge icon={entity.icon} color={entity.color} />
+            <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
             {selectMode ? (
               <SelectionCheck selected={selected} style={tileStyles.rowCheck} unselectedBackground={c.surface} />
             ) : null}
@@ -122,8 +146,7 @@ export default function EntityTile({
             <TileName
               name={entity.name}
               pinned={entity.pinned}
-              locked={entity.locked}
-              fontSize={fs(15)}
+              fontSize={fs(TYPE_SCALE.control)}
               starSize={13}
               style={styles.nameRow}
             />

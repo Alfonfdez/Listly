@@ -1,6 +1,8 @@
 // UI layout tokens: line counts, field heights and photo-section metrics.
 // Behavioural constants (MAX_*, LIST_KINDS, timings) stay in `types.ts`.
 
+import { ICONS } from './icons';
+
 // Edit-item modal text areas: the name wraps and the note shows several lines,
 // both with internal vertical scrolling. Heights derive from the scaled line
 // height plus vertical padding (and border). The add composer reuses the same
@@ -38,7 +40,7 @@ export const LINE_TOTAL_SLOT_WIDTH = 86;
 export const PHOTO_METRICS = {
   regular: {
     size: 64,
-    addIcon: 'images-outline',
+    addIcon: ICONS.images,
     addIconSize: 22,
     removeBadgeSize: 20,
     removeIconSize: 12,
@@ -51,7 +53,7 @@ export const PHOTO_METRICS = {
   compact: {
     // 48px keeps the tile a full tap target while leaving height for the note.
     size: 48,
-    addIcon: 'images-outline',
+    addIcon: ICONS.images,
     addIconSize: 20,
     removeBadgeSize: 18,
     removeIconSize: 12,

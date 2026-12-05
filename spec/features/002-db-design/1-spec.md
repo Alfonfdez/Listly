@@ -48,18 +48,22 @@
 ### 5. Drizzle + Zod
 - Drizzle schema in `src/database/drizzle/schema.ts` mirrors the tables (query builder only; no `drizzle-kit`).
 - Zod schemas in `src/database/schemas.ts` are the single source of truth for row shapes; `types.ts` re-exports `z.infer` types (`List`, `Item`, `Config`).
-- Read-path validation on both backends; config falls back to `DEFAULT_CONFIG`.
+- Read-path validation on both backends; config is decoded and validated **per key** (a corrupt value falls back to that field's default only, an unknown storage key is ignored, and a boolean accepts only `true`/`1` or `false`/`0`).
 
 ### 6. Repositories
 - `listRepo`: `list()`, `get(id)`, `create()`, `update()`, `delete()` (cascades items), `existsByName(name, excludeId?)`, `withCounts()`.
-- `itemRepo`: `listByList(listId)`, `create()`, `update()`, `delete()`, `toggle(id)`, `existsByName(listId, name, excludeId?)`.
+- `itemRepo`: `listByList(listId)`, `create()`, `update()`, `delete()`, `toggle(id)`, `existsByName(listId, name, excludeId?)`. `create()` computes the next position at the end of the list inside the same write when the caller omits it (callers no longer pass a client-computed `max + 1`).
 - `configRepo`: `get()`, `update(key, value)` (or `updateAll`).
+- **Every mutation runs through `write()`** (`withTransaction`): single-statement writes and multi-statement ones alike, so `create()` computes `MAX(position)+1` and inserts atomically and no write can land inside another caller's transaction. `read()` is reserved for queries; `tests/tooling/noWritesInRead.test.ts` fails if `.insert`/`.update`/`.delete` appears inside a `read()` callback.
+- **Photo files are deleted only after the commit**: deletes collect the affected `pictures` inside the transaction (`writeDeletingPhotos` in `repositories/shared.ts`) and remove the files once it resolves, so a rolled-back write never leaves rows pointing at missing files. Duplicating a list/item copies each photo; if a copy fails the photo is dropped instead of sharing the original file with two rows.
+- **App data is loaded in two slices**: `loadAppData()` reads lists/collections/locked ids plus an `itemRepo.searchNames()` projection (`list_id`, `name`, validated by `itemSearchRowSchema`) for search, but never the full item rows. `AppContext.ensureListItems(listId)` loads one list's items on demand (`itemRepo.listByList`), `dataVersion` re-fetches the open list after a refresh, and the search filter works from item names only.
 
 ---
 
 ## Non-functional requirements
 
 - **One engine on both platforms**: `DatabaseHandle` in `src/database/types.ts`; `engine.ts` (native) / `engine.web.ts` (sql.js + IndexedDB) select the engine.
+- **Web persistence**: sql.js keeps the database in memory and snapshots it to IndexedDB. Writes mark the database dirty and the next microtask persists **one** snapshot for the whole burst (no full export per statement); a transaction persists once, after `COMMIT`, and never while it is open (a rollback persists nothing). The snapshot retries once, and a storage failure is reported once per session without failing the statement that was already committed. `flush()` is the durability point, called when the tab is hidden (`visibilitychange`) or closed (`pagehide`); a failed `sql.js` load is not cached, so a retry can succeed.
 - **Drift guard**: a `dbDrift` test asserts the Zod schema keys exactly match the migration columns and `user_version` matches the expected version.
 - **Slug/naming**: migrations and repos follow the conventions in `AGENTS.md`.
 
@@ -74,3 +78,8 @@
 - [x] Zod schemas validate rows at read time; `types.ts` exports `z.infer` types.
 - [x] Drizzle queries pass the contract suite (CRUD, toggle, counts, existsByName).
 - [x] Config defaults load when a config row is missing or invalid.
+- [x] A corrupt config row resets only its own setting (the others keep their stored values), and `updateConfig` never persists an invalid value.
+- [x] Mutations run inside a transaction (guarded by a tooling test) and photo files are deleted only after the commit; a failed write leaves them in place.
+- [x] Duplicating never makes two rows share one photo file.
+- [x] On web, writes coalesce into one IndexedDB snapshot, a transaction persists only after `COMMIT`, and a storage failure never fails a committed statement (reported once per session).
+- [x] Loading the app reads only list/collection data and item **names**; full item rows (including photos) are read per list when it is opened, and search by item name still filters lists.

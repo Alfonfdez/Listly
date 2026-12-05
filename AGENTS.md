@@ -33,7 +33,7 @@
 - `develop` — active development branch
 - Feature branches: `feature/NNN-description` off `develop`, merge back via PR
 - Never commit directly to `main` or `develop` — the GitHub branch rulesets require a PR (with approval) for every change.
-- The agent always suggests a branch name for each implementation (e.g., `fix/db-cleanup-bugs`, `feature/026-numeric-lists`)
+- The agent always suggests a branch name for each implementation (see COMMIT CONVENTION -> After every implementation)
 - The agent never creates or switches branches — the developer does. If the developer explicitly says "do not create a branch" for a task, follow that instruction.
 
 ## COMMIT CONVENTION
@@ -45,6 +45,28 @@ Types: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`
 - Scope is optional (e.g., `feat(lists):`, `fix(home):`)
 - Description in English, imperative mood, lowercase, no period
 - Max 50 chars for subject line
+
+### After every implementation
+- Before reporting done, inspect the work with read-only `git status --short`,
+  `git diff --stat` and `git diff --cached --stat`.
+- Then reply with exactly two blocks, ready to copy-paste:
+  1. **Branch:** the suggested branch name (`feature/NNN-description`,
+     `fix/...`, `docs/...`, `refactor/...`).
+  2. **Commit message:** Conventional Commit (subject <= 50 chars) whose body is
+     a bullet list of the actual changes - behaviour, files, tests - never a
+     generic summary:
+     ```
+     fix(scope): short imperative subject
+
+     - What changed and why, one bullet per real change.
+     - New/removed files and the tests that cover them.
+     ```
+  Nothing else: no PR title or PR description unless the developer asks for them.
+- Name untracked paths the developer must `git add` (e.g.
+  `?? ListlyApp/src/hooks/useFoo.ts`) and warn about anything already staged.
+- Use repo-relative paths (`ListlyApp/src/...`, `spec/...`), never absolute paths.
+- Never run the git write commands (`commit`, `push`, `pull`, `fetch`,
+  `checkout`, `merge`, `rebase`, `tag`).
 
 ## CHANGELOG
 Every code/asset change appends an entry to `docs/changelog.md`. **Always use the script** (never hand-edit):
@@ -88,6 +110,7 @@ cd android && ./gradlew assembleRelease   # APK → app/build/outputs/apk/releas
 ```
 - `ListlyApp/android/` is a **generated** native project (gitignored). Expo copies `assets/*` and the `app.json` icon/splash config into native resources (`res/mipmap-*/ic_launcher*.webp`, `res/drawable-*/splashscreen_logo.png`) **only during `expo prebuild`**.
 - **After changing `assets/` or the icon/splash config in `app.json`, run `npx expo prebuild --platform android` before building** — otherwise the APK keeps the stale icons/splash (Gradle won't regenerate them).
+- **After bumping `version` / `android.versionCode` / `ios.buildNumber` in `app.json`, run `npx expo prebuild --platform android` before a local `gradlew assembleRelease`** — `android/app/build.gradle` keeps the version captured by the last prebuild, so the APK would still install as the old `versionName`/`versionCode` (EAS is unaffected: it regenerates the native project on every build).
 - Web favicon is injected only at export time: `npx expo export --platform web` (dev `expo start --web` serves no favicon).
 
 ## LINT / FORMATTING
@@ -97,19 +120,21 @@ npm run lint:fix   # the same with --fix (indent, quotes, commas, EOL)
 ```
 - Formatting is **machine-enforced**: 2-space indent (`case` one level deeper), single quotes, double JSX quotes, semicolons, trailing commas in multiline literals, no trailing spaces, a final newline, no BOM. `.editorconfig` mirrors it; ESLint is the gate.
 - `eslint-plugin-boundaries` enforces the layer import rules (`constants` → `utils` → `i18n` → `database` → `context` → `hooks` → `components` → `screens` → `navigation`).
+- Deprecated APIs **fail the gate**: type-aware `@typescript-eslint/no-deprecated` runs on `src/**` and `tests/**`, so anything marked `@deprecated` in its types (e.g. Vitest's `toThrowError`, `toBeCalled*`, `toReturn*` aliases) must use the replacement. One inline suppression exists in `FlagIcon.web.tsx` (react-native-svg merges the deprecated transform `x`/`y` into `Rect`'s shape props).
+- The deprecated `pointerEvents` JSX prop is banned by `no-restricted-syntax`; set `pointerEvents` in `style` instead.
 - Node scripts are linted with Node globals; tests get a test-only React override.
 - Run `npm run lint:fix` before committing style changes; never hand-fix indentation. `npm run lint` must report **0 problems and 0 warnings**.
 
 ## SCREENSHOTS
 ```bash
 cd ListlyApp
-npm run screenshots                        # full v1.2.0 set into images/screenshots/
+npm run screenshots                        # full v1.3.0 set into images/screenshots/
 npm run screenshots -- --only 03-create-list   # one screen (imports the fixture when needed)
 npm run screenshots -- --no-server             # reuse a dev server already on :8081
 ```
-- The harness (`scripts/screenshots/capture.mjs` + `manifest.mjs` + `fixture.json`) starts Expo web on 8081 with `--clear`, imports the fixture through Settings -> Data -> Import, captures 22 screens at 375x812 (DPR 1, English, dark) and always stops the server it started.
+- The harness (`scripts/screenshots/capture.mjs` + `manifest.mjs` + `fixture.json`) starts Expo web on 8081 with `--clear`, imports the fixture through Settings -> Data -> Import, captures 23 screens at 375x812 (DPR 1, English, dark) and always stops the server it started.
 - **Bump the version first** (`app.json` `version` / `ios.buildNumber` / `android.versionCode`, `package.json`, the 9 README version rows) **and** `SET` in `manifest.mjs`: the drawer footer renders the app version, so a capture taken before the bump shows the old one.
-- Filenames are `<set>-<key>.png` (`v1.2.0-01-a-home-empty.png`). The 9 READMEs must reference the same files in manifest order; `tests/tooling/screenshots.test.ts` enforces it and validates the fixture.
+- Filenames are `<set>-<key>.png` (`v1.3.0-01-a-home-empty.png`). The 9 READMEs must reference the same files in manifest order; `tests/tooling/screenshots.test.ts` enforces it and validates the fixture.
 - `scripts/screenshots/fixture.json` is a real Listly backup (schema 10) with fixed dates and a data-URI photo; keep ids/FKs/config keys consistent. See `docs/screenshots.md`.
 
 ## VERIFICATION

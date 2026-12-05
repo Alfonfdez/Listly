@@ -6,7 +6,7 @@ import { VaultCryptoError, VAULT_ERROR } from '../../src/utils/vaultCrypto';
 
 const vaultRepoMock = vi.hoisted(() => ({
   unlock: vi.fn(),
-  saveUnlocked: vi.fn(async () => {}),
+  saveUnlocked: vi.fn(async (_listId: number, _passphrase: string, _items: UnlockedItems) => {}),
   removeLock: vi.fn(async () => {}),
   changePassphrase: vi.fn(async () => {}),
 }));
@@ -54,6 +54,79 @@ describe('useVaultSession', () => {
       'pw',
       expect.arrayContaining([expect.objectContaining({ id: -2, name: 'new', position: 1 })]),
     );
+  });
+
+  it('keeps both changes when two toggles overlap', async () => {
+    vaultRepoMock.unlock.mockResolvedValue([record(1, 0), record(2, 1)]);
+    const { result } = await renderHook(() => useVaultSession(1));
+    await act(async () => {
+      await result.current.unlock('pw');
+    });
+    vaultRepoMock.saveUnlocked.mockClear();
+
+    await act(async () => {
+      const first = result.current.toggleItem(1);
+      const second = result.current.toggleItem(2);
+      await Promise.all([first, second]);
+    });
+
+    const saved = vaultRepoMock.saveUnlocked.mock.calls.at(-1)?.[2] as UnlockedItems;
+    expect(saved.map((item) => item.checked)).toEqual([1, 1]);
+  });
+
+  it('gives overlapping adds distinct temp ids', async () => {
+    vaultRepoMock.unlock.mockResolvedValue([]);
+    const { result } = await renderHook(() => useVaultSession(1));
+    await act(async () => {
+      await result.current.unlock('pw');
+    });
+    vaultRepoMock.saveUnlocked.mockClear();
+
+    await act(async () => {
+      const first = result.current.addItem({ name: 'a', note: null, pictures: null, amount_minor: null, quantity: 0 });
+      const second = result.current.addItem({ name: 'b', note: null, pictures: null, amount_minor: null, quantity: 0 });
+      await Promise.all([first, second]);
+    });
+
+    const saved = vaultRepoMock.saveUnlocked.mock.calls.at(-1)?.[2] as UnlockedItems;
+    expect(saved.map((item) => item.id)).toEqual([-1, -2]);
+  });
+
+  it('does not publish a failed save and retries from the saved snapshot', async () => {
+    vaultRepoMock.unlock.mockResolvedValue([record(1, 0)]);
+    const { result } = await renderHook(() => useVaultSession(1));
+    await act(async () => {
+      await result.current.unlock('pw');
+    });
+    vaultRepoMock.saveUnlocked.mockRejectedValueOnce(new Error('disk full'));
+
+    await act(async () => {
+      await expect(result.current.toggleItem(1)).rejects.toThrow('disk full');
+    });
+    expect(result.current.items.map((item) => item.checked)).toEqual([0]);
+
+    vaultRepoMock.saveUnlocked.mockResolvedValue(undefined);
+    await act(async () => {
+      await result.current.addItem({ name: 'new', note: null, pictures: null, amount_minor: null, quantity: 0 });
+    });
+    expect(result.current.items.map((item) => item.name)).toEqual(['item-1', 'new']);
+  });
+
+  it('keeps items missing from a partial reorder', async () => {
+    vaultRepoMock.unlock.mockResolvedValue([record(1, 0), record(2, 1), record(3, 2)]);
+    const { result } = await renderHook(() => useVaultSession(1));
+    await act(async () => {
+      await result.current.unlock('pw');
+    });
+    vaultRepoMock.saveUnlocked.mockClear();
+
+    await act(async () => {
+      await result.current.reorder([2, 1]);
+    });
+
+    const saved = vaultRepoMock.saveUnlocked.mock.calls.at(-1)?.[2] as UnlockedItems;
+    expect(saved.map((item) => item.id)).toEqual([2, 1, 3]);
+    expect(saved.map((item) => item.position)).toEqual([0, 1, 2]);
   });
 
   it('flags a wrong passphrase when removing the lock without throwing', async () => {

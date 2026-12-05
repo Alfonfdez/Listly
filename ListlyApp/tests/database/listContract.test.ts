@@ -1,6 +1,7 @@
 import { beforeAll, describe, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
+import { migrateTestDatabase } from './migrateTestDatabase';
 import type { ContractBackend } from './contractTypes';
 import { runContractSuite } from './contractSuite';
 
@@ -23,10 +24,7 @@ describe('sqlite contract', () => {
     const db = openDatabaseSync('Listly.db') as DatabaseHandle;
     await db.execAsync('PRAGMA foreign_keys = ON;');
 
-    const { createSchema } = await import('../../src/database/migrations/001_initial');
-    await createSchema(db);
-    const { addListAmountFormat } = await import('../../src/database/migrations/010_list_amount_format');
-    await addListAmountFormat(db);
+    await migrateTestDatabase(db);
 
     const { listRepo } = await import('../../src/database/repositories/listRepo');
     const { itemRepo } = await import('../../src/database/repositories/itemRepo');

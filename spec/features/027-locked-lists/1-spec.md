@@ -33,7 +33,7 @@
 ### 3. Unlocking
 - Entering the correct passphrase decrypts the items **into memory only** (a session view); nothing is written back as plaintext.
 - A wrong passphrase is rejected with a clear error (verified without exposing whether decryption returned garbage).
-- The unlocked session lasts while the list screen is open and is **re-locked automatically when the user leaves the screen**: the in-memory items and derived key are discarded, and the list returns to the locked state.
+- The unlocked session lasts while the list screen is open and is **re-locked automatically when the user leaves the screen**: the in-memory items and derived key are discarded, and the list returns to the locked state. It also re-locks when the app goes to the **background** while the list is open (immediate, no grace period); the transient `inactive` state (iOS control centre, notification shade, permission prompts) does not lock.
 - While unlocked, the list behaves like a normal list (view, toggle, add, edit, delete, reorder, sort, copy clipboard, etc.), except that edits are persisted **encrypted**: every write re-encrypts the vault payload rather than inserting plaintext rows.
 - Photos remain disallowed while unlocked in a locked list (consistent with §1): the add bar and the edit-item modal hide the photo affordance whenever the list is locked (`locked`, regardless of the unlocked session), so a photo can never enter a locked list — the v1 rule is enforced at the add/edit step, not only at lock time.
 
@@ -69,7 +69,7 @@
 - **Pure crypto core** (`utils/vaultCrypto.ts`) is platform-agnostic and unit-testable: `deriveKey`, `makeVerifier`, `encryptPayload`, `decryptPayload` — with native/web KDF branches behind one interface.
 - **Performance:** unlocking must feel instant — target well under ~500 ms for key derivation on a mid device (spike: 165 ms at 600k SHA-512 on the emulator).
 - **Secret hygiene:** passphrases are held in component state only for the duration of the action; derived key buffers are zeroed after use; no logging of passphrases or keys.
-- **Tests:** crypto unit tests (derive determinism, verifier accept/reject, encrypt/decrypt round-trip, wrong passphrase + tamper rejection, unicode payloads); repo tests (lock deletes plaintext rows, unlock returns them, re-encrypt on edit, remove-lock restores rows, cascade delete, guards for photos/cross-list ops); backup tests (vault exported encrypted, plaintext items absent, legacy import); screen tests (lock flow, unlock, wrong passphrase, locked badge, hidden progress, excluded from search/totals, re-lock on leaving the screen).
+- **Tests:** crypto unit tests (derive determinism, verifier accept/reject, encrypt/decrypt round-trip, wrong passphrase + tamper rejection, unicode payloads); repo tests (lock deletes plaintext rows, unlock returns them, re-encrypt on edit, remove-lock restores rows, cascade delete, guards for photos/cross-list ops); backup tests (vault exported encrypted, plaintext items absent, legacy import); screen tests (lock flow, unlock, wrong passphrase, locked badge, hidden progress, excluded from search/totals, re-lock on leaving the screen and on app background, disabled unlock/remove buttons on an empty passphrase).
 - **Verification:** `npm run test:all` green; web loop at 375px (lock a list → items disappear from the list/search/counts → unlock → visible → leave the screen → re-locked; wrong passphrase rejected; remove lock restores). Native KDF timing is verified by a documented dev-build spike (see `docs/harnesses.md`); camera/photo and native-only paths are reported as not checkable on web where applicable.
 
 ---
@@ -83,7 +83,8 @@
 - [x] Locking encrypts the items and deletes the plaintext item rows in one transaction; the vault row stores salt, iterations, digest, verifier, and ciphertext.
 - [x] A locked list shows a lock badge and hides its progress everywhere it appears, and its items are excluded from search and from all totals.
 - [x] Opening a locked list shows a passphrase lock screen; the correct passphrase unlocks it, a wrong passphrase is clearly rejected.
-- [x] Unlocking decrypts into memory only; the unlocked session re-locks automatically when leaving the list screen.
+- [x] Unlocking decrypts into memory only; the unlocked session re-locks automatically when leaving the list screen and when the app goes to the background (not on transient `inactive`).
+- [x] The lock screen keeps *Unlock* and *Remove lock* disabled (dimmed) while the passphrase field is empty, so neither action can no-op silently.
 - [x] Edits to an unlocked locked list are persisted encrypted (no plaintext item rows are created).
 - [x] *Remove lock* (with the correct passphrase) restores the items as plaintext rows and deletes the vault row.
 - [x] A locked list offers *Change passphrase* (current + new ×2 + warning, wrong current rejected); it re-seals with a fresh salt, keeps the items, and the unlocked session continues with the new passphrase. The action is shown even when the list has no items.

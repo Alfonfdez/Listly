@@ -1,9 +1,12 @@
 import { and, eq, inArray, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import type { z } from 'zod';
 import { write } from '../access';
 import type { DrizzleDb } from '../drizzle/engine';
-import { collections, items, lists } from '../drizzle/schema';
+import { collections, items, lists, vaults } from '../drizzle/schema';
+import { parseRowOrNull } from '../validate';
 import { deleteItemPhotos, duplicateItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { dbTimestamp } from '../../utils/formatters';
+import { toFlag } from '../../utils/flags';
 
 export const countsSelection = {
   total: sql<number>`COUNT(${items.id})`,
@@ -15,6 +18,26 @@ function nextPositionSql(positionColumn: AnyColumn): SQL<number> {
 }
 
 type RepoTable = typeof lists | typeof collections | typeof items;
+
+/**
+ * Validates the row an `INSERT … RETURNING` wrote. A missing or invalid row here
+ * is a write bug, so it throws instead of skipping like the read path does.
+ */
+export function requireCreatedRow<T>(schema: z.ZodType<T>, table: string, rows: unknown[]): T {
+  const row = parseRowOrNull(schema, table, rows[0]);
+  if (!row) throw new Error(`Insert into ${table} did not return a valid row`);
+  return row;
+}
+
+/** `LOWER(column) = LOWER(value)`: the shared uniqueness check of the repos. */
+export function caseInsensitiveEquals(column: AnyColumn, value: string): SQL {
+  return sql`LOWER(${column}) = LOWER(${value})`;
+}
+
+/** Rows in one collection, or the standalone ones when `collectionId` is null. */
+export function inCollection(column: AnyColumn, collectionId: number | null): SQL {
+  return collectionId === null ? sql`${column} IS NULL` : eq(column, collectionId);
+}
 
 export async function countRows(db: DrizzleDb, table: RepoTable, conditions: SQL[]): Promise<number> {
   const rows = await db
@@ -46,6 +69,27 @@ export async function reorderPositions(
   });
 }
 
+/**
+ * Positions 0..n **per container** for a dropped order. The Lists tab mixes
+ * base lists and collection members in one grid; writing a global 0..n would
+ * interleave each container's positions. Containers not in the map are treated
+ * as standalone (null).
+ */
+export function positionsPerContainer(
+  orderedIds: number[],
+  containerOf: ReadonlyMap<number, number | null>,
+): Map<number, number> {
+  const counters = new Map<number | null, number>();
+  const positions = new Map<number, number>();
+  for (const id of orderedIds) {
+    const container = containerOf.get(id) ?? null;
+    const next = counters.get(container) ?? 0;
+    positions.set(id, next);
+    counters.set(container, next + 1);
+  }
+  return positions;
+}
+
 // Drag reorder with an optional pin change for the dragged item (spec 021
 // "A2": a cross-boundary drop toggles the pin). Positions follow the dropped
 // order and the pin is set to match where the item landed, so
@@ -59,7 +103,7 @@ export async function reorderWithPin(
   setPosition: (db: DrizzleDb, id: number, index: number) => Promise<unknown>,
 ): Promise<void> {
   await write(async db => {
-    if (pin !== null) await setPinned(db, draggedId, pin ? 1 : 0);
+    if (pin !== null) await setPinned(db, draggedId, toFlag(pin));
     for (let i = 0; i < orderedIds.length; i++) {
       await setPosition(db, orderedIds[i], i);
     }
@@ -68,6 +112,18 @@ export async function reorderWithPin(
 
 export async function deletePhotosOfItems(rows: { pictures: string | null }[]): Promise<void> {
   await deleteItemPhotos(rows.flatMap(row => parseItemPhotos(row.pictures)));
+}
+
+/**
+ * Runs the row work in a transaction and only then deletes the photo files it
+ * collected. Deleting them inside the transaction would leave the rows pointing
+ * at missing files if it rolled back (or the process died before the commit).
+ */
+export async function writeDeletingPhotos(
+  run: (db: DrizzleDb) => Promise<{ pictures: string | null }[]>,
+): Promise<void> {
+  const photos = await write(db => run(db));
+  await deletePhotosOfItems(photos);
 }
 
 export async function picturesOfLists(
@@ -86,7 +142,17 @@ export async function copyItemsInto(
   db: DrizzleDb,
   sourceListId: number,
   targetListId: number,
-): Promise<number[]> {
+): Promise<void> {
+  // Defence in depth: the UI hides locked lists from the pickers, and the
+  // repository refuses them too, so plaintext can never enter a vault.
+  const locked = await db
+    .select({ listId: vaults.list_id })
+    .from(vaults)
+    .where(inArray(vaults.list_id, [sourceListId, targetListId]))
+    .all();
+  if (locked.length > 0) {
+    throw new Error('Cannot copy items from or into a locked list');
+  }
   const sourceRows = await db
     .select()
     .from(items)
@@ -101,7 +167,6 @@ export async function copyItemsInto(
   const knownNames = new Set(targetRows.map(row => row.name.trim().toLowerCase()));
   let position = await nextPosition(db, items, items.position, eq(items.list_id, targetListId));
   const stamp = dbTimestamp();
-  const copiedIds: number[] = [];
   for (const row of sourceRows) {
     const name = row.name.trim().toLowerCase();
     if (knownNames.has(name)) continue;
@@ -122,10 +187,8 @@ export async function copyItemsInto(
         quantity: row.quantity,
       })
       .run();
-    copiedIds.push(row.id);
     position += 1;
   }
-  return copiedIds;
 }
 
 async function duplicateItemPictures(pictures: string | null): Promise<string | null> {

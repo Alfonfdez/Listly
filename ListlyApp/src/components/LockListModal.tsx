@@ -6,22 +6,25 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { isWrongPassphrase } from '../utils/vaultCrypto';
-import { MIN_PASSPHRASE_LENGTH } from '../constants/types';
-import { BUTTON_BORDER_RADIUS, fieldBorderColor } from './componentStyles';
+import { MIN_PASSPHRASE_LENGTH, VAULT_MODES, type VaultMode } from '../constants/types';
+import { BUTTON_BORDER_RADIUS, fieldBorderColor, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import FormField from './FormField';
 import FieldError from './FieldError';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
   hasPhotos: boolean;
-  mode?: 'lock' | 'change';
+  mode?: VaultMode;
   onCancel: () => void;
   onConfirm: (passphrase: string, currentPassphrase: string) => void | Promise<void>;
 }
 
-export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCancel, onConfirm }: Props) {
+export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.lock, onCancel, onConfirm }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
@@ -46,7 +49,7 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
   );
 
   const submit = async () => {
-    if (mode === 'change' && current.length === 0) {
+    if (mode === VAULT_MODES.change && current.length === 0) {
       setError(labels.vault_wrong_current);
       return;
     }
@@ -68,7 +71,7 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
       await onConfirm(passphrase, current);
     } catch (err) {
       setError(
-        mode === 'change' && isWrongPassphrase(err)
+        mode === VAULT_MODES.change && isWrongPassphrase(err)
           ? labels.vault_wrong_current
           : labels.error_generic,
       );
@@ -82,7 +85,7 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
       backgroundColor: c.background,
       borderColor: fieldBorderColor(c, invalid),
       color: c.text,
-      fontSize: fs(15),
+      fontSize: fs(TYPE_SCALE.control),
     },
   ];
   const currentInvalid = error === labels.vault_wrong_current;
@@ -93,23 +96,29 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
   // cannot be locked. Changing the passphrase of an already-locked list is never
   // blocked (a locked list cannot hold photos, and a legacy one should still be
   // able to rotate its passphrase).
-  const blockedByPhotos = hasPhotos && mode === 'lock';
+  const blockedByPhotos = hasPhotos && mode === VAULT_MODES.lock;
 
   return (
-    <ModalShell visible={visible} onClose={onCancel} maxWidth={380} padding={20}>
-      <Text style={[styles.title, { color: c.text, fontSize: fs(18) }]}>
-        {mode === 'change' ? labels.list_change_passphrase_title : labels.list_lock_title}
-      </Text>
+    <ModalShell
+      visible={visible}
+      onClose={onCancel}
+      maxWidth={MODAL_SIZES.default}
+      padding={MODAL_PADDING.default}
+    >
+      <ModalHeader
+        icon={mode === VAULT_MODES.change ? ICONS.key : ICONS.lock}
+        title={mode === VAULT_MODES.change ? labels.list_change_passphrase_title : labels.list_lock_title}
+      />
       {blockedByPhotos ? (
-        <Text style={[styles.message, { color: c.red, fontSize: fs(14) }]}>
+        <Text style={[styles.message, { color: c.red, fontSize: fs(TYPE_SCALE.body) }]}>
           {labels.vault_photos_not_allowed}
         </Text>
       ) : (
         <>
-          <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(13) }]}>
-            {mode === 'change' ? labels.list_change_passphrase_title : labels.list_lock_message}
+          <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
+            {mode === VAULT_MODES.change ? labels.list_change_passphrase_title : labels.list_lock_message}
           </Text>
-          {mode === 'change' ? (
+          {mode === VAULT_MODES.change ? (
             <FormField label={labels.vault_current_passphrase_label} style={styles.field}>
               <TextInput
                 style={fieldStyle(currentInvalid)}
@@ -151,11 +160,11 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
             accessibilityLabel={labels.vault_unrecoverable_warning}
           >
             <Ionicons
-              name={acknowledged ? 'checkbox' : 'square-outline'}
-              size={20}
+              name={acknowledged ? ICONS.checkboxFilled : ICONS.squareOutline}
+              size={ICON_SIZES.md}
               color={acknowledged ? c.primary : c.textSecondary}
             />
-            <Text style={[styles.checkText, { color: c.text, fontSize: fs(13) }]}>
+            <Text style={[styles.checkText, { color: c.text, fontSize: fs(TYPE_SCALE.label) }]}>
               {labels.vault_unrecoverable_warning}
             </Text>
           </TouchableOpacity>
@@ -164,7 +173,7 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
       )}
       <ModalFooter
         cancelLabel={labels.common_cancel}
-        confirmLabel={blockedByPhotos ? undefined : mode === 'change' ? labels.list_change_passphrase_confirm : labels.list_lock_confirm}
+        confirmLabel={blockedByPhotos ? undefined : mode === VAULT_MODES.change ? labels.list_change_passphrase_confirm : labels.list_lock_confirm}
         onCancel={onCancel}
         onConfirm={() => void submit()}
         confirmDisabled={busy || blockedByPhotos}
@@ -174,10 +183,6 @@ export default function LockListModal({ visible, hasPhotos, mode = 'lock', onCan
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontWeight: '700',
-    textAlign: 'center',
-  },
   message: {
     fontWeight: '500',
     textAlign: 'center',

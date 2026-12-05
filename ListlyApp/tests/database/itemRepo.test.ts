@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
+import { migrateTestDatabase } from './migrateTestDatabase';
 import { dbTimestamp } from '../../src/utils/formatters';
 import type { collectionRepo } from '../../src/database/repositories/collectionRepo';
 import type { listRepo } from '../../src/database/repositories/listRepo';
@@ -11,14 +12,22 @@ vi.mock('expo-sqlite', async () => {
   return { openDatabaseSync: mod.openDatabaseSync };
 });
 
+const photoMocks = vi.hoisted(() => ({
+  deleteItemPhotos: vi.fn(),
+  duplicateItemPhotos: vi.fn(),
+}));
+
 vi.mock('../../src/utils/itemPhotos', async () => {
   const actual = await vi.importActual<typeof import('../../src/utils/itemPhotos')>('../../src/utils/itemPhotos');
   return {
     ...actual,
-    deleteItemPhotos: vi.fn(async () => {}),
-    duplicateItemPhotos: vi.fn(async (photos: string[]) => photos.map(p => `copy-of-${p}`)),
+    deleteItemPhotos: photoMocks.deleteItemPhotos,
+    duplicateItemPhotos: photoMocks.duplicateItemPhotos,
   };
 });
+
+photoMocks.deleteItemPhotos.mockImplementation(async () => {});
+photoMocks.duplicateItemPhotos.mockImplementation(async (photos: string[]) => photos.map(p => `copy-of-${p}`));
 
 await import('expo-sqlite');
 
@@ -40,10 +49,7 @@ async function createBackend(): Promise<Backend> {
   const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
   await db.execAsync('PRAGMA foreign_keys = ON;');
 
-  const { createSchema } = await import('../../src/database/migrations/001_initial');
-  await createSchema(db);
-  const { addListAmountFormat } = await import('../../src/database/migrations/010_list_amount_format');
-  await addListAmountFormat(db);
+  await migrateTestDatabase(db);
 
   const { collectionRepo: collections } = await import('../../src/database/repositories/collectionRepo');
   const { listRepo: lists } = await import('../../src/database/repositories/listRepo');
@@ -78,6 +84,16 @@ describe('itemRepo.updated_at', () => {
     const item = await b.items.create({ list_id: list.id, name: 'x', checked: 0, note: null, position: 0, pictures: null });
     const after = dbTimestamp();
     expectStamped(item.updated_at, before, after);
+  });
+
+  it('returns the stored row with its SQLite timestamps', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const item = await b.items.create({ list_id: list.id, name: 'x', checked: 0, note: null, position: 0, pictures: null });
+    const stored = await b.items.get(item.id);
+
+    expect(item.created_at).toBe(stored?.created_at);
+    expect(item.updated_at).toBe(stored?.updated_at);
+    expect(item).toEqual(stored);
   });
 
   it('stamps updated_at on update, toggle, reorder and setAllChecked without touching created_at', async () => {
@@ -481,5 +497,145 @@ describe('itemRepo numeric fields', () => {
     const copies = await b.items.listByList(target.id);
     expect(copies[0].amount_minor).toBe(499);
     expect(copies[0].quantity).toBe(2);
+  });
+});
+
+describe('itemRepo photo cleanup', () => {
+  const PHOTO = 'file:///docs/item_photo_1700000000000_1.jpg';
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(() => {
+    photoMocks.deleteItemPhotos.mockClear();
+  });
+
+  it('deletes the photos only once the deletion committed', async () => {
+    b = await createBackend();
+    const { a1 } = await seedTwoLists(b);
+    await b.items.update(a1.id, { pictures: JSON.stringify([PHOTO]) });
+
+    let remaining: unknown = 'not queried';
+    photoMocks.deleteItemPhotos.mockImplementationOnce(async () => {
+      remaining = await b.items.get(a1.id);
+    });
+
+    await b.items.delete(a1.id);
+
+    expect(remaining).toBeNull();
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([PHOTO]);
+  });
+
+  it('waits for the commit when clearing completed items', async () => {
+    b = await createBackend();
+    const { a } = await seedTwoLists(b);
+    const done = await b.items.create({ list_id: a.id, name: 'done', checked: 1, note: null, position: 9, pictures: JSON.stringify([PHOTO]) });
+
+    let remaining: unknown = 'not queried';
+    photoMocks.deleteItemPhotos.mockImplementationOnce(async () => {
+      remaining = await b.items.get(done.id);
+    });
+
+    await b.items.deleteCompleted(a.id);
+
+    expect(remaining).toBeNull();
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([PHOTO]);
+  });
+
+  it('keeps the photo files when the write rolls back', async () => {
+    b = await createBackend();
+    const { a, a1 } = await seedTwoLists(b);
+    await b.items.update(a1.id, { pictures: JSON.stringify([PHOTO]) });
+
+    // Inserting the copies into a list that does not exist fails the foreign key
+    // inside the transaction, so nothing should be deleted.
+    await expect(b.items.mergeInto(a.id, 999_999)).rejects.toThrow();
+
+    expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+    expect(await b.items.get(a1.id)).not.toBeNull();
+  });
+});
+
+describe('itemRepo.searchNames', () => {
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('returns only list_id and name, ordered by list and position', async () => {
+    const { a, b2 } = await seedTwoLists(b);
+    await b.items.create({
+      list_id: a.id,
+      name: 'with photo',
+      checked: 0,
+      note: null,
+      position: 3,
+      pictures: 'data:image/png;base64,AAA',
+    });
+
+    const rows = await b.items.searchNames();
+
+    expect(rows).toEqual([
+      { list_id: a.id, name: 'a1' },
+      { list_id: a.id, name: 'a2' },
+      { list_id: a.id, name: 'a3' },
+      { list_id: a.id, name: 'with photo' },
+      { list_id: b2.id, name: 'ba1' },
+    ]);
+    expect(rows[0]).not.toHaveProperty('pictures');
+  });
+});
+
+describe('itemRepo.create position', () => {
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('appends after the maximum per list when the position is omitted', async () => {
+    const firstList = await b.lists.create({
+      name: 'A',
+      color: '#22D3EE',
+      icon: 'cart-outline',
+      collection_id: null,
+    });
+    const secondList = await b.lists.create({
+      name: 'B',
+      color: '#34D399',
+      icon: 'gift-outline',
+      collection_id: null,
+    });
+
+    const a1 = await b.items.create({ list_id: firstList.id, name: 'a1', checked: 0, note: null, pictures: null });
+    const a2 = await b.items.create({ list_id: firstList.id, name: 'a2', checked: 0, note: null, pictures: null });
+    const b1 = await b.items.create({ list_id: secondList.id, name: 'b1', checked: 0, note: null, pictures: null });
+
+    expect([a1.position, a2.position, b1.position]).toEqual([0, 1, 0]);
+
+    await b.items.delete(a2.id);
+    const a3 = await b.items.create({ list_id: firstList.id, name: 'a3', checked: 0, note: null, pictures: null });
+    expect(a3.position).toBe(1);
+
+    const explicit = await b.items.create({
+      list_id: firstList.id,
+      name: 'a4',
+      checked: 0,
+      note: null,
+      pictures: null,
+      position: 7,
+    });
+    expect(explicit.position).toBe(7);
   });
 });

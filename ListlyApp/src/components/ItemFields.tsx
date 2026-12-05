@@ -10,6 +10,7 @@ import { CURRENCY_NONE, currencySuffixWidth, type CurrencyId } from '../constant
 import CharCounter from './CharCounter';
 import QuantityStepper from './QuantityStepper';
 import { toSingleLine } from '../utils/text';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface ItemNameFieldProps {
   value: string;
@@ -60,7 +61,7 @@ export function ItemNameField({
         numberOfLines={multiline ? EDIT_ITEM_NAME_LINES : undefined}
         textAlignVertical={multiline ? 'top' : undefined}
         scrollEnabled={multiline ? true : undefined}
-        style={[styles.input, { color: c.text, fontSize: fs(15) }, style]}
+        style={[styles.input, { color: c.text, fontSize: fs(TYPE_SCALE.control) }, style]}
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
       />
@@ -91,7 +92,7 @@ export function ItemAmountField({ value, onChangeText, onFocus, onBlur, style }:
       keyboardType="decimal-pad"
       placeholder={labels.item_amount_label}
       placeholderTextColor={c.textSecondary}
-      style={[styles.input, { color: c.text, fontSize: fs(15) }, style]}
+      style={[styles.input, { color: c.text, fontSize: fs(TYPE_SCALE.control) }, style]}
       accessibilityLabel={labels.item_amount_label}
     />
   );
@@ -156,7 +157,7 @@ export function ItemNoteField({
         numberOfLines={numberOfLines}
         textAlignVertical="top"
         onFocus={onFocus}
-        style={[styles.input, { color: c.text, fontSize: fs(15) }, style]}
+        style={[styles.input, { color: c.text, fontSize: fs(TYPE_SCALE.control) }, style]}
         accessibilityLabel={labels.item_note_label}
         accessibilityHint={accessibilityHint}
       />

@@ -4,8 +4,9 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ICONS } from '../constants/icons';
-import { ALPHA_SELECTED } from './componentStyles';
+import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
 import { withAlpha } from '../utils/color';
+import { SORT_DIRECTIONS, type SortDirection } from '../utils/itemSort';
 import type { IconName } from '../constants/types';
 
 const SORT_ICON_SIZE = 16;
@@ -16,7 +17,7 @@ const BULK_LABEL_FONT_SIZE = 13;
 interface Props {
   sortLabel: string;
   sortActive: boolean;
-  sortDirection: 'asc' | 'desc';
+  sortDirection: SortDirection;
   done: number;
   total: number;
   onOpenSort: () => void;
@@ -105,7 +106,7 @@ export default function BatchToolbar({
           <Ionicons name={ICONS.sort} size={SORT_ICON_SIZE} color={sortActive ? c.primary : c.textSecondary} />
           {sortActive ? (
             <Ionicons
-              name={sortDirection === 'asc' ? ICONS.sortAsc : ICONS.sortDesc}
+              name={sortDirection === SORT_DIRECTIONS.asc ? ICONS.sortAsc : ICONS.sortDesc}
               size={SORT_DIRECTION_ICON_SIZE}
               color={c.primary}
             />
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: PILL_RADIUS,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },

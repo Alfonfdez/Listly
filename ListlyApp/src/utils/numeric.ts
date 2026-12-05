@@ -25,6 +25,11 @@ export function resolveListAmountFormat(
 
 const DEFAULT_AMOUNT_FORMAT = AMOUNT_FORMATS.plain;
 
+/** Minor units in one currency unit (cents per euro). */
+export const MINOR_UNITS = 100;
+/** Decimal places stored and displayed for amounts. */
+export const DECIMALS = 2;
+
 function amountSeparators(amountFormat: AmountFormat): { decimal: string; grouping: string | null } {
   switch (amountFormat) {
     case AMOUNT_FORMATS.dot:
@@ -68,9 +73,9 @@ export function sanitizeAmountText(raw: string): string {
   const hasSeparator = separatorIndex !== -1;
   const intRaw = (hasSeparator ? cleaned.slice(0, separatorIndex) : cleaned).replace(/[.,]/g, '');
   const decRaw = hasSeparator ? cleaned.slice(separatorIndex + 1).replace(/[.,]/g, '') : '';
-  const maxIntLength = String(Math.floor(MAX_AMOUNT_MINOR / 100)).length;
+  const maxIntLength = String(Math.floor(MAX_AMOUNT_MINOR / MINOR_UNITS)).length;
   const intPart = intRaw.slice(0, maxIntLength);
-  const decimals = decRaw.slice(0, 2);
+  const decimals = decRaw.slice(0, DECIMALS);
   // Canonical storage uses a dot; the UI swaps it for the configured separator.
   return hasSeparator ? `${intPart}.${decimals}` : intPart;
 }
@@ -78,16 +83,18 @@ export function sanitizeAmountText(raw: string): string {
 export function parseAmountInput(input: string): number {
   const normalized = sanitizeAmountText(input);
   const [intPart = '', decPart] = normalized.split('.');
-  const decimals = decPart === undefined ? '' : decPart.slice(0, 2);
-  const minor = Number.parseInt(intPart || '0', 10) * 100 + Number.parseInt(decimals.padEnd(2, '0') || '0', 10);
+  const decimals = decPart === undefined ? '' : decPart.slice(0, DECIMALS);
+  const minor =
+    Number.parseInt(intPart || '0', 10) * MINOR_UNITS
+    + Number.parseInt(decimals.padEnd(DECIMALS, '0') || '0', 10);
   return clampAmountMinor(Number.isFinite(minor) ? minor : 0);
 }
 
 export function formatMinor(minor: number | null): string {
   const value = Math.abs(minor ?? 0);
-  const euros = Math.floor(value / 100);
-  const cents = value % 100;
-  return `${euros}.${String(cents).padStart(2, '0')}`;
+  const euros = Math.floor(value / MINOR_UNITS);
+  const cents = value % MINOR_UNITS;
+  return `${euros}.${String(cents).padStart(DECIMALS, '0')}`;
 }
 
 /**

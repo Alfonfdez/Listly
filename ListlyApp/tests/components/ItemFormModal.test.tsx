@@ -1,6 +1,6 @@
 import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { act, render, userEvent } from '@testing-library/react-native';
+import { act, render, userEvent, waitFor } from '@testing-library/react-native';
 import ItemFormModal from '../../src/components/ItemFormModal';
 import { resetStub, setConfig } from '../helpers/configStub';
 import { darkColors } from '../../src/constants/themes';
@@ -44,12 +44,45 @@ const baseProps = {
 };
 
 describe('ItemFormModal', () => {
-  beforeEach(() => resetStub());
+  beforeEach(() => {
+    resetStub();
+    photoMocks.finalizePhotos.mockClear();
+  });
+
+  it('does not finalize photos when the vault save fails', async () => {
+    const onSave = vi.fn(async () => {
+      throw new Error('save failed');
+    });
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const view = await render(<ItemFormModal {...baseProps} onSave={onSave} />);
+
+    await user.press(view.getByLabelText('Save'));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(photoMocks.finalizePhotos).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
 
   it('shows the note and photo fields by default', async () => {
     const view = await render(<ItemFormModal {...baseProps} />);
     expect(view.getByLabelText('Note')).toBeTruthy();
     expect(view.getByLabelText('Add photo')).toBeTruthy();
+  });
+
+  it('opens the delete confirmation from the icon-only trigger', async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    const view = await render(<ItemFormModal {...baseProps} onDelete={onDelete} />);
+
+    const trigger = view.getByLabelText('Delete');
+    expect(view.getByText('trash-outline')).toBeTruthy();
+    await user.press(trigger);
+
+    expect(view.getByText('Delete this item?')).toBeTruthy();
+    await user.press(view.getByLabelText('Delete'));
+    expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
   it('uses the configured name/note line counts in the edit form', async () => {

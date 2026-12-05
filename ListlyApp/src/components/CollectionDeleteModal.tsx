@@ -10,6 +10,10 @@ import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
+import ModalHeader from './ModalHeader';
+import EntityIconBadge from './EntityIconBadge';
+import { ICONS, ICON_SIZES } from '../constants/icons';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -19,6 +23,12 @@ interface Props {
   onDelete: () => void;
   onCancel: () => void;
 }
+
+// Four nominal 40px rows plus their 8px gaps; the inner list scrolls beyond.
+const LIST_VISIBLE_ROWS = 4;
+const LIST_ROW_HEIGHT = 40;
+const LIST_ROW_GAP = 8;
+const LIST_MAX_HEIGHT = LIST_VISIBLE_ROWS * LIST_ROW_HEIGHT + (LIST_VISIBLE_ROWS - 1) * LIST_ROW_GAP;
 
 export default function CollectionDeleteModal({
   visible,
@@ -52,21 +62,34 @@ export default function CollectionDeleteModal({
 
   return (
     <ModalShell visible={visible} onClose={onCancel} padding={20}>
-      <Text style={[styles.title, { color: c.text, fontSize: fs(17) }]}>
-        {labels.collection_delete_many_title(collections.length)}
-      </Text>
-      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(14) }]}>
+      <ModalHeader
+        icon={ICONS.delete}
+        tone="danger"
+        title={labels.collection_delete_many_title(collections.length)}
+        style={styles.header}
+      />
+      <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
         {standaloneListCount > 0 ? labels.collection_delete_standalone_message : labels.collection_delete_message}
       </Text>
       {collections.length > 1 ? (
-        <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          testID="collection-delete-list"
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={collections.length > 4}
+        >
           {collections.map(collection => (
             <View
               key={collection.id}
               style={[styles.row, { backgroundColor: withAlpha(collection.color, ALPHA_TINT) }]}
             >
-              <Ionicons name={collection.icon as IconName} size={16} color={collection.color} />
-              <Text style={[styles.rowName, { color: collection.color, fontSize: fs(14) }]} numberOfLines={1}>
+              <EntityIconBadge
+                icon={collection.icon}
+                color={collection.color}
+                size={28}
+                iconSize={ICON_SIZES.xs}
+              />
+              <Text style={[styles.rowName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={1}>
                 {collection.name}
               </Text>
             </View>
@@ -86,27 +109,31 @@ export default function CollectionDeleteModal({
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name={option.icon} size={18} color={option.color} />
-            <Text style={[styles.optionText, { color: c.text, fontSize: fs(15) }]}>{option.label}</Text>
+            <View style={[styles.optionIcon, fieldSurface(c)]}>
+              <Ionicons name={option.icon} size={ICON_SIZES.xs} color={option.color} />
+            </View>
+            <Text style={[styles.optionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{option.label}</Text>
           </Pressable>
         ))}
       </View>
-      <ModalFooter confirmLabel={labels.common_cancel} onConfirm={onCancel} />
+      <ModalFooter closeLabel={labels.common_cancel} onClose={onCancel} />
     </ModalShell>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontWeight: '700',
+  header: {
     marginBottom: 6,
   },
   message: {
     marginBottom: 16,
+    textAlign: 'center',
   },
   list: {
-    maxHeight: 132,
+    maxHeight: LIST_MAX_HEIGHT,
     marginBottom: 12,
+  },
+  listContent: {
     gap: 8,
   },
   row: {
@@ -134,6 +161,14 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontWeight: '500',
+  },
+  optionIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pressed: {
     opacity: PRESSED_OPACITY,

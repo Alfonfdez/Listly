@@ -1,6 +1,6 @@
 # Release screenshots
 
-The `v1.2.0` set (22 screens) in `images/screenshots/` is generated from a committed mock backup, so every release can be re-shot with the same data and layout.
+The `v1.3.0` set (23 screens) in `images/screenshots/` is generated from a committed mock backup, so every release can be re-shot with the same data and layout.
 
 ## Run it
 
@@ -17,13 +17,13 @@ The script:
 3. opens a fresh browser context (new IndexedDB) at `375x812`, DPR 1, English, dark theme, `Europe/Madrid`;
 4. loads the app twice (warm-up) so Metro has finished rebuilding after any code/config change;
 5. captures the empty-state screen first, imports `scripts/screenshots/fixture.json` through Settings -> Data -> Import, then captures the populated screens in manifest order; the locked-list screens lock a list through the UI with the passphrase `listly`;
-6. writes `images/screenshots/v1.2.0-*.png` and fails on unexpected console errors.
+6. writes `images/screenshots/v1.3.0-*.png` and fails on unexpected console errors.
 
 Options:
 
 ```bash
 npm run screenshots -- --only 03-create-list   # one screen (fixture imported when needed)
-npm run screenshots -- --set v1.2.0            # future release set
+npm run screenshots -- --set v1.3.0            # future release set
 npm run screenshots -- --no-server             # use an already running dev server
 npm run screenshots -- --url http://localhost:8081 --out ../images/screenshots
 ```
@@ -56,10 +56,10 @@ Rules:
 
 ## Naming and versioning
 
-- Every file is `<set>-<key>.png`, e.g. `v1.2.0-01-b-home.png`; sub-screens use `<index><letter>` (`04-a`, `04-b`, ...).
-- A set is tied to a release (`v1.2.0`); bump `SET` in `manifest.mjs` for the next release so every image gets a new name.
+- Every file is `<set>-<key>.png`, e.g. `v1.3.0-01-b-home.png`; sub-screens use `<index><letter>` (`04-a`, `04-b`, ...).
+- A set is tied to a release (`v1.3.0`); bump `SET` in `manifest.mjs` for the next release so every image gets a new name.
 - The README screenshot order must match `SCREENS` exactly; the tooling test enforces it in all 9 languages.
-- Old sets stay in the repo for history; the READMEs point at the current one.
+- The previous release's files are removed when the new set lands (`v1.2.0` was removed for `v1.3.0`, as `v1.1.0` was for `v1.2.0`); git history keeps them.
 
 ## Adding or changing a screen
 
@@ -74,4 +74,4 @@ Rules:
 - English, dark theme, medium text.
 - No focus caret, no clipped content, no browser scrollbars.
 - No console errors during the run.
-- All 9 READMEs reference the same 22 files in manifest order and every path exists.
+- All 9 READMEs reference the same 23 files in manifest order and every path exists.

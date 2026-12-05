@@ -12,10 +12,10 @@ function item(name: string): Item {
   return { id: 0, list_id: 0, name, checked: 0, note: null, position: 0, created_at: 'x', updated_at: 'x', pictures: null, amount_minor: null, quantity: 0 };
 }
 
-const ITEMS: Map<number, Item[]> = new Map([
-  [1, [item('Milk'), item('Coffee beans')]],
-  [2, [item('Report'), item('Email')]],
-  [3, [item('Milk and honey')]],
+const ITEM_NAMES: Map<number, string[]> = new Map([
+  [1, ['Milk', 'Coffee beans']],
+  [2, ['Report', 'Email']],
+  [3, ['Milk and honey']],
 ]);
 
 describe('searchTerms', () => {
@@ -46,35 +46,35 @@ describe('matchesAllTerms', () => {
 
 describe('filterListsByQuery', () => {
   it('returns all lists for an empty query', () => {
-    expect(filterListsByQuery(LISTS, ITEMS, '')).toHaveLength(3);
-    expect(filterListsByQuery(LISTS, ITEMS, '   ')).toHaveLength(3);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, '')).toHaveLength(3);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, '   ')).toHaveLength(3);
   });
 
   it('filters by list name, case-insensitive substring', () => {
-    expect(filterListsByQuery(LISTS, ITEMS, 'grocer').map(l => l.id)).toEqual([1]);
-    expect(filterListsByQuery(LISTS, ITEMS, 'WORK').map(l => l.id)).toEqual([2]);
-    expect(filterListsByQuery(LISTS, ITEMS, 'reading').map(l => l.id)).toEqual([3]);
-    expect(filterListsByQuery(LISTS, ITEMS, 'nope')).toEqual([]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'grocer').map(l => l.id)).toEqual([1]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'WORK').map(l => l.id)).toEqual([2]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'reading').map(l => l.id)).toEqual([3]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'nope')).toEqual([]);
   });
 
   it('matches a list when any of its item names match', () => {
-    expect(filterListsByQuery(LISTS, ITEMS, 'coffee').map(l => l.id)).toEqual([1]);
-    expect(filterListsByQuery(LISTS, ITEMS, 'email').map(l => l.id)).toEqual([2]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'coffee').map(l => l.id)).toEqual([1]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'email').map(l => l.id)).toEqual([2]);
   });
 
   it('keeps a list when its own name or item names match (union of names)', () => {
-    const result = filterListsByQuery(LISTS, ITEMS, 'milk');
+    const result = filterListsByQuery(LISTS, ITEM_NAMES, 'milk');
     expect(result.map(l => l.id)).toEqual([1, 3]);
   });
 
   it('returns no lists when nothing matches', () => {
-    expect(filterListsByQuery(LISTS, ITEMS, 'wallet')).toEqual([]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'wallet')).toEqual([]);
   });
 
   it('supports multi-term AND across name and items', () => {
-    expect(filterListsByQuery(LISTS, ITEMS, 'milk honey').map(l => l.id)).toEqual([3]);
-    expect(filterListsByQuery(LISTS, ITEMS, 'milk coffee').map(l => l.id)).toEqual([1]);
-    expect(filterListsByQuery(LISTS, ITEMS, 'milk briefcase')).toEqual([]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'milk honey').map(l => l.id)).toEqual([3]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'milk coffee').map(l => l.id)).toEqual([1]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'milk briefcase')).toEqual([]);
   });
 });
 

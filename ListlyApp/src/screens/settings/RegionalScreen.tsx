@@ -10,10 +10,12 @@ import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
 import SettingsPickerRow from '../../components/settings/SettingsPickerRow';
 import OptionPickerModal from '../../components/settings/OptionPickerModal';
+import { ICONS } from '../../constants/icons';
 import FlagIcon from '../../components/settings/FlagIcon';
 import { settingsStyles } from '../../components/settings/settingsStyles';
 import { buildCurrencyOptions, buildFormatOptions } from '../../components/settings/regionalOptions';
 import type { Option } from '../../components/settings/SelectorInline';
+import { TYPE_SCALE } from '../../constants/typography';
 
 type Picker = 'language' | 'currency' | 'format';
 
@@ -34,7 +36,7 @@ export default function RegionalScreen() {
     { label: labels.lang_pt, value: LANGUAGES.pt, icon: <FlagIcon code={LANGUAGES.pt} /> },
     { label: labels.lang_it, value: LANGUAGES.it, icon: <FlagIcon code={LANGUAGES.it} /> },
   ];
-  const currencyOptions: Option<CurrencyId>[] = buildCurrencyOptions(labels, c.text, fs(16));
+  const currencyOptions: Option<CurrencyId>[] = buildCurrencyOptions(labels, c.text, fs(TYPE_SCALE.subtitle));
   const formatOptions: Option<AmountFormat>[] = buildFormatOptions(labels);
 
   const languageLabel =
@@ -74,6 +76,7 @@ export default function RegionalScreen() {
       <OptionPickerModal
         visible={picker === 'language'}
         title={labels.settings_language_picker_title}
+        icon={ICONS.language}
         options={languageOptions}
         selected={config.language}
         cancelLabel={labels.common_cancel}
@@ -84,6 +87,7 @@ export default function RegionalScreen() {
       <OptionPickerModal
         visible={picker === 'currency'}
         title={labels.settings_currency}
+        icon={ICONS.cash}
         options={currencyOptions}
         selected={config.currency}
         cancelLabel={labels.common_cancel}
@@ -95,6 +99,7 @@ export default function RegionalScreen() {
       <OptionPickerModal
         visible={picker === 'format'}
         title={labels.settings_decimal_sep}
+        icon={ICONS.numeric}
         options={formatOptions}
         selected={config.amountFormat}
         cancelLabel={labels.common_cancel}

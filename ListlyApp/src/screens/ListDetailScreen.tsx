@@ -1,56 +1,54 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View, type ScrollView } from 'react-native';
+import { ActivityIndicator, View, type ScrollView } from 'react-native';
 import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
-import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { LIST_KINDS, type IconName, type NavigationProp, type RootStackParamList, COPY_FEEDBACK_MS } from '../constants/types';
-import type { Item } from '../database/types';
-import { logError, ERROR_SCOPE } from '../utils/errors';
+import { CommonActions, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { LIST_KINDS, MERGE_NOTICE, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
+import type { Item, ListWithCounts } from '../database/types';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useDragOrder } from '../hooks/useDragOrder';
 import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { uniqueNormalizedNames } from '../utils/validation';
 import { filterItemsByQuery } from '../utils/search';
+import { otherUnlockedLists } from '../utils/listFilters';
 import { parseItemPhotos } from '../utils/itemPhotos';
-import { isOn } from '../utils/flags';
-import { sumTotals, formatAmount, formatPercent2, resolveListAmountFormat, valueProgressPercent } from '../utils/numeric';
+import { resolveListAmountFormat } from '../utils/numeric';
 import ScreenShell from '../components/ScreenShell';
-import EmptyState from '../components/EmptyState';
 import NotFoundScreen from '../components/NotFoundScreen';
-import DetailHeader from '../components/DetailHeader';
+import ListDetailHeader from '../components/ListDetailHeader';
 import BatchToolbar from '../components/BatchToolbar';
-import { CopyActions, CopyFeedback } from '../components/ListHeaderActions';
 import SearchBar from '../components/SearchBar';
 import ItemRow from '../components/ItemRow';
 import ItemList from '../components/ItemList';
 import ListDetailModals from '../components/ListDetailModals';
+import ListDetailLockGate from '../components/ListDetailLockGate';
 import AddItemBar from '../components/AddItemBar';
 import SelectionActionBar from '../components/SelectionActionBar';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { useItemSort } from '../hooks/useItemSort';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import { useMergeNotice } from '../hooks/useMergeNotice';
+import { useMergeFlow } from '../hooks/useMergeFlow';
 import { useItemEditing } from '../hooks/useItemEditing';
 import { useBatchItemActions } from '../hooks/useBatchItemActions';
-import VaultUnlockView from '../components/VaultUnlockView';
-import { useVaultSession } from '../hooks/useVaultSession';
+import { useListDetailActions } from '../hooks/useListDetailActions';
+import { useListDetailVault } from '../hooks/useListDetailVault';
+import { useListDetailProgress } from '../hooks/useListDetailProgress';
 import { useItemStore } from '../hooks/useItemStore';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
-import { isVaultAvailable } from '../utils/vaultCrypto';
+import { listDetailStyles } from './listDetailStyles';
 
 export default function ListDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'ListDetail'>>();
   const navigation = useNavigation<NavigationProp<'ListDetail'>>();
   const { listId, notice } = route.params;
 
-  const { lists, itemsByListId, refresh, lockedListIds } = useApp();
+  const { lists, itemsByListId, collections, refresh, lockedListIds, ensureListItems, dataVersion } = useApp();
   const { activeColors: c } = useConfig();
   const globalFormat = useAmountFormat();
-  const fs = useFontSize();
   const labels = useLabels();
   const keyboardHeight = useKeyboardHeight();
   const keyboardOpen = keyboardHeight > 0;
@@ -64,18 +62,77 @@ export default function ListDetailScreen() {
     [list, globalFormat],
   );
   const locked = lockedListIds.has(listId);
-  const vault = useVaultSession(listId);
-  const [lockModalVisible, setLockModalVisible] = useState(false);
-  const [passphraseChanged, setPassphraseChanged] = useState(false);
-  const [vaultInfoVisible, setVaultInfoVisible] = useState(false);
-  const vaultReady = useMemo(() => isVaultAvailable(), []);
+  const { vault, vaultReady, unlock, removeLock } = useListDetailVault(listId, refresh);
+  const {
+    lockModalVisible,
+    setLockModalVisible,
+    passphraseChanged,
+    markPassphraseChanged,
+    vaultInfoVisible,
+    setVaultInfoVisible,
+    movePickerVisible,
+    setMovePickerVisible,
+    actionsMenuVisible,
+    setActionsMenuVisible,
+    deleteListVisible,
+    setDeleteListVisible,
+    moveNotice,
+    openLock,
+    deleteList,
+    duplicateList,
+    moveListTo,
+  } = useListDetailActions({ list, listId, collections, refresh, navigation, vaultReady });
 
   const repoItems = useMemo(() => itemsByListId.get(listId) ?? [], [itemsByListId, listId]);
+  // Items are loaded per list on demand; `dataVersion` re-fetches after any
+  // mutation/refresh so the open list stays current without loading every list.
+  const [loadedListId, setLoadedListId] = useState<number | null>(
+    itemsByListId.has(listId) ? listId : null,
+  );
+  const itemsReady = loadedListId === listId || itemsByListId.has(listId);
+  useEffect(() => {
+    let active = true;
+    void ensureListItems(listId).finally(() => {
+      if (active) setLoadedListId(listId);
+    });
+    return () => { active = false; };
+  }, [ensureListItems, listId, dataVersion]);
   const store = useItemStore({ listId, repoItems, refresh, vault });
   const { reorder, toggle } = store;
   const items = store.items;
   const hasPhotos = useMemo(() => items.some(i => parseItemPhotos(i.pictures).length > 0), [items]);
-  const hasOtherLists = useMemo(() => lists.some(l => l.id !== listId && !lockedListIds.has(l.id)), [lists, listId, lockedListIds]);
+  const hasOtherLists = useMemo(
+    () => otherUnlockedLists(lists, listId, lockedListIds).length > 0,
+    [lists, listId, lockedListIds],
+  );
+  const canMerge = !!list && !locked && (list.total ?? 0) > 0 && hasOtherLists;
+
+  const {
+    mergePickerVisible,
+    openMergePicker,
+    closeMergePicker,
+    mergeTarget,
+    setMergeTarget,
+    mergeBusy,
+    doMerge,
+  } = useMergeFlow({
+    list,
+    refresh,
+    onMerged: useCallback(
+      (target: ListWithCounts) => {
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 1,
+            routes: [
+              { name: ROUTES.Home },
+              { name: ROUTES.ListDetail, params: { listId: target.id, notice: MERGE_NOTICE } },
+            ],
+          }),
+        );
+      },
+      [navigation],
+    ),
+  });
 
   const [searchActive, setSearchActive] = useState(false);
   const [query, setQuery] = useState('');
@@ -95,22 +152,6 @@ export default function ListDetailScreen() {
     afterDelete: refresh,
   });
 
-  const relock = vault.relock;
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-      return () => {
-        relock();
-      };
-    }, [refresh, relock]),
-  );
-
-  useEffect(() => {
-    if (!passphraseChanged) return;
-    const timer = setTimeout(() => setPassphraseChanged(false), COPY_FEEDBACK_MS);
-    return () => clearTimeout(timer);
-  }, [passphraseChanged]);
-
   useSelectSearchHeader({
     navigation,
     searchActive,
@@ -124,7 +165,6 @@ export default function ListDetailScreen() {
   });
 
   const existingNames = useMemo(() => uniqueNormalizedNames(items.map(i => i.name)), [items]);
-  const maxPosition = useMemo(() => items.reduce((max, i) => Math.max(max, i.position), -1) + 1, [items]);
   const filteredItems = useMemo(() => filterItemsByQuery(items, query), [items, query]);
 
   const { display: dragItems, onDragEnd: handleDragEnd } = useDragOrder(
@@ -177,32 +217,8 @@ export default function ListDetailScreen() {
     deleteCompleted: store.deleteCompleted,
   });
 
-  const done = items.filter(i => isOn(i.checked)).length;
-  const total = items.length;
-  const countPercent = total > 0 ? (done / total) * 100 : 0;
-  const pct = Math.round(countPercent);
-  const countPercentText = formatPercent2(countPercent, listFormat.amountFormat);
   const numeric = list?.kind === LIST_KINDS.numeric;
-  const totals = useMemo(
-    () =>
-      numeric
-        ? { all: sumTotals(items, { onlyDone: false }), done: sumTotals(items, { onlyDone: true }) }
-        : undefined,
-    [numeric, items],
-  );
-
-  // Value-weighted progress bar for numeric lists (spec 034): always shown on a
-  // numeric list, including the zero state (0.00 / 0.00 · 0.00 %).
-  const valueProgress = useMemo(() => {
-    if (!totals) return undefined;
-    const percent = valueProgressPercent(totals.all, totals.done);
-    return {
-      percent,
-      percentText: formatPercent2(percent, listFormat.amountFormat),
-      doneText: formatAmount(totals.done, listFormat),
-      totalText: formatAmount(totals.all, listFormat),
-    };
-  }, [totals, listFormat]);
+  const { done, total, pct, countPercentText, valueProgress } = useListDetailProgress(items, numeric, listFormat);
 
   const renderItem = useCallback<SortableGridRenderItem<Item>>(
     ({ item }) => (
@@ -224,87 +240,61 @@ export default function ListDetailScreen() {
   }
 
   if (locked && !vault.unlocked) {
-    if (!vaultReady) {
-      return (
-        <ScreenShell>
-          <EmptyState
-            icon="lock-closed-outline"
-            message={labels.vault_unsupported_title}
-            hint={labels.vault_unsupported_message}
-          />
-        </ScreenShell>
-      );
-    }
+    return (
+      <ListDetailLockGate
+        vaultReady={vaultReady}
+        wrongPassphrase={vault.wrongPassphrase}
+        onUnlock={unlock}
+        onRemoveLock={removeLock}
+      />
+    );
+  }
+
+  if (!itemsReady) {
     return (
       <ScreenShell>
-        <VaultUnlockView
-          wrongPassphrase={vault.wrongPassphrase}
-          onUnlock={async (passphrase) => {
-            try {
-              await vault.unlock(passphrase);
-            } catch (error) {
-              logError(ERROR_SCOPE.unlockList, error);
-              throw error;
-            }
-          }}
-          onRemoveLock={async (passphrase) => {
-            try {
-              if (await vault.removeLock(passphrase)) {
-                await refresh();
-              }
-            } catch (error) {
-              logError(ERROR_SCOPE.removeLock, error);
-              throw error;
-            }
-          }}
-        />
+        <View style={listDetailStyles.itemsLoading}>
+          <ActivityIndicator size="large" color={c.primary} />
+        </View>
       </ScreenShell>
     );
   }
 
+  const canMove = collections.length > 0 || list.collection_id !== null;
+  const canCopyToList = !locked && items.length > 0 && hasOtherLists;
+  const feedbackNotice = moveNotice?.text
+    ?? (mergeNoticeVisible ? labels.list_merged(list.name) : undefined)
+    ?? (passphraseChanged ? labels.vault_passphrase_changed : undefined);
+
   const header = (
-    <DetailHeader
-      icon={list.icon as IconName}
-      color={list.color}
-      name={list.name}
-      progressLabel={labels.home_progress(done, total)}
-      onEdit={() => navigation.navigate('EditList', { listId })}
-      editAccessibilityLabel={labels.list_edit_label}
-      progressPercent={pct}
-      progressPercentText={countPercentText}
+    <ListDetailHeader
+      list={list}
+      done={done}
+      total={total}
+      pct={pct}
+      countPercentText={countPercentText}
       valueProgress={valueProgress}
-      trailing={
-        keyboardOpen ? undefined : (
-          <CopyActions
-            locked={locked}
-            hasItems={items.length > 0}
-            hasOtherLists={hasOtherLists}
-            copiedAction={copiedAction}
-            onCopyNames={() => copyList(false)}
-            onCopyNotes={() => copyList(true)}
-            onCopyToList={openCopyPicker}
-            onLock={() => (vaultReady ? setLockModalVisible(true) : setVaultInfoVisible(true))}
-          />
-        )
-      }
-      feedback={
-        keyboardOpen ? null : <CopyFeedback copiedAction={copiedAction} copiedToName={copiedToName} />
-      }
+      copiedAction={copiedAction}
+      copiedToName={copiedToName}
+      notice={feedbackNotice}
+      keyboardOpen={keyboardOpen}
+      locked={locked}
+      hasItems={items.length > 0}
+      onEdit={() => navigation.navigate(ROUTES.EditList, { listId })}
+      onCopyNames={() => copyList(false)}
+      onCopyNotes={() => copyList(true)}
+      onLock={openLock}
+      onMore={() => setActionsMenuVisible(true)}
     />
   );
 
   const noResults = searchActive && items.length > 0 && filteredItems.length === 0;
 
-  const notices = [
-    mergeNoticeVisible && list ? labels.list_merged(list.name) : null,
-    passphraseChanged ? labels.vault_passphrase_changed : null,
-  ].filter((notice): notice is string => notice !== null);
-
   return (
     <ScreenShell>
-      <View testID="list-body" style={[styles.body, keyboardOpen && { paddingBottom: keyboardHeight }]}>
+      <View testID="list-body" style={[listDetailStyles.body, keyboardOpen && { paddingBottom: keyboardHeight }]}>
         {searchActive && !selectMode ? (
-          <View style={styles.topPad}>
+          <View style={listDetailStyles.topPad}>
             <SearchBar
               placeholder={labels.item_search_placeholder}
               value={query}
@@ -314,24 +304,15 @@ export default function ListDetailScreen() {
             />
           </View>
         ) : null}
-        {/* Sticky top area: header (icon/name/buttons + count bar + value bar),
-            the transient notices, and the batch toolbar. It stays fixed above the
-            scrolling items, and above the bottom bar while the keyboard is open. */}
+        {/* Sticky top area: header (icon/name/buttons + count bar + value bar)
+            and the batch toolbar. It stays fixed above the scrolling items, and
+            above the bottom bar while the keyboard is open. */}
         <View testID="list-sticky">
           <View
             testID="list-header-surface"
-            style={[styles.headerSurface, { backgroundColor: c.surface, borderBottomColor: c.border }]}
+            style={[listDetailStyles.headerSurface, { backgroundColor: c.surface, borderBottomColor: c.border }]}
           >
             {header}
-            {notices.map(notice => (
-              <Text
-                key={notice}
-                style={[styles.mergeNotice, { color: c.green, fontSize: fs(12) }]}
-                accessibilityLiveRegion="polite"
-              >
-                {notice}
-              </Text>
-            ))}
           </View>
           {items.length > 0 && !selectMode && !searchActive && !keyboardOpen ? (
             <BatchToolbar
@@ -355,15 +336,14 @@ export default function ListDetailScreen() {
           onDragEnd={handleDragEnd}
           noResults={noResults}
           emptyIcon={list.icon as IconName}
-          emptyColor={list.color}
           scrollRef={itemsScrollRef}
+          selectMode={selectMode}
         />
 
         {!selectMode ? (
           <AddItemBar
             listId={listId}
             existingNames={existingNames}
-            position={maxPosition}
             numeric={numeric}
             photosAllowed={!locked}
             amountFormat={listFormat}
@@ -422,10 +402,46 @@ export default function ListDetailScreen() {
           onSelect: copyToList,
           onClose: closeCopyPicker,
         }}
+        movePicker={{
+          visible: movePickerVisible,
+          onSelect: collectionId => void moveListTo(collectionId),
+          onClose: () => setMovePickerVisible(false),
+        }}
+        actionsMenu={{
+          visible: actionsMenuVisible,
+          canCopyToList,
+          canMove,
+          canMerge,
+          canDuplicate: !locked,
+          onCopyToList: openCopyPicker,
+          onMove: () => setMovePickerVisible(true),
+          onMerge: openMergePicker,
+          onDuplicate: duplicateList,
+          onDelete: () => setDeleteListVisible(true),
+          onClose: () => setActionsMenuVisible(false),
+        }}
+        mergePicker={{
+          visible: mergePickerVisible,
+          onSelect: setMergeTarget,
+          onClose: closeMergePicker,
+        }}
+        mergeConfirm={{
+          target: mergeTarget,
+          busy: mergeBusy,
+          onCancel: () => setMergeTarget(null),
+          onConfirm: () => {
+            if (mergeTarget) void doMerge(mergeTarget);
+          },
+        }}
+        deleteConfirm={{
+          visible: deleteListVisible,
+          onCancel: () => setDeleteListVisible(false),
+          onConfirm: () => void deleteList(),
+        }}
         lock={{
           visible: lockModalVisible,
           onClose: () => setLockModalVisible(false),
-          onChanged: () => setPassphraseChanged(true),
+          onChanged: markPassphraseChanged,
           session: vault,
         }}
         info={{ visible: vaultInfoVisible, onClose: () => setVaultInfoVisible(false) }}
@@ -433,25 +449,3 @@ export default function ListDetailScreen() {
     </ScreenShell>
   );
 }
-
-const styles = StyleSheet.create({
-  body: {
-    flex: 1,
-  },
-  headerSurface: {
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-  },
-  topPad: {
-    paddingHorizontal: 12,
-    paddingTop: 12,
-  },
-  mergeNotice: {
-    fontWeight: '600',
-    textAlign: 'center',
-    paddingVertical: 4,
-    marginBottom: 8,
-  },
-});

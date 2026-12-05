@@ -3,6 +3,34 @@ import type { ColorPalette } from '../constants/themes';
 export const CARD_BORDER_RADIUS = 12;
 export const BUTTON_BORDER_RADIUS = 10;
 export const MODAL_BORDER_RADIUS = 16;
+
+/** Modal card widths, shared by every dialog. */
+export const MODAL_SIZES = {
+  narrow: 360,
+  default: 380,
+  wide: 400,
+} as const;
+
+/** Modal card padding presets. */
+export const MODAL_PADDING = {
+  compact: 16,
+  default: 20,
+  comfortable: 24,
+} as const;
+
+/** Space between the modal card and the screen edges. */
+export const MODAL_OVERLAY_PADDING = {
+  none: 0,
+  compact: 24,
+  default: 32,
+} as const;
+
+/** Card height caps: the item form needs the taller one. */
+export const MODAL_MAX_HEIGHT = {
+  default: '70%',
+  tall: '90%',
+} as const;
+
 export const FAB_SIZE = 56;
 export const FAB_BOTTOM_OFFSET = 56;
 /** Scroll padding so the last row clears the FAB (offset + size + gap). */
@@ -23,12 +51,24 @@ export const HIT_SLOP_SMALL = 4;
 export const SELECTION_CHECK_SIZE = 20;
 export const SELECTION_CHECK_RADIUS = 10;
 
+/** Pill/circle radius used by chips and badges. */
+export const PILL_RADIUS = 999;
+/** Shared minimum tap target (44px per the design system). */
+export const MIN_TAP_TARGET = 44;
+/** Square icon-only destructive trigger in a modal footer. */
+export const DANGER_BUTTON_SIZE = 46;
+/** 64px empty/error illustration icon. */
+export const EMPTY_ICON_SIZE = 64;
+
 export const ALPHA_TINT = 13;
 export const ALPHA_SELECTED = 15;
-export const ALPHA_BADGE = 18;
 export const ALPHA_TRACK = 20;
 export const ALPHA_SUBTLE = 8;
 export const ALPHA_PIN_HINT = 22;
+/** Hairline around solid entity badges; keeps the circle visible on a matching page. */
+export const ALPHA_HAIRLINE = 25;
+/** Border of the neutral progress track. */
+export const ALPHA_TRACK_BORDER = 40;
 
 export const GRID_GAP = 12;
 export const WIDE_BREAKPOINT = 900;
