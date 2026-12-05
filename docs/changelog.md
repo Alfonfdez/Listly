@@ -1590,3 +1590,9 @@ pm run test:all green.
 - Reject backup config rows with an unknown key before import (known keys from DB_KEY_OF).
 - Return the stored row from list/item/collection creates via INSERT ... RETURNING and Zod validation instead of JS timestamps.
 - Strengthen the invalid-sort fallback test; refresh the roadmap and harness baseline (110 files / 1018 tests).
+
+[2026-12-05] chore | ListlyApp/tests/database/backup.test.ts, ListlyApp/eslint.config.mjs, ListlyApp/src/components/Toast.tsx, ListlyApp/src/components/RemoveFromCollectionTarget.tsx, ListlyApp/src/components/settings/FlagIcon.web.tsx, AGENTS.md, docs/harnesses.md
+- Replace the 18 deprecated toThrowError assertions with toThrow.
+- Enable type-aware @typescript-eslint/no-deprecated for src and tests; verify toThrowError is reported.
+- Move the deprecated pointerEvents prop into style (Toast, RemoveFromCollectionTarget) and ban the prop via no-restricted-syntax.
+- Suppress the react-native-svg Rect x/y type collision in FlagIcon.web.tsx; document the guard in AGENTS and the harness.

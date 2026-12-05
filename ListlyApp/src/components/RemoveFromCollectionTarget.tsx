@@ -44,9 +44,9 @@ export default function RemoveFromCollectionTarget({
           backgroundColor: hover
             ? withAlpha(c.primary, ALPHA_TINT)
             : withAlpha(c.textSecondary, ALPHA_SUBTLE),
+          pointerEvents: active ? 'auto' : 'none',
         },
       ]}
-      pointerEvents={active ? 'auto' : 'none'}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={active ? hint : undefined}

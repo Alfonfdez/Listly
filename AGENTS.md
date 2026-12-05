@@ -120,6 +120,8 @@ npm run lint:fix   # the same with --fix (indent, quotes, commas, EOL)
 ```
 - Formatting is **machine-enforced**: 2-space indent (`case` one level deeper), single quotes, double JSX quotes, semicolons, trailing commas in multiline literals, no trailing spaces, a final newline, no BOM. `.editorconfig` mirrors it; ESLint is the gate.
 - `eslint-plugin-boundaries` enforces the layer import rules (`constants` → `utils` → `i18n` → `database` → `context` → `hooks` → `components` → `screens` → `navigation`).
+- Deprecated APIs **fail the gate**: type-aware `@typescript-eslint/no-deprecated` runs on `src/**` and `tests/**`, so anything marked `@deprecated` in its types (e.g. Vitest's `toThrowError`, `toBeCalled*`, `toReturn*` aliases) must use the replacement. One inline suppression exists in `FlagIcon.web.tsx` (react-native-svg merges the deprecated transform `x`/`y` into `Rect`'s shape props).
+- The deprecated `pointerEvents` JSX prop is banned by `no-restricted-syntax`; set `pointerEvents` in `style` instead.
 - Node scripts are linted with Node globals; tests get a test-only React override.
 - Run `npm run lint:fix` before committing style changes; never hand-fix indentation. `npm run lint` must report **0 problems and 0 warnings**.
 

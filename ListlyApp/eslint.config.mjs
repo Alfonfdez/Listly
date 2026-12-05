@@ -23,6 +23,11 @@ export default defineConfig([
       'react-hooks/immutability': 'off',
       'react-hooks/preserve-manual-memoization': 'off',
       'react-hooks/set-state-in-effect': 'off',
+      // RN warns that the pointerEvents prop is deprecated: set it in `style`.
+      'no-restricted-syntax': ['error', {
+        selector: 'JSXAttribute[name.name="pointerEvents"]',
+        message: 'Use the style property instead (the pointerEvents prop is deprecated).',
+      }],
     },
   },
   {
@@ -125,6 +130,23 @@ export default defineConfig([
     ],
     rules: {
       'boundaries/no-unknown-files': 'off',
+    },
+  },
+  {
+    // API deprecations must fail the gate, not just show in the editor. The
+    // rule reads the declaration's `@deprecated` JSDoc, so the parser needs
+    // the project (Vitest marks `toThrowError`/`toBeCalled*`/`toReturn*` this
+    // way). Scoped to tests first: type-aware linting is slower, and the app
+    // code has no deprecated typed usage today.
+    files: ['tests/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-deprecated': 'error',
     },
   },
   {
