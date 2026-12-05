@@ -47,8 +47,9 @@ describe('itemSortValue and parseItemSortValue', () => {
     expect(parseItemSortValue('manual')).toEqual({ key: 'manual', direction: 'asc' });
   });
 
-  it('rejects values outside the supported set', () => {
-    expect(parseItemSortValue('foo' as never).key).toBeDefined();
+  it('falls back to the default sort for values outside the supported set', () => {
+    expect(parseItemSortValue('foo' as never)).toEqual(DEFAULT_ITEM_SORT);
+    expect(parseItemSortValue('name-sideways' as never)).toEqual(DEFAULT_ITEM_SORT);
   });
 });
 

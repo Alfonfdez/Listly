@@ -62,6 +62,14 @@ describe('listRepo.moveToCollection', () => {
     b = await createBackend();
   });
 
+  it('returns the stored row with its SQLite timestamp', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const stored = await b.lists.get(list.id);
+
+    expect(list.created_at).toBe(stored?.created_at);
+    expect(list).toEqual(stored);
+  });
+
   it('moves a standalone list into a collection appending it at the end', async () => {
     const { a, a1, a2, free } = await seedTwoCollections(b);
     expect((await b.lists.get(free.id))?.collection_id).toBeNull();

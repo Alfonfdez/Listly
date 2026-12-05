@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { collectionSchema, itemSchema, listSchema, vaultSchema } from './schemas';
 import type { Collection, DatabaseHandle, Item, List, Vault } from './types';
 import { runExclusive } from './transaction';
+import { DB_KEY_MAP } from './configDefaults';
 import { AMOUNT_FORMATS, LIST_KINDS, MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_COLLECTION_NAME_LENGTH, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_ITEM_PICTURES, MAX_LIST_NAME_LENGTH, MAX_QUANTITY } from '../constants/types';
 import { CURRENCY_IDS } from '../constants/currencies';
 import { isImportablePhotoUri, parsePhotoField } from '../utils/photoUri';
@@ -187,6 +188,9 @@ export function assertImportableBackup(
   const configKeys = new Set<string>();
   for (const row of config) {
     if (configKeys.has(row.key)) failImport(`Duplicate config key ${row.key}`);
+    if (!Object.prototype.hasOwnProperty.call(DB_KEY_MAP, row.key)) {
+      failImport(`Unknown config key ${row.key}`);
+    }
     configKeys.add(row.key);
   }
 }

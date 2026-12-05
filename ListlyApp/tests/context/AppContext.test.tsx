@@ -176,6 +176,50 @@ describe('AppContext', () => {
     expect([...result.current.itemsByListId.keys()]).toEqual([1]);
   });
 
+  it('clears every cached item row and refetches the list afterwards', async () => {
+    const { result } = await renderHook(() => useApp(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    listByList.mockResolvedValueOnce([item(5, 1, 'Milk')]);
+    await act(async () => {
+      await result.current.ensureListItems(1);
+    });
+    expect(result.current.itemsByListId.size).toBe(1);
+
+    await act(async () => {
+      result.current.clearListItemsCache();
+    });
+    expect(result.current.itemsByListId.size).toBe(0);
+
+    listByList.mockResolvedValueOnce([item(9, 1, 'Imported')]);
+    await act(async () => {
+      await result.current.ensureListItems(1);
+    });
+
+    expect(listByList).toHaveBeenCalledTimes(2);
+    expect(result.current.itemsByListId.get(1)?.map(i => i.name)).toEqual(['Imported']);
+  });
+
+  it('drops an in-flight read that was cleared by a cache invalidation', async () => {
+    const { result } = await renderHook(() => useApp(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    const stale = deferred<Item[]>();
+    listByList.mockImplementationOnce(() => stale.promise);
+
+    let read: Promise<void> | undefined;
+    await act(async () => {
+      read = result.current.ensureListItems(1);
+      result.current.clearListItemsCache();
+    });
+    await act(async () => {
+      stale.resolve([item(5, 1, 'Stale')]);
+      await read;
+    });
+
+    expect(result.current.itemsByListId.size).toBe(0);
+  });
+
   it('lets a newer list read win over a slower older one', async () => {
     const { result } = await renderHook(() => useApp(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));

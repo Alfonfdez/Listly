@@ -1,15 +1,13 @@
 import { desc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { collections, items, lists } from '../drizzle/schema';
-import { runResultOf } from '../drizzle/proxy';
 import type { Collection, CollectionWithCounts } from '../types';
 import { collectionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
-import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, writeDeletingPhotos } from './shared';
+import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, writeDeletingPhotos } from './shared';
 import type { DrizzleDb } from '../drizzle/engine';
 
 type NewCollection = Omit<Collection, 'id' | 'created_at' | 'position' | 'pinned'>;
@@ -58,7 +56,7 @@ export const collectionRepo = {
   async create(data: NewCollection): Promise<Collection> {
     return write(async db => {
       const position = await nextPosition(db, collections, collections.position);
-      const result = await db
+      const rows = await db
         .insert(collections)
         .values({
           name: data.name,
@@ -66,8 +64,9 @@ export const collectionRepo = {
           icon: data.icon,
           position,
         })
-        .run();
-      return { ...data, id: runResultOf(result).lastInsertRowId, created_at: dbTimestamp(), position, pinned: 0 };
+        .returning()
+        .all();
+      return requireCreatedRow(collectionSchema, 'collections', rows);
     });
   },
 

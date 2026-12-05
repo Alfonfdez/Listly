@@ -1,7 +1,9 @@
 import { and, eq, inArray, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import type { z } from 'zod';
 import { write } from '../access';
 import type { DrizzleDb } from '../drizzle/engine';
 import { collections, items, lists, vaults } from '../drizzle/schema';
+import { parseRowOrNull } from '../validate';
 import { deleteItemPhotos, duplicateItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
@@ -24,6 +26,16 @@ export async function countRows(db: DrizzleDb, table: RepoTable, conditions: SQL
     .where(and(...conditions))
     .all();
   return rows[0]?.count ?? 0;
+}
+
+/**
+ * Validates the row an `INSERT … RETURNING` wrote. A missing or invalid row here
+ * is a write bug, so it throws instead of skipping like the read path does.
+ */
+export function requireCreatedRow<T>(schema: z.ZodType<T>, table: string, rows: unknown[]): T {
+  const row = parseRowOrNull(schema, table, rows[0]);
+  if (!row) throw new Error(`Insert into ${table} did not return a valid row`);
+  return row;
 }
 
 export async function nextPosition(
