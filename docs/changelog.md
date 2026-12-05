@@ -1608,3 +1608,7 @@ pm run test:all green.
 - Bump the app to 1.3.0 (versionCode 4, iOS buildNumber 1.3.0) and align package.json/package-lock and the 9 README version rows.
 - Recapture the screenshot set as v1.3.0 (23 screens), add 07-d-list-actions, fix the Edit-list caption and remove the v1.2.0 set.
 - Update SET, the screenshot tooling test, docs/screenshots.md, AGENTS and the harness; add the Release 1.3.0 roadmap entry.
+
+[2026-12-05] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
+- Record the 1.3.0 EAS build IDs and SHA-256 hashes (Android preview versionCode 4, iOS simulator).
+- Record the in-place 1.2.0 -> 1.3.0 upgrade result (data preserved, schema unchanged) and mark the 1.3.0 release as released.

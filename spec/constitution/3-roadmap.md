@@ -587,7 +587,7 @@ Status: released (2026-11-29).
 Spec: spec/features/037-currency-format/, spec/features/003-list-detail-screen/.
 
 ## Release 1.3.0
-Status: release candidate.
+Status: released (2026-12-05).
 
 - Version bumped to **1.3.0** (`app.json` version + `ios.buildNumber`, `android.versionCode 4`, `package.json`, `package-lock.json`); the 9 READMEs show `1.3.0`.
 - Screenshot set re-captured as `v1.3.0-*` (**23** screens, 375x812, English, dark) from the schema-10 fixture; it adds the **list actions menu** (`07-d-list-actions`) and corrects the Edit-list caption (duplicate/merge/delete live in More actions). The previous `v1.2.0` set was removed; `SET`, READMEs, docs and AGENTS updated.
@@ -598,6 +598,7 @@ Status: release candidate.
   - **Security and data integrity:** vault writes serialized with optimistic snapshots and session guards, decrypted payload validation, locked lists excluded as copy/merge targets, background relock; backup-import bounds and unknown-key rejection; per-list item cache cleared on import/reset; photo lifecycle and write-path safety; config save ordering; web persistence.
   - **Tooling:** deprecated typed APIs and the `pointerEvents` prop fail lint; structural refactor (`ProgressBar`, list-detail hooks/header/gate, `ItemFormFields`, shared entity picker, repo helpers, `ICON_SIZES`).
 - Gate: `npm run test:all` green (112 files / 1023 tests); screenshot capture green.
+- Artifacts from the release tree (`19c0fc1`, tagged `v1.3.0` on the main merge commit): Android `preview` build `14a79fcb-cec1-4818-a86b-084a50c532b0` (versionCode 4, APK 140.5 MB, SHA-256 `0F85F29EE796AA76BD86B70A33A71E2E267605DC3FC8234E74169917327FAB6B`); iOS `preview-simulator` build `b12660b2-03b6-4196-adfe-77a5961e9783` (30.7 MB, SHA-256 `AA300889B9269CDC7DA9A98F3F14D4F4153B0AE4397AB51BDD37967038AF81F6`). The EAS 1.3.0 preview installed over the EAS 1.2.0 preview in place and kept every row; device and upgrade result in `docs/upgrade-testing.md`.
 
 Spec: spec/features/027-locked-lists/, spec/features/003-list-detail-screen/, spec/constitution/4-design-system.md.
 
