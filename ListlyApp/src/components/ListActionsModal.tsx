@@ -6,7 +6,7 @@ import { withAlpha } from '../utils/color';
 import { ALPHA_TINT } from './componentStyles';
 import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
 import ModalFooter from './ModalFooter';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
 interface Props {
@@ -45,7 +45,7 @@ export default function ListActionsModal({
 
   const badge = (color: string, icon: IconName) => (
     <View style={[pickerStyles.iconBadge, { backgroundColor: withAlpha(color, ALPHA_TINT) }]}>
-      <Ionicons name={icon} size={18} color={color} />
+      <Ionicons name={icon} size={ICON_SIZES.sm} color={color} />
     </View>
   );
 

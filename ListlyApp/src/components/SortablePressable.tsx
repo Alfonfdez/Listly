@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
 import Sortable from 'react-native-sortables';
+import { PRESSED_MAX_MS } from '../constants/types';
 
 interface Props extends ViewProps {
   onPress: () => void;
@@ -9,11 +10,9 @@ interface Props extends ViewProps {
   children?: ReactNode;
 }
 
-// Upper bound for the pressed-opacity feedback. A gesture that gets stolen by
-// the sortable drag (or otherwise cancelled) may never deliver `onTouchesUp`,
-// which previously left the tile stuck at the pressed opacity (looking
-// "selected"). This timer always clears it.
-const PRESSED_MAX_MS = 600;
+// A gesture that gets stolen by the sortable drag (or otherwise cancelled) may
+// never deliver `onTouchesUp`, which previously left the tile stuck at the
+// pressed opacity (looking "selected"). `PRESSED_MAX_MS` always clears it.
 
 export default function SortablePressable({ onPress, onLongPress, style, activeOpacity = 0.2, children, ...viewProps }: Props) {
   const [pressed, setPressed] = useState(false);

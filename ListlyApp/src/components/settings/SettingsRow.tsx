@@ -6,7 +6,7 @@ import { PRESSED_OPACITY } from '../componentStyles';
 import { settingsStyles } from './settingsStyles';
 import type { IconName } from '../../constants/types';
 import { TYPE_SCALE } from '../../constants/typography';
-import { ICONS } from '../../constants/icons';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
 
 interface Props {
   label: string;
@@ -38,7 +38,7 @@ export default function SettingsRow({
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      {icon ? <Ionicons name={icon} size={22} color={iconColor ?? c.primary} /> : null}
+      {icon ? <Ionicons name={icon} size={ICON_SIZES.lg} color={iconColor ?? c.primary} /> : null}
       <View style={settingsStyles.rowText}>
         <Text style={[settingsStyles.rowLabel, { color: labelColor ?? c.text, fontSize: fs(TYPE_SCALE.control) }]}>
           {label}
@@ -49,7 +49,7 @@ export default function SettingsRow({
           </Text>
         ) : null}
       </View>
-      {showChevron ? <Ionicons name={ICONS.chevronForwardOutline} size={20} color={c.textSecondary} /> : null}
+      {showChevron ? <Ionicons name={ICONS.chevronForwardOutline} size={ICON_SIZES.md} color={c.textSecondary} /> : null}
     </TouchableOpacity>
   );
 }

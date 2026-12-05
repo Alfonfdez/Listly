@@ -129,3 +129,18 @@ export const ICONS: {
   uncompleteAll: 'square-outline',
   clearCompleted: 'close-circle-outline',
 };
+
+/**
+ * Icon glyph sizes by role. Values are unchanged from the previous literals;
+ * the names document the intent (badge vs control vs header action).
+ */
+export const ICON_SIZES = {
+  xxs: 14, // selection check inside a compact box
+  xs: 16, // inline marks, compact badges, secondary actions
+  sm: 18, // controls and picker rows
+  md: 20, // row actions, trailing icons, step buttons
+  lg: 22, // settings rows, checkbox icons, entity tile badges
+  xl: 24, // header glyphs, item checkbox
+  xxl: 28, // FAB and fullscreen close
+  hero: 40, // vault lock badge
+} as const;

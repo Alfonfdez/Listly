@@ -13,7 +13,7 @@ import {
   type ItemSortValue,
   type SortDirection,
 } from '../utils/itemSort';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import type { Item } from '../database/types';
 import type { Option } from '../components/settings/SelectorInline';
@@ -39,11 +39,11 @@ export function useItemSort({ filteredItems, dragItems }: Options) {
     const directionIcon = (direction: SortDirection) => (
       <Ionicons
         name={direction === SORT_DIRECTIONS.asc ? ICONS.sortAsc : ICONS.sortDesc}
-        size={16}
+        size={ICON_SIZES.xs}
         color={c.primary}
       />
     );
-    const modeIcon = (name: IconName) => <Ionicons name={name} size={16} color={c.primary} />;
+    const modeIcon = (name: IconName) => <Ionicons name={name} size={ICON_SIZES.xs} color={c.primary} />;
     return [
       {
         value: itemSortValue(DEFAULT_ITEM_SORT),

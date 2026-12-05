@@ -4,7 +4,8 @@ import { useConfig } from '../context/ConfigContext';
 import { TRANSPARENT } from '../constants/themes';
 import { contrastInk } from '../utils/color';
 import { CARD_BORDER_RADIUS } from './componentStyles';
-import type { IconName } from '../constants/types';
+import type { IconName } from '../constants/types';
+import { ICON_SIZES } from '../constants/icons';
 
 interface Props {
   options: IconName[];
@@ -37,7 +38,7 @@ export default function IconGrid({ options, selected, color, onSelect }: Props) 
           >
             <Ionicons
               name={option}
-              size={20}
+              size={ICON_SIZES.md}
               color={isSelected ? contrastInk(color) : c.text}
             />
           </Pressable>

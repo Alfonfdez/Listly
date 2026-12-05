@@ -1,4 +1,4 @@
-import { desc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
+import { desc, eq, inArray, ne, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { lists, items } from '../drizzle/schema';
 import type { List, ListWithCounts } from '../types';
@@ -8,7 +8,7 @@ import { pickDefined } from '../../utils/pickDefined';
 import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, picturesOfLists, requireCreatedRow, writeDeletingPhotos } from './shared';
+import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, picturesOfLists, requireCreatedRow, caseInsensitiveEquals, inCollection, writeDeletingPhotos } from './shared';
 
 export type NewList = Omit<
   List,
@@ -42,7 +42,7 @@ export const listRepo = {
         db,
         lists,
         lists.position,
-        collectionId !== null ? eq(lists.collection_id, collectionId) : sql`${lists.collection_id} IS NULL`,
+        inCollection(lists.collection_id, collectionId),
       );
       const rows = await db
         .insert(lists)
@@ -80,7 +80,7 @@ export const listRepo = {
         db,
         lists,
         lists.position,
-        collectionId !== null ? eq(lists.collection_id, collectionId) : sql`${lists.collection_id} IS NULL`,
+        inCollection(lists.collection_id, collectionId),
       );
       const rows = await db
         .insert(lists)
@@ -170,7 +170,7 @@ export const listRepo = {
 
   async removeFromCollection(listId: number): Promise<void> {
     await write(async db => {
-      const position = await nextPosition(db, lists, lists.position, sql`${lists.collection_id} IS NULL`);
+      const position = await nextPosition(db, lists, lists.position, inCollection(lists.collection_id, null));
       await db.update(lists).set({ collection_id: null, position }).where(eq(lists.id, listId)).run();
     });
   },
@@ -233,7 +233,7 @@ export const listRepo = {
 
   async existsByName(name: string, excludeId?: number): Promise<boolean> {
     return read(async db => {
-      const conditions: SQL[] = [sql`LOWER(${lists.name}) = LOWER(${name})`];
+      const conditions: SQL[] = [caseInsensitiveEquals(lists.name, name)];
       if (excludeId !== undefined) conditions.push(ne(lists.id, excludeId));
       return (await countRows(db, lists, conditions)) > 0;
     });

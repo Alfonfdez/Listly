@@ -12,7 +12,7 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import EntityIconBadge from './EntityIconBadge';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
@@ -23,6 +23,12 @@ interface Props {
   onDelete: () => void;
   onCancel: () => void;
 }
+
+// Four nominal 40px rows plus their 8px gaps; the inner list scrolls beyond.
+const LIST_VISIBLE_ROWS = 4;
+const LIST_ROW_HEIGHT = 40;
+const LIST_ROW_GAP = 8;
+const LIST_MAX_HEIGHT = LIST_VISIBLE_ROWS * LIST_ROW_HEIGHT + (LIST_VISIBLE_ROWS - 1) * LIST_ROW_GAP;
 
 export default function CollectionDeleteModal({
   visible,
@@ -81,7 +87,7 @@ export default function CollectionDeleteModal({
                 icon={collection.icon}
                 color={collection.color}
                 size={28}
-                iconSize={16}
+                iconSize={ICON_SIZES.xs}
               />
               <Text style={[styles.rowName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={1}>
                 {collection.name}
@@ -104,7 +110,7 @@ export default function CollectionDeleteModal({
             ]}
           >
             <View style={[styles.optionIcon, fieldSurface(c)]}>
-              <Ionicons name={option.icon} size={16} color={option.color} />
+              <Ionicons name={option.icon} size={ICON_SIZES.xs} color={option.color} />
             </View>
             <Text style={[styles.optionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{option.label}</Text>
           </Pressable>
@@ -124,7 +130,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   list: {
-    maxHeight: 184,
+    maxHeight: LIST_MAX_HEIGHT,
     marginBottom: 12,
   },
   listContent: {

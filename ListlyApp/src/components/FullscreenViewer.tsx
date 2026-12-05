@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLabels } from '../hooks/useLabels';
 import { WHITE } from '../constants/themes';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { VIEWER_BG } from './componentStyles';
 
 interface Props {
@@ -34,7 +34,7 @@ export default function FullscreenViewer({ visible, onClose, children }: Props) 
           accessibilityRole="button"
           accessibilityLabel={labels.common_close}
         >
-          <Ionicons name={ICONS.closeFilled} size={28} color={WHITE} />
+          <Ionicons name={ICONS.closeFilled} size={ICON_SIZES.xxl} color={WHITE} />
         </Pressable>
       </View>
     </Modal>

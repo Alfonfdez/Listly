@@ -3,7 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import SelectToggleButton from './SelectToggleButton';
 import { ICON_BUTTON_PADDING } from './componentStyles';
-import { useLabels } from '../hooks/useLabels';
+import { useLabels } from '../hooks/useLabels';
+import { ICON_SIZES } from '../constants/icons';
 
 interface Props {
   selectMode: boolean;
@@ -32,7 +33,7 @@ export default function SelectSearchHeader({ selectMode, showSelect, showSearch 
         >
           <Ionicons
             name={searchActive ? 'close' : 'search-outline'}
-            size={22}
+            size={ICON_SIZES.lg}
             color={searchActive ? c.primary : c.text}
           />
         </TouchableOpacity>

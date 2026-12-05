@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { TRANSPARENT } from '../constants/themes';
 import { contrastInk } from '../utils/color';
 import { QUICK_COLORS, QUICK_COLOR_LABELS } from '../constants/listColors';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 
@@ -42,7 +42,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
             accessibilityState={{ selected: isSelected }}
           >
             {isSelected && (
-              <Ionicons name={ICONS.checkmark} size={14} color={contrastInk(color)} />
+              <Ionicons name={ICONS.checkmark} size={ICON_SIZES.xxs} color={contrastInk(color)} />
             )}
           </TouchableOpacity>
         );
@@ -60,7 +60,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
           accessibilityState={{ selected: selectedColor === customColor }}
         >
           {selectedColor === customColor && (
-            <Ionicons name={ICONS.checkmark} size={14} color={contrastInk(customColor)} />
+            <Ionicons name={ICONS.checkmark} size={ICON_SIZES.xxs} color={contrastInk(customColor)} />
           )}
         </TouchableOpacity>
       )}
@@ -70,7 +70,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
         accessibilityRole="button"
         accessibilityLabel={labels.color_grid_more}
       >
-        <Ionicons name={ICONS.plus} size={18} color={contrastInk(c.textSecondary)} />
+        <Ionicons name={ICONS.plus} size={ICON_SIZES.sm} color={contrastInk(c.textSecondary)} />
       </TouchableOpacity>
     </View>
   );

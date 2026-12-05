@@ -1,4 +1,4 @@
-import { desc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
+import { desc, eq, inArray, ne, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import { collections, items, lists } from '../drizzle/schema';
 import type { Collection, CollectionWithCounts } from '../types';
@@ -7,7 +7,7 @@ import { parseRowOrNull, parseRows } from '../validate';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
-import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, writeDeletingPhotos } from './shared';
+import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, caseInsensitiveEquals, inCollection, writeDeletingPhotos } from './shared';
 import type { DrizzleDb } from '../drizzle/engine';
 
 type NewCollection = Omit<Collection, 'id' | 'created_at' | 'position' | 'pinned'>;
@@ -27,7 +27,7 @@ async function moveMembersToStandalone(db: DrizzleDb, collectionIds: number[]): 
     .all();
   if (members.length === 0) return;
 
-  let position = await nextPosition(db, lists, lists.position, sql`${lists.collection_id} IS NULL`);
+  let position = await nextPosition(db, lists, lists.position, inCollection(lists.collection_id, null));
   for (const member of members) {
     await db
       .update(lists)
@@ -172,7 +172,7 @@ export const collectionRepo = {
 
   async existsByName(name: string, excludeId?: number): Promise<boolean> {
     return read(async db => {
-      const conditions: SQL[] = [sql`LOWER(${collections.name}) = LOWER(${name})`];
+      const conditions: SQL[] = [caseInsensitiveEquals(collections.name, name)];
       if (excludeId !== undefined) conditions.push(ne(collections.id, excludeId));
       return (await countRows(db, collections, conditions)) > 0;
     });

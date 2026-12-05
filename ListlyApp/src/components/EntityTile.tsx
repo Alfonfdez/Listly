@@ -27,6 +27,7 @@ import {
   type TileLayout,
 } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
+import { ICON_SIZES } from '../constants/icons';
 
 export interface TileEntity {
   id: number;
@@ -119,7 +120,7 @@ export default function EntityTile({
       ) : null}
       {isCard ? (
         <>
-          {selectMode ? <SelectionCheck selected={selected} style={tileStyles.check} iconSize={14} /> : null}
+          {selectMode ? <SelectionCheck selected={selected} style={tileStyles.check} iconSize={ICON_SIZES.xxs} /> : null}
           {!selectMode ? (
             <View style={tileStyles.typeBadge}>
               {entity.listKind === LIST_KINDS.numeric ? <NumericBadge /> : null}

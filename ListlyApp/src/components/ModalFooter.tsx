@@ -5,7 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DANGER_BUTTON_SIZE, MIN_TAP_TARGET, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { TYPE_SCALE } from '../constants/typography';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
 interface DangerAction {
@@ -112,7 +112,7 @@ export default function ModalFooter({
           accessibilityLabel={dangerAction.label}
           accessibilityState={{ disabled: dangerAction.disabled }}
         >
-          <Ionicons name={dangerAction.icon ?? ICONS.delete} size={20} color={c.red} />
+          <Ionicons name={dangerAction.icon ?? ICONS.delete} size={ICON_SIZES.md} color={c.red} />
         </TouchableOpacity>
       ) : null}
       {dangerAction ? (
