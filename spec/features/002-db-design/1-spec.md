@@ -15,6 +15,7 @@
 - `color` TEXT NOT NULL
 - `icon` TEXT NOT NULL
 - `created_at` TEXT NOT NULL (format `YYYY-MM-DD HH:MM:SS`, local time)
+- `updated_at` TEXT NULL (last metadata edit; `NULL` until the first one)
 
 **`items`**
 - `id` INTEGER PRIMARY KEY AUTOINCREMENT
@@ -42,6 +43,7 @@
 
 ### 4. Migrations
 - Migrations run from `PRAGMA user_version` in `src/database/database.ts`, each step applied once inside a transaction.
+- `011_entity_updated_at` (schema 11) adds nullable `updated_at` to `lists` and `collections`; the chain never drops a released database.
 - `001_initial`: creates the three tables + indexes.
 - `002_seed`: seed lists + items (development seed, idempotent with `INSERT OR IGNORE`).
 

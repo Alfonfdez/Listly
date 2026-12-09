@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dbTimestamp, formatDateForDB, scaleFontSize, backupFileName } from '../../src/utils/formatters';
+import { dbTimestamp, formatDateForDB, scaleFontSize, backupFileName, parseDbDate, formatDateTimeShort, formatDbTimestamp } from '../../src/utils/formatters';
 import { TEXT_SIZES } from '../../src/constants/types';
 
 describe('scaleFontSize', () => {
@@ -35,5 +35,36 @@ describe('formatDateForDB', () => {
 describe('backupFileName', () => {
   it('produces a dated json file name', () => {
     expect(backupFileName()).toMatch(/^listly-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  });
+});
+
+describe('parseDbDate / formatDateTimeShort', () => {
+  const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  it('parses the stored timestamp into a local Date', () => {
+    const date = parseDbDate('2026-12-05 10:37:09');
+    expect(date).not.toBeNull();
+    expect(date?.getFullYear()).toBe(2026);
+    expect(date?.getMonth()).toBe(11);
+    expect(date?.getDate()).toBe(5);
+    expect(date?.getHours()).toBe(10);
+    expect(date?.getMinutes()).toBe(37);
+    expect(date?.getSeconds()).toBe(9);
+  });
+
+  it('accepts a date-only value and rejects malformed or impossible dates', () => {
+    expect(parseDbDate('2026-12-05')?.getHours()).toBe(0);
+    expect(parseDbDate('2026-13-05 10:00:00')).toBeNull();
+    expect(parseDbDate('2026-02-30 10:00:00')).toBeNull();
+    expect(parseDbDate('not a date')).toBeNull();
+  });
+
+  it('formats as HH:MM - d mmm yyyy with the language month names', () => {
+    expect(formatDateTimeShort(new Date(2026, 11, 5, 10, 37), EN_MONTHS)).toBe('10:37 - 5 dec 2026');
+    expect(formatDbTimestamp('2026-01-09 08:05:00', EN_MONTHS)).toBe('08:05 - 9 jan 2026');
+  });
+
+  it('returns an empty string for an invalid stored value', () => {
+    expect(formatDbTimestamp('bad', EN_MONTHS)).toBe('');
   });
 });

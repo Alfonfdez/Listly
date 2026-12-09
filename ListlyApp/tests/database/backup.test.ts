@@ -245,7 +245,7 @@ describe('backup service', () => {
     expect(snapshot.app).toBe('Listly');
     expect(snapshot.kind).toBe('backup');
     expect(snapshot.formatVersion).toBe(BACKUP_FORMAT_VERSION);
-    expect(snapshot.schema).toBe(10);
+    expect(snapshot.schema).toBe(11);
     expect(snapshot.data.lists).toHaveLength(1);
     expect(snapshot.data.lists[0]).toMatchObject({
       kind: 'numeric',

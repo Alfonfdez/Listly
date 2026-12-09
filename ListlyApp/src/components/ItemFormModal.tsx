@@ -30,6 +30,9 @@ interface Props {
   amountFormat?: Required<AmountFormatOptions>;
   initialAmountMinor?: number | null;
   initialQuantity?: number;
+  /** Record timestamps shown read-only under the fields. */
+  createdAt?: string;
+  updatedAt?: string | null;
   onCancel: () => void;
   onSave: (
     name: string,
@@ -54,6 +57,8 @@ export default function ItemFormModal({
   amountFormat,
   initialAmountMinor = null,
   initialQuantity = 0,
+  createdAt,
+  updatedAt,
   onCancel,
   onSave,
   onDelete,
@@ -160,6 +165,8 @@ export default function ItemFormModal({
         format={format}
         fieldsRef={fieldsRef}
         noteBlockY={noteBlockY}
+        createdAt={createdAt}
+        updatedAt={updatedAt}
       />
 
       {confirmDelete ? (

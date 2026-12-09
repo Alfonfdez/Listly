@@ -18,6 +18,7 @@ import { currencySuffixWidth, getCurrencySymbol, usesCurrencyCode } from '../con
 import type { AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
+import EntityTimestamps from './EntityTimestamps';
 import FormField from './FormField';
 import CharCounter from './CharCounter';
 import { TYPE_SCALE } from '../constants/typography';
@@ -34,6 +35,8 @@ interface Props {
   format: Required<AmountFormatOptions>;
   fieldsRef: RefObject<ScrollView | null>;
   noteBlockY: RefObject<number>;
+  createdAt?: string;
+  updatedAt?: string | null;
 }
 
 /**
@@ -49,6 +52,8 @@ export default function ItemFormFields({
   format,
   fieldsRef,
   noteBlockY,
+  createdAt,
+  updatedAt,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -168,6 +173,8 @@ export default function ItemFormFields({
           />
         </View>
       ) : null}
+
+      {createdAt ? <EntityTimestamps createdAt={createdAt} updatedAt={updatedAt} compact /> : null}
     </ScrollView>
   );
 }

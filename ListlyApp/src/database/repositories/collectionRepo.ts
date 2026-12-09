@@ -5,12 +5,13 @@ import type { Collection, CollectionWithCounts } from '../types';
 import { collectionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { toFlag } from '../../utils/flags';
+import { dbTimestamp } from '../../utils/formatters';
 import { pickDefined } from '../../utils/pickDefined';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
 import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, caseInsensitiveEquals, inCollection, writeDeletingPhotos } from './shared';
 import type { DrizzleDb } from '../drizzle/engine';
 
-type NewCollection = Omit<Collection, 'id' | 'created_at' | 'position' | 'pinned'>;
+type NewCollection = Omit<Collection, 'id' | 'created_at' | 'updated_at' | 'position' | 'pinned'>;
 
 /**
  * Unlinks the member lists of the given collections and appends them to the
@@ -100,7 +101,7 @@ export const collectionRepo = {
         icon: data.icon,
       });
       if (Object.keys(set).length === 0) return;
-      await db.update(collections).set(set).where(eq(collections.id, id)).run();
+      await db.update(collections).set({ ...set, updated_at: dbTimestamp() }).where(eq(collections.id, id)).run();
     });
   },
 
@@ -158,6 +159,7 @@ export const collectionRepo = {
           color: collections.color,
           icon: collections.icon,
           created_at: collections.created_at,
+          updated_at: collections.updated_at,
           position: collections.position,
           pinned: collections.pinned,
           ...countsSelection,

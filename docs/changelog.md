@@ -1612,3 +1612,13 @@ pm run test:all green.
 [2026-12-05] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
 - Record the 1.3.0 EAS build IDs and SHA-256 hashes (Android preview versionCode 4, iOS simulator).
 - Record the in-place 1.2.0 -> 1.3.0 upgrade result (data preserved, schema unchanged) and mark the 1.3.0 release as released.
+
+[2026-12-10] feat | ListlyApp/src/database/migrations/011_entity_updated_at.ts, ListlyApp/src/database/migrations/index.ts, ListlyApp/src/database/drizzle/schema.ts, ListlyApp/src/database/schemas.ts, ListlyApp/src/database/types.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/utils/formatters.ts, ListlyApp/src/i18n
+- Add schema 11: nullable updated_at on lists and collections, stamped on metadata edits and collection moves (not pin/reorder).
+- Show read-only Created/Updated footers on list and collection detail and in the item edit modal, localized with short month names in 9 languages.
+- Carry updated_at in backups (legacy backups import NULL); update migration/backup/drift/repo/formatter/component tests and the feature spec.
+
+[2026-12-10] refactor | ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ListForm.tsx, ListlyApp/src/components/CollectionForm.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/screens/EditCollectionScreen.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/constants/icons.ts
+- Move list/collection metadata from the detail footers to the Edit screens (above the actions); the item edit modal keeps its block.
+- Add the Finly-style 11px clock/refresh marks to EntityTimestamps and a shared time icon.
+- Drop the ItemList/ListsView/ListsSections footer plumbing and move the screen assertions to the Edit-screen tests.

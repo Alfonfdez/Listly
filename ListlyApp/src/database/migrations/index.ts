@@ -2,6 +2,7 @@ import type { DatabaseHandle } from '../types';
 import { runExclusive } from '../transaction';
 import { createSchema } from './001_initial';
 import { addListAmountFormat } from './010_list_amount_format';
+import { addEntityUpdatedAt } from './011_entity_updated_at';
 
 /**
  * The schema version this build writes to `PRAGMA user_version`.
@@ -10,7 +11,7 @@ import { addListAmountFormat } from './010_list_amount_format';
  * `tests/database/migrations.test.ts` fails `test:all` when the chain does not
  * reach `SCHEMA_VERSION`.
  */
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 /**
  * The first schema version that ever shipped to users (v1.0.0).
@@ -36,6 +37,7 @@ export interface MigrationStep {
 export const MIGRATIONS: readonly MigrationStep[] = [
   { version: RELEASED_BASELINE, run: createSchema },
   { version: 10, run: addListAmountFormat },
+  { version: 11, run: addEntityUpdatedAt },
 ];
 
 function targetVersion(steps: readonly MigrationStep[]): number {

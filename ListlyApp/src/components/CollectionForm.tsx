@@ -12,6 +12,8 @@ interface Props {
   excludeId?: number;
   deleteLabel?: string;
   onDelete?: () => void;
+  createdAt?: string;
+  updatedAt?: string | null;
   onSubmit: (data: { name: string; icon: IconName; color: string }) => Promise<void>;
 }
 
@@ -23,6 +25,8 @@ export default function CollectionForm({
   excludeId,
   deleteLabel,
   onDelete,
+  createdAt,
+  updatedAt,
   onSubmit,
 }: Props) {
   const labels = useLabels();
@@ -43,6 +47,8 @@ export default function CollectionForm({
       existsByName={collectionRepo.existsByName}
       deleteLabel={deleteLabel}
       onDelete={onDelete}
+      createdAt={createdAt}
+      updatedAt={updatedAt}
       onSubmit={onSubmit}
     />
   );

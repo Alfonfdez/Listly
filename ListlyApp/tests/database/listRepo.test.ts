@@ -518,3 +518,59 @@ describe('listRepo kind', () => {
     expect(copy.kind).toBe('numeric');
   });
 });
+
+describe('listRepo.updated_at', () => {
+  const SENTINEL = '2020-01-01 00:00:00';
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  async function setSentinel(id: number): Promise<void> {
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync('UPDATE lists SET updated_at = ? WHERE id = ?', SENTINEL, id);
+  }
+
+  it('starts null, stamps metadata edits and keeps created_at', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    expect((await b.lists.get(list.id))?.updated_at).toBeNull();
+
+    await setSentinel(list.id);
+    await b.lists.update(list.id, { name: 'Renamed' });
+
+    const edited = await b.lists.get(list.id);
+    expect(edited?.name).toBe('Renamed');
+    expect(edited?.updated_at).not.toBe(SENTINEL);
+    expect(edited?.created_at).toBe(list.created_at);
+  });
+
+  it('does not stamp pin or reorder changes', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+
+    await setSentinel(list.id);
+    await b.lists.setPinned(list.id, true);
+    expect((await b.lists.get(list.id))?.updated_at).toBe(SENTINEL);
+
+    await setSentinel(list.id);
+    await b.lists.reorder([list.id]);
+    expect((await b.lists.get(list.id))?.updated_at).toBe(SENTINEL);
+  });
+
+  it('stamps moving a list into and out of a collection', async () => {
+    const collection = await b.collections.create({ name: 'Box', color: '#A855F7', icon: 'folder-outline' });
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+
+    await setSentinel(list.id);
+    await b.lists.moveToCollection(list.id, collection.id);
+    expect((await b.lists.get(list.id))?.updated_at).not.toBe(SENTINEL);
+
+    await setSentinel(list.id);
+    await b.lists.removeFromCollection(list.id);
+    expect((await b.lists.get(list.id))?.updated_at).not.toBe(SENTINEL);
+  });
+});

@@ -968,6 +968,16 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Entity metadata (created / modified)
+Status: done.
+
+- **Schema:** `SCHEMA_VERSION` 10 → 11 with the idempotent `011_entity_updated_at` step adding a nullable `updated_at` to `lists` and `collections`; items keep their existing timestamps. Drizzle/Zod/types updated, backups carry the field and older backups import it as `NULL`.
+- **Semantics:** a new list/collection starts with `updated_at = NULL` ("never edited"). Renaming, recolouring, changing icon/kind/currency/amount format, or moving the list into/out of a collection stamps it; pinning, reordering and item changes do not.
+- **UI:** read-only `EntityTimestamps` block (clock mark for `Created`, refresh mark for `Updated`) on the list Edit screen, collection Edit screen and item edit modal: `Created` always, `Updated` only when it differs from `created_at`. Format `HH:mm - d mmm yyyy` with localized short month names (`months_short` added to the 9 packs); `parseDbDate`/`formatDateTimeShort` helpers.
+- Tests: migration chain/upgrade/drift, backup round-trip + legacy import, repo stamping (edits/moves stamp; pin/reorder do not), formatter/component/modal/screen coverage. Gate: `npm run test:all` green (113 files / 1035 tests). Phone check on the local Gradle APK: created-only, edit → Updated, pin unchanged, move stamped, item modal Created/Updated.
+
+Spec: spec/features/038-entity-metadata/, spec/features/002-db-design/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

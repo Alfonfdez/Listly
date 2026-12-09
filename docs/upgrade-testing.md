@@ -18,16 +18,16 @@ npx vitest run tests/database/migrations.test.ts tests/database/upgrade.test.ts
 - it has exactly one step per version (so bumping `SCHEMA_VERSION` without a
   step fails `test:all`)
 - a fresh database (`user_version = 0`) gets the canonical schema at `SCHEMA_VERSION`
-- a released database (`9`) is migrated to 10 (adds the per-list format columns) and keeps its rows
+- a released database (`9`) is migrated to 11 (adds the per-list format columns and the nullable entity `updated_at`) and keeps its rows
 - a pre-release database (`1..8`) is rebuilt once and logs a warning
-- a future bump (`10 -> 11`) runs only the missing step and keeps the rows
+- a future bump (`11 -> 12`) runs only the missing step and keeps the rows
 - a database newer than the build is never touched
 
 `tests/database/upgrade.test.ts` replays `tests/fixtures/upgrade/v1.0.0.sql` -
 a frozen snapshot of a real 1.0.0 install with collections, pinned and numeric
 lists, items with notes/photos/amounts, config rows and a vault - then runs the
 migration and asserts the rows are unchanged (apart from the new nullable
-per-list format columns) and the version is current.
+per-list format columns and the nullable entity `updated_at`) and the version is current.
 
 ## Fixture rules
 

@@ -61,7 +61,8 @@ const COLLECTION: CollectionWithCounts = {
   name: 'Shopping',
   color: '#A855F7',
   icon: 'folder-outline',
-  created_at: 'x',
+  created_at: '2026-01-02 09:30:00',
+  updated_at: '2026-02-03 14:05:00',
   position: 0,
   pinned: 0,
   total: 5,
@@ -94,6 +95,8 @@ describe('EditCollectionScreen', () => {
     expect(view.getByText(`8/${MAX_COLLECTION_NAME_LENGTH}`)).toBeTruthy();
     expect(view.getByLabelText('Save')).toBeTruthy();
     expect(view.getByLabelText('Delete collection')).toBeTruthy();
+    expect(view.getByText('Created: 09:30 - 2 jan 2026')).toBeTruthy();
+    expect(view.getByText('Updated: 14:05 - 3 feb 2026')).toBeTruthy();
   });
 
   it('opens the chooser and moves the lists on delete for a non-empty collection', async () => {

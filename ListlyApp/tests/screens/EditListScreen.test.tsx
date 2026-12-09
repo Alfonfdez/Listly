@@ -62,7 +62,8 @@ const LIST: ListWithCounts = {
   color: '#22D3EE',
   icon: 'cart-outline',
   collection_id: null,
-  created_at: 'x',
+  created_at: '2026-01-02 09:30:00',
+  updated_at: '2026-02-03 14:05:00',
   position: 0,
   pinned: 0,
   kind: 'standard',
@@ -105,6 +106,8 @@ describe('EditListScreen', () => {
     expect(view.getByLabelText(colorLabel('#22D3EE')).props.accessibilityState.selected).toBe(true);
     expect(view.getByLabelText('Save')).toBeTruthy();
     expect(view.getByText(`9/${MAX_LIST_NAME_LENGTH}`)).toBeTruthy();
+    expect(view.getByText('Created: 09:30 - 2 jan 2026')).toBeTruthy();
+    expect(view.getByText('Updated: 14:05 - 3 feb 2026')).toBeTruthy();
   });
 
   it('shows the required hint and a red border after clearing the name', async () => {

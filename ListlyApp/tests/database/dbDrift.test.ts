@@ -10,8 +10,8 @@ vi.mock('expo-sqlite', async () => {
 await import('expo-sqlite');
 
 const EXPECTED_COLUMNS: Record<string, string[]> = {
-  lists: ['id', 'name', 'color', 'icon', 'created_at', 'position', 'pinned', 'kind', 'collection_id', 'currency', 'amount_format'],
-  collections: ['id', 'name', 'color', 'icon', 'created_at', 'position', 'pinned'],
+  lists: ['id', 'name', 'color', 'icon', 'created_at', 'position', 'pinned', 'kind', 'collection_id', 'currency', 'amount_format', 'updated_at'],
+  collections: ['id', 'name', 'color', 'icon', 'created_at', 'position', 'pinned', 'updated_at'],
   items: ['id', 'list_id', 'name', 'checked', 'note', 'position', 'created_at', 'updated_at', 'pictures', 'amount_minor', 'quantity'],
   vaults: ['list_id', 'salt', 'kdf_iterations', 'kdf_digest', 'kdf_version', 'verifier', 'payload', 'updated_at'],
   config: ['key', 'value'],

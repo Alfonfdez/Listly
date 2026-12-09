@@ -9,6 +9,7 @@ export const collections = sqliteTable('collections', {
   color: text('color').notNull(),
   icon: text('icon').notNull(),
   created_at: text('created_at').notNull().default(sql`(datetime('now', 'localtime'))`),
+  updated_at: text('updated_at'),
   position: integer('position').notNull().default(0),
   pinned: integer('pinned').notNull().default(0).$type<0 | 1>(),
 });
@@ -19,6 +20,7 @@ export const lists = sqliteTable('lists', {
   color: text('color').notNull(),
   icon: text('icon').notNull(),
   created_at: text('created_at').notNull().default(sql`(datetime('now', 'localtime'))`),
+  updated_at: text('updated_at'),
   position: integer('position').notNull().default(0),
   pinned: integer('pinned').notNull().default(0).$type<0 | 1>(),
   kind: text('kind').notNull().default(LIST_KINDS.standard).$type<ListKind>(),

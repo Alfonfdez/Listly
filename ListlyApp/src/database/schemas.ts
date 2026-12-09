@@ -38,6 +38,7 @@ export const listSchema = z.object({
   collection_id: z.number().int().nullable(),
   currency: currencySchema.nullable(),
   amount_format: amountFormatSchema.nullable(),
+  updated_at: z.string().nullable().optional(),
 });
 
 export const collectionSchema = z.object({
@@ -48,6 +49,7 @@ export const collectionSchema = z.object({
   created_at: z.string(),
   position: z.number().int(),
   pinned: z.union([z.literal(0), z.literal(1)]),
+  updated_at: z.string().nullable().optional(),
 });
 
 export const itemSchema = z.object({

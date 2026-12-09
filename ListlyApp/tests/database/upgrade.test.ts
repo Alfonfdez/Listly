@@ -62,7 +62,8 @@ describe('1.0.0 upgrade fixture', () => {
     expect(await readSchemaVersion(db)).toBe(SCHEMA_VERSION);
     expect(await dump(db)).toEqual({
       ...before,
-      lists: before.lists.map(list => ({ ...list, currency: null, amount_format: null })),
+      collections: before.collections.map(collection => ({ ...collection, updated_at: null })),
+      lists: before.lists.map(list => ({ ...list, currency: null, amount_format: null, updated_at: null })),
     });
   });
 

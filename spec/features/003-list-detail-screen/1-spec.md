@@ -26,6 +26,7 @@
 - The header (icon, name, count bar, and — on numeric lists — the value bar), the transient notices, and the batch toolbar stay **fixed** above the scrolling item list, so tapping items always keeps the list identity, progress bars, and batch actions in view.
 - The area sits **above** the pinned add/selection bar. On Android, while the keyboard is open, the whole body keeps its `paddingBottom = keyboard height` (feature added with the add bar), so the sticky area is pushed up and stays above the bottom bar, never hidden behind the keyboard.
 - Always visible (no collapsing header); the item list scrolls in the remaining space below it.
+- Record metadata (`Created`/`Updated`) lives on the list's Edit screen (spec 038), not in the detail body.
 - **While the keyboard is open**, the copy/lock actions row and the item batch toolbar are hidden: neither is usable mid-typing, and hiding them frees the height the composer needs so the note and photo rows stay above the keyboard. The title, counters and bars stay visible and return with the actions when the keyboard closes.
 
 ### 2. Item list
