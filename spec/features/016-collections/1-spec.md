@@ -42,6 +42,7 @@
 ### 6. Collection detail
 - Header block: tinted icon badge, collection name in its color, `N/total` progress, and an edit pencil → Edit Collection.
 - Body: the member lists as a grid (`CollectionDetail`), reusing search, select-mode bulk delete (`SelectionActionBar` + confirm), reorder, and empty state from `ListsView`.
+- Record metadata (`Created`/`Updated`) lives on the collection's Edit screen (spec 038), not in the detail body.
 - FAB inside a collection navigates to Create List with `collectionId`, so the new list is added to this collection (not Home).
 
 ### 7. Create / Edit collection

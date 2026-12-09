@@ -163,6 +163,8 @@ export default function ListDetailModals({
         amountFormat={amountFormat}
         initialAmountMinor={edit.item?.amount_minor ?? null}
         initialQuantity={edit.item?.quantity ?? 0}
+        createdAt={edit.item?.created_at}
+        updatedAt={edit.item?.updated_at}
         onCancel={edit.onCancel}
         onSave={edit.onSave}
         onDelete={edit.onDelete}

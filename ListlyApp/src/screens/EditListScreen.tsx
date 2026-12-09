@@ -55,6 +55,8 @@ export default function EditListScreen() {
         initialColor={list.color}
         submitLabel={labels.list_save}
         excludeId={list.id}
+        createdAt={list.created_at}
+        updatedAt={list.updated_at}
         kindSlot={(
           <>
             <KindSelectRow kind={kind} onChange={setKind} />

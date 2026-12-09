@@ -27,3 +27,43 @@ export function backupFileName(): string {
 export function dbTimestamp(): string {
   return formatDateForDB(new Date());
 }
+
+/** Parses the `YYYY-MM-DD HH:MM:SS` timestamps stored by SQLite; null if invalid. */
+export function parseDbDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value);
+  if (!match) return null;
+  const [, year, month, day, hours = '0', minutes = '0', seconds = '0'] = match;
+  const date = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hours),
+    Number(minutes),
+    Number(seconds),
+  );
+  if (
+    date.getFullYear() !== Number(year)
+    || date.getMonth() !== Number(month) - 1
+    || date.getDate() !== Number(day)
+  ) {
+    return null;
+  }
+  return date;
+}
+
+/**
+ * `HH:MM - d mmm yyyy` (the metadata footer format): the short month names come
+ * from the active language pack, like Finly's transaction timestamps.
+ */
+export function formatDateTimeShort(date: Date, shortMonths: readonly string[]): string {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const month = shortMonths[date.getMonth()] ?? '';
+  return `${hours}:${minutes} - ${date.getDate()} ${month.toLowerCase()} ${date.getFullYear()}`;
+}
+
+/** Formats a stored timestamp for the metadata rows, returning '' when invalid. */
+export function formatDbTimestamp(value: string, shortMonths: readonly string[]): string {
+  const date = parseDbDate(value);
+  return date ? formatDateTimeShort(date, shortMonths) : '';
+}

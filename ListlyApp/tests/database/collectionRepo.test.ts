@@ -197,3 +197,33 @@ describe('collectionRepo', () => {
     expect((await b.collections.list()).map(c => c.name)).toEqual(['One', 'Two', 'Three']);
   });
 });
+
+describe('collectionRepo.updated_at', () => {
+  const SENTINEL = '2020-01-01 00:00:00';
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('starts null, stamps metadata edits and ignores pin', async () => {
+    const collection = await b.collections.create({ name: 'Box', color: '#A855F7', icon: 'folder-outline' });
+    expect((await b.collections.get(collection.id))?.updated_at).toBeNull();
+
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync('UPDATE collections SET updated_at = ? WHERE id = ?', SENTINEL, collection.id);
+    await b.collections.update(collection.id, { name: 'Renamed' });
+
+    const edited = await b.collections.get(collection.id);
+    expect(edited?.updated_at).not.toBe(SENTINEL);
+    expect(edited?.created_at).toBe(collection.created_at);
+
+    await db.runAsync('UPDATE collections SET updated_at = ? WHERE id = ?', SENTINEL, collection.id);
+    await b.collections.setPinned(collection.id, true);
+    expect((await b.collections.get(collection.id))?.updated_at).toBe(SENTINEL);
+  });
+});

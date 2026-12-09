@@ -4,6 +4,7 @@ import { lists, items } from '../drizzle/schema';
 import type { List, ListWithCounts } from '../types';
 import { LIST_KINDS, type AmountFormat, type ListKind } from '../../constants/types';
 import { toFlag } from '../../utils/flags';
+import { dbTimestamp } from '../../utils/formatters';
 import { pickDefined } from '../../utils/pickDefined';
 import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
@@ -12,7 +13,7 @@ import { countRows, countsSelection, nextPosition, positionsPerContainer, copyIt
 
 export type NewList = Omit<
   List,
-  'id' | 'created_at' | 'position' | 'pinned' | 'collection_id' | 'kind' | 'currency' | 'amount_format'
+  'id' | 'created_at' | 'updated_at' | 'position' | 'pinned' | 'collection_id' | 'kind' | 'currency' | 'amount_format'
 > & {
   collection_id?: number | null;
   kind?: ListKind;
@@ -164,14 +165,22 @@ export const listRepo = {
   async moveToCollection(listId: number, collectionId: number): Promise<void> {
     await write(async db => {
       const position = await nextPosition(db, lists, lists.position, eq(lists.collection_id, collectionId));
-      await db.update(lists).set({ collection_id: collectionId, position }).where(eq(lists.id, listId)).run();
+      await db
+        .update(lists)
+        .set({ collection_id: collectionId, position, updated_at: dbTimestamp() })
+        .where(eq(lists.id, listId))
+        .run();
     });
   },
 
   async removeFromCollection(listId: number): Promise<void> {
     await write(async db => {
       const position = await nextPosition(db, lists, lists.position, inCollection(lists.collection_id, null));
-      await db.update(lists).set({ collection_id: null, position }).where(eq(lists.id, listId)).run();
+      await db
+        .update(lists)
+        .set({ collection_id: null, position, updated_at: dbTimestamp() })
+        .where(eq(lists.id, listId))
+        .run();
     });
   },
 
@@ -186,7 +195,7 @@ export const listRepo = {
         amount_format: data.amount_format,
       });
       if (Object.keys(set).length === 0) return;
-      await db.update(lists).set(set).where(eq(lists.id, id)).run();
+      await db.update(lists).set({ ...set, updated_at: dbTimestamp() }).where(eq(lists.id, id)).run();
     });
   },
 
@@ -216,6 +225,7 @@ export const listRepo = {
           color: lists.color,
           icon: lists.icon,
           created_at: lists.created_at,
+          updated_at: lists.updated_at,
           position: lists.position,
           pinned: lists.pinned,
           kind: lists.kind,

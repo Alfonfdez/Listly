@@ -63,6 +63,8 @@ export default function EditCollectionScreen() {
         initialColor={collection.color}
         submitLabel={labels.collection_save}
         excludeId={collection.id}
+        createdAt={collection.created_at}
+        updatedAt={collection.updated_at}
         deleteLabel={labels.collection_delete_label}
         onDelete={() => (hasLists ? setCollectionDeleteVisible(true) : setDeleteConfirmVisible(true))}
         onSubmit={update}

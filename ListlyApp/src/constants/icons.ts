@@ -30,6 +30,7 @@ export const ICONS: {
   sort: IconName;
   sortAsc: IconName;
   sortDesc: IconName;
+  time: IconName;
   chevronDown: IconName;
   chevronForward: IconName;
   chevronForwardOutline: IconName;
@@ -94,6 +95,7 @@ export const ICONS: {
   sort: 'swap-vertical',
   sortAsc: 'arrow-up',
   sortDesc: 'arrow-down',
+  time: 'time-outline',
   chevronDown: 'chevron-down',
   chevronForward: 'chevron-forward',
   chevronForwardOutline: 'chevron-forward-outline',
@@ -135,6 +137,7 @@ export const ICONS: {
  * the names document the intent (badge vs control vs header action).
  */
 export const ICON_SIZES = {
+  meta: 11, // dense date/time marks (entity metadata)
   xxs: 14, // selection check inside a compact box
   xs: 16, // inline marks, compact badges, secondary actions
   sm: 18, // controls and picker rows

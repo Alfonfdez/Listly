@@ -256,12 +256,13 @@ export async function applyBackup(db: DatabaseHandle, snapshot: BackupSnapshot):
 
     for (const collection of snapshot.data.collections ?? []) {
       await db.runAsync(
-        'INSERT INTO collections (id, name, color, icon, created_at, position, pinned) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO collections (id, name, color, icon, created_at, updated_at, position, pinned) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         collection.id,
         collection.name,
         collection.color,
         collection.icon,
         collection.created_at,
+        collection.updated_at ?? null,
         collection.position,
         collection.pinned,
       );
@@ -269,12 +270,13 @@ export async function applyBackup(db: DatabaseHandle, snapshot: BackupSnapshot):
 
     for (const list of snapshot.data.lists) {
       await db.runAsync(
-        'INSERT INTO lists (id, name, color, icon, created_at, position, pinned, kind, collection_id, currency, amount_format) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO lists (id, name, color, icon, created_at, updated_at, position, pinned, kind, collection_id, currency, amount_format) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         list.id,
         list.name,
         list.color,
         list.icon,
         list.created_at,
+        list.updated_at ?? null,
         list.position,
         list.pinned,
         list.kind,

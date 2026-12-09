@@ -15,6 +15,7 @@ import ColorGrid from './ColorGrid';
 import ColorPickerModal from './ColorPickerModal';
 import FormField from './FormField';
 import IconGrid from './IconGrid';
+import EntityTimestamps from './EntityTimestamps';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, DISABLED_OPACITY, fieldBorderColor } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 
@@ -47,6 +48,9 @@ interface Props<TError extends StringTranslationKey> {
   secondaryActions?: SecondaryAction[];
   kindSlot?: ReactNode;
   fieldSlot?: ReactNode;
+  /** Record metadata rendered above the form actions (edit screens only). */
+  createdAt?: string;
+  updatedAt?: string | null;
   onSubmit: (data: { name: string; icon: IconName; color: string }) => Promise<void>;
 }
 
@@ -68,6 +72,8 @@ export default function EntityForm<TError extends StringTranslationKey>({
   secondaryActions,
   kindSlot,
   fieldSlot,
+  createdAt,
+  updatedAt,
   onSubmit,
 }: Props<TError>) {
   const { activeColors: c } = useConfig();
@@ -195,6 +201,12 @@ export default function EntityForm<TError extends StringTranslationKey>({
 
       {fieldSlot ? <View style={styles.field}>{fieldSlot}</View> : null}
 
+      {createdAt ? (
+        <View style={styles.metadata}>
+          <EntityTimestamps createdAt={createdAt} updatedAt={updatedAt} />
+        </View>
+      ) : null}
+
       {deleteLabel && onDelete ? (
         <Pressable
           onPress={onDelete}
@@ -264,6 +276,9 @@ const styles = StyleSheet.create({
   },
   field: {
     marginTop: 16,
+  },
+  metadata: {
+    marginTop: 20,
   },
   createButton: {
     marginTop: 16,

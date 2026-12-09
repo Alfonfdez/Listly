@@ -71,6 +71,18 @@ describe('ItemFormModal', () => {
     expect(view.getByLabelText('Add photo')).toBeTruthy();
   });
 
+  it('shows the record timestamps when provided', async () => {
+    const view = await render(
+      <ItemFormModal
+        {...baseProps}
+        createdAt="2026-03-04 18:20:00"
+        updatedAt="2026-03-05 07:10:00"
+      />,
+    );
+    expect(view.getByText('Created: 18:20 - 4 mar 2026')).toBeTruthy();
+    expect(view.getByText('Updated: 07:10 - 5 mar 2026')).toBeTruthy();
+  });
+
   it('opens the delete confirmation from the icon-only trigger', async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
