@@ -1046,6 +1046,16 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/.
 
+## Scroll to the item just added
+Status: done.
+
+- After a successful insert from the compact add bar, `useScrollToNewItem` scrolls the item list to the end so the new last row is visible above the bar. The scroll waits for the list's `onContentSizeChange`, so the new row's height is already part of the target; scrolling on the awaited insert landed one row short on web.
+- The scroll is limited to Manual sort with an empty query (`shouldScrollToNewItem`): a sorted or filtered view can place the item anywhere, so it must not jump. A blank query counts as unfiltered.
+- `AddItemBar` now calls `onAdded` only after a written row, so a failed insert keeps the draft and never scrolls.
+- Tests: the scroll guard, the hook (one animated scroll per request, sorted/searched/blank query, unattached ref), `onAdded` success-only and the screen wiring. Gate: `npm run test:all` green (127 files / 1127 tests). Web 375 px: after 13 quick adds the list ended at max scroll with the new row inside the viewport; with Name Ascending and with a search query the view stayed at the top. Phone: adding with the keyboard open scrolled the new row into view above the bar; with Name Ascending the view did not jump. The test items were deleted.
+
+Spec: spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -106,10 +106,12 @@ export default function AddItemBar({
         await draft.finalizePhotos();
         draft.reset();
         setNoteExpanded(false);
+        // Only a written row can be scrolled to; a failed insert keeps the
+        // draft and must not move the list.
+        await onAdded();
       } catch (err) {
         logError(ERROR_SCOPE.addItem, err);
       }
-      await onAdded();
     } finally {
       addingRef.current = false;
       setAdding(false);

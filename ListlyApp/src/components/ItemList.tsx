@@ -16,6 +16,8 @@ interface Props {
   noResults: boolean;
   emptyIcon: IconName;
   scrollRef: AnimatedRef<ScrollView>;
+  /** Fired when the content grows, e.g. to scroll to a just-added row. */
+  onContentSizeChange?: (width: number, height: number) => void;
   /** Select mode hides the batch toolbar; keep the same gap above the grid. */
   selectMode?: boolean;
 }
@@ -29,6 +31,7 @@ export default function ItemList({
   noResults,
   emptyIcon,
   scrollRef,
+  onContentSizeChange,
   selectMode = false,
 }: Props) {
   const labels = useLabels();
@@ -36,10 +39,12 @@ export default function ItemList({
   return (
     <Animated.ScrollView
       ref={scrollRef}
+      testID="item-list"
       style={styles.list}
       contentContainerStyle={[styles.content, selectMode && styles.selectContent]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      onContentSizeChange={onContentSizeChange}
     >
       {displayItems.length === 0 ? (
         noResults ? (
