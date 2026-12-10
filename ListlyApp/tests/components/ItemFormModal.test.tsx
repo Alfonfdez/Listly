@@ -1,6 +1,6 @@
 import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { act, render, userEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, userEvent, waitFor } from '@testing-library/react-native';
 import ItemFormModal from '../../src/components/ItemFormModal';
 import { resetStub, setConfig } from '../helpers/configStub';
 import { darkColors } from '../../src/constants/themes';
@@ -237,6 +237,29 @@ describe('ItemFormModal', () => {
     expect(totalBox.height).toBe(40);
     expect(totalBox.borderWidth).toBeUndefined();
     expect(flattenStyle(total.props.style).width).toBe('100%');
+  });
+
+  it('updates the line total from a typed quantity', async () => {
+    const view = await render(
+      <ItemFormModal {...baseProps} numeric initialAmountMinor={120} initialQuantity={1} initialNote="" />,
+    );
+
+    await fireEvent.changeText(view.getByLabelText('Quantity'), '99');
+
+    expect(view.getByLabelText('Quantity').props.value).toBe('99');
+    expect(view.getByLabelText('Total: 118.80')).toBeTruthy();
+  });
+
+  it('keeps the numeric fields usable in the stacked large-text layout', async () => {
+    setConfig({ textSize: 'large' });
+    const view = await render(
+      <ItemFormModal {...baseProps} numeric initialAmountMinor={120} initialQuantity={1} initialNote="" />,
+    );
+
+    expect(view.getByLabelText('Amount')).toBeTruthy();
+    expect(view.getByLabelText('Quantity').props.value).toBe('1');
+    await fireEvent.changeText(view.getByLabelText('Quantity'), '99');
+    expect(view.getByLabelText('Total: 118.80')).toBeTruthy();
   });
 
   it('shows a short currency symbol inline in the Total', async () => {

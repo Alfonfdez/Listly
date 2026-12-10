@@ -146,7 +146,7 @@ export const MAX_BACKUP_ROWS = 250_000;
 export const MAX_CONFIG_VALUE_LENGTH = 100_000;
 
 export const MAX_AMOUNT_MINOR = 99_999_999;
-export const MAX_QUANTITY = 99_999;
+export const MAX_QUANTITY = 9_999;
 export const DEFAULT_QUANTITY = 1;
 
 export type RootStackParamList = {

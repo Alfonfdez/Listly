@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
+import { useStackedNumericRow } from '../hooks/useStackedNumericRow';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { fieldSurface } from './componentStyles';
 import {
@@ -63,6 +64,7 @@ export default function ItemFormFields({
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
   const labels = useLabels();
+  const stacked = useStackedNumericRow();
   const [calculatorVisible, setCalculatorVisible] = useState(false);
   const decimalSeparator = format.amountFormat === AMOUNT_FORMATS.comma ? ',' : '.';
 
@@ -83,6 +85,59 @@ export default function ItemFormFields({
   const fieldLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const nameInputHeight = fieldLineHeight * EDIT_ITEM_NAME_LINES + ITEM_FIELD_VERTICAL_PADDING;
   const noteInputHeight = fieldLineHeight * EDIT_ITEM_NOTE_LINES + ITEM_FIELD_VERTICAL_PADDING;
+
+  const amountField = (
+    <FormField
+      label={labels.item_amount_label}
+      style={stacked ? undefined : styles.amountField}
+      right={(
+        <TouchableOpacity
+          onPress={() => setCalculatorVisible(true)}
+          style={styles.calculatorButton}
+          accessibilityRole="button"
+          accessibilityLabel={labels.a11y_calculator}
+          hitSlop={12}
+        >
+          <Ionicons name={ICONS.calculator} size={16} color={c.primary} />
+        </TouchableOpacity>
+      )}
+    >
+      <ItemAmountField
+        value={draft.amountDisplay}
+        onChangeText={draft.onAmountChange}
+        onFocus={draft.onAmountFocus}
+        onBlur={draft.onAmountBlur}
+        style={[styles.input, styles.amountInput, fieldSurface(c)]}
+      />
+    </FormField>
+  );
+
+  const quantityField = (
+    <FormField label={labels.item_quantity_label}>
+      <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} compact />
+    </FormField>
+  );
+
+  const totalField = (
+    <FormField
+      label={totalLabel}
+      style={{
+        width: (fs(LINE_TOTAL_SLOT_WIDTH) + fs(currencySuffixWidth(totalCurrency))) * fontScale,
+        flexShrink: 0,
+      }}
+    >
+      <View style={styles.totalValueBox}>
+        <ItemLineTotal
+          amountMinor={draft.amountMinor}
+          quantity={draft.quantity}
+          fontSize={fs(TYPE_SCALE.control)}
+          currency={totalCurrency}
+          amountFormat={format.amountFormat}
+          style={styles.totalValue}
+        />
+      </View>
+    </FormField>
+  );
 
   return (
     <>
@@ -114,52 +169,22 @@ export default function ItemFormFields({
         </FormField>
 
         {numeric ? (
-          <View style={styles.numericRow}>
-            <FormField
-              label={labels.item_amount_label}
-              style={styles.amountField}
-              right={(
-                <TouchableOpacity
-                  onPress={() => setCalculatorVisible(true)}
-                  style={styles.calculatorButton}
-                  accessibilityRole="button"
-                  accessibilityLabel={labels.a11y_calculator}
-                  hitSlop={12}
-                >
-                  <Ionicons name={ICONS.calculator} size={16} color={c.primary} />
-                </TouchableOpacity>
-              )}
-            >
-              <ItemAmountField
-                value={draft.amountDisplay}
-                onChangeText={draft.onAmountChange}
-                onFocus={draft.onAmountFocus}
-                onBlur={draft.onAmountBlur}
-                style={[styles.input, styles.amountInput, fieldSurface(c)]}
-              />
-            </FormField>
-            <FormField label={labels.item_quantity_label}>
-              <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} compact />
-            </FormField>
-            <FormField
-              label={totalLabel}
-              style={{
-                width: (fs(LINE_TOTAL_SLOT_WIDTH) + fs(currencySuffixWidth(totalCurrency))) * fontScale,
-                flexShrink: 0,
-              }}
-            >
-              <View style={styles.totalValueBox}>
-                <ItemLineTotal
-                  amountMinor={draft.amountMinor}
-                  quantity={draft.quantity}
-                  fontSize={fs(TYPE_SCALE.control)}
-                  currency={totalCurrency}
-                  amountFormat={format.amountFormat}
-                  style={styles.totalValue}
-                />
+          stacked ? (
+            <View style={styles.numericStack}>
+              {amountField}
+              <View style={styles.numericRow}>
+                {quantityField}
+                <View style={styles.numericSpacer} />
+                {totalField}
               </View>
-            </FormField>
-          </View>
+            </View>
+          ) : (
+            <View style={styles.numericRow}>
+              {amountField}
+              {quantityField}
+              {totalField}
+            </View>
+          )
         ) : null}
 
         {showNotes ? (
@@ -233,6 +258,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 6,
+  },
+  numericStack: {
+    gap: 6,
+  },
+  numericSpacer: {
+    flex: 1,
   },
   amountField: {
     flex: 1,

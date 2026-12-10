@@ -192,7 +192,7 @@ describe('AddItemBar', () => {
     const view = await render(<AddItemBar {...baseProps} numeric />);
 
     expect(view.getByLabelText('Amount')).toBeTruthy();
-    expect(view.getByLabelText('Quantity: 1')).toBeTruthy();
+    expect(view.getByLabelText('Quantity').props.value).toBe('1');
     expect(view.queryByLabelText('Toggle details')).toBeNull();
   });
 
@@ -209,6 +209,16 @@ describe('AddItemBar', () => {
 
     expect(view.getByLabelText('Total: 999999.99')).toBeTruthy();
     expect(flattenStyle(view.getByLabelText(/^Total: /).props.style).width).toBe(style.width);
+  });
+
+  it('recomputes the line total from a typed quantity', async () => {
+    const view = await render(<AddItemBar {...baseProps} numeric />);
+
+    await fireEvent.changeText(view.getByLabelText('Amount'), '2.50');
+    await fireEvent.changeText(view.getByLabelText('Quantity'), '99');
+
+    expect(view.getByLabelText('Quantity').props.value).toBe('99');
+    expect(view.getByLabelText('Total: 247.50')).toBeTruthy();
   });
 
   it('uses the configured currency and decimal separator', async () => {

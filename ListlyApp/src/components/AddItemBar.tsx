@@ -8,6 +8,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemDraft } from '../hooks/useItemDraft';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
+import { useStackedNumericRow } from '../hooks/useStackedNumericRow';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
 import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
@@ -52,6 +53,7 @@ export default function AddItemBar({
   const fs = useFontSize();
   const labels = useLabels();
   const flags = useItemDisplayFlags(numeric);
+  const stacked = useStackedNumericRow();
   const showPhotos = flags.showPhotos && photosAllowed;
   const globalFormat = useAmountFormat();
   const format = amountFormat ?? globalFormat;
@@ -114,6 +116,17 @@ export default function AddItemBar({
     }
   };
 
+  const calculatorButton = (
+    <TouchableOpacity
+      onPress={() => setCalculatorVisible(true)}
+      style={[styles.calculatorButton, fieldSurface(c)]}
+      accessibilityRole="button"
+      accessibilityLabel={labels.a11y_calculator}
+    >
+      <Ionicons name={ICONS.calculator} size={ICON_SIZES.md} color={c.primary} />
+    </TouchableOpacity>
+  );
+
   return (
     <View testID="add-item-bar" style={[styles.addRow, { backgroundColor: c.surface, borderTopColor: c.border }]}>
       {draft.error ? (
@@ -166,32 +179,52 @@ export default function AddItemBar({
         </Pressable>
       </View>
       {numeric ? (
-        <View style={styles.numericRow}>
-          <ItemAmountField
-            value={draft.amountDisplay}
-            onChangeText={draft.onAmountChange}
-            onFocus={draft.onAmountFocus}
-            onBlur={draft.onAmountBlur}
-            style={[styles.input, styles.amountInput, fieldSurface(c)]}
-          />
-          <TouchableOpacity
-            onPress={() => setCalculatorVisible(true)}
-            style={[styles.calculatorButton, fieldSurface(c)]}
-            accessibilityRole="button"
-            accessibilityLabel={labels.a11y_calculator}
-          >
-            <Ionicons name={ICONS.calculator} size={ICON_SIZES.md} color={c.primary} />
-          </TouchableOpacity>
-          <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
-          <ItemLineTotal
-            amountMinor={draft.amountMinor}
-            quantity={draft.quantity}
-            fontSize={fs(TYPE_SCALE.control)}
-            currency={format.currency}
-            amountFormat={format.amountFormat}
-            style={styles.lineTotal}
-          />
-        </View>
+        stacked ? (
+          <View style={styles.numericStack}>
+            <View style={styles.numericRow}>
+              <ItemAmountField
+                value={draft.amountDisplay}
+                onChangeText={draft.onAmountChange}
+                onFocus={draft.onAmountFocus}
+                onBlur={draft.onAmountBlur}
+                style={[styles.input, styles.amountInput, fieldSurface(c)]}
+              />
+              {calculatorButton}
+            </View>
+            <View style={styles.numericRow}>
+              <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
+              <View style={styles.numericSpacer} />
+              <ItemLineTotal
+                amountMinor={draft.amountMinor}
+                quantity={draft.quantity}
+                fontSize={fs(TYPE_SCALE.control)}
+                currency={format.currency}
+                amountFormat={format.amountFormat}
+                style={styles.lineTotal}
+              />
+            </View>
+          </View>
+        ) : (
+          <View style={[styles.numericRow, styles.numericRowTop]}>
+            <ItemAmountField
+              value={draft.amountDisplay}
+              onChangeText={draft.onAmountChange}
+              onFocus={draft.onAmountFocus}
+              onBlur={draft.onAmountBlur}
+              style={[styles.input, styles.amountInput, fieldSurface(c)]}
+            />
+            {calculatorButton}
+            <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
+            <ItemLineTotal
+              amountMinor={draft.amountMinor}
+              quantity={draft.quantity}
+              fontSize={fs(TYPE_SCALE.control)}
+              currency={format.currency}
+              amountFormat={format.amountFormat}
+              style={styles.lineTotal}
+            />
+          </View>
+        )
       ) : null}
       {noteExpanded && canAddDetails ? (
         <>
@@ -269,7 +302,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  numericRowTop: {
     marginTop: 4,
+  },
+  numericStack: {
+    gap: 8,
+    marginTop: 4,
+  },
+  numericSpacer: {
+    flex: 1,
   },
   amountInput: {
     flex: 1,

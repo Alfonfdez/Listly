@@ -997,6 +997,16 @@ Status: done.
 
 Spec: spec/features/039-calculator/.
 
+## Editable quantity input
+Status: done.
+
+- The quantity value is now a digits-only `TextInput` between the `-`/`+` steppers (number pad, `selectTextOnFocus`, 4-digit `maxLength`) in both the add bar and the item edit modal. Typing updates the line total live, clearing normalises to `0` on blur, and the steppers keep working and disable at the bounds.
+- `MAX_QUANTITY` drops 99,999 -> 9,999 so four digits fit the compact numeric row at Large text with the calculator icon. Backups keep accepting the legacy 10,000..99,999 values through `LEGACY_MAX_QUANTITY`; new exports stay at 9,999 and no existing row is migrated.
+- The value slot is font-scale aware (`fs(44) x OS fontScale`) and compact stepper buttons are 24 dp. At Large app text or a larger OS font scale the numeric row stacks into Amount + calculator and Quantity + Total, so the Amount input stays usable at 375 px.
+- Tests: QuantityStepper typing/sanitization/truncation/clamp/bounds/blur, live totals in the add bar and edit modal, legacy backup import. Gate: `npm run test:all` green (117 files / 1063 tests). Phone check at Large text and the maximum OS font scale with 9999.
+
+Spec: spec/features/040-quantity-input/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

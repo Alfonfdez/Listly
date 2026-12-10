@@ -1,7 +1,9 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { clampQuantity } from '../utils/numeric';
 import { BUTTON_BORDER_RADIUS, HIT_SLOP, fieldSurface } from './componentStyles';
 import { MAX_QUANTITY } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
@@ -18,6 +20,8 @@ interface Props {
   compact?: boolean;
 }
 
+const MAX_DIGITS = String(MAX_QUANTITY).length;
+
 export default function QuantityStepper({
   value,
   onChange,
@@ -28,13 +32,38 @@ export default function QuantityStepper({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
+  const { fontScale } = useWindowDimensions();
+  const inputRef = useRef<TextInput>(null);
+  const focused = useRef(false);
+  // `text` allows the field to be empty while typing; it normalises on blur.
+  const [text, setText] = useState(String(value));
 
-  const set = (next: number) => onChange(Math.min(MAX_QUANTITY, Math.max(0, Math.trunc(next))));
+  useEffect(() => {
+    if (!focused.current) setText(String(value));
+  }, [value]);
+
+  const apply = (next: number) => {
+    const clamped = clampQuantity(next);
+    setText(String(clamped));
+    onChange(clamped);
+  };
+
+  const changeText = (raw: string) => {
+    const digits = raw.replace(/\D/g, '').slice(0, MAX_DIGITS);
+    setText(digits);
+    onChange(digits === '' ? 0 : clampQuantity(Number.parseInt(digits, 10)));
+  };
+
+  const blur = () => {
+    focused.current = false;
+    setText(String(value));
+    inputRef.current?.blur();
+  };
 
   return (
     <View style={[styles.row, compact && styles.rowCompact, fieldSurface(c)]}>
       <TouchableOpacity
-        onPress={() => set(value - 1)}
+        onPress={() => apply(value - 1)}
         disabled={value <= 0}
         style={[styles.button, compact && styles.buttonCompact]}
         accessibilityRole="button"
@@ -43,15 +72,34 @@ export default function QuantityStepper({
       >
         <Ionicons name={ICONS.minus} size={ICON_SIZES.sm} color={value <= 0 ? c.textSecondary : c.text} />
       </TouchableOpacity>
-      <Text
-        style={[styles.value, { color: c.text, fontSize: fs(TYPE_SCALE.control), minWidth: fs(42) }]}
-        accessibilityLabel={`${label}: ${value}`}
-        numberOfLines={1}
-      >
-        {value}
-      </Text>
+      <TextInput
+        ref={inputRef}
+        value={text}
+        onChangeText={changeText}
+        onFocus={() => { focused.current = true; }}
+        onBlur={() => {
+          focused.current = false;
+          setText(String(value));
+        }}
+        onSubmitEditing={blur}
+        keyboardType="number-pad"
+        inputMode="numeric"
+        maxLength={MAX_DIGITS}
+        selectTextOnFocus
+        returnKeyType="done"
+        accessibilityLabel={label}
+        accessibilityValue={{ text: String(value) }}
+        style={[
+          styles.value,
+          {
+            color: c.text,
+            fontSize: fs(TYPE_SCALE.control),
+            width: fs(44) * fontScale,
+          },
+        ]}
+      />
       <TouchableOpacity
-        onPress={() => set(value + 1)}
+        onPress={() => apply(value + 1)}
         disabled={value >= MAX_QUANTITY}
         style={[styles.button, compact && styles.buttonCompact]}
         accessibilityRole="button"
@@ -83,10 +131,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonCompact: {
-    width: 26,
+    width: 24,
   },
   value: {
     textAlign: 'center',
     fontWeight: '600',
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    height: 32,
+    textAlignVertical: 'center',
+    fontVariant: ['tabular-nums'],
   },
 });
