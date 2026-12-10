@@ -39,14 +39,14 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
   );
 
   const add = useCallback(
-    async (data: ItemDraft) => {
+    async (data: ItemDraft): Promise<Item | null> => {
       if (unlocked) {
         // Let the form keep the draft when the encrypted save fails.
-        await vault.addItem(data);
-        return;
+        return vault.addItem(data);
       }
-      await itemRepo.create({ list_id: listId, checked: 0, ...data });
+      const created = await itemRepo.create({ list_id: listId, checked: 0, ...data });
       await refresh();
+      return created;
     },
     [unlocked, vault, listId, refresh],
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { itemRepo } from '../database';
+import type { Item } from '../database/types';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -30,14 +31,14 @@ interface Props {
   photosAllowed?: boolean;
   /** Resolved per-list display format; falls back to the global config. */
   amountFormat?: Required<AmountFormatOptions>;
-  onAdded: () => void | Promise<void>;
+  onAdded: (item: Item | null) => void | Promise<void>;
   onSubmitOverride?: (data: {
     name: string;
     note: string | null;
     pictures: string | null;
     amount_minor: number | null;
     quantity: number;
-  }) => Promise<void>;
+  }) => Promise<Item | null>;
 }
 
 export default function AddItemBar({
@@ -98,17 +99,15 @@ export default function AddItemBar({
           amount_minor: payload.amountMinor,
           quantity: payload.quantity,
         };
-        if (onSubmitOverride) {
-          await onSubmitOverride(data);
-        } else {
-          await itemRepo.create({ list_id: listId, checked: 0, ...data });
-        }
+        const created = onSubmitOverride
+          ? await onSubmitOverride(data)
+          : await itemRepo.create({ list_id: listId, checked: 0, ...data });
         await draft.finalizePhotos();
         draft.reset();
         setNoteExpanded(false);
         // Only a written row can be scrolled to; a failed insert keeps the
         // draft and must not move the list.
-        await onAdded();
+        await onAdded(created);
       } catch (err) {
         logError(ERROR_SCOPE.addItem, err);
       }

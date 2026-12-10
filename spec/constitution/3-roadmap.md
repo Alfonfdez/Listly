@@ -1046,13 +1046,14 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/.
 
-## Scroll to the item just added
+## Reveal the added item and anchor the keyboard
 Status: done.
 
-- After a successful insert from the compact add bar, `useScrollToNewItem` scrolls the item list to the end so the new last row is visible above the bar. The scroll waits for the list's `onContentSizeChange`, so the new row's height is already part of the target; scrolling on the awaited insert landed one row short on web.
-- The scroll is limited to Manual sort with an empty query (`shouldScrollToNewItem`): a sorted or filtered view can place the item anywhere, so it must not jump. A blank query counts as unfiltered.
-- `AddItemBar` now calls `onAdded` only after a written row, so a failed insert keeps the draft and never scrolls.
-- Tests: the scroll guard, the hook (one animated scroll per request, sorted/searched/blank query, unattached ref), `onAdded` success-only and the screen wiring. Gate: `npm run test:all` green (127 files / 1127 tests). Web 375 px: after 13 quick adds the list ended at max scroll with the new row inside the viewport; with Name Ascending and with a search query the view stayed at the top. Phone: adding with the keyboard open scrolled the new row into view above the bar; with Name Ascending the view did not jump. The test items were deleted.
+- The add flow now returns the created row (`useItemStore.add` / vault add returns it) and `useItemScroll.requestReveal(id)` brings that exact row into view with the minimum scroll and the 12px edge gap. It measures the row against the ScrollView content and waits for its position to settle: `Sortable.Grid` mounts the new cell at the content origin before laying it out, so an early measurement read the top of the list.
+- The reveal works in every sort (not only Manual). When an active search would hide the new item, the search closes so the row can be shown.
+- `useItemScroll` tracks offset/viewport/content from the list's events; `isListAtBottom` plus the keyboard effect keep a list that was at the bottom anchored when the keyboard opens, while a mid-list position is left alone.
+- `AddItemBar` still calls `onAdded` only after a written row, so a failed insert keeps the draft and never scrolls. The compact top gap and select-mode padding are unchanged.
+- Tests: the reveal/at-bottom math, the hook (settled reveal, already-visible row, missing row, keyboard anchor vs mid-list), store/bar return propagation, `searchHidesItem` and the screen wiring. Gate: `npm run test:all` green (127 files / 1138 tests). Web 375 px: Manual adds, Name ascending/descending and Created descending all scrolled from the bottom to the new row; adding Tea while searching Milk closed the search and revealed Tea. Phone: Manual and Name Ascending revealed the new row; opening the keyboard at the bottom kept the last rows above the bar, a mid-list position stayed put, and adding while searching closed the search and revealed the row. The three test items were deleted.
 
 Spec: spec/features/003-list-detail-screen/.
 

@@ -1,13 +1,44 @@
-interface ItemScrollState {
-  sortActive: boolean;
-  query: string;
+interface ListMetrics {
+  offset: number;
+  contentHeight: number;
+  viewportHeight: number;
+}
+
+interface RevealInput extends ListMetrics {
+  rowTop: number;
+  rowHeight: number;
+  /** Breathing room kept above/below the row, matching the list edges. */
+  gap: number;
 }
 
 /**
- * A new item is appended at the end, so it is only the last row in the manual,
- * unfiltered view. In a sorted or searched view it can appear anywhere, and
- * jumping to the end would hide it.
+ * True when the list is scrolled to (or within `threshold` of) the bottom.
+ * Used to keep the last rows above the keyboard when it opens.
  */
-export function shouldScrollToNewItem({ sortActive, query }: ItemScrollState): boolean {
-  return !sortActive && query.trim() === '';
+export function isListAtBottom({ offset, contentHeight, viewportHeight, threshold = 24 }: ListMetrics & { threshold?: number }): boolean {
+  if (contentHeight <= viewportHeight) return true;
+  return offset + viewportHeight >= contentHeight - threshold;
+}
+
+/**
+ * The scroll offset that brings a row into view with `gap` breathing room,
+ * or `null` when it is already visible. Scrolls the minimum distance, so the
+ * reveal works wherever the sort placed the new item.
+ */
+export function revealScrollTarget({
+  rowTop,
+  rowHeight,
+  offset,
+  contentHeight,
+  viewportHeight,
+  gap,
+}: RevealInput): number | null {
+  if (viewportHeight <= 0 || contentHeight <= 0) return null;
+  const visibleTop = offset + gap;
+  const visibleBottom = offset + viewportHeight - gap;
+  const rowBottom = rowTop + rowHeight;
+  if (rowTop >= visibleTop && rowBottom <= visibleBottom) return null;
+  const target = rowTop < visibleTop ? rowTop - gap : rowBottom - viewportHeight + gap;
+  const maxOffset = Math.max(0, contentHeight - viewportHeight);
+  return Math.min(Math.max(0, target), maxOffset);
 }

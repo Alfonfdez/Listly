@@ -1,4 +1,4 @@
-import { StyleSheet, type ScrollView } from 'react-native';
+import { StyleSheet, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import { useLabels } from '../hooks/useLabels';
@@ -19,6 +19,8 @@ interface Props {
   scrollRef: AnimatedRef<ScrollView>;
   /** Fired when the content grows, e.g. to scroll to a just-added row. */
   onContentSizeChange?: (width: number, height: number) => void;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
   /** Gap above the first row; used when the batch toolbar is hidden. */
   contentPaddingTop?: number;
   /** Select mode hides the batch toolbar; keep the same gap above the grid. */
@@ -35,6 +37,8 @@ export default function ItemList({
   emptyIcon,
   scrollRef,
   onContentSizeChange,
+  onScroll,
+  onLayout,
   contentPaddingTop = 0,
   selectMode = false,
 }: Props) {
@@ -52,6 +56,9 @@ export default function ItemList({
       ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      scrollEventThrottle={16}
+      onScroll={onScroll}
+      onLayout={onLayout}
       onContentSizeChange={onContentSizeChange}
     >
       {displayItems.length === 0 ? (

@@ -31,3 +31,8 @@ export function filterItemsByQuery(items: Item[], query: string): Item[] {
   if (terms.length === 0) return items;
   return items.filter(item => matchesTerms(terms, item.name, item.note ?? ''));
 }
+
+/** True when a non-empty search would omit this item from the list. */
+export function searchHidesItem(query: string, item: Pick<Item, 'name' | 'note'>): boolean {
+  return searchTerms(query).length > 0 && !matchesAllTerms(query, item.name, item.note ?? '');
+}

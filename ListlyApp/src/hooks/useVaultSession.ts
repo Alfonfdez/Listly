@@ -132,23 +132,21 @@ export function useVaultSession(listId: number) {
       // ids; derive each new id below the smallest existing one so a fresh
       // session cannot reuse an id already persisted in the vault.
       const id = current.reduce((min, item) => Math.min(min, item.id), 0) - 1;
-      const next = [
-        ...current,
-        {
-          id,
-          list_id: listId,
-          name: data.name,
-          checked: 0 as const,
-          note: data.note,
-          pictures: data.pictures,
-          position: current.reduce((max, i) => Math.max(max, i.position), -1) + 1,
-          created_at: stamp,
-          updated_at: stamp,
-          amount_minor: data.amount_minor,
-          quantity: data.quantity,
-        },
-      ];
-      await persist(next);
+      const item: VaultItemRecord = {
+        id,
+        list_id: listId,
+        name: data.name,
+        checked: 0 as const,
+        note: data.note,
+        pictures: data.pictures,
+        position: current.reduce((max, i) => Math.max(max, i.position), -1) + 1,
+        created_at: stamp,
+        updated_at: stamp,
+        amount_minor: data.amount_minor,
+        quantity: data.quantity,
+      };
+      await persist([...current, item]);
+      return item;
     },
     [listId, persist],
   );

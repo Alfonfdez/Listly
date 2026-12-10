@@ -99,16 +99,29 @@ describe('useItemStore', () => {
 
   it('adds via the repo, leaving the position to the write, then refreshes', async () => {
     const refresh = vi.fn(async () => true);
+    const created = item(3, 2);
+    itemRepoMock.create.mockResolvedValueOnce(created);
     const { result } = await renderHook(() =>
       useItemStore({ listId: 10, repoItems: [item(1, 0), item(2, 1)], refresh, vault: vaultStub(false) as unknown as Vault }));
 
-    await result.current.add(DRAFT);
+    await expect(result.current.add(DRAFT)).resolves.toBe(created);
 
     expect(itemRepoMock.create).toHaveBeenCalledWith(
       expect.objectContaining({ list_id: 10, checked: 0, name: 'New' }),
     );
     expect(itemRepoMock.create.mock.calls[0][0]).not.toHaveProperty('position');
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it('returns the item the vault created', async () => {
+    const vault = vaultStub(true, [item(5, 0)]);
+    const created = item(-1, 1);
+    vault.addItem.mockResolvedValueOnce(created as never);
+    const { result } = await renderHook(() =>
+      useItemStore({ listId: 10, repoItems: [], refresh: vi.fn(async () => true), vault: vault as unknown as Vault }));
+
+    await expect(result.current.add(DRAFT)).resolves.toBe(created);
+    expect(itemRepoMock.create).not.toHaveBeenCalled();
   });
 
   it('dispatches every repo mutation and refreshes (except removeMany)', async () => {

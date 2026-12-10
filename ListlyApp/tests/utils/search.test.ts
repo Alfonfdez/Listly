@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterItemsByQuery, filterListsByQuery, matchesAllTerms, searchTerms } from '../../src/utils/search';
+import { filterItemsByQuery, filterListsByQuery, matchesAllTerms, searchHidesItem, searchTerms } from '../../src/utils/search';
 import type { Item, ListWithCounts } from '../../src/database/types';
 
 const LISTS: ListWithCounts[] = [
@@ -108,5 +108,22 @@ describe('filterItemsByQuery', () => {
     ];
     expect(filterItemsByQuery(items, 'eggs free').map(i => i.name)).toEqual(['Eggs']);
     expect(filterItemsByQuery(items, 'eggs creamy')).toEqual([]);
+  });
+});
+
+describe('searchHidesItem', () => {
+  it('is false for an empty or blank query', () => {
+    expect(searchHidesItem('', item('Tea'))).toBe(false);
+    expect(searchHidesItem('   ', item('Tea'))).toBe(false);
+  });
+
+  it('is false when the query matches the name or note', () => {
+    expect(searchHidesItem('tea', item('Tea'))).toBe(false);
+    expect(searchHidesItem('free', { ...item('Eggs'), note: 'free-range' })).toBe(false);
+  });
+
+  it('is true when the query would filter the item out', () => {
+    expect(searchHidesItem('milk', item('Tea'))).toBe(true);
+    expect(searchHidesItem('milk tea', item('Tea'))).toBe(true);
   });
 });
