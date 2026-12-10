@@ -10,6 +10,7 @@ import {
 } from '../../src/utils/photoUri';
 
 const DATA_URI = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+const HASH = 'a'.repeat(64);
 
 describe('photoUri', () => {
   describe('isPhotoFileName', () => {
@@ -17,6 +18,7 @@ describe('photoUri', () => {
       expect(isPhotoFileName('item_photo_1700000000000_1.jpg')).toBe(true);
       expect(isPhotoFileName('item_photo_1700000000000_12.png')).toBe(true);
       expect(isPhotoFileName('item_photo_1700000000000_3.webp')).toBe(true);
+      expect(isPhotoFileName(`item_photo_${HASH}.jpg`)).toBe(true);
     });
 
     it('rejects other names', () => {
@@ -24,6 +26,8 @@ describe('photoUri', () => {
       expect(isPhotoFileName('item_photo_1_1.gif')).toBe(false);
       expect(isPhotoFileName('item_photo_1_1.jpg.exe')).toBe(false);
       expect(isPhotoFileName('item_photo_a_1.jpg')).toBe(false);
+      expect(isPhotoFileName(`item_photo_${HASH.slice(1)}.jpg`)).toBe(false);
+      expect(isPhotoFileName(`item_photo_${'z'.repeat(64)}.jpg`)).toBe(false);
     });
   });
 
@@ -32,6 +36,10 @@ describe('photoUri', () => {
       expect(parsePhotoFilePath('file:///docs/item_photo_1_2.jpg')).toEqual({
         path: '/docs/item_photo_1_2.jpg',
         name: 'item_photo_1_2.jpg',
+      });
+      expect(parsePhotoFilePath(`file:///docs/item_photo_${HASH}.jpg`)).toEqual({
+        path: `/docs/item_photo_${HASH}.jpg`,
+        name: `item_photo_${HASH}.jpg`,
       });
     });
 

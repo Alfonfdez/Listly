@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { itemRepo } from '../database';
 import { PHOTO_QUALITY } from '../constants/types';
 import { deleteItemPhotos, savePickedPhoto } from '../utils/itemPhotos';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -30,15 +31,16 @@ export function useItemPhotos(initialPhotos: string[] = []) {
     photosRef.current = photos;
   }, [photos]);
 
-  const addUri = useCallback((uri: string) => {
-    createdRef.current.add(uri);
-    setPhotos(prev => [...prev, uri]);
+  const addUri = useCallback((uri: string, created: boolean) => {
+    if (created) createdRef.current.add(uri);
+    // Content addressing can return a file this item already shows.
+    setPhotos(prev => (prev.includes(uri) ? prev : [...prev, uri]));
   }, []);
 
   const addAsset = useCallback(async (asset: ImagePicker.ImagePickerAsset) => {
     try {
-      const uri = await savePickedPhoto(asset);
-      addUri(uri);
+      const saved = await savePickedPhoto(asset);
+      addUri(saved.uri, saved.created);
     } catch (err) {
       logError(ERROR_SCOPE.addPhoto, err);
     }
@@ -97,7 +99,7 @@ export function useItemPhotos(initialPhotos: string[] = []) {
     createdRef.current.clear();
     baselineRef.current = new Set(photosRef.current);
     if (uris.length > 0) {
-      await deleteItemPhotos(uris);
+      await itemRepo.deletePhotosIfUnreferenced(uris);
     }
   }, []);
 

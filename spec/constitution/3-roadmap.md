@@ -1065,6 +1065,16 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/.
 
+## Content-addressed photos
+Status: done.
+
+- New photos are re-encoded as before, then named by the SHA-256 of the stored bytes (`item_photo_<64hex>.jpg`); an identical photo reuses the existing file instead of writing a second copy. Legacy timestamp names stay valid.
+- Copies, duplicate lists and merges now share the same URIs instead of copying files. Every row-deletion path (items, selected/completed items, lists, collections) scans the remaining `pictures` inside the transaction and deletes a file only when no item references it; the add/edit form does the same through `itemRepo.deletePhotosIfUnreferenced`. Wipe still removes every app photo.
+- Backups keep one `data.photos` entry per file name and accept both name formats; no schema or format change. The UI is unchanged: the shared badge, per-reference deletion and the merge action are feature 044.
+- Tests: hash/legacy names, hashed save/reuse, draft dedupe/created cleanup, shared deletion across item/list/collection/merge, backup import. Gate: `npm run test:all` green (127 files / 1142 tests). Web 375 px: the same image added to two items produced one shared data URI (the summary counts it once) and deleting one item kept it for the other. Phone: one 66 KB file shared by two items; deleting the first owner kept the photo and its viewer opened; deleting the last owner dropped the library from 5 photos / 556 KB to 4 / 489 KB with no unlinked size. The test items were deleted.
+
+Spec: spec/features/043-photo-content-addressing/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

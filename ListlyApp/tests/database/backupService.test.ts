@@ -106,6 +106,17 @@ describe('importBackup photo cleanup', () => {
     expect(snapshot.data.photos).toEqual({ [PHOTO_NAME]: 'data:image/jpeg;base64,QUJD' });
   });
 
+  it('imports a content-addressed photo name', async () => {
+    const name = `item_photo_${'a'.repeat(64)}.jpg`;
+    const { exportBackup, importBackup } = await import('../../src/database/backupService');
+
+    const snapshot = JSON.parse(await exportBackup());
+    snapshot.data.photos = { [name]: 'data:image/jpeg;base64,QUJD' };
+    await importBackup(JSON.stringify(snapshot));
+
+    expect(photoMocks.writeStoredPhotoBase64).toHaveBeenCalledWith(name, 'QUJD');
+  });
+
   it('refuses to export a backup above the size cap', async () => {
     photoMocks.listStoredPhotoFiles.mockReturnValue([{ name: PHOTO_NAME, size: MAX_BACKUP_BYTES }]);
     const { exportBackup } = await import('../../src/database/backupService');

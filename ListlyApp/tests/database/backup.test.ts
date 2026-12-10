@@ -586,6 +586,7 @@ describe('backup service', () => {
   });
 
   it('accepts app photos and web data urls in an imported item', () => {
+    const hashed = `file:///data/user/0/com.listly.app/files/item_photo_${'a'.repeat(64)}.jpg`;
     const snapshot = makeSnapshot({
       data: {
         ...makeSnapshot().data,
@@ -594,6 +595,7 @@ describe('backup service', () => {
             ...ITEM_ROW,
             pictures: JSON.stringify([
               'file:///data/user/0/com.listly.app/files/item_photo_1700000000000_1.jpg',
+              hashed,
               'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
             ]),
           },
@@ -609,7 +611,10 @@ describe('backup service', () => {
     const snapshot = makeSnapshot({
       data: {
         ...makeSnapshot().data,
-        photos: { 'item_photo_1700000000000_1.jpg': photo },
+        photos: {
+          'item_photo_1700000000000_1.jpg': photo,
+          [`item_photo_${'a'.repeat(64)}.jpg`]: photo,
+        },
       },
     });
 

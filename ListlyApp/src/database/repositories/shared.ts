@@ -4,7 +4,8 @@ import { write } from '../access';
 import type { DrizzleDb } from '../drizzle/engine';
 import { collections, items, lists, vaults } from '../drizzle/schema';
 import { parseRowOrNull } from '../validate';
-import { deleteItemPhotos, duplicateItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
+import { deleteItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
+import { isWeb } from '../../utils/platform';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
 
@@ -110,20 +111,34 @@ export async function reorderWithPin(
   });
 }
 
-export async function deletePhotosOfItems(rows: { pictures: string | null }[]): Promise<void> {
-  await deleteItemPhotos(rows.flatMap(row => parseItemPhotos(row.pictures)));
+/** Every photo URI referenced by any item (content-addressed files are shared). */
+export async function referencedPhotoUris(db: DrizzleDb): Promise<Set<string>> {
+  const referenced = new Set<string>();
+  const rows = await db.select({ pictures: items.pictures }).from(items).all();
+  for (const row of rows) {
+    for (const uri of parseItemPhotos(row.pictures)) referenced.add(uri);
+  }
+  return referenced;
 }
 
 /**
- * Runs the row work in a transaction and only then deletes the photo files it
- * collected. Deleting them inside the transaction would leave the rows pointing
- * at missing files if it rolled back (or the process died before the commit).
+ * Runs the row work and deletes only the photo files that no remaining item
+ * still references (content-addressed photos are shared by copies). The
+ * reference scan runs inside the transaction, after the mutation, so a
+ * rollback leaves every file; the raw deletes happen after the commit.
  */
 export async function writeDeletingPhotos(
   run: (db: DrizzleDb) => Promise<{ pictures: string | null }[]>,
 ): Promise<void> {
-  const photos = await write(db => run(db));
-  await deletePhotosOfItems(photos);
+  const photos = await write(async db => {
+    const removed = await run(db);
+    const candidates = removed.flatMap(row => parseItemPhotos(row.pictures));
+    // Web photos are data URIs and have no files to delete.
+    if (isWeb || candidates.length === 0) return [];
+    const referenced = await referencedPhotoUris(db);
+    return candidates.filter(uri => !referenced.has(uri));
+  });
+  if (photos.length > 0) await deleteItemPhotos(photos);
 }
 
 export async function picturesOfLists(
@@ -192,7 +207,7 @@ export async function copyItemsInto(
 }
 
 async function duplicateItemPictures(pictures: string | null): Promise<string | null> {
-  const photos = parseItemPhotos(pictures);
-  if (photos.length === 0) return null;
-  return serializeItemPhotos(await duplicateItemPhotos(photos));
+  // Content-addressed photos are shared by the copy; reference-aware deletion
+  // keeps the file while either row exists.
+  return serializeItemPhotos(parseItemPhotos(pictures));
 }

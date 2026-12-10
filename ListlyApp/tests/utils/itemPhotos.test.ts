@@ -166,27 +166,20 @@ describe('itemPhotos', () => {
   });
 
   describe('duplicateItemPhotos', () => {
-    it('keeps data uris as they are', async () => {
-      await expect(duplicateItemPhotos(['data:image/png;base64,AAA'])).resolves.toEqual([
+    it('shares file and data uris instead of copying them', async () => {
+      await expect(duplicateItemPhotos([APP_PHOTO, 'data:image/png;base64,AAA'])).resolves.toEqual([
+        APP_PHOTO,
         'data:image/png;base64,AAA',
       ]);
-    });
-
-    it('drops the photo instead of sharing the file when the copy fails', async () => {
-      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      // MockFile has no `copy`, so copyItemPhotoToStorage throws.
-      await expect(duplicateItemPhotos([APP_PHOTO])).resolves.toEqual([]);
-      expect(errorSpy).toHaveBeenCalled();
-      errorSpy.mockRestore();
     });
   });
 
   describe('savePickedPhoto', () => {
-    it('downscales a large photo, stores a JPEG copy and removes the cache file', async () => {
+    it('downscales a large photo, stores a content-addressed JPEG and removes the cache file', async () => {
       const cache = `${documentUri}manipulated.jpg`;
       files.set(cache, true);
 
-      const uri = await savePickedPhoto({ uri: 'file:///picker/big.heic', width: 4000, height: 3000 });
+      const saved = await savePickedPhoto({ uri: 'file:///picker/big.heic', width: 4000, height: 3000 });
 
       expect(manipulator.manipulate).toHaveBeenCalledWith('file:///picker/big.heic');
       expect(manipulator.resize).toHaveBeenCalledWith({ width: 1600, height: 1200 });
@@ -195,9 +188,23 @@ describe('itemPhotos', () => {
         format: 'jpeg',
         base64: false,
       });
-      expect(uri.startsWith(`${documentUri}item_photo_`)).toBe(true);
-      expect(uri.endsWith('.jpg')).toBe(true);
-      expect(files.has(uri)).toBe(true);
+      expect(saved.uri).toMatch(new RegExp(`^${documentUri}item_photo_[a-f0-9]{64}\\.jpg$`));
+      expect(saved.created).toBe(true);
+      expect(files.has(saved.uri)).toBe(true);
+      expect(files.has(cache)).toBe(false);
+    });
+
+    it('reuses the file when the same photo is saved again', async () => {
+      const cache = `${documentUri}manipulated.jpg`;
+      files.set(cache, true);
+      const first = await savePickedPhoto({ uri: 'file:///picker/big.heic', width: 4000, height: 3000 });
+
+      files.set(cache, true);
+      const second = await savePickedPhoto({ uri: 'file:///picker/big.heic', width: 4000, height: 3000 });
+
+      expect(second.uri).toBe(first.uri);
+      expect(first.created).toBe(true);
+      expect(second.created).toBe(false);
       expect(files.has(cache)).toBe(false);
     });
 
@@ -213,21 +220,23 @@ describe('itemPhotos', () => {
 
   describe('listStoredPhotoFiles', () => {
     it('lists only app photo files with their sizes', () => {
+      const hashed = `${documentUri}item_photo_${'a'.repeat(64)}.jpg`;
       files.set(APP_PHOTO, true);
+      files.set(hashed, true);
       files.set(`${documentUri}listly.db`, true);
 
-      expect(listStoredPhotoFiles()).toEqual([{ name: 'item_photo_1700000000000_1.jpg', size: 12 }]);
+      expect(listStoredPhotoFiles()).toEqual([
+        { name: 'item_photo_1700000000000_1.jpg', size: 12 },
+        { name: `item_photo_${'a'.repeat(64)}.jpg`, size: 12 },
+      ]);
     });
   });
 
   describe('itemPhotoFileName', () => {
-    it('produces a unique, non-empty name each time', () => {
-      const a = itemPhotoFileName();
-      const b = itemPhotoFileName();
-      expect(a.length).toBeGreaterThan(0);
-      expect(b.length).toBeGreaterThan(0);
-      expect(a).not.toBe(b);
-      expect(isAppPhotoUri(`${documentUri}${a}`)).toBe(true);
+    it('builds the content-addressed name from the hash', () => {
+      const name = itemPhotoFileName('b'.repeat(64));
+      expect(name).toBe(`item_photo_${'b'.repeat(64)}.jpg`);
+      expect(isAppPhotoUri(`${documentUri}${name}`)).toBe(true);
     });
   });
 });

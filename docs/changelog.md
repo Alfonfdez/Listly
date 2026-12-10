@@ -1689,3 +1689,9 @@ pm run test:all green.
 - Close a search that would hide the new item so the row can be shown.
 - Keep a list that was already at the bottom anchored when the keyboard opens; a mid-list position is left alone.
 - Cover the reveal/at-bottom math, the settled reveal, the returned row, searchHidesItem and the screen wiring (127 files / 1138 tests).
+
+[2026-12-10] feat | ListlyApp/src/utils/photoUri.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/tests/utils/photoUri.test.ts, ListlyApp/tests/utils/itemPhotos.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/listRepo.test.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/backupService.test.ts, spec/features/043-photo-content-addressing/, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Name new photos by the SHA-256 of the stored bytes (item_photo_<64hex>.jpg) and reuse an existing file; legacy timestamp names still parse, list, delete and import.
+- Share URIs for item/list duplicates and merges instead of copying files; the draft tracks only files it created and ignores duplicate additions.
+- Delete app files only when no item still references them: the repositories scan pictures after the mutation inside the transaction, and the add/edit form uses itemRepo.deletePhotosIfUnreferenced; wipe still removes everything.
+- Keep backups unchanged (one data.photos entry per name, both name formats); add tests for hashed save/reuse, shared deletion, copy/merge and backups (127 files / 1142 tests), plus spec 043 and the roadmap entry.
