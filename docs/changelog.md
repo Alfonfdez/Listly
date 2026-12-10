@@ -1679,3 +1679,7 @@ pm run test:all green.
 [2026-12-10] fix | ListlyApp/src/hooks/useScrollToNewItem.ts, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useScrollToNewItem.test.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx
 - Scroll on the list's next content-size change instead of right after the insert, so the new row's height is part of the target; the first version landed one row short on web.
 - Forward the content-size callback through ItemList and cover the screen wiring; gate 127 files / 1127 tests.
+
+[2026-12-10] fix | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Keep a 12px gap above the first item row while the keyboard is open, when the batch toolbar is hidden: ItemList takes contentPaddingTop and reuses ITEM_LIST_EDGE_GAP for both edges; select mode and the normal view are unchanged.
+- Cover the keyboard-open padding and the toolbar visibility in the screen test (127 files / 1128 tests).

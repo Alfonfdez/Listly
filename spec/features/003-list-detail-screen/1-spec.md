@@ -28,6 +28,7 @@
 - Always visible (no collapsing header); the item list scrolls in the remaining space below it.
 - Record metadata (`Created`/`Updated`) lives on the list's Edit screen (spec 038), not in the detail body.
 - **While the keyboard is open**, the copy/lock actions row and the item batch toolbar are hidden: neither is usable mid-typing, and hiding them frees the height the composer needs so the note and photo rows stay above the keyboard. The title, counters and bars stay visible and return with the actions when the keyboard closes.
+- With the toolbar hidden by the keyboard, the item list supplies the missing gap: its content keeps a 12px top padding (`ITEM_LIST_EDGE_GAP`, the same as the bottom edge above the composer), so the first row never touches the header border. Closing the keyboard removes the extra padding and the toolbar returns.
 
 ### 2. Item list
 - Items ordered by `position`.
@@ -97,5 +98,6 @@
 - [x] Modals lift above the keyboard and clamp their height; focusing the item note scrolls the whole field into view.
 - [x] A list with no items shows the empty-state message and keeps the add input visible.
 - [x] Adding an item in Manual sort with no search scrolls the list to the new last row; sorted or searched views do not jump and a failed insert leaves the view put.
+- [x] While typing (keyboard open, toolbar hidden), the first row keeps a 12px gap below the header border; closing the keyboard restores the toolbar and the normal spacing.
 - [x] Gallery/camera photo capture still opens after an Android activity recreation (font-size change or app switch); a rejected launcher shows the restart message.
 - [x] All texts are multilingual and respect theme + text size.

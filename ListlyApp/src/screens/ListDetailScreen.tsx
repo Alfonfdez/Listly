@@ -40,6 +40,7 @@ import { useListDetailProgress } from '../hooks/useListDetailProgress';
 import { useItemStore } from '../hooks/useItemStore';
 import { useScrollToNewItem } from '../hooks/useScrollToNewItem';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
+import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
 import { listDetailStyles } from './listDetailStyles';
 
 export default function ListDetailScreen() {
@@ -345,6 +346,7 @@ export default function ListDetailScreen() {
           emptyIcon={list.icon as IconName}
           scrollRef={itemsScrollRef}
           onContentSizeChange={onContentSizeChange}
+          contentPaddingTop={keyboardOpen && !selectMode ? ITEM_LIST_EDGE_GAP : 0}
           selectMode={selectMode}
         />
 

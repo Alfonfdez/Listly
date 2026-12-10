@@ -1056,6 +1056,14 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/.
 
+## Compact list keeps a top gap
+Status: done.
+
+- With the keyboard open the batch toolbar is hidden, and the first item row sat directly on the header border. `ItemList` now takes `contentPaddingTop`, and the list passes `ITEM_LIST_EDGE_GAP` (12px, shared with the bottom edge above the composer) while the keyboard is open. Select mode keeps its own 8px and the normal (toolbar visible) view is unchanged.
+- Tests: the keyboard-open screen test asserts the toolbar is gone and the list content is padded by 12px; with the keyboard closed the toolbar returns and the content has no extra top pad. Gate: `npm run test:all` green (127 files / 1128 tests). Native-only criterion (web has no keyboard height): phone check confirmed the gap above the first row in the compact view and the unchanged toolbar spacing once the keyboard closed.
+
+Spec: spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
