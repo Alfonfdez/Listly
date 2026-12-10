@@ -1707,3 +1707,13 @@ pm run test:all green.
 - Show the other owners of a shared photo ('Also in ...') plus a Used in sheet listing every list/item; keep the count badge and per-reference deletion.
 - Move the missing-photo actions into a warning card with an explanation and two centred, wrapping buttons (Show only missing / Show all, Remove missing).
 - Remove the merge strings, add the owner/missing strings in 9 packs, and cover the library owners, merge prepare, automatic service and screen flows (129 files / 1160 tests).
+
+[2026-12-10] feat | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/i18n, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Group the Photos list sections under their collection: a tappable band shows the collection icon, name and totals, its lists keep their own (now tappable) header, and lists with no collection fall into a final 'Not in a collection' band shown only when a collection band exists.
+- Add collectionId to the photo groups, match collections in the search filter and lift the visible lists into collection bands (empty collections and collections whose lists have no photos are hidden).
+- Add the photos_no_collection string in the 9 packs and cover the band grouping/order, the collection-name filter and the screen navigation (129 files / 1163 tests); update spec 044, the roadmap entry and the harness baseline.
+
+[2026-12-11] feat | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/screens/PhotosScreen.test.tsx, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Wrap each collection in one container card: the band becomes its header row (hairline divider, left accent in the collection colour) and the lists plus their item cards render inside, so the ownership is visible at a glance.
+- Switch the item cards to the screen background fill and the photo tiles to the surface fill so the nesting reads without adding borders; the standalone lists keep one neutral card under the 'Not in a collection' label (no label and no extra chrome when the user has no collections).
+- Replace the SectionList with a FlatList of cards and cover the card containment, the standalone card and the label rules in the screen test (129 files / 1163 tests); spec 044 and the roadmap note updated.

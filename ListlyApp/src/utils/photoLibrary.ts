@@ -1,4 +1,4 @@
-import type { Item, List } from '../database/types';
+import type { Collection, Item, List } from '../database/types';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import { parseItemPhotos, type StoredPhotoFile } from './itemPhotos';
 import { parsePhotoFilePath } from './photoUri';
@@ -33,6 +33,8 @@ export interface PhotoGroup {
   name: string;
   color: string;
   icon: string;
+  /** Owning collection, or null for a standalone list. */
+  collectionId: number | null;
   bytes: number;
   photoCount: number;
   items: PhotoItem[];
@@ -54,7 +56,7 @@ export interface PhotoLibrary {
 
 export interface BuildPhotoLibraryInput {
   items: Pick<Item, 'id' | 'list_id' | 'name' | 'position' | 'pictures'>[];
-  lists: Pick<List, 'id' | 'name' | 'color' | 'icon'>[];
+  lists: Pick<List, 'id' | 'name' | 'color' | 'icon' | 'collection_id'>[];
   files: StoredPhotoFile[];
   web: boolean;
 }
@@ -124,6 +126,7 @@ export function buildPhotoLibrary({ items, lists, files, web }: BuildPhotoLibrar
         name: list.name,
         color: list.color,
         icon: list.icon,
+        collectionId: list.collection_id,
         bytes: 0,
         photoCount: 0,
         items: [],
@@ -229,20 +232,24 @@ export function missingPhotoUris(groups: readonly PhotoGroup[]): string[] {
   return [...uris];
 }
 
-/** Filters by list/item name and optionally keeps only missing references. */
+/** Filters by collection/list/item name and optionally keeps only missing references. */
 export function filterPhotoLibrary(
   groups: readonly PhotoGroup[],
   query: string,
   missingOnly: boolean,
+  collectionNameById?: ReadonlyMap<number, string>,
 ): PhotoGroup[] {
   const normalized = query.trim().toLowerCase();
   const matches = (text: string) => normalized === '' || text.toLowerCase().includes(normalized);
 
   return groups.flatMap(group => {
+    const collectionMatch = group.collectionId !== null
+      && collectionNameById !== undefined
+      && matches(collectionNameById.get(group.collectionId) ?? '');
     const listMatch = matches(group.name);
     const items = group.items.flatMap(item => {
       const photos = missingOnly ? item.photos.filter(photo => photo.missing) : item.photos;
-      if (photos.length === 0 || !(listMatch || matches(item.name))) return [];
+      if (photos.length === 0 || !(collectionMatch || listMatch || matches(item.name))) return [];
       const bytes = photos.reduce((sum, photo) => sum + photo.bytes, 0);
       return [{ ...item, photos, bytes }];
     });
@@ -257,6 +264,61 @@ export function filterPhotoLibrary(
       ),
     }];
   });
+}
+
+export interface PhotoCollectionGroup {
+  id: number;
+  name: string;
+  color: string;
+  icon: string;
+  lists: PhotoGroup[];
+  bytes: number;
+  photoCount: number;
+}
+
+export interface PhotoCollectionBands {
+  collections: PhotoCollectionGroup[];
+  standalone: PhotoGroup[];
+}
+
+/**
+ * Lifts the flat list groups into their collections, preserving the list order
+ * inside each band and the collection order. Lists without a collection (or a
+ * deleted one) stay in `standalone`.
+ */
+export function groupPhotoGroupsByCollection(
+  groups: readonly PhotoGroup[],
+  collections: readonly Pick<Collection, 'id' | 'name' | 'color' | 'icon'>[],
+): PhotoCollectionBands {
+  const byId = new Map(collections.map(collection => [collection.id, collection]));
+  const listsByCollection = new Map<number, PhotoGroup[]>();
+  const standalone: PhotoGroup[] = [];
+
+  for (const group of groups) {
+    if (group.collectionId !== null && byId.has(group.collectionId)) {
+      const lists = listsByCollection.get(group.collectionId);
+      if (lists) lists.push(group);
+      else listsByCollection.set(group.collectionId, [group]);
+    } else {
+      standalone.push(group);
+    }
+  }
+
+  const bands = collections.flatMap(collection => {
+    const lists = listsByCollection.get(collection.id);
+    if (!lists || lists.length === 0) return [];
+    return [{
+      id: collection.id,
+      name: collection.name,
+      color: collection.color,
+      icon: collection.icon,
+      lists,
+      bytes: lists.reduce((sum, list) => sum + list.bytes, 0),
+      photoCount: lists.reduce((sum, list) => sum + list.photoCount, 0),
+    }];
+  });
+
+  return { collections: bands, standalone };
 }
 
 /** Backup bar percentage (0-100), clamped for display. */

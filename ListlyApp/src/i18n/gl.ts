@@ -30,6 +30,7 @@ export const gl: Translations = {
   photos_missing_message: 'Os ficheiros orixinais xa non están. Só quedan as referencias.',
   photos_show_missing: 'Mostrar só as que faltan',
   photos_show_all: 'Mostrar todas as fotos',
+  photos_no_collection: 'Sen colección',
   photos_unlinked: (size: string) => `Listas bloqueadas e outras fotos: ${size}`,
   photos_search_placeholder: 'Buscar fotos',
   photos_empty: 'Aínda non hai fotos',

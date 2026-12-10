@@ -30,6 +30,7 @@ export const eu: Translations = {
   photos_missing_message: 'Jatorrizko fitxategiak desagertu dira. Erreferentziek soilik diraute.',
   photos_show_missing: 'Erakutsi falta direnak soilik',
   photos_show_all: 'Erakutsi argazki guztiak',
+  photos_no_collection: 'Bildumarik gabe',
   photos_unlinked: (size: string) => `Blokeatutako zerrendak eta beste argazkiak: ${size}`,
   photos_search_placeholder: 'Bilatu argazkiak',
   photos_empty: 'Oraindik ez dago argazkirik',

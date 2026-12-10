@@ -30,6 +30,7 @@ export const pt: Translations = {
   photos_missing_message: 'Os ficheiros originais já não existem. Restam apenas as referências.',
   photos_show_missing: 'Mostrar apenas as que faltam',
   photos_show_all: 'Mostrar todas as fotos',
+  photos_no_collection: 'Sem coleção',
   photos_unlinked: (size: string) => `Listas bloqueadas e outras fotos: ${size}`,
   photos_search_placeholder: 'Procurar fotos',
   photos_empty: 'Ainda não há fotos',

@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import PhotosScreen from '../../src/screens/PhotosScreen';
-import { buildAppMock, getAppStub, resetAppStub } from '../helpers/appStub';
+import { buildAppMock, getAppStub, resetAppStub, setCollections } from '../helpers/appStub';
 import { resetStub } from '../helpers/configStub';
+import type { CollectionWithCounts } from '../../src/database/types';
 import type { PhotoLibrary } from '../../src/utils/photoLibrary';
 import { ROUTES } from '../../src/constants/types';
 
@@ -52,6 +53,7 @@ const LIBRARY: PhotoLibrary = {
       name: 'Groceries',
       color: '#22D3EE',
       icon: 'cart-outline',
+      collectionId: null,
       bytes: 2048,
       photoCount: 2,
       items: [
@@ -72,6 +74,7 @@ const LIBRARY: PhotoLibrary = {
       name: 'Work',
       color: '#34D399',
       icon: 'briefcase-outline',
+      collectionId: null,
       bytes: 0,
       photoCount: 1,
       items: [
@@ -128,6 +131,46 @@ describe('PhotosScreen', () => {
     expect(view.getByText('Work')).toBeTruthy();
     expect(view.getByText('Report')).toBeTruthy();
     expect(view.getByText('Missing photo')).toBeTruthy();
+    expect(view.queryByText('Not in a collection')).toBeNull();
+    expect(view.getByTestId('photos-card-standalone')).toBeTruthy();
+  });
+
+  it('groups list sections under their collection and navigates to it', async () => {
+    const home: CollectionWithCounts = {
+      id: 1,
+      name: 'Home',
+      color: '#A855F7',
+      icon: 'folder-outline',
+      created_at: 'x',
+      position: 0,
+      pinned: 0,
+      total: 2,
+      completed: 0,
+    };
+    setCollections([home]);
+    setLibrary({
+      ...LIBRARY,
+      groups: [{ ...LIBRARY.groups[0], collectionId: 1 }, LIBRARY.groups[1]],
+    });
+
+    const view = await render(<PhotosScreen />);
+
+    const card = view.getByTestId('photos-collection-card-1');
+    expect(within(card).getByTestId('photos-collection-1')).toBeTruthy();
+    expect(within(card).getByTestId('photos-list-header-1')).toBeTruthy();
+    expect(within(card).getByTestId('photos-item-1')).toBeTruthy();
+    expect(within(card).getByText('Groceries')).toBeTruthy();
+    expect(view.getByText('Home')).toBeTruthy();
+    expect(view.getByText('Not in a collection')).toBeTruthy();
+    const standalone = view.getByTestId('photos-card-standalone');
+    expect(within(standalone).getByTestId('photos-list-header-2')).toBeTruthy();
+    expect(within(card).queryByTestId('photos-list-header-2')).toBeNull();
+
+    await fireEvent.press(view.getByTestId('photos-list-header-1'));
+    expect(nav.navigate).toHaveBeenCalledWith(ROUTES.ListDetail, { listId: 1 });
+
+    await fireEvent.press(view.getByTestId('photos-collection-1'));
+    expect(nav.navigate).toHaveBeenCalledWith(ROUTES.CollectionDetail, { collectionId: 1 });
   });
 
   it('filters missing photos and removes their references', async () => {

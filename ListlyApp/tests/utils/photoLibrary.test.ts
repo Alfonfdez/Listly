@@ -4,6 +4,7 @@ import {
   buildPhotoLibrary,
   dataUriBytes,
   filterPhotoLibrary,
+  groupPhotoGroupsByCollection,
   missingPhotoUris,
   photoRefKey,
   visiblePhotoRefs,
@@ -12,9 +13,9 @@ import {
 } from '../../src/utils/photoLibrary';
 import type { Item, List } from '../../src/database/types';
 
-const LISTS: Pick<List, 'id' | 'name' | 'color' | 'icon'>[] = [
-  { id: 1, name: 'Groceries', color: '#22D3EE', icon: 'cart-outline' },
-  { id: 2, name: 'Work', color: '#34D399', icon: 'briefcase-outline' },
+const LISTS: Pick<List, 'id' | 'name' | 'color' | 'icon' | 'collection_id'>[] = [
+  { id: 1, name: 'Groceries', color: '#22D3EE', icon: 'cart-outline', collection_id: null },
+  { id: 2, name: 'Work', color: '#34D399', icon: 'briefcase-outline', collection_id: null },
 ];
 
 function item(id: number, listId: number, name: string, pictures: string | null, position = 0): Item {
@@ -171,6 +172,49 @@ describe('photoLibrary', () => {
     expect(missing).toHaveLength(1);
     expect(missing[0].items[0].photos.map(photo => photo.missing)).toEqual([true]);
     expect(filterPhotoLibrary(groups, 'nothing', false)).toEqual([]);
+  });
+
+  it('keeps a list when its collection name matches', () => {
+    const groups = library().groups.map(group => ({ ...group, collectionId: 1 }));
+    const collectionNames = new Map([[1, 'Home']]);
+
+    expect(filterPhotoLibrary(groups, 'grocer', false).map(group => group.name)).toEqual(['Groceries']);
+    expect(filterPhotoLibrary(groups, '', false, collectionNames)).toHaveLength(2);
+    expect(filterPhotoLibrary(groups, 'home', false, collectionNames).map(group => group.name)).toEqual([
+      'Groceries',
+      'Work',
+    ]);
+  });
+
+  it('groups list sections into collection bands and standalone lists', () => {
+    const { groups } = buildPhotoLibrary({
+      items: [
+        item(1, 1, 'Milk', JSON.stringify([DATA_PHOTO]), 0),
+        item(2, 2, 'Reports', JSON.stringify([DATA_PHOTO]), 0),
+        item(3, 3, 'Someday', JSON.stringify([DATA_PHOTO]), 0),
+      ],
+      lists: [
+        { id: 1, name: 'Groceries', color: '#22D3EE', icon: 'cart-outline', collection_id: 1 },
+        { id: 2, name: 'Reports', color: '#34D399', icon: 'briefcase-outline', collection_id: 1 },
+        { id: 3, name: 'Someday', color: '#F59E0B', icon: 'time-outline', collection_id: null },
+      ],
+      files: [],
+      web: true,
+    });
+
+    const bands = groupPhotoGroupsByCollection(groups, [
+      { id: 1, name: 'Home', color: '#A855F7', icon: 'folder-outline' },
+      { id: 9, name: 'Empty', color: '#6366F1', icon: 'albums-outline' },
+    ]);
+
+    expect(bands.collections).toHaveLength(1);
+    expect(bands.collections[0]).toMatchObject({ id: 1, name: 'Home', photoCount: 2 });
+    expect(bands.collections[0].lists.map(list => list.name)).toEqual(['Groceries', 'Reports']);
+    expect(bands.standalone.map(list => list.name)).toEqual(['Someday']);
+
+    const withoutCollections = groupPhotoGroupsByCollection(groups, []);
+    expect(withoutCollections.collections).toEqual([]);
+    expect(withoutCollections.standalone.map(list => list.name)).toEqual(['Groceries', 'Reports', 'Someday']);
   });
 
   it('reports visible and missing photo URIs without duplicates', () => {

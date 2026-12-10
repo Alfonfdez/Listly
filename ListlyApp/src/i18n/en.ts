@@ -28,6 +28,7 @@ export const en = {
   photos_missing_message: 'The original files are gone. Only the references remain.',
   photos_show_missing: 'Show only missing',
   photos_show_all: 'Show all photos',
+  photos_no_collection: 'Not in a collection',
   photos_unlinked: (size: string) => `Locked lists & other photos: ${size}`,
   photos_search_placeholder: 'Search photos',
   photos_empty: 'No photos yet',

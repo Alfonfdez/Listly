@@ -68,6 +68,7 @@ const LIBRARY: PhotoLibrary = {
       name: 'Groceries',
       color: '#22D3EE',
       icon: 'cart-outline',
+      collectionId: null,
       bytes: 2048,
       photoCount: 2,
       items: [
