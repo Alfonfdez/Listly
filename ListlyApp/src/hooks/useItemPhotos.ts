@@ -1,26 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
-import { isWeb } from '../utils/platform';
 import { PHOTO_QUALITY } from '../constants/types';
-import { copyItemPhotoToStorage, deleteItemPhotos } from '../utils/itemPhotos';
+import { deleteItemPhotos, savePickedPhoto } from '../utils/itemPhotos';
 import { logError, ERROR_SCOPE } from '../utils/errors';
-
-function readAsDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image'));
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function webPhotoUri(asset: ImagePicker.ImagePickerAsset): Promise<string> {
-  if (asset.file) return readAsDataUrl(asset.file);
-  const response = await fetch(asset.uri);
-  if (!response.ok) throw new Error(`Failed to fetch photo: ${response.status}`);
-  const blob = await response.blob();
-  return readAsDataUrl(blob);
-}
 
 /**
  * Photo state for one form session.
@@ -51,7 +33,7 @@ export function useItemPhotos(initialPhotos: string[] = []) {
 
   const addAsset = useCallback(async (asset: ImagePicker.ImagePickerAsset) => {
     try {
-      const uri = isWeb ? await webPhotoUri(asset) : await copyItemPhotoToStorage(asset.uri);
+      const uri = await savePickedPhoto(asset);
       addUri(uri);
     } catch (err) {
       logError(ERROR_SCOPE.addPhoto, err);

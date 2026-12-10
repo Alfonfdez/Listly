@@ -4,11 +4,25 @@ import {
   duplicateItemPhotos,
   isAppPhotoUri,
   itemPhotoFileName,
+  listStoredPhotoFiles,
   parseItemPhotos,
+  savePickedPhoto,
   serializeItemPhotos,
 } from '../../src/utils/itemPhotos';
 
-const { MockFile, files, documentUri } = vi.hoisted(() => {
+const manipulator = vi.hoisted(() => ({
+  manipulate: vi.fn(),
+  resize: vi.fn(),
+  renderAsync: vi.fn(),
+  saveAsync: vi.fn(),
+}));
+
+vi.mock('expo-image-manipulator', () => ({
+  ImageManipulator: { manipulate: manipulator.manipulate },
+  SaveFormat: { JPEG: 'jpeg' },
+}));
+
+const { MockFile, MockDirectory, files, documentUri } = vi.hoisted(() => {
   const files = new Map<string, boolean>();
   const documentUri = 'file:///data/user/0/com.listly.app/files/';
   class MockFile {
@@ -19,15 +33,37 @@ const { MockFile, files, documentUri } = vi.hoisted(() => {
     get exists(): boolean {
       return files.get(this.uri) ?? false;
     }
+    get name(): string {
+      return this.uri.split('/').pop() ?? '';
+    }
+    get size(): number {
+      return 12;
+    }
     delete(): void {
       files.delete(this.uri);
     }
+    async copy(dest: MockFile): Promise<void> {
+      if (!files.get(this.uri)) throw new Error('missing source');
+      files.set(dest.uri, true);
+    }
+    async base64(): Promise<string> {
+      return 'QUJD';
+    }
+    write(): void {
+      files.set(this.uri, true);
+    }
   }
-  return { MockFile, files, documentUri };
+  class MockDirectory {
+    list(): MockFile[] {
+      return [...files.keys()].map(uri => new MockFile(uri));
+    }
+  }
+  return { MockFile, MockDirectory, files, documentUri };
 });
 
 vi.mock('expo-file-system', () => ({
   File: MockFile,
+  Directory: MockDirectory,
   Paths: { document: { uri: documentUri } },
 }));
 
@@ -36,6 +72,20 @@ const APP_PHOTO = `${documentUri}item_photo_1700000000000_1.jpg`;
 describe('itemPhotos', () => {
   beforeEach(() => {
     files.clear();
+    manipulator.manipulate.mockClear();
+    manipulator.resize.mockClear();
+    manipulator.renderAsync.mockClear();
+    manipulator.saveAsync.mockClear();
+    manipulator.manipulate.mockReturnValue({
+      resize: manipulator.resize,
+      renderAsync: manipulator.renderAsync,
+    });
+    manipulator.renderAsync.mockResolvedValue({ saveAsync: manipulator.saveAsync });
+    manipulator.saveAsync.mockResolvedValue({
+      uri: `${documentUri}manipulated.jpg`,
+      width: 1600,
+      height: 1200,
+    });
   });
 
   describe('parseItemPhotos', () => {
@@ -128,6 +178,45 @@ describe('itemPhotos', () => {
       await expect(duplicateItemPhotos([APP_PHOTO])).resolves.toEqual([]);
       expect(errorSpy).toHaveBeenCalled();
       errorSpy.mockRestore();
+    });
+  });
+
+  describe('savePickedPhoto', () => {
+    it('downscales a large photo, stores a JPEG copy and removes the cache file', async () => {
+      const cache = `${documentUri}manipulated.jpg`;
+      files.set(cache, true);
+
+      const uri = await savePickedPhoto({ uri: 'file:///picker/big.heic', width: 4000, height: 3000 });
+
+      expect(manipulator.manipulate).toHaveBeenCalledWith('file:///picker/big.heic');
+      expect(manipulator.resize).toHaveBeenCalledWith({ width: 1600, height: 1200 });
+      expect(manipulator.saveAsync).toHaveBeenCalledWith({
+        compress: 0.7,
+        format: 'jpeg',
+        base64: false,
+      });
+      expect(uri.startsWith(`${documentUri}item_photo_`)).toBe(true);
+      expect(uri.endsWith('.jpg')).toBe(true);
+      expect(files.has(uri)).toBe(true);
+      expect(files.has(cache)).toBe(false);
+    });
+
+    it('does not upscale a photo that is already small', async () => {
+      files.set(`${documentUri}manipulated.jpg`, true);
+
+      await savePickedPhoto({ uri: 'file:///picker/small.jpg', width: 800, height: 600 });
+
+      expect(manipulator.resize).not.toHaveBeenCalled();
+      expect(manipulator.saveAsync).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('listStoredPhotoFiles', () => {
+    it('lists only app photo files with their sizes', () => {
+      files.set(APP_PHOTO, true);
+      files.set(`${documentUri}listly.db`, true);
+
+      expect(listStoredPhotoFiles()).toEqual([{ name: 'item_photo_1700000000000_1.jpg', size: 12 }]);
     });
   });
 
