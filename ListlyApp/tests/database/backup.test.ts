@@ -1,10 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  BACKUP_FORMAT_VERSION,
-  parseBackup,
-  serializeBackup,
-  type BackupSnapshot,
-} from '../../src/database/backup';
+import { BACKUP_FORMAT_VERSION, LEGACY_MAX_QUANTITY, parseBackup, serializeBackup, type BackupSnapshot } from '../../src/database/backup';
 import { MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_LIST_NAME_LENGTH, MAX_QUANTITY } from '../../src/constants/types';
 import { initSqlJsOnce, resetMockDatabase } from './sqliteMock';
 
@@ -160,11 +155,18 @@ describe('backup format', () => {
         snapshot.data.items[0].quantity = -1;
       });
       const hugeQuantity = badSnapshot(snapshot => {
-        snapshot.data.items[0].quantity = MAX_QUANTITY + 1;
+        snapshot.data.items[0].quantity = LEGACY_MAX_QUANTITY + 1;
       });
       for (const json of [negativeAmount, hugeAmount, negativeQuantity, hugeQuantity]) {
         expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
       }
+    });
+
+    it('still imports a legacy quantity above the current UI cap', () => {
+      const legacy = badSnapshot(snapshot => {
+        snapshot.data.items[0].quantity = MAX_QUANTITY + 1;
+      });
+      expect(parseBackup(legacy).data.items[0].quantity).toBe(MAX_QUANTITY + 1);
     });
 
     it('rejects oversized names and notes', () => {

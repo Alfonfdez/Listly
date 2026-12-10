@@ -1632,3 +1632,14 @@ pm run test:all green.
 - Open it from the compact add row and the item modal Amount label; prefill non-zero amounts and accept the result into Importe.
 - Remove the edit Amount 6px padding override so it matches Name/Note (12px).
 - Cover util/modal/add/edit flows and update specs, roadmap and harness (116 files / 1051 tests).
+
+[2026-12-10] feat | ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/database/backup.ts, ListlyApp/tests/components/ItemFields.test.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, ListlyApp/tests/database/backup.test.ts, spec/features/040-quantity-input/, spec/features/026-numeric-lists/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Quantity is now a digits-only TextInput between the -/+ steppers with select-all on focus, live line totals, 0 on blur and clamping to 9,999.
+- MAX_QUANTITY drops 99,999 -> 9,999; backups still accept legacy 10,000..99,999 quantities through LEGACY_MAX_QUANTITY.
+- The value slot scales with the OS font scale and compact stepper buttons shrink to 24 dp, keeping Amount + calculator + Quantity + Total on one row at 375 px.
+- Added typing/sanitization/clamp/bounds/blur and live-total tests plus the feature 040 spec, roadmap and harness updates.
+
+[2026-12-10] fix | ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/hooks/useStackedNumericRow.ts, ListlyApp/tests/hooks/useStackedNumericRow.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, spec/features/040-quantity-input/1-spec.md, spec/features/040-quantity-input/2-plan.md, spec/features/040-quantity-input/3-tasks.md, spec/features/026-numeric-lists/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Rebalance the quantity slot to fs(44) x fontScale: 58 px squeezed the edit-model Amount input even at Medium text.
+- Add useStackedNumericRow; Large text or fontScale > 1.15 stacks Amount + calculator and Quantity + Total in the add bar and edit modal.
+- Cover the hook and the large-text edit modal; gate 117 files / 1063 tests.

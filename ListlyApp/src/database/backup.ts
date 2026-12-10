@@ -4,7 +4,7 @@ import { collectionSchema, itemSchema, listSchema, vaultSchema } from './schemas
 import type { Collection, DatabaseHandle, Item, List, Vault } from './types';
 import { runExclusive } from './transaction';
 import { DB_KEY_MAP } from './configDefaults';
-import { AMOUNT_FORMATS, LIST_KINDS, MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_COLLECTION_NAME_LENGTH, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_ITEM_PICTURES, MAX_LIST_NAME_LENGTH, MAX_QUANTITY } from '../constants/types';
+import { AMOUNT_FORMATS, LIST_KINDS, MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_COLLECTION_NAME_LENGTH, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_ITEM_PICTURES, MAX_LIST_NAME_LENGTH } from '../constants/types';
 import { CURRENCY_IDS } from '../constants/currencies';
 import { isImportablePhotoUri, parsePhotoField } from '../utils/photoUri';
 import { isValidHexColor } from '../utils/color';
@@ -19,6 +19,11 @@ export const BACKUP_FORMAT_VERSION = 1;
 /** Exported in every backup and checked on import. */
 export const BACKUP_APP = 'Listly';
 export const BACKUP_KIND = 'backup';
+/**
+ * Older builds allowed steppers up to 99,999. The UI now caps quantity at
+ * MAX_QUANTITY (9,999), but backups made under the old cap must still import.
+ */
+export const LEGACY_MAX_QUANTITY = 99_999;
 
 const configRowSchema = z.object({
   key: z.string().min(1).max(100),
@@ -81,7 +86,7 @@ const backupItemSchema = itemSchema
     pictures: backupPicturesSchema,
     updated_at: z.string().optional(),
     amount_minor: z.number().int().min(0).max(MAX_AMOUNT_MINOR).nullable().default(null),
-    quantity: z.number().int().min(0).max(MAX_QUANTITY).default(0),
+    quantity: z.number().int().min(0).max(LEGACY_MAX_QUANTITY).default(0),
   })
   .transform(value => ({
     ...value,

@@ -161,10 +161,69 @@ describe('ItemFields', () => {
     const onChange = vi.fn();
     const view = await render(<ItemQuantityField value={2} onChange={onChange} />);
 
-    expect(view.getByLabelText('Quantity: 2')).toBeTruthy();
-    fireEvent.press(view.getByLabelText('Quantity +'));
+    expect(view.getByLabelText('Quantity').props.value).toBe('2');
+    await fireEvent.press(view.getByLabelText('Quantity +'));
     expect(onChange).toHaveBeenCalledWith(3);
-    fireEvent.press(view.getByLabelText('Quantity -'));
+    expect(view.getByLabelText('Quantity').props.value).toBe('3');
+    await fireEvent.press(view.getByLabelText('Quantity -'));
     expect(onChange).toHaveBeenCalledWith(1);
+    expect(view.getByLabelText('Quantity').props.value).toBe('1');
+  });
+
+  it('ItemQuantityField is a numeric input that accepts typed digits', async () => {
+    const onChange = vi.fn();
+    const view = await render(<ItemQuantityField value={1} onChange={onChange} />);
+
+    const input = view.getByLabelText('Quantity');
+    expect(input.props.keyboardType).toBe('number-pad');
+    expect(input.props.inputMode).toBe('numeric');
+    expect(input.props.selectTextOnFocus).toBe(true);
+    expect(input.props.maxLength).toBe(String(MAX_QUANTITY).length);
+
+    await fireEvent.changeText(input, '99');
+    expect(onChange).toHaveBeenLastCalledWith(99);
+    expect(view.getByLabelText('Quantity').props.value).toBe('99');
+  });
+
+  it('ItemQuantityField strips separators and signs while typing', async () => {
+    const onChange = vi.fn();
+    const view = await render(<ItemQuantityField value={1} onChange={onChange} />);
+    const input = view.getByLabelText('Quantity');
+
+    await fireEvent.changeText(input, '12.5');
+    expect(onChange).toHaveBeenLastCalledWith(125);
+    await fireEvent.changeText(input, '12,5');
+    expect(onChange).toHaveBeenLastCalledWith(125);
+    await fireEvent.changeText(input, '-3');
+    expect(onChange).toHaveBeenLastCalledWith(3);
+    await fireEvent.changeText(input, ' 7 ');
+    expect(onChange).toHaveBeenLastCalledWith(7);
+  });
+
+  it('ItemQuantityField truncates to four digits and caps at MAX_QUANTITY', async () => {
+    const onChange = vi.fn();
+    const view = await render(<ItemQuantityField value={0} onChange={onChange} />);
+
+    await fireEvent.changeText(view.getByLabelText('Quantity'), '12345');
+    expect(onChange).toHaveBeenLastCalledWith(1234);
+    await fireEvent.changeText(view.getByLabelText('Quantity'), '99999');
+    expect(onChange).toHaveBeenLastCalledWith(MAX_QUANTITY);
+    expect(view.getByLabelText('Quantity').props.value).toBe('9999');
+  });
+
+  it('ItemQuantityField clears to zero on blur and disables decrement at zero', async () => {
+    const zeroOnChange = vi.fn();
+    const zeroView = await render(<ItemQuantityField value={0} onChange={zeroOnChange} />);
+    expect(zeroView.getByLabelText('Quantity -').props.accessibilityState).toMatchObject({ disabled: true });
+
+    await fireEvent.changeText(zeroView.getByLabelText('Quantity'), '');
+    expect(zeroOnChange).toHaveBeenLastCalledWith(0);
+    await fireEvent(zeroView.getByLabelText('Quantity'), 'blur');
+    expect(zeroView.getByLabelText('Quantity').props.value).toBe('0');
+  });
+
+  it('ItemQuantityField disables increment at MAX_QUANTITY', async () => {
+    const maxView = await render(<ItemQuantityField value={MAX_QUANTITY} onChange={vi.fn()} />);
+    expect(maxView.getByLabelText('Quantity +').props.accessibilityState).toMatchObject({ disabled: true });
   });
 });
