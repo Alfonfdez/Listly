@@ -3,7 +3,7 @@ import { Alert, type AlertButton } from 'react-native';
 import { render, userEvent, waitFor, act } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import DataScreen from '../../../src/screens/settings/DataScreen';
-import { BackupFileTooLargeError } from '../../../src/utils/errors';
+import { BackupFileTooLargeError, BackupTooLargeError } from '../../../src/utils/errors';
 import { ShareResult } from '../../../src/constants/shareResult';
 import { buildAppMock, getAppStub, resetAppStub } from '../../helpers/appStub';
 import { getConfigStub, resetStub } from '../../helpers/configStub';
@@ -178,7 +178,7 @@ describe('DataScreen', () => {
 
   it('imports a picked backup after confirmation', async () => {
     ioMocks.pickBackupFile.mockResolvedValue('{"app":"Listly"}');
-    backupMocks.importBackup.mockResolvedValue(undefined);
+    backupMocks.importBackup.mockResolvedValue({ missingPhotos: 0 });
     const user = userEvent.setup();
     const view = await render(<DataScreen />);
 
@@ -194,9 +194,39 @@ describe('DataScreen', () => {
       expect(alertSpy).toHaveBeenCalledWith('Import complete', 'Your data has been restored from the backup.'));
   });
 
+  it('reports a backup whose photos exceed the export cap', async () => {
+    backupMocks.exportBackup.mockRejectedValue(new BackupTooLargeError(200 * 1024 * 1024, 100 * 1024 * 1024));
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Export data'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Backup too large',
+        'The photos do not fit in one backup file. Remove some photos and try again.',
+      ));
+  });
+
+  it('warns about photos an older backup did not carry', async () => {
+    ioMocks.pickBackupFile.mockResolvedValue('{"app":"Listly"}');
+    backupMocks.importBackup.mockResolvedValue({ missingPhotos: 2 });
+    const user = userEvent.setup();
+    const view = await render(<DataScreen />);
+
+    await user.press(view.getByLabelText('Import data'));
+    await user.press(view.getByLabelText('Import'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Import complete',
+        'Your data was restored, but 2 photos were not in the backup (it was made with an older version).',
+      ));
+  });
+
   it('reports a failed refresh instead of a clean import', async () => {
     ioMocks.pickBackupFile.mockResolvedValue('{"app":"Listly"}');
-    backupMocks.importBackup.mockResolvedValue(undefined);
+    backupMocks.importBackup.mockResolvedValue({ missingPhotos: 0 });
     getAppStub().refresh.mockResolvedValueOnce(false);
     const user = userEvent.setup();
     const view = await render(<DataScreen />);
@@ -226,7 +256,7 @@ describe('DataScreen', () => {
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
         'Backup too large',
-        'Listly can import backups up to 50 MB.',
+        'Listly can import backups up to 100 MB.',
       ));
   });
 
@@ -240,7 +270,7 @@ describe('DataScreen', () => {
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
         'Backup too large',
-        'Listly can import backups up to 50 MB.',
+        'Listly can import backups up to 100 MB.',
       ));
     expect(backupMocks.importBackup).not.toHaveBeenCalled();
   });
@@ -439,3 +469,4 @@ describe('DataScreen', () => {
     expect(view.queryByText('Delete all lists?')).toBeNull();
   });
 });
+

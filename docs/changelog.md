@@ -1643,3 +1643,11 @@ pm run test:all green.
 - Rebalance the quantity slot to fs(44) x fontScale: 58 px squeezed the edit-model Amount input even at Medium text.
 - Add useStackedNumericRow; Large text or fontScale > 1.15 stacks Amount + calculator and Quantity + Total in the add bar and edit modal.
 - Cover the hook and the large-text edit modal; gate 117 files / 1063 tests.
+
+[2026-12-10] feat | ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/utils/fileIo.ts, ListlyApp/src/i18n, ListlyApp/package.json, ListlyApp/package-lock.json, ListlyApp/vitest.config.mts, ListlyApp/tests/helpers/imageManipulatorMock.ts, ListlyApp/tests/database/fileSystemMock.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/backupService.test.ts, ListlyApp/tests/utils/itemPhotos.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, spec/features/041-photo-backup/, spec/features/005-settings-screen/1-spec.md, spec/constitution/2-tech-stack.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Re-encode new photos as JPEG and downscale to 1600 px with expo-image-manipulator (native and web); cache copies are removed.
+- Backup format 2 embeds every app photo file as base64 in data.photos; format 1 still imports.
+- Raise MAX_BACKUP_BYTES to 100 MB and refuse an over-cap export before reading the photo bytes.
+- Import writes the bytes back, rewrites item URIs (data URIs on web), keeps restored locked-list photos and reports missing photos.
+- Data screen export-too-large and partial-import alerts; 9-language keys and a 100 MB import message.
+- Cover format 1/2, embedding/cap, import rewrite/missing count, resize/JPEG and alerts; gate 117 files / 1076 tests.

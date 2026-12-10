@@ -6,7 +6,7 @@ import { useLabels } from '../../hooks/useLabels';
 import { CONFIRM_ACTIONS, DESTRUCTIVE_CONFIRMATION, type ConfirmAction } from '../../constants/types';
 import { ShareResult } from '../../constants/shareResult';
 import { isAndroidPlatform } from '../../utils/platform';
-import { logError, ERROR_SCOPE, BackupFileTooLargeError } from '../../utils/errors';
+import { logError, ERROR_SCOPE, BackupFileTooLargeError, BackupTooLargeError } from '../../utils/errors';
 import { clearDataKeepSettings, resetDatabase } from '../../database/database';
 import { BackupValidationError, exportBackup, importBackup } from '../../database/backupService';
 import { pickBackupFile, saveBackupFile, saveBackupToDownloads } from '../../utils/backupIO';
@@ -64,6 +64,10 @@ export default function DataScreen() {
       }
       await runShareFlow(json);
     } catch (error) {
+      if (error instanceof BackupTooLargeError) {
+        Alert.alert(labels.settings_export_too_large_title, labels.settings_export_too_large_message);
+        return;
+      }
       logError(ERROR_SCOPE.exportBackup, error);
       Alert.alert(labels.settings_export_error_title, labels.settings_export_error_message);
     }
@@ -96,7 +100,7 @@ export default function DataScreen() {
     if (!pendingImport || busy) return;
     setBusy(true);
     try {
-      await importBackup(pendingImport);
+      const result = await importBackup(pendingImport);
       // A backup can reuse list ids from the current install: drop the cached
       // rows (and photos) before the refresh loads the imported data.
       clearListItemsCache();
@@ -106,6 +110,11 @@ export default function DataScreen() {
       const reloaded = await reload();
       if (refreshed === false || reloaded === false) {
         Alert.alert(labels.settings_refresh_error_title, labels.settings_refresh_error_message);
+      } else if (result.missingPhotos > 0) {
+        Alert.alert(
+          labels.settings_import_success_title,
+          labels.settings_import_photos_missing(result.missingPhotos),
+        );
       } else {
         Alert.alert(labels.settings_import_success_title, labels.settings_import_success_message);
       }

@@ -15,7 +15,7 @@
 - **react-native-screens** / **react-native-safe-area-context** — native screen optimization and safe-area handling.
 - **react-native-svg** — SVG rendering (custom color picker, web flag icons).
 - **reanimated-color-picker** — the quick/custom color picker modal.
-- **expo-image-picker** + **expo-file-system** — item photos (pick, copy to storage, clean up).
+- **expo-image-picker** + **expo-file-system** + **expo-image-manipulator** - item photos (pick, downscale/JPEG re-encode to 1600 px, copy to storage, clean up).
 - **expo-sharing** + **expo-document-picker** + local **listly-share** module — backup export/import on native (true share-sheet outcome on iOS, public Downloads on Android).
 - **expo-clipboard** — copying a list's contents to the clipboard (numeric lists include amounts, quantities, line totals, and the Total/Done sums).
 - **expo-splash-screen** / **expo-status-bar** — startup splash and status-bar theming.

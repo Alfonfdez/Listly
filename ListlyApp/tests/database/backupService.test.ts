@@ -1,23 +1,44 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initSqlJsOnce, resetMockDatabase } from './sqliteMock';
+import { MAX_BACKUP_BYTES } from '../../src/constants/types';
 
 vi.mock('expo-sqlite', async () => {
   const mod = await import('./sqliteMock');
   return { openDatabaseSync: mod.openDatabaseSync };
 });
 
-const photoMocks = vi.hoisted(() => ({ deleteItemPhotos: vi.fn() }));
+const photoMocks = vi.hoisted(() => ({
+  deleteItemPhotos: vi.fn(),
+  listStoredPhotoFiles: vi.fn(),
+  readStoredPhotoBase64: vi.fn(),
+  writeStoredPhotoBase64: vi.fn(),
+  storedPhotoExists: vi.fn(),
+}));
 
 vi.mock('../../src/utils/itemPhotos', async () => {
   const actual = await vi.importActual<typeof import('../../src/utils/itemPhotos')>('../../src/utils/itemPhotos');
-  return { ...actual, deleteItemPhotos: photoMocks.deleteItemPhotos };
+  return {
+    ...actual,
+    deleteItemPhotos: photoMocks.deleteItemPhotos,
+    listStoredPhotoFiles: photoMocks.listStoredPhotoFiles,
+    readStoredPhotoBase64: photoMocks.readStoredPhotoBase64,
+    writeStoredPhotoBase64: photoMocks.writeStoredPhotoBase64,
+    storedPhotoExists: photoMocks.storedPhotoExists,
+  };
 });
 
 photoMocks.deleteItemPhotos.mockImplementation(async () => {});
+photoMocks.listStoredPhotoFiles.mockReturnValue([]);
+photoMocks.readStoredPhotoBase64.mockResolvedValue('');
+photoMocks.writeStoredPhotoBase64.mockImplementation(() => {});
+photoMocks.storedPhotoExists.mockReturnValue(false);
 
 await import('expo-sqlite');
 
-const PHOTO = 'file:///docs/item_photo_1700000000000_1.jpg';
+const PHOTO_NAME = 'item_photo_1700000000000_1.jpg';
+const PHOTO = `file:///${PHOTO_NAME}`;
+const OTHER_NAME = 'item_photo_1700000000001_2.jpg';
+const OTHER_PHOTO = `file:///${OTHER_NAME}`;
 
 describe('importBackup photo cleanup', () => {
   beforeAll(async () => {
@@ -26,6 +47,12 @@ describe('importBackup photo cleanup', () => {
 
   beforeEach(async () => {
     photoMocks.deleteItemPhotos.mockClear();
+    photoMocks.listStoredPhotoFiles.mockClear();
+    photoMocks.readStoredPhotoBase64.mockClear();
+    photoMocks.writeStoredPhotoBase64.mockClear();
+    photoMocks.storedPhotoExists.mockClear();
+    photoMocks.listStoredPhotoFiles.mockReturnValue([]);
+    photoMocks.storedPhotoExists.mockReturnValue(false);
     vi.resetModules();
     resetMockDatabase();
     const { initDatabase } = await import('../../src/database/database');
@@ -67,5 +94,65 @@ describe('importBackup photo cleanup', () => {
     await importBackup(json);
 
     expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+  });
+
+  it('embeds every stored photo file in the exported backup', async () => {
+    photoMocks.listStoredPhotoFiles.mockReturnValue([{ name: PHOTO_NAME, size: 12 }]);
+    photoMocks.readStoredPhotoBase64.mockResolvedValue('QUJD');
+    const { exportBackup } = await import('../../src/database/backupService');
+
+    const snapshot = JSON.parse(await exportBackup());
+
+    expect(snapshot.data.photos).toEqual({ [PHOTO_NAME]: 'data:image/jpeg;base64,QUJD' });
+  });
+
+  it('refuses to export a backup above the size cap', async () => {
+    photoMocks.listStoredPhotoFiles.mockReturnValue([{ name: PHOTO_NAME, size: MAX_BACKUP_BYTES }]);
+    const { exportBackup } = await import('../../src/database/backupService');
+
+    await expect(exportBackup()).rejects.toMatchObject({ name: 'BackupTooLargeError' });
+  });
+
+  it('writes embedded photos and rewrites the reference to this device', async () => {
+    await seedListWithPhoto();
+    const { exportBackup, importBackup } = await import('../../src/database/backupService');
+
+    const snapshot = JSON.parse(await exportBackup());
+    snapshot.data.photos = { [PHOTO_NAME]: 'data:image/jpeg;base64,QUJD' };
+
+    const result = await importBackup(JSON.stringify(snapshot));
+
+    expect(photoMocks.writeStoredPhotoBase64).toHaveBeenCalledWith(PHOTO_NAME, 'QUJD');
+    expect(result.missingPhotos).toBe(0);
+    const { itemRepo } = await import('../../src/database/repositories/itemRepo');
+    const items = await itemRepo.listAll();
+    expect(JSON.parse(items[0].pictures ?? '[]')).toEqual([PHOTO]);
+  });
+
+  it('counts file references the backup did not carry bytes for', async () => {
+    await seedListWithPhoto();
+    const { exportBackup, importBackup } = await import('../../src/database/backupService');
+
+    const snapshot = JSON.parse(await exportBackup());
+
+    const result = await importBackup(JSON.stringify(snapshot));
+
+    expect(photoMocks.writeStoredPhotoBase64).not.toHaveBeenCalled();
+    expect(result.missingPhotos).toBe(1);
+  });
+
+  it('keeps restored photos that only a locked list references', async () => {
+    await seedListWithPhoto();
+    const { exportBackup, importBackup } = await import('../../src/database/backupService');
+
+    const snapshot = JSON.parse(await exportBackup());
+    snapshot.data.items[0].pictures = null;
+    snapshot.data.photos = { [OTHER_NAME]: 'data:image/jpeg;base64,QUJD' };
+
+    await importBackup(JSON.stringify(snapshot));
+
+    expect(photoMocks.writeStoredPhotoBase64).toHaveBeenCalledWith(OTHER_NAME, 'QUJD');
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([PHOTO]);
+    expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalledWith([OTHER_PHOTO]);
   });
 });

@@ -121,6 +121,8 @@ export const CALC_KEYS = {
   divide: '/',
 } as const;
 export const PHOTO_QUALITY = 0.7;
+/** Longest side kept when a picked photo is saved (full-screen is ~1080 px). */
+export const MAX_PHOTO_DIMENSION = 1600;
 export const TOAST_DURATION_MS = 3000;
 export const MIN_PASSPHRASE_LENGTH = 6;
 
@@ -139,7 +141,7 @@ export const MAX_ITEM_NOTE_LENGTH = 2000;
 export const MAX_ITEM_PICTURES = 3;
 
 /** A backup can embed base64 photos, so the cap is generous but bounded. */
-export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+export const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
 /** Total rows across every table in one backup. */
 export const MAX_BACKUP_ROWS = 250_000;
 /** Guards against a config value used as a blob store. */

@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BACKUP_FORMAT_VERSION, LEGACY_MAX_QUANTITY, parseBackup, serializeBackup, type BackupSnapshot } from '../../src/database/backup';
 import { MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_LIST_NAME_LENGTH, MAX_QUANTITY } from '../../src/constants/types';
+import { MAX_PHOTO_URI_LENGTH } from '../../src/utils/photoUri';
 import { initSqlJsOnce, resetMockDatabase } from './sqliteMock';
 
 vi.mock('expo-sqlite', async () => {
@@ -51,6 +52,7 @@ function makeSnapshot(overrides: Partial<BackupSnapshot> = {}): BackupSnapshot {
       items: [ITEM_ROW],
       vaults: [],
       config: [{ key: 'theme', value: 'dark' }],
+      photos: {},
     },
     ...overrides,
   };
@@ -600,6 +602,41 @@ describe('backup service', () => {
     });
 
     expect(() => parseBackup(serializeBackup(snapshot))).not.toThrow();
+  });
+
+  it('round-trips the embedded photo payload', () => {
+    const photo = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+    const snapshot = makeSnapshot({
+      data: {
+        ...makeSnapshot().data,
+        photos: { 'item_photo_1700000000000_1.jpg': photo },
+      },
+    });
+
+    expect(parseBackup(serializeBackup(snapshot)).data.photos).toEqual(snapshot.data.photos);
+  });
+
+  it('accepts a format-1 backup without the photo payload', () => {
+    const snapshot = makeSnapshot();
+    const { photos: _photos, ...data } = snapshot.data;
+    const json = JSON.stringify({ ...snapshot, formatVersion: 1, data });
+
+    const parsed = parseBackup(json);
+    expect(parsed.data.photos).toEqual({});
+  });
+
+  it('rejects unsafe embedded photos', () => {
+    const base = makeSnapshot();
+    const withPhotos = (photos: Record<string, string>) =>
+      serializeBackup({ ...base, data: { ...base.data, photos } });
+
+    expect(() => parseBackup(withPhotos({ '../item_photo_1_1.jpg': 'data:image/jpeg;base64,AA' })))
+      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
+    expect(() => parseBackup(withPhotos({ 'item_photo_1_1.jpg': 'https://example.com/a.jpg' })))
+      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
+    expect(() => parseBackup(withPhotos({
+      'item_photo_1_1.jpg': `data:image/jpeg;base64,${'A'.repeat(MAX_PHOTO_URI_LENGTH)}`,
+    }))).toThrow(expect.objectContaining({ code: 'invalid_format' }));
   });
 
   it('rejects imported pictures that are not app photos', () => {

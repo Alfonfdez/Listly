@@ -55,6 +55,14 @@ export class BackupFileTooLargeError extends Error {
   }
 }
 
+/** Thrown by the exporter when the embedded photos would exceed the cap. */
+export class BackupTooLargeError extends Error {
+  constructor(readonly estimatedBytes: number, readonly maxBytes: number) {
+    super(`Backup would be larger than ${maxBytes} bytes`);
+    this.name = 'BackupTooLargeError';
+  }
+}
+
 /** Root cause of a wrapped error chain (Drizzle wraps SQLite errors in `cause`). */
 export function describeError(error: unknown, depth = 3): string {
   let current = error;

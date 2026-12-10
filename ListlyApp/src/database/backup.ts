@@ -6,7 +6,7 @@ import { runExclusive } from './transaction';
 import { DB_KEY_MAP } from './configDefaults';
 import { AMOUNT_FORMATS, LIST_KINDS, MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_COLLECTION_NAME_LENGTH, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_ITEM_PICTURES, MAX_LIST_NAME_LENGTH } from '../constants/types';
 import { CURRENCY_IDS } from '../constants/currencies';
-import { isImportablePhotoUri, parsePhotoField } from '../utils/photoUri';
+import { isDataPhotoUri, isImportablePhotoUri, isPhotoFileName, MAX_PHOTO_URI_LENGTH, parsePhotoField } from '../utils/photoUri';
 import { isValidHexColor } from '../utils/color';
 import { toSingleLine } from '../utils/text';
 
@@ -15,7 +15,7 @@ interface ConfigRow {
   value: string;
 }
 
-export const BACKUP_FORMAT_VERSION = 1;
+export const BACKUP_FORMAT_VERSION = 2;
 /** Exported in every backup and checked on import. */
 export const BACKUP_APP = 'Listly';
 export const BACKUP_KIND = 'backup';
@@ -79,6 +79,20 @@ const backupPicturesSchema = z
     { message: 'pictures must be app photos' },
   );
 
+/**
+ * Self-contained photo payload: app file name -> base64 data URI. Imported
+ * entries are written back into the document directory, so a backup restores
+ * photos even after a reinstall or on another device.
+ */
+const backupPhotosSchema = z
+  .record(z.string(), z.string())
+  .default({})
+  .refine(
+    (photos) => Object.entries(photos).every(([name, uri]) =>
+      isPhotoFileName(name) && isDataPhotoUri(uri) && uri.length <= MAX_PHOTO_URI_LENGTH),
+    { message: 'photos must be app photos' },
+  );
+
 const backupItemSchema = itemSchema
   .extend({
     name: backupNameSchema(MAX_ITEM_NAME_LENGTH),
@@ -96,7 +110,7 @@ const backupItemSchema = itemSchema
 const snapshotSchema = z.object({
   app: z.literal(BACKUP_APP),
   kind: z.literal(BACKUP_KIND),
-  formatVersion: z.literal(BACKUP_FORMAT_VERSION),
+  formatVersion: z.union([z.literal(1), z.literal(2)]),
   exportedAt: z.string(),
   schema: z.number().int(),
   data: z.object({
@@ -105,6 +119,7 @@ const snapshotSchema = z.object({
     items: z.array(backupItemSchema),
     vaults: z.array(vaultSchema).optional().default([]),
     config: z.array(configRowSchema),
+    photos: backupPhotosSchema,
   }),
 });
 
@@ -244,7 +259,7 @@ export async function buildBackup(db: DatabaseHandle, schemaVersion: number): Pr
       formatVersion: BACKUP_FORMAT_VERSION,
       exportedAt: new Date().toISOString(),
       schema: schemaVersion,
-      data: { collections, lists, items, vaults, config },
+      data: { collections, lists, items, vaults, config, photos: {} },
     };
   });
 }

@@ -20,12 +20,12 @@ vi.mock('expo-image-picker', () => ({
 
 const itemPhotoMocks = vi.hoisted(() => ({
   deleteItemPhotos: vi.fn(),
-  copyItemPhotoToStorage: vi.fn(),
+  savePickedPhoto: vi.fn(),
 }));
 
 vi.mock('../../src/utils/itemPhotos', () => ({
   deleteItemPhotos: itemPhotoMocks.deleteItemPhotos,
-  copyItemPhotoToStorage: itemPhotoMocks.copyItemPhotoToStorage,
+  savePickedPhoto: itemPhotoMocks.savePickedPhoto,
 }));
 
 const SAVED = 'file:///docs/item_photo_1700000000000_1.jpg';
@@ -38,7 +38,7 @@ describe('useItemPhotos', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     itemPhotoMocks.deleteItemPhotos.mockResolvedValue(undefined);
-    itemPhotoMocks.copyItemPhotoToStorage.mockResolvedValue(CREATED);
+    itemPhotoMocks.savePickedPhoto.mockResolvedValue(CREATED);
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
