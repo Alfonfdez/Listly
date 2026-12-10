@@ -14,7 +14,6 @@ vi.mock('expo-sqlite', async () => {
 
 const photoMocks = vi.hoisted(() => ({
   deleteItemPhotos: vi.fn(),
-  duplicateItemPhotos: vi.fn(),
 }));
 
 vi.mock('../../src/utils/itemPhotos', async () => {
@@ -22,12 +21,10 @@ vi.mock('../../src/utils/itemPhotos', async () => {
   return {
     ...actual,
     deleteItemPhotos: photoMocks.deleteItemPhotos,
-    duplicateItemPhotos: photoMocks.duplicateItemPhotos,
   };
 });
 
 photoMocks.deleteItemPhotos.mockImplementation(async () => {});
-photoMocks.duplicateItemPhotos.mockImplementation(async (photos: string[]) => photos.map(p => `copy-of-${p}`));
 
 await import('expo-sqlite');
 
@@ -378,9 +375,7 @@ describe('itemRepo.mergeInto', () => {
   it('shares merged photos and deletes only the files no row references', async () => {
     const photosMod = await import('../../src/utils/itemPhotos');
     const deleteItemPhotos = photosMod.deleteItemPhotos as ReturnType<typeof vi.fn>;
-    const duplicateItemPhotos = photosMod.duplicateItemPhotos as ReturnType<typeof vi.fn>;
     deleteItemPhotos.mockClear();
-    duplicateItemPhotos.mockClear();
     const a = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
     const target = await b.lists.create({ name: 'B', color: '#34D399', icon: 'gift-outline', collection_id: null });
     const existing = await b.items.create({ list_id: target.id, name: 'dup', checked: 1, note: null, position: 0, pictures: '["file:///item_photo_1700000000004_1.jpg"]' });
@@ -393,7 +388,6 @@ describe('itemRepo.mergeInto', () => {
     const unique = merged.find(i => i.name === 'unique');
     expect(unique?.pictures).toBe('["file:///item_photo_1700000000002_1.jpg"]');
     expect(merged.find(i => i.id === existing.id)?.pictures).toBe('["file:///item_photo_1700000000004_1.jpg"]');
-    expect(duplicateItemPhotos).not.toHaveBeenCalled();
 
     // keep is still referenced by the merged copy; only skip is free.
     expect(deleteItemPhotos).toHaveBeenCalledTimes(1);
@@ -402,16 +396,12 @@ describe('itemRepo.mergeInto', () => {
   });
 
   it('shares item photos when copying items into another list', async () => {
-    const photosMod = await import('../../src/utils/itemPhotos');
-    const duplicateItemPhotos = photosMod.duplicateItemPhotos as ReturnType<typeof vi.fn>;
-    duplicateItemPhotos.mockClear();
     const a = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
     const target = await b.lists.create({ name: 'B', color: '#34D399', icon: 'gift-outline', collection_id: null });
     await b.items.create({ list_id: a.id, name: 'a1', checked: 0, note: null, position: 0, pictures: '["file:///item_photo_1700000000005_1.jpg"]' });
 
     await b.items.duplicateItems(a.id, target.id);
 
-    expect(duplicateItemPhotos).not.toHaveBeenCalled();
     const copies = await b.items.listByList(target.id);
     expect(copies[0].pictures).toBe('["file:///item_photo_1700000000005_1.jpg"]');
     const source = await b.items.listByList(a.id);

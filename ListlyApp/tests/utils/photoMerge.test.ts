@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   duplicatePhotoGroups,
-  photoMergeMapping,
   preparePhotoMerge,
   scanPhotoDuplicates,
   type HashedPhotoFile,
@@ -121,23 +120,5 @@ describe('scanPhotoDuplicates and preparePhotoMerge', () => {
     expect(fileMocks.writeStoredPhotoBase64).not.toHaveBeenCalled();
     expect(prepared.files).toBe(1);
     expect(prepared.freedBytes).toBe(10);
-  });
-});
-
-describe('photoMergeMapping', () => {
-  it('repoints every duplicate to the canonical URI and leaves it alone', () => {
-    const canonical = `item_photo_${HASH}.jpg`;
-    const groups = duplicatePhotoGroups([
-      file(canonical, HASH, 100),
-      file('item_photo_1_1.jpg', HASH, 100),
-      file('item_photo_2_2.jpg', HASH, 100),
-    ]);
-
-    const mapping = photoMergeMapping(groups);
-
-    expect(mapping.size).toBe(2);
-    expect(mapping.get('file:///item_photo_1_1.jpg')).toBe(`file:///${canonical}`);
-    expect(mapping.get('file:///item_photo_2_2.jpg')).toBe(`file:///${canonical}`);
-    expect(mapping.has(`file:///${canonical}`)).toBe(false);
   });
 });

@@ -16,9 +16,9 @@ import {
   EDIT_ITEM_NOTE_LINES,
   LINE_TOTAL_SLOT_WIDTH,
 } from '../constants/layout';
-import { AMOUNT_FORMATS, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, KEYBOARD_SETTLE_MS } from '../constants/types';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, KEYBOARD_SETTLE_MS } from '../constants/types';
 import { currencySuffixWidth, getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
-import { formatMinor, type AmountFormatOptions } from '../utils/numeric';
+import { decimalSeparator, formatMinor, type AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import EntityTimestamps from './EntityTimestamps';
@@ -66,7 +66,7 @@ export default function ItemFormFields({
   const labels = useLabels();
   const stacked = useStackedNumericRow();
   const [calculatorVisible, setCalculatorVisible] = useState(false);
-  const decimalSeparator = format.amountFormat === AMOUNT_FORMATS.comma ? ',' : '.';
+  const separator = decimalSeparator(format.amountFormat);
 
   const focusNote = () => {
     const y = Math.max(0, noteBlockY.current - 8);
@@ -226,7 +226,7 @@ export default function ItemFormFields({
       <CalculatorModal
         visible={calculatorVisible}
         initialMinor={draft.amountMinor}
-        decimalSeparator={decimalSeparator}
+        decimalSeparator={separator}
         onAccept={minor => {
           setCalculatorVisible(false);
           draft.onAmountChange(formatMinor(minor));

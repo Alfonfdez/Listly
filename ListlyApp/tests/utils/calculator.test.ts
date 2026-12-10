@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   amountToExpression,
+  currentOperand,
   evaluate,
+  isCalcOperator,
   resultToMinor,
   roundTo2,
   toDisplayExpression,
@@ -62,5 +64,17 @@ describe('calculator helpers', () => {
   it('converts a result to minor units', () => {
     expect(resultToMinor(12.34)).toBe(1234);
     expect(resultToMinor(0)).toBe(0);
+  });
+
+  it('exposes the operator set and the operand being typed', () => {
+    expect(isCalcOperator('+')).toBe(true);
+    expect(isCalcOperator('/')).toBe(true);
+    expect(isCalcOperator('7')).toBe(false);
+    expect(isCalcOperator('')).toBe(false);
+
+    expect(currentOperand('12.5+3')).toBe('3');
+    expect(currentOperand('12.5+')).toBe('');
+    expect(currentOperand('12.5')).toBe('12.5');
+    expect(currentOperand('')).toBe('');
   });
 });

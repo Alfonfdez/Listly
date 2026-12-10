@@ -8,7 +8,6 @@ import {
   missingPhotoUris,
   photoRefKey,
   visiblePhotoRefs,
-  visiblePhotoUris,
   type PhotoGroup,
 } from '../../src/utils/photoLibrary';
 import type { Item, List } from '../../src/database/types';
@@ -103,7 +102,8 @@ describe('photoLibrary', () => {
     expect(summary.bytes).toBe(3003);
     expect(summary.storedBytes).toBe(3500);
     expect(summary.unlinkedBytes).toBe(497);
-    expect(summary.backupEstimate).toBe(Math.ceil(3500 * 4 / 3) + 4096 + 4 * 40);
+    // 4 KB JSON overhead + per-file key/prefix + base64 payload of each file.
+    expect(summary.backupEstimate).toBe(4096 + 3 * (18 + 32) + 1336 + 2668 + 668);
   });
 
   it('treats a foreign file URI as missing on web and sizes data URIs', () => {
@@ -217,10 +217,9 @@ describe('photoLibrary', () => {
     expect(withoutCollections.standalone.map(list => list.name)).toEqual(['Groceries', 'Reports', 'Someday']);
   });
 
-  it('reports visible and missing photo URIs without duplicates', () => {
+  it('reports the missing photo URIs without duplicates', () => {
     const { groups } = library();
 
-    expect(visiblePhotoUris(groups)).toEqual([PHOTO_1, DATA_PHOTO, PHOTO_2]);
     expect(missingPhotoUris(groups)).toEqual([MISSING]);
   });
 

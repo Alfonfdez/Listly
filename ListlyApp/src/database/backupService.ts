@@ -3,13 +3,13 @@ import { initDatabase, SCHEMA_VERSION } from './database';
 import { collectAllPhotoUris } from './wipe';
 import { autoMergeDuplicatePhotos } from './photoDedupe';
 import { MAX_BACKUP_BYTES } from '../constants/types';
-import { BackupTooLargeError } from '../utils/errors';
+import { BackupTooLargeError, ERROR_SCOPE, logError } from '../utils/errors';
 import { isWeb } from '../utils/platform';
-import { parsePhotoFilePath } from '../utils/photoUri';
+import { isPhotoFileName, JPEG_DATA_URI_PREFIX, parsePhotoFilePath, DATA_URI_PREFIX, dataUriPayload } from '../utils/photoUri';
+import { estimateBackupBytes } from '../utils/byteSize';
 import {
   appPhotoUri,
   deleteItemPhotos,
-  isStoredPhotoName,
   listStoredPhotoFiles,
   parseItemPhotos,
   readStoredPhotoBase64,
@@ -41,21 +41,17 @@ export async function exportBackup(): Promise<string> {
   const snapshot = await buildBackup(db, SCHEMA_VERSION);
   const base = serializeBackup(snapshot);
   const files = listStoredPhotoFiles();
-  // Base64 grows 4/3; add the key/quotes/data-URI prefix overhead.
-  const estimate = files.reduce(
-    (total, file) => total + file.name.length + 32 + 4 * Math.ceil(file.size / 3),
-    base.length,
-  );
+  const estimate = estimateBackupBytes(base.length, files);
   if (estimate > MAX_BACKUP_BYTES) {
     throw new BackupTooLargeError(estimate, MAX_BACKUP_BYTES);
   }
   for (const file of files) {
     try {
       const base64 = await readStoredPhotoBase64(file.name);
-      snapshot.data.photos[file.name] = `data:image/jpeg;base64,${base64}`;
+      snapshot.data.photos[file.name] = `${JPEG_DATA_URI_PREFIX}${base64}`;
     } catch (error) {
       // A missing file must not block the whole export; import reports it.
-      console.warn('Failed to embed photo:', file.name, error);
+      logError(ERROR_SCOPE.embedPhoto, error);
     }
   }
   const json = serializeBackup(snapshot);
@@ -109,17 +105,20 @@ async function prepareImportedPhotos(snapshot: BackupSnapshot): Promise<Prepared
   try {
     if (!isWeb) {
       for (const [name, dataUri] of Object.entries(photos)) {
-        if (!isStoredPhotoName(name)) continue;
+        if (!isPhotoFileName(name)) continue;
+        const payload = dataUriPayload(dataUri);
+        if (payload === null) continue;
         const existedBefore = storedPhotoExists(name);
-        const comma = dataUri.indexOf(',');
-        writeStoredPhotoBase64(name, dataUri.slice(comma + 1));
+        writeStoredPhotoBase64(name, payload);
         written.push({ name, existedBefore });
       }
     }
     for (const item of snapshot.data.items) {
       const uris = parseItemPhotos(item.pictures);
       if (uris.length === 0) continue;
-      item.pictures = serializeItemPhotos(uris.map(uri => (uri.startsWith('data:') ? uri : localUriFor(uri))));
+      item.pictures = serializeItemPhotos(
+        uris.map(uri => (uri.startsWith(DATA_URI_PREFIX) ? uri : localUriFor(uri))),
+      );
     }
     return { snapshot, missingPhotos: missing.size, written };
   } catch (error) {

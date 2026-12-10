@@ -13,9 +13,9 @@ import { useStackedNumericRow } from '../hooks/useStackedNumericRow';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
 import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, AMOUNT_FORMATS } from '../constants/types';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import { serializeItemPhotos } from '../utils/itemPhotos';
-import { formatMinor, type AmountFormatOptions } from '../utils/numeric';
+import { decimalSeparator, formatMinor, type AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import CalculatorModal from './CalculatorModal';
@@ -263,7 +263,7 @@ export default function AddItemBar({
       <CalculatorModal
         visible={calculatorVisible}
         initialMinor={draft.amountMinor}
-        decimalSeparator={format.amountFormat === AMOUNT_FORMATS.comma ? ',' : '.'}
+        decimalSeparator={decimalSeparator(format.amountFormat)}
         onAccept={minor => {
           setCalculatorVisible(false);
           draft.onAmountChange(formatMinor(minor));

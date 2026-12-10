@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clampAmountMinor,
   clampQuantity,
+  decimalSeparator,
   formatAmount,
   formatAmountCode,
   formatAmountInput,
@@ -18,6 +19,13 @@ import {
 import { AMOUNT_FORMATS, MAX_AMOUNT_MINOR, MAX_QUANTITY } from '../../src/constants/types';
 
 describe('numeric utils', () => {
+  it('resolves the decimal separator of each amount format', () => {
+    expect(decimalSeparator(AMOUNT_FORMATS.comma)).toBe(',');
+    expect(decimalSeparator(AMOUNT_FORMATS.dot)).toBe('.');
+    expect(decimalSeparator(AMOUNT_FORMATS.plain)).toBe('.');
+    expect(decimalSeparator()).toBe('.');
+  });
+
   it('parses amount input into minor units with at most 2 decimals', () => {
     expect(parseAmountInput('12')).toBe(1200);
     expect(parseAmountInput('12.3')).toBe(1230);

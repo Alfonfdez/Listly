@@ -1,19 +1,39 @@
 import { CALC_KEYS, MAX_AMOUNT_MINOR } from '../constants/types';
+import { DECIMALS, MINOR_UNITS } from './numeric';
 
 /** Amounts are stored in minor units; the calculator works in major units. */
-const MAX_AMOUNT_MAJOR = MAX_AMOUNT_MINOR / 100;
+const MAX_AMOUNT_MAJOR = MAX_AMOUNT_MINOR / MINOR_UNITS;
+const DECIMAL_SCALE = 10 ** DECIMALS;
+/** Expressions are evaluated with the canonical decimal separator. */
+const CANONICAL_DECIMAL = '.';
 
 export interface CalcResult {
   result: number | null;
   error: boolean;
 }
 
-const OP_CHARS = [
+/** The operator characters, in `CALC_KEYS` form. */
+export const CALC_OPERATOR_CHARS = [
   CALC_KEYS.add,
   CALC_KEYS.subtract,
   CALC_KEYS.multiply,
   CALC_KEYS.divide,
 ].join('');
+const OPERATOR_SET = new Set<string>([...CALC_OPERATOR_CHARS]);
+const OPERATOR_SPLIT_RE = new RegExp(`[${escapeForCharClass(CALC_OPERATOR_CHARS)}]`);
+
+function escapeForCharClass(chars: string): string {
+  return chars.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+}
+
+export function isCalcOperator(value: string): boolean {
+  return OPERATOR_SET.has(value);
+}
+
+/** Decimal digits typed after the last operator (the number being edited). */
+export function currentOperand(expression: string): string {
+  return expression.split(OPERATOR_SPLIT_RE).pop() ?? '';
+}
 
 function precedence(op: string): number {
   return op === CALC_KEYS.add || op === CALC_KEYS.subtract ? 1 : 2;
@@ -25,7 +45,7 @@ function tokenize(expression: string): (number | string)[] {
   let expectOperand = true;
   for (const char of expression) {
     if (char === ' ') continue;
-    if (OP_CHARS.includes(char)) {
+    if (isCalcOperator(char)) {
       // A leading minus, or one directly after another operator, is a sign and
       // folds into the following number so negative intermediates keep working.
       if (char === CALC_KEYS.subtract && expectOperand) {
@@ -84,7 +104,7 @@ function evalTokens(tokens: (number | string)[]): number {
 }
 
 export function roundTo2(value: number): number {
-  return Math.round(value * 100) / 100;
+  return Math.round(value * DECIMAL_SCALE) / DECIMAL_SCALE;
 }
 
 /**
@@ -95,7 +115,7 @@ export function roundTo2(value: number): number {
 export function evaluate(expression: string): CalcResult {
   if (!expression.trim()) return { result: null, error: true };
 
-  const tokens = tokenize(expression.replace(/,/g, '.'));
+  const tokens = tokenize(expression.replace(/,/g, CANONICAL_DECIMAL));
   if (tokens.length === 0) return { result: null, error: true };
 
   for (let index = 0; index < tokens.length; index++) {
@@ -120,18 +140,20 @@ export function evaluate(expression: string): CalcResult {
  */
 export function amountToExpression(minor: number | null | undefined): string {
   if (minor === null || minor === undefined || minor <= 0) return '';
-  return (minor / 100)
-    .toFixed(2)
+  return (minor / MINOR_UNITS)
+    .toFixed(DECIMALS)
     .replace(/\.00$/, '')
     .replace(/(\.\d)0$/, '$1');
 }
 
 /** Renders the internal dot expression with the list's decimal separator. */
 export function toDisplayExpression(expression: string, separator: string): string {
-  return separator === '.' ? expression : expression.replace(/\./g, separator);
+  return separator === CANONICAL_DECIMAL
+    ? expression
+    : expression.replace(/\./g, separator);
 }
 
 /** Converts a calculator result (major units) to stored minor units. */
 export function resultToMinor(result: number): number {
-  return Math.round(result * 100);
+  return Math.round(result * MINOR_UNITS);
 }

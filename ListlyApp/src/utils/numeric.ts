@@ -41,6 +41,11 @@ function amountSeparators(amountFormat: AmountFormat): { decimal: string; groupi
   }
 }
 
+/** The decimal separator a format displays (`,` for comma formats, `.` otherwise). */
+export function decimalSeparator(amountFormat: AmountFormat = DEFAULT_AMOUNT_FORMAT): string {
+  return amountSeparators(amountFormat).decimal;
+}
+
 export function clampQuantity(value: number): number {
   if (!Number.isFinite(value)) return 0;
   const int = Math.trunc(value);
@@ -131,7 +136,8 @@ function formatAmountWithSuffix(
 
 /** Canonical (dot) amount text swapped to the configured separator, for inputs. */
 export function toDisplayAmount(raw: string, amountFormat: AmountFormat = DEFAULT_AMOUNT_FORMAT): string {
-  return amountFormat === AMOUNT_FORMATS.comma ? raw.replace(/\./g, ',') : raw;
+  const separator = decimalSeparator(amountFormat);
+  return separator === '.' ? raw : raw.replace(/\./g, separator);
 }
 
 /** Input seed text: two decimals with the configured separator, no symbol/grouping. */
