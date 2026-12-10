@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Image,
   Pressable,
+  ScrollView,
   SectionList,
   StyleSheet,
   Text,
@@ -26,12 +27,14 @@ import {
   backupPercent,
   filterPhotoLibrary,
   missingPhotoUris,
-  visiblePhotoUris,
+  photoRefKey,
+  visiblePhotoRefs,
   type PhotoEntry,
   type PhotoGroup,
   type PhotoItem,
+  type PhotoRef,
 } from '../utils/photoLibrary';
-import { ensureContrast, withAlpha } from '../utils/color';
+import { contrastInk, ensureContrast, withAlpha } from '../utils/color';
 import {
   ALPHA_TINT,
   ALPHA_TRACK,
@@ -52,6 +55,8 @@ import EmptyState from '../components/EmptyState';
 import EntityIconBadge from '../components/EntityIconBadge';
 import ProgressBar from '../components/ProgressBar';
 import PhotoViewer from '../components/PhotoViewer';
+import ModalShell from '../components/ModalShell';
+import ModalHeader from '../components/ModalHeader';
 
 type PhotoSection = PhotoGroup & { data: PhotoItem[] };
 
@@ -85,6 +90,7 @@ export default function PhotosScreen() {
   const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [confirm, setConfirm] = useState<'delete' | 'missing' | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ownersFor, setOwnersFor] = useState<{ photo: PhotoEntry; currentItemId: number } | null>(null);
 
   const amount = amountFormat === AMOUNT_FORMATS.comma ? AMOUNT_FORMATS.comma : AMOUNT_FORMATS.plain;
   const sizeText = useCallback((bytes: number) => formatBytes(bytes, amount), [amount]);
@@ -97,7 +103,9 @@ export default function PhotosScreen() {
     () => filterPhotoLibrary(groups, query, missingOnly),
     [groups, query, missingOnly],
   );
-  const visibleUris = useMemo(() => visiblePhotoUris(visibleGroups), [visibleGroups]);
+  const visibleRefs = useMemo(() => visiblePhotoRefs(visibleGroups), [visibleGroups]);
+  const visibleKeys = useMemo(() => visibleRefs.map(photoRefKey), [visibleRefs]);
+  const refsByKey = useMemo(() => new Map(visibleRefs.map(ref => [photoRefKey(ref), ref])), [visibleRefs]);
   const missingUris = useMemo(() => missingPhotoUris(groups), [groups]);
   const sections = useMemo<PhotoSection[]>(
     () => visibleGroups.map(group => ({ ...group, data: group.items })),
@@ -105,8 +113,8 @@ export default function PhotosScreen() {
   );
 
   useEffect(() => {
-    if (selectMode) reconcileSelection(visibleUris);
-  }, [selectMode, visibleUris, reconcileSelection]);
+    if (selectMode) reconcileSelection(visibleKeys);
+  }, [selectMode, visibleKeys, reconcileSelection]);
 
   const closeSearch = useCallback(() => {
     setQuery('');
@@ -131,7 +139,7 @@ export default function PhotosScreen() {
 
   const onPhotoPress = (item: PhotoItem, photo: PhotoEntry, index: number) => {
     if (photo.missing) return;
-    if (selectMode) toggleItem(photo.uri);
+    if (selectMode) toggleItem(photoRefKey({ itemId: item.id, uri: photo.uri }));
     else openViewer(item, index);
   };
 
@@ -142,14 +150,21 @@ export default function PhotosScreen() {
 
   const acceptDelete = useCallback(async () => {
     if (busy || confirm === null) return;
-    const uris = confirm === 'delete' ? [...selectedIds] : missingUris;
-    if (uris.length === 0) {
+    const refs = confirm === 'delete'
+      ? [...selectedIds].map(key => refsByKey.get(key)).filter((ref): ref is PhotoRef => ref !== undefined)
+      : [];
+    const uris = confirm === 'missing' ? missingUris : [];
+    if (confirm === 'delete' ? refs.length === 0 : uris.length === 0) {
       setConfirm(null);
       return;
     }
     setBusy(true);
     try {
-      await itemRepo.removePhotos(uris);
+      if (confirm === 'delete') {
+        await itemRepo.removePhotoRefs(refs);
+      } else {
+        await itemRepo.removePhotos(uris);
+      }
       setConfirm(null);
       setMissingOnly(false);
       exitSelectMode();
@@ -162,7 +177,7 @@ export default function PhotosScreen() {
     } finally {
       setBusy(false);
     }
-  }, [busy, confirm, selectedIds, missingUris, exitSelectMode, clearListItemsCache, refresh, reload]);
+  }, [busy, confirm, selectedIds, refsByKey, missingUris, exitSelectMode, clearListItemsCache, refresh, reload]);
 
   const percent = backupPercent(summary?.backupEstimate ?? 0);
   // Keep a tiny visible sliver: a real photo library is far below 1% of 100 MB.
@@ -211,46 +226,74 @@ export default function PhotosScreen() {
           {labels.photos_backup_estimate(sizeText(summary?.backupEstimate ?? 0), sizeText(MAX_BACKUP_BYTES))}
         </Text>
 
-        {missingCount > 0 ? (
-          <View style={styles.metaRow}>
-            <TouchableOpacity
-              testID="photos-missing-toggle"
-              onPress={() => setMissingOnly(previous => !previous)}
-              style={[
-                styles.chip,
-                {
-                  borderColor: missingOnly ? c.warning : c.border,
-                  backgroundColor: missingOnly ? withAlpha(c.warning, ALPHA_TINT) : 'transparent',
-                },
-              ]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: missingOnly }}
-              accessibilityLabel={labels.photos_missing_count(missingCount)}
-            >
-              <Ionicons name={ICONS.warning} size={ICON_SIZES.sm} color={c.warning} />
-              <Text style={[styles.chipText, { color: missingOnly ? c.warning : c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-                {labels.photos_missing_count(missingCount)}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              testID="photos-remove-missing"
-              onPress={() => setConfirm('missing')}
-              accessibilityRole="button"
-              accessibilityLabel={labels.photos_remove_missing}
-            >
-              <Text style={[styles.removeMissing, { color: c.red, fontSize: fs(TYPE_SCALE.caption) }]}>
-                {labels.photos_remove_missing}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        ) : null}
-
         {summary && summary.unlinkedBytes > 0 ? (
           <Text style={[styles.unlinked, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
             {labels.photos_unlinked(sizeText(summary.unlinkedBytes))}
           </Text>
         ) : null}
       </View>
+
+      {missingCount > 0 ? (
+        <View
+          testID="photos-missing-card"
+          style={[
+            styles.missingCard,
+            {
+              backgroundColor: withAlpha(c.warning, ALPHA_TINT),
+              borderColor: c.warning,
+            },
+          ]}
+        >
+          <View style={styles.missingHeader}>
+            <Ionicons name={ICONS.warning} size={ICON_SIZES.lg} color={c.warning} />
+            <View style={styles.missingHeadingText}>
+              <Text style={[styles.missingTitle, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
+                {labels.photos_missing_count(missingCount)}
+              </Text>
+              <Text style={[styles.missingMessage, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+                {labels.photos_missing_message}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.missingActions}>
+            <TouchableOpacity
+              testID="photos-missing-toggle"
+              onPress={() => setMissingOnly(previous => !previous)}
+              style={[
+                styles.missingButton,
+                {
+                  borderColor: missingOnly ? c.warning : c.border,
+                  backgroundColor: missingOnly ? withAlpha(c.warning, ALPHA_TINT) : c.surface,
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: missingOnly }}
+              accessibilityLabel={missingOnly ? labels.photos_show_all : labels.photos_show_missing}
+            >
+              <Text style={[styles.missingButtonText, { color: missingOnly ? c.warning : c.text, fontSize: fs(TYPE_SCALE.caption) }]}>
+                {missingOnly ? labels.photos_show_all : labels.photos_show_missing}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              testID="photos-remove-missing"
+              onPress={() => setConfirm('missing')}
+              style={[
+                styles.missingButton,
+                {
+                  borderColor: c.red,
+                  backgroundColor: withAlpha(c.red, ALPHA_TINT),
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={labels.photos_remove_missing}
+            >
+              <Text style={[styles.missingButtonText, { color: c.red, fontSize: fs(TYPE_SCALE.caption) }]}>
+                {labels.photos_remove_missing}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
 
       {searchActive && !selectMode ? (
         <SearchBar
@@ -266,13 +309,13 @@ export default function PhotosScreen() {
   const listHeader = (
     <>
       {header}
-      {selectMode && visibleUris.length > 0 ? (
+      {selectMode && visibleKeys.length > 0 ? (
         <SelectAllRow
-          allSelected={allSelected(visibleUris)}
-          countLabel={labels.photos_count(visibleUris.length)}
+          allSelected={allSelected(visibleKeys)}
+          countLabel={labels.photos_count(visibleKeys.length)}
           selectAllLabel={labels.photos_select_all}
           deselectAllLabel={labels.photos_deselect_all}
-          onToggle={() => toggleSelectAll(visibleUris)}
+          onToggle={() => toggleSelectAll(visibleKeys)}
         />
       ) : null}
     </>
@@ -328,46 +371,80 @@ export default function PhotosScreen() {
             </Pressable>
 
             <View style={styles.photoRow}>
-              {item.photos.map((photo, index) => (
-                <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
-                  <Pressable
-                    testID={`photos-thumb-${item.id}-${index}`}
-                    onPress={() => onPhotoPress(item, photo, index)}
-                    disabled={photo.missing}
-                    style={[
-                      styles.photoTile,
-                      {
-                        borderColor: photo.missing ? c.warning : c.border,
-                        backgroundColor: c.background,
-                      },
-                    ]}
-                    accessibilityRole="imagebutton"
-                    accessibilityLabel={
-                      photo.missing ? labels.photos_missing_photo : labels.photos_photo_label(sizeText(photo.bytes))
-                    }
-                    accessibilityState={
-                      selectMode && !photo.missing ? { selected: selectedIds.has(photo.uri) } : undefined
-                    }
-                  >
-                    {photo.missing ? (
-                      <Ionicons name={ICONS.alertCircle} size={ICON_SIZES.lg} color={c.warning} />
-                    ) : (
-                      <Image source={{ uri: photo.uri }} style={styles.photoImage} />
-                    )}
-                    {selectMode && !photo.missing ? (
-                      <View style={styles.checkOverlay}>
-                        <SelectionCheck selected={selectedIds.has(photo.uri)} />
-                      </View>
+              {item.photos.map((photo, index) => {
+                const refKey = photoRefKey({ itemId: item.id, uri: photo.uri });
+                const selected = selectedIds.has(refKey);
+                const others = photo.owners.filter(owner => owner.itemId !== item.id);
+                const sharedCaption = others.length === 0
+                  ? null
+                  : others.length === 1
+                    ? labels.photos_also_in(others[0].itemName)
+                    : labels.photos_also_in_count(others.length);
+                return (
+                  <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
+                    <Pressable
+                      testID={`photos-thumb-${item.id}-${index}`}
+                      onPress={() => onPhotoPress(item, photo, index)}
+                      disabled={photo.missing}
+                      style={[
+                        styles.photoTile,
+                        {
+                          borderColor: photo.missing ? c.warning : c.border,
+                          backgroundColor: c.background,
+                        },
+                      ]}
+                      accessibilityRole="imagebutton"
+                      accessibilityLabel={
+                        photo.missing
+                          ? labels.photos_missing_photo
+                          : [labels.photos_photo_label(sizeText(photo.bytes)), sharedCaption]
+                            .filter(Boolean)
+                            .join(', ')
+                      }
+                      accessibilityState={selectMode && !photo.missing ? { selected } : undefined}
+                    >
+                      {photo.missing ? (
+                        <Ionicons name={ICONS.alertCircle} size={ICON_SIZES.lg} color={c.warning} />
+                      ) : (
+                        <Image source={{ uri: photo.uri }} style={styles.photoImage} />
+                      )}
+                      {photo.sharedWith > 1 ? (
+                        <View style={[styles.sharedBadge, { backgroundColor: c.primary }]}>
+                          <Text style={[styles.sharedText, { color: contrastInk(c.primary), fontSize: fs(TYPE_SCALE.micro) }]}>
+                            {photo.sharedWith}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {selectMode && !photo.missing ? (
+                        <View style={styles.checkOverlay}>
+                          <SelectionCheck selected={selected} />
+                        </View>
+                      ) : null}
+                    </Pressable>
+                    <Text
+                      numberOfLines={2}
+                      style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
+                    >
+                      {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
+                    </Text>
+                    {sharedCaption ? (
+                      <TouchableOpacity
+                        testID={`photos-owners-${item.id}-${index}`}
+                        onPress={() => setOwnersFor({ photo, currentItemId: item.id })}
+                        accessibilityRole="button"
+                        accessibilityLabel={sharedCaption}
+                      >
+                        <Text
+                          numberOfLines={2}
+                          style={[styles.photoShared, { color: c.primary, fontSize: fs(TYPE_SCALE.micro) }]}
+                        >
+                          {sharedCaption}
+                        </Text>
+                      </TouchableOpacity>
                     ) : null}
-                  </Pressable>
-                  <Text
-                    numberOfLines={2}
-                    style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
-                  >
-                    {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
-                  </Text>
-                </View>
-              ))}
+                  </View>
+                );
+              })}
             </View>
           </View>
         )}
@@ -415,6 +492,57 @@ export default function PhotosScreen() {
         onCancel={() => setConfirm(null)}
         onConfirm={() => void acceptDelete()}
       />
+
+      <ModalShell
+        visible={ownersFor !== null}
+        onClose={() => setOwnersFor(null)}
+        maxHeight="70%"
+      >
+        <ModalHeader icon={ICONS.images} title={labels.photos_used_in} />
+        <ScrollView style={styles.ownerList} contentContainerStyle={styles.ownerListContent}>
+          {ownersFor?.photo.owners.map(owner => (
+            <TouchableOpacity
+              key={`${owner.listId}:${owner.itemId}`}
+              onPress={() => {
+                setOwnersFor(null);
+                openList(owner.listId);
+              }}
+              style={[
+                styles.ownerRow,
+                { borderColor: owner.itemId === ownersFor.currentItemId ? c.primary : c.border },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={`${owner.listName}, ${owner.itemName}`}
+            >
+              <View style={styles.ownerText}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.ownerItem, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
+                >
+                  {owner.itemName}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.ownerListName, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
+                >
+                  {owner.listName}
+                </Text>
+              </View>
+              <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        <TouchableOpacity
+          onPress={() => setOwnersFor(null)}
+          style={[styles.ownerClose, { borderColor: c.border }]}
+          accessibilityRole="button"
+          accessibilityLabel={labels.common_close}
+        >
+          <Text style={[styles.ownerCloseText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>
+            {labels.common_close}
+          </Text>
+        </TouchableOpacity>
+      </ModalShell>
 
       <PhotoViewer
         photos={viewer?.photos ?? []}
@@ -464,26 +592,80 @@ const styles = StyleSheet.create({
   caption: {
     marginTop: 6,
   },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+  missingCard: {
+    borderWidth: 1,
+    borderRadius: CARD_BORDER_RADIUS,
+    padding: 14,
+    marginBottom: 16,
     gap: 10,
-    marginTop: 10,
   },
-  chip: {
+  missingHeader: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  missingHeadingText: {
+    flex: 1,
+    gap: 2,
+  },
+  missingTitle: {
+    fontWeight: '700',
+  },
+  missingMessage: {
+    fontWeight: '500',
+  },
+  missingActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  missingButton: {
+    flexGrow: 1,
+    flexBasis: 140,
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 8,
   },
-  chipText: {
+  missingButtonText: {
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  ownerList: {
+    marginTop: 12,
+  },
+  ownerListContent: {
+    gap: 8,
+  },
+  ownerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: BUTTON_BORDER_RADIUS,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  ownerText: {
+    flex: 1,
+    gap: 1,
+  },
+  ownerItem: {
     fontWeight: '600',
   },
-  removeMissing: {
+  ownerListName: {
+    fontWeight: '500',
+  },
+  ownerClose: {
+    marginTop: 14,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: BUTTON_BORDER_RADIUS,
+    paddingVertical: 10,
+  },
+  ownerCloseText: {
     fontWeight: '600',
   },
   unlinked: {
@@ -538,7 +720,7 @@ const styles = StyleSheet.create({
   photoCell: {
     alignItems: 'center',
     gap: 4,
-    maxWidth: 72,
+    maxWidth: 96,
   },
   photoTile: {
     width: 56,
@@ -558,9 +740,28 @@ const styles = StyleSheet.create({
     top: 4,
     right: 4,
   },
+  sharedBadge: {
+    position: 'absolute',
+    right: 3,
+    bottom: 3,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    pointerEvents: 'none',
+  },
+  sharedText: {
+    fontWeight: '700',
+  },
   photoSize: {
     textAlign: 'center',
     fontWeight: '500',
+  },
+  photoShared: {
+    textAlign: 'center',
+    fontWeight: '600',
   },
   empty: {
     flex: 1,

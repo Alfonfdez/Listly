@@ -1,6 +1,6 @@
 import { createContext, useEffect, useMemo, useCallback, useRef, useState, type ReactNode } from 'react';
 import type { CollectionWithCounts, Item, ListWithCounts } from '../database/types';
-import { itemRepo } from '../database';
+import { autoMergeDuplicatePhotos, itemRepo } from '../database';
 import { loadAppData } from '../database/repositories/appData';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useRequiredContext } from '../hooks/useRequiredContext';
@@ -128,6 +128,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return false;
     }
   }, [applyData]);
+
+  // Legacy photos may still be stored as separate copies; collapse them once
+  // in the background so the user never has to run a cleanup.
+  const dedupeStarted = useRef(false);
+  useEffect(() => {
+    if (loading || dedupeStarted.current) return;
+    dedupeStarted.current = true;
+    void (async () => {
+      const result = await autoMergeDuplicatePhotos();
+      if (result.files > 0) await refresh();
+    })();
+  }, [loading, refresh]);
 
   const value = useMemo(
     () => ({

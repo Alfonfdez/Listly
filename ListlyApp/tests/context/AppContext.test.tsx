@@ -14,6 +14,7 @@ vi.mock('../../src/database/repositories/appData', () => ({ loadAppData }));
 
 vi.mock('../../src/database', () => ({
   itemRepo: { listByList },
+  autoMergeDuplicatePhotos: vi.fn(async () => ({ files: 0, freedBytes: 0 })),
 }));
 
 function list(id: number, name: string): ListWithCounts {

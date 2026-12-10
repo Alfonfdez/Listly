@@ -1695,3 +1695,15 @@ pm run test:all green.
 - Share URIs for item/list duplicates and merges instead of copying files; the draft tracks only files it created and ignores duplicate additions.
 - Delete app files only when no item still references them: the repositories scan pictures after the mutation inside the transaction, and the add/edit form uses itemRepo.deletePhotosIfUnreferenced; wipe still removes everything.
 - Keep backups unchanged (one data.photos entry per name, both name formats); add tests for hashed save/reuse, shared deletion, copy/merge and backups (127 files / 1142 tests), plus spec 043 and the roadmap entry.
+
+[2026-12-10] feat | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoMerge.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/i18n, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/photoMerge.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, spec/features/044-photo-sharing/, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Show a shared count badge and an 'In N items' label on photos used by more than one item.
+- Select and delete per reference (itemId:uri) with select-all over the visible refs; files go only with the last reference and the confirmation says so.
+- Add Merge duplicates: hash stored files, repoint every item to the canonical hash name, delete the old files after the commit and report the freed size (native only).
+- Add the 9-language shared/merge strings, update the delete copy, and cover the library, merge, repo and screen flows (128 files / 1155 tests); spec 044 + roadmap.
+
+[2026-12-10] feat | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoMerge.ts, ListlyApp/src/database/photoDedupe.ts, ListlyApp/src/database/index.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/i18n, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/photoMerge.test.ts, ListlyApp/tests/database/photoDedupe.test.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, ListlyApp/tests/context/AppContext.test.tsx, spec/features/044-photo-sharing/, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Replace the manual Merge duplicates button with an automatic cleanup at startup and after a backup import (size prefilter, SHA-256, silent, failures logged).
+- Show the other owners of a shared photo ('Also in ...') plus a Used in sheet listing every list/item; keep the count badge and per-reference deletion.
+- Move the missing-photo actions into a warning card with an explanation and two centred, wrapping buttons (Show only missing / Show all, Remove missing).
+- Remove the merge strings, add the owner/missing strings in 9 packs, and cover the library owners, merge prepare, automatic service and screen flows (129 files / 1160 tests).

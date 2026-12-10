@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import PhotosScreen from '../../src/screens/PhotosScreen';
 import { buildAppMock, getAppStub, resetAppStub } from '../helpers/appStub';
 import { resetStub } from '../helpers/configStub';
-import type { PhotoLibrary } from '../../src/utils/photoLibrary';
+import { photoRefKey, type PhotoLibrary } from '../../src/utils/photoLibrary';
 
 const nav = { navigate: vi.fn(), setOptions: vi.fn() };
 
@@ -17,10 +17,13 @@ vi.mock('../../src/context/AppContext', () => ({
   AppProvider: ({ children }: { children: ReactNode }) => children as ReactNode,
 }));
 
-const repoMocks = vi.hoisted(() => ({ removePhotos: vi.fn() }));
+const repoMocks = vi.hoisted(() => ({ removePhotos: vi.fn(), removePhotoRefs: vi.fn() }));
 
 vi.mock('../../src/database', () => ({
-  itemRepo: { removePhotos: repoMocks.removePhotos },
+  itemRepo: {
+    removePhotos: repoMocks.removePhotos,
+    removePhotoRefs: repoMocks.removePhotoRefs,
+  },
 }));
 
 const selectionMocks = vi.hoisted(() => ({
@@ -74,8 +77,20 @@ const LIBRARY: PhotoLibrary = {
           position: 0,
           bytes: 2048,
           photos: [
-            { uri: URI_1, bytes: 1024, missing: false },
-            { uri: URI_2, bytes: 1024, missing: false },
+            {
+              uri: URI_1,
+              bytes: 1024,
+              missing: false,
+              sharedWith: 1,
+              owners: [{ listId: 1, listName: 'Groceries', itemId: 1, itemName: 'Milk' }],
+            },
+            {
+              uri: URI_2,
+              bytes: 1024,
+              missing: false,
+              sharedWith: 1,
+              owners: [{ listId: 1, listName: 'Groceries', itemId: 1, itemName: 'Milk' }],
+            },
           ],
         },
       ],
@@ -97,10 +112,12 @@ describe('PhotosScreen selection', () => {
     resetAppStub();
     repoMocks.removePhotos.mockReset();
     repoMocks.removePhotos.mockResolvedValue({ refsRemoved: 1, filesRemoved: 1 });
+    repoMocks.removePhotoRefs.mockReset();
+    repoMocks.removePhotoRefs.mockResolvedValue({ refsRemoved: 1, filesRemoved: 0 });
     selectionMocks.toggleSelectAll.mockClear();
     selectionMocks.exitSelectMode.mockClear();
     selectionMocks.reconcileSelection.mockClear();
-    selectionMocks.selectedIds = new Set([URI_1]);
+    selectionMocks.selectedIds = new Set([photoRefKey({ itemId: 1, uri: URI_1 })]);
     libraryMocks.value = { library: LIBRARY, loading: false, error: false, reload: libraryMocks.reload };
   });
 
@@ -112,20 +129,25 @@ describe('PhotosScreen selection', () => {
     expect(within(view.getByTestId('select-all-row')).getByText('2 photos')).toBeTruthy();
 
     await fireEvent.press(view.getByTestId('select-all-row'));
-    expect(selectionMocks.toggleSelectAll).toHaveBeenCalledWith([URI_1, URI_2]);
+    expect(selectionMocks.toggleSelectAll).toHaveBeenCalledWith([
+      photoRefKey({ itemId: 1, uri: URI_1 }),
+      photoRefKey({ itemId: 1, uri: URI_2 }),
+    ]);
   });
 
-  it('deletes the selected photos after confirmation', async () => {
+  it('deletes the selected references after confirmation', async () => {
     const view = await render(<PhotosScreen />);
 
     expect(view.getByText('1 selected')).toBeTruthy();
     await fireEvent.press(view.getByLabelText('Delete'));
-    expect(view.getByText('Delete 1 photo?')).toBeTruthy();
+    expect(view.getByText('Remove 1 photo reference?')).toBeTruthy();
 
     const deleteButtons = view.getAllByText('Delete');
     await fireEvent.press(deleteButtons[deleteButtons.length - 1]);
 
-    await waitFor(() => expect(repoMocks.removePhotos).toHaveBeenCalledWith([URI_1]));
+    await waitFor(() =>
+      expect(repoMocks.removePhotoRefs).toHaveBeenCalledWith([{ itemId: 1, uri: URI_1 }]));
+    expect(repoMocks.removePhotos).not.toHaveBeenCalled();
     expect(selectionMocks.exitSelectMode).toHaveBeenCalled();
     expect(getAppStub().clearListItemsCache).toHaveBeenCalled();
     expect(getAppStub().refresh).toHaveBeenCalled();

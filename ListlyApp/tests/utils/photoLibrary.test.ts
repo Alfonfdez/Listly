@@ -5,6 +5,8 @@ import {
   dataUriBytes,
   filterPhotoLibrary,
   missingPhotoUris,
+  photoRefKey,
+  visiblePhotoRefs,
   visiblePhotoUris,
   type PhotoGroup,
 } from '../../src/utils/photoLibrary';
@@ -67,9 +69,27 @@ describe('photoLibrary', () => {
   it('computes per-photo, item, group and stored sizes', () => {
     const { groups } = library();
 
-    expect(groups[0].items[0].photos[0]).toEqual({ uri: PHOTO_1, bytes: 1000, missing: false });
-    expect(groups[0].items[0].photos[1]).toEqual({ uri: DATA_PHOTO, bytes: 3, missing: false });
-    expect(groups[0].items[1].photos[0]).toEqual({ uri: MISSING, bytes: 0, missing: true });
+    expect(groups[0].items[0].photos[0]).toEqual({
+      uri: PHOTO_1,
+      bytes: 1000,
+      missing: false,
+      sharedWith: 1,
+      owners: [{ listId: 1, listName: 'Groceries', itemId: 1, itemName: 'Milk' }],
+    });
+    expect(groups[0].items[0].photos[1]).toEqual({
+      uri: DATA_PHOTO,
+      bytes: 3,
+      missing: false,
+      sharedWith: 1,
+      owners: [{ listId: 1, listName: 'Groceries', itemId: 1, itemName: 'Milk' }],
+    });
+    expect(groups[0].items[1].photos[0]).toEqual({
+      uri: MISSING,
+      bytes: 0,
+      missing: true,
+      sharedWith: 1,
+      owners: [{ listId: 1, listName: 'Groceries', itemId: 3, itemName: 'Missing' }],
+    });
     expect(groups[0].bytes).toBe(1003);
     expect(groups[1].bytes).toBe(2000);
   });
@@ -93,10 +113,52 @@ describe('photoLibrary', () => {
       web: true,
     });
 
-    expect(groups[0].items[0].photos[0]).toEqual({ uri: DATA_PHOTO, bytes: 3, missing: false });
-    expect(groups[0].items[0].photos[1]).toEqual({ uri: PHOTO_1, bytes: 0, missing: true });
+    expect(groups[0].items[0].photos[0]).toEqual({
+      uri: DATA_PHOTO,
+      bytes: 3,
+      missing: false,
+      sharedWith: 1,
+      owners: [{ listId: 1, listName: 'Groceries', itemId: 1, itemName: 'Web' }],
+    });
+    expect(groups[0].items[0].photos[1]).toEqual({
+      uri: PHOTO_1,
+      bytes: 0,
+      missing: true,
+      sharedWith: 1,
+      owners: [{ listId: 1, listName: 'Groceries', itemId: 1, itemName: 'Web' }],
+    });
     expect(summary.storedBytes).toBe(3);
     expect(summary.unlinkedBytes).toBe(0);
+  });
+
+  it('counts the distinct items that share a photo', () => {
+    const { groups } = buildPhotoLibrary({
+      items: [
+        item(1, 1, 'Milk', JSON.stringify([DATA_PHOTO]), 0),
+        item(2, 1, 'Bread', JSON.stringify([DATA_PHOTO, DATA_PHOTO]), 1),
+        item(3, 2, 'Report', JSON.stringify([DATA_PHOTO]), 0),
+      ],
+      lists: LISTS,
+      files: [],
+      web: true,
+    });
+
+    const photos = groups.flatMap(group => group.items).flatMap(entry => entry.photos);
+    expect(photos).toHaveLength(4);
+    expect(photos.every(photo => photo.sharedWith === 3)).toBe(true);
+    expect(photos[0].owners.map(owner => owner.itemName)).toEqual(['Milk', 'Bread', 'Report']);
+  });
+
+  it('lists visible references per item and keys them by item', () => {
+    const { groups } = library();
+    const refs = visiblePhotoRefs(filterPhotoLibrary(groups, '', false));
+
+    expect(refs).toEqual([
+      { itemId: 1, uri: PHOTO_1 },
+      { itemId: 1, uri: DATA_PHOTO },
+      { itemId: 4, uri: PHOTO_2 },
+    ]);
+    expect(photoRefKey(refs[0])).toBe(`1:${PHOTO_1}`);
   });
 
   it('filters by list name, item name and missing references', () => {

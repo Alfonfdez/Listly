@@ -1,10 +1,10 @@
 import { and, eq, inArray, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
-import { write } from '../access';
+import { read, write } from '../access';
 import type { DrizzleDb } from '../drizzle/engine';
 import { collections, items, lists, vaults } from '../drizzle/schema';
 import { parseRowOrNull } from '../validate';
-import { deleteItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
+import { deleteItemPhotos, isAppPhotoUri, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { isWeb } from '../../utils/platform';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
@@ -119,6 +119,16 @@ export async function referencedPhotoUris(db: DrizzleDb): Promise<Set<string>> {
     for (const uri of parseItemPhotos(row.pictures)) referenced.add(uri);
   }
   return referenced;
+}
+
+/** Deletes the app-owned files that no item references any more. */
+export async function deleteUnreferencedPhotos(uris: string[]): Promise<number> {
+  const candidates = uris.filter(isAppPhotoUri);
+  if (candidates.length === 0) return 0;
+  const referenced = await read(referencedPhotoUris);
+  const free = candidates.filter(uri => !referenced.has(uri));
+  if (free.length > 0) await deleteItemPhotos(free);
+  return free.length;
 }
 
 /**

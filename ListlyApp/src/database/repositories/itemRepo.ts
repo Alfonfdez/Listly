@@ -5,10 +5,10 @@ import type { Item, ItemSearchRow } from '../types';
 import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { deleteItemPhotos, isAppPhotoUri, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
+import { deleteItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
-import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, referencedPhotoUris, writeDeletingPhotos } from './shared';
+import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, deleteUnreferencedPhotos, writeDeletingPhotos } from './shared';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
@@ -196,12 +196,87 @@ export const itemRepo = {
    * repositories.
    */
   async deletePhotosIfUnreferenced(uris: string[]): Promise<number> {
-    const candidates = uris.filter(isAppPhotoUri);
-    if (candidates.length === 0) return 0;
-    const referenced = await read(referencedPhotoUris);
-    const free = candidates.filter(uri => !referenced.has(uri));
-    if (free.length > 0) await deleteItemPhotos(free);
-    return free.length;
+    return deleteUnreferencedPhotos(uris);
+  },
+
+  /**
+   * Removes the selected references only (one item's occurrence), then deletes
+   * the app-owned files that no item references any more.
+   */
+  async removePhotoRefs(
+    refs: { itemId: number; uri: string }[],
+  ): Promise<{ refsRemoved: number; filesRemoved: number }> {
+    const byItem = new Map<number, Set<string>>();
+    for (const ref of refs) {
+      const uris = byItem.get(ref.itemId);
+      if (uris) uris.add(ref.uri);
+      else byItem.set(ref.itemId, new Set([ref.uri]));
+    }
+    if (byItem.size === 0) return { refsRemoved: 0, filesRemoved: 0 };
+
+    let refsRemoved = 0;
+    const removed = new Set<string>();
+    await write(async db => {
+      for (const [itemId, uris] of byItem) {
+        const row = await db
+          .select({ pictures: items.pictures })
+          .from(items)
+          .where(eq(items.id, itemId))
+          .get();
+        if (!row) continue;
+        const pictures = parseItemPhotos(row.pictures);
+        const kept = pictures.filter(uri => !uris.has(uri));
+        if (kept.length === pictures.length) continue;
+        refsRemoved += uris.size;
+        for (const uri of uris) removed.add(uri);
+        await db
+          .update(items)
+          .set({ pictures: serializeItemPhotos(kept), updated_at: dbTimestamp() })
+          .where(eq(items.id, itemId))
+          .run();
+      }
+    });
+
+    const filesRemoved = removed.size > 0
+      ? await deleteUnreferencedPhotos([...removed])
+      : 0;
+    return { refsRemoved, filesRemoved };
+  },
+
+  /**
+   * Repoints photo URIs to their canonical file (duplicate merge) in one
+   * transaction, then deletes the replaced files that are now unreferenced.
+   */
+  async replacePhotoUris(mapping: Map<string, string>): Promise<{ refsUpdated: number; filesRemoved: number }> {
+    if (mapping.size === 0) return { refsUpdated: 0, filesRemoved: 0 };
+    let refsUpdated = 0;
+    const replaced = new Set<string>();
+    await write(async db => {
+      const rows = await db.select({ id: items.id, pictures: items.pictures }).from(items).all();
+      for (const row of rows) {
+        const pictures = parseItemPhotos(row.pictures);
+        let changed = false;
+        const next = pictures.map(uri => {
+          const canonical = mapping.get(uri);
+          if (!canonical || canonical === uri) return uri;
+          changed = true;
+          refsUpdated += 1;
+          replaced.add(uri);
+          return canonical;
+        });
+        if (!changed) continue;
+        await db
+          .update(items)
+          .set({ pictures: serializeItemPhotos([...new Set(next)]), updated_at: dbTimestamp() })
+          .where(eq(items.id, row.id))
+          .run();
+      }
+    });
+
+    const filesRemoved = replaced.size > 0
+      ? await deleteUnreferencedPhotos([...replaced])
+      : 0;
+    return { refsUpdated, filesRemoved };
   },
 
   /**

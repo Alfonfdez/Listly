@@ -1075,6 +1075,16 @@ Status: done.
 
 Spec: spec/features/043-photo-content-addressing/.
 
+## Photo owners, automatic dedupe and missing UI
+Status: done.
+
+- Shared photos now show a count badge plus the **other item names** ("Also in ..."), and tapping the caption/badge opens a **Used in** sheet listing every list/item with navigation; the current item is highlighted.
+- Legacy duplicate files are collapsed automatically at startup and after a backup import: files are grouped by size, only same-size candidates are hashed, every item is repointed to the canonical `item_photo_<hash>.jpg` and the old copies are deleted after the commit. There is no merge button; failures are logged. Per-reference delete and reference-aware file cleanup stay.
+- The missing-photo actions moved into a warning card under the summary with a one-line explanation and two centred, wrapping buttons (Show only missing / Show all, Remove missing), replacing the left-aligned chip and bare text.
+- Tests: owners/refs, merge grouping/prepare and the size prefilter, `removePhotoRefs`/`replacePhotoUris`, the automatic cleanup service, and the screen owners/missing/selection flows. Gate: `npm run test:all` green (129 files / 1160 tests). Web 375 px: the shared photo showed "Also in Read Dune" (and the reverse), the Used in sheet listed both owners and navigated, and the missing card (crafted backup) showed the explanation and two centred buttons — the filter toggled to "Show all photos" with only the missing item, and Remove missing cleared the reference. Phone: Owner A/B showed "También en ..." with the 2 badge; the "Usada en" sheet listed both Deuda items; the 3 pre-existing missing photos showed the new card and the filter hid the non-missing items. The test items were removed, the shared file went with the last owner and the missing references were left untouched. No duplicate files existed for the automatic cleanup; it is covered by the service/repo tests.
+
+Spec: spec/features/044-photo-sharing/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
