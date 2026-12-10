@@ -1120,6 +1120,16 @@ describe('ListDetailScreen', () => {
     expect(grid?.autoScrollMaxVelocity).toBe(1400);
   });
 
+  it('inserts new rows without the scale-in layout animation', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    // A new item added while the compact bar's details collapse must not be
+    // caught at the library's default 0.5 entering scale.
+    expect(lastGrid()?.itemEntering).toBeNull();
+    expect(lastGrid()?.itemExiting).toBeNull();
+  });
+
   it('waits for the reorder write to settle before refreshing', async () => {
     let resolveReorder: () => void = () => {};
     itemRepositoryMock.reorder = vi.fn(

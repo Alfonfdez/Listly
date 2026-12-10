@@ -1658,3 +1658,7 @@ pm run test:all green.
 - Select mode with per-photo selection, SelectAllRow (select all/deselect all over visible photos) and confirmed bulk delete.
 - itemRepo.removePhotos rewrites every referencing item's pictures in one transaction and deletes app-owned files only after the commit.
 - Add photo library/size/filter utilities, library/selection hooks, 9-language keys and tests (124 files / 1110 tests).
+
+[2026-12-10] fix | ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/mocks/react-native-sortables.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Disable react-native-sortables' scale-in/out item animations so a row added while the note/photo details collapse is not left at half scale.
+- Assert the item grid keeps entering/exiting animations disabled; document full-size inserts and update the harness (124 files / 1111 tests).

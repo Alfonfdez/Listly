@@ -42,6 +42,7 @@
 - Inline input at the bottom of the screen (placeholder `item_add_placeholder`, submit via "Add" button or keyboard return). Item names are single-line: pasted line breaks/tabs collapse to spaces (`toSingleLine`), so the composer height never changes.
 - New items are appended at the end: `position = max(existing positions) + 1`, `checked = 0`, note `null`. The position is computed by `itemRepo.create` inside the write when the caller omits it.
 - The insert is awaited before the composer clears, so a second tap on "Add" (or a second keyboard return) while it runs is ignored instead of inserting the same item twice.
+- A newly inserted row appears immediately at full size: the sortable grid disables the library's scale-in/out item animation, so expanding the note/photo details and closing the keyboard or picker can never leave the new row stuck at half scale.
 - Validation (`item_name_*` messages, per constitution 5-validations):
   - Trimmed name non-empty after trim.
   - Max `MAX_ITEM_NAME_LENGTH = 200`.

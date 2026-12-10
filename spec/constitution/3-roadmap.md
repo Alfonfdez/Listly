@@ -1028,6 +1028,14 @@ Status: done.
 
 Spec: spec/features/042-photos-library/.
 
+## New item rows keep full size
+Status: done.
+
+- `ItemList` passes `itemEntering={null}` / `itemExiting={null}` to `Sortable.Grid`. `react-native-sortables` starts an entering row at `scale: 0.5`; expanding the compact add bar's note/photo details and closing the keyboard or picker interrupted that animation, leaving the new row half-size until a remount. Reordering, drag and layout transitions are unchanged.
+- Tests: the grid-props assertion (entering/exiting disabled). Gate: `npm run test:all` green (124 files / 1111 tests). Phone: a note item added through the compact bar with the keyboard open rendered at full size immediately (the previous half-scale row was reproduced before the fix); the test item was removed afterwards. The photo picker did not launch on the test device, so that path relies on the shared grid fix and unit test.
+
+Spec: spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

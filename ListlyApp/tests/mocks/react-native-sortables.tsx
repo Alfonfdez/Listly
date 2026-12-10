@@ -7,6 +7,8 @@ interface GridProps {
   keyExtractor?: (item: unknown) => string;
   sortEnabled?: boolean;
   columns?: number;
+  itemEntering?: unknown;
+  itemExiting?: unknown;
   columnGap?: number;
   rowGap?: number;
   scrollableRef?: unknown;
