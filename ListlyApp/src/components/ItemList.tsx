@@ -57,6 +57,10 @@ export default function ItemList({
           keyExtractor={item => String(item.id)}
           renderItem={renderItem}
           columns={1}
+          // The default scale-in starts new rows at 0.5; collapsing the add
+          // bar's note/photo details interrupts it and leaves a half-size row.
+          itemEntering={null}
+          itemExiting={null}
           sortEnabled={sortEnabled}
           rowGap={8}
           scrollableRef={scrollRef}
