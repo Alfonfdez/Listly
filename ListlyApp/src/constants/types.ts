@@ -108,6 +108,18 @@ export const COPY_ACTIONS = {
   toList: 'to-list',
 } as const;
 export type CopyAction = (typeof COPY_ACTIONS)[keyof typeof COPY_ACTIONS];
+
+/** Calculator keypad tokens; operators are stored in their evaluator form. */
+export const CALC_KEYS = {
+  clear: 'C',
+  equals: '=',
+  backspace: '\b',
+  decimal: '.',
+  add: '+',
+  subtract: '-',
+  multiply: '*',
+  divide: '/',
+} as const;
 export const PHOTO_QUALITY = 0.7;
 export const TOAST_DURATION_MS = 3000;
 export const MIN_PASSPHRASE_LENGTH = 6;

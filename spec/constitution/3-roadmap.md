@@ -987,6 +987,16 @@ Status: done.
 
 Spec: spec/constitution/6-screens.md.
 
+## Numeric calculator
+Status: done.
+
+- Numeric lists get a calculator button in the compact add row and in the item edit modal's Amount label row; the modal evaluates `+ − × ÷` with precedence (safe parser, no `eval`), accepts dot/comma decimals using the list separator, and accepts the result (including 0) into Importe. Invalid, negative, div-by-zero and over-max results show `calc_error` and keep Accept disabled.
+- Opening prefills the current non-zero amount (trailing zeros trimmed); zero/blank opens empty. Digits append, `C` clears, backspace deletes, `=` collapses to the result.
+- The edit Amount field drops its 6px override and uses the shared 12px field padding, matching Name/Note.
+- Tests: calculator util, CalculatorModal, AddItemBar and ItemFormModal integration, i18n parity. Gate: `npm run test:all` green (116 files / 1051 tests). Phone check: add and edit flows with comma and dot lists.
+
+Spec: spec/features/039-calculator/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -31,6 +31,8 @@ export const ICONS: {
   sortAsc: IconName;
   sortDesc: IconName;
   time: IconName;
+  calculator: IconName;
+  backspace: IconName;
   chevronDown: IconName;
   chevronForward: IconName;
   chevronForwardOutline: IconName;
@@ -96,6 +98,8 @@ export const ICONS: {
   sortAsc: 'arrow-up',
   sortDesc: 'arrow-down',
   time: 'time-outline',
+  calculator: 'calculator-outline',
+  backspace: 'backspace-outline',
   chevronDown: 'chevron-down',
   chevronForward: 'chevron-forward',
   chevronForwardOutline: 'chevron-forward-outline',

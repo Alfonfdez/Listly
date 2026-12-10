@@ -11,11 +11,12 @@ import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
 import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, AMOUNT_FORMATS } from '../constants/types';
 import { serializeItemPhotos } from '../utils/itemPhotos';
-import type { AmountFormatOptions } from '../utils/numeric';
+import { formatMinor, type AmountFormatOptions } from '../utils/numeric';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
+import CalculatorModal from './CalculatorModal';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
@@ -58,6 +59,7 @@ export default function AddItemBar({
   const draft = useItemDraft({ existingNames, numeric, amountFormat: format.amountFormat });
   const [noteExpanded, setNoteExpanded] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [calculatorVisible, setCalculatorVisible] = useState(false);
   // The ref blocks a second press landing in the same tick, before the state
   // update that disables the button has rendered.
   const addingRef = useRef(false);
@@ -172,6 +174,14 @@ export default function AddItemBar({
             onBlur={draft.onAmountBlur}
             style={[styles.input, styles.amountInput, fieldSurface(c)]}
           />
+          <TouchableOpacity
+            onPress={() => setCalculatorVisible(true)}
+            style={[styles.calculatorButton, fieldSurface(c)]}
+            accessibilityRole="button"
+            accessibilityLabel={labels.a11y_calculator}
+          >
+            <Ionicons name={ICONS.calculator} size={ICON_SIZES.md} color={c.primary} />
+          </TouchableOpacity>
           <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
           <ItemLineTotal
             amountMinor={draft.amountMinor}
@@ -215,6 +225,17 @@ export default function AddItemBar({
           ) : null}
         </>
       ) : null}
+
+      <CalculatorModal
+        visible={calculatorVisible}
+        initialMinor={draft.amountMinor}
+        decimalSeparator={format.amountFormat === AMOUNT_FORMATS.comma ? ',' : '.'}
+        onAccept={minor => {
+          setCalculatorVisible(false);
+          draft.onAmountChange(formatMinor(minor));
+        }}
+        onCancel={() => setCalculatorVisible(false)}
+      />
     </View>
   );
 }
@@ -254,6 +275,14 @@ const styles = StyleSheet.create({
     flex: 1,
     // Web inputs keep their intrinsic width unless they are allowed to shrink.
     minWidth: 0,
+  },
+  calculatorButton: {
+    height: FIELD_HEIGHT,
+    width: FIELD_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: BUTTON_BORDER_RADIUS,
   },
   lineTotal: {
     fontWeight: '700',

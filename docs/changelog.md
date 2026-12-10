@@ -1626,3 +1626,9 @@ pm run test:all green.
 [2026-12-10] fix | ListlyApp/src/components/DrawerFooter.tsx, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/tests/components/DrawerFooter.test.tsx, spec/constitution/6-screens.md
 - Extract the drawer version footer and add the bottom safe-area inset so the system navigation/gesture bar no longer covers it.
 - Keep the previous right alignment/top spacing (web and 3-button navigation unchanged); test zero and 24dp insets.
+
+[2026-12-10] feat | ListlyApp/src/utils/calculator.ts, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/icons.ts, ListlyApp/src/i18n, ListlyApp/tests/utils/calculator.test.ts, ListlyApp/tests/components/CalculatorModal.test.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx
+- Add a safe calculator (+ - x /, precedence, comma/dot, max/zero rules) and a keypad modal for numeric lists.
+- Open it from the compact add row and the item modal Amount label; prefill non-zero amounts and accept the result into Importe.
+- Remove the edit Amount 6px padding override so it matches Name/Note (12px).
+- Cover util/modal/add/edit flows and update specs, roadmap and harness (116 files / 1051 tests).
