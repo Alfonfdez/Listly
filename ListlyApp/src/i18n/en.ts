@@ -156,6 +156,8 @@ export const en = {
   item_photos_remove: 'Remove photo',
   item_photos_remove_confirm: 'Delete this photo?',
   item_photos_remove_message: 'The photo will be permanently deleted.',
+  item_photos_picker_unavailable: 'Photo picker unavailable',
+  item_photos_picker_restart: 'Android interrupted the picker when the app was restarted in the background. Force-close Listly and open it again.',
   item_add_note_toggle: 'Toggle details',
   item_complete_all: 'All',
   item_complete_all_a11y: 'Complete all',

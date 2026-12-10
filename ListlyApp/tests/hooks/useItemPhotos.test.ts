@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { Alert } from 'react-native';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 
 import { useItemPhotos } from '../../src/hooks/useItemPhotos';
@@ -80,6 +81,65 @@ describe('useItemPhotos', () => {
 
       expect(launchCameraAsync).not.toHaveBeenCalled();
       expect(errorSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('launcher recovery', () => {
+    const UNREGISTERED = new Error(
+      "Call to function 'ExponentImagePicker.launchImageLibraryAsync' has been rejected. " +
+      'Caused by: java.lang.IllegalStateException: Attempting to launch an unregistered ActivityResultLauncher',
+    );
+    let alertSpy: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      alertSpy = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      alertSpy.mockRestore();
+    });
+
+    it('tells the user to restart when the gallery launcher was dropped', async () => {
+      requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' });
+      launchImageLibraryAsync.mockRejectedValue(UNREGISTERED);
+      const { result } = await renderHook(() => useItemPhotos());
+
+      await act(async () => {
+        await result.current.handlePickFromGallery();
+      });
+
+      expect(errorSpy).toHaveBeenCalled();
+      expect(alertSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Photo picker'),
+        expect.stringContaining('Force-close Listly'),
+      );
+    });
+
+    it('tells the user to restart when the camera launcher was dropped', async () => {
+      requestCameraPermissionsAsync.mockResolvedValue({ status: 'granted' });
+      launchCameraAsync.mockRejectedValue(UNREGISTERED);
+      const { result } = await renderHook(() => useItemPhotos());
+
+      await act(async () => {
+        await result.current.handleTakePhoto();
+      });
+
+      expect(alertSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Photo picker'),
+        expect.stringContaining('Force-close Listly'),
+      );
+    });
+
+    it('stays silent for ordinary picker errors', async () => {
+      requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' });
+      launchImageLibraryAsync.mockRejectedValue(new Error('boom'));
+      const { result } = await renderHook(() => useItemPhotos());
+
+      await act(async () => {
+        await result.current.handlePickFromGallery();
+      });
+
+      expect(alertSpy).not.toHaveBeenCalled();
     });
   });
 

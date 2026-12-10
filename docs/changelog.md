@@ -1662,3 +1662,10 @@ pm run test:all green.
 [2026-12-10] fix | ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/mocks/react-native-sortables.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
 - Disable react-native-sortables' scale-in/out item animations so a row added while the note/photo details collapse is not left at half scale.
 - Assert the item grid keeps entering/exiting animations disabled; document full-size inserts and update the harness (124 files / 1111 tests).
+
+[2026-12-10] fix | ListlyApp/package.json, ListlyApp/package-lock.json, ListlyApp/patches/, ListlyApp/src/utils/pickerErrors.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/i18n, ListlyApp/tests/utils/pickerErrors.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Backport Expo PR #49634 into expo-modules-core 57.0.26 so a re-created Android activity re-registers its activity-result launchers; gallery and camera open after font/display-size changes or app switches instead of rejecting until a process restart.
+- Add patch-package plus the postinstall hook, patches/expo-modules-core+57.0.26.patch and patches/README.md (remove the patch at expo-modules-core 58+).
+- Detect the unregistered-launcher rejection in pickerErrors and show the localized restart alert from useItemPhotos for gallery and camera; ordinary errors stay quiet.
+- Add item_photos_picker_unavailable and item_photos_picker_restart to the 9 language packs.
+- Cover the detection and alerts in tests (125 files / 1117 tests); document the recovery path in the list-detail spec, harness and roadmap.

@@ -158,6 +158,8 @@ export const ca: Translations = {
   item_photos_remove: 'Treu la foto',
   item_photos_remove_confirm: 'Eliminar aquesta foto?',
   item_photos_remove_message: "La foto s'eliminarà permanentment.",
+  item_photos_picker_unavailable: 'Selector de fotos no disponible',
+  item_photos_picker_restart: 'Android va interrompre el selector en reiniciar l’app en segon pla. Tanca Listly del tot i torna-lo a obrir.',
   item_add_note_toggle: 'Mostra els detalls',
   item_complete_all: 'Tot',
   item_complete_all_a11y: 'Marca-ho tot',

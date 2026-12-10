@@ -48,6 +48,7 @@
     "eslint-plugin-boundaries": "^7.4.5",
     "globals": "^17.14.0",
     "happy-dom": "^20.14.5",
+    "patch-package": "^8.0.1",
     "playwright-core": "^1.65.1",
     "sharp": "^0.35.5",
     "test-renderer": "^1.2.0",
@@ -67,7 +68,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "test:all": "npm run typecheck && npm run lint && npm run test"
+    "test:all": "npm run typecheck && npm run lint && npm run test",
+    "postinstall": "patch-package"
   },
   "allowScripts": {
     "unrs-resolver": true

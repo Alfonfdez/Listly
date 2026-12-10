@@ -43,6 +43,7 @@
 - New items are appended at the end: `position = max(existing positions) + 1`, `checked = 0`, note `null`. The position is computed by `itemRepo.create` inside the write when the caller omits it.
 - The insert is awaited before the composer clears, so a second tap on "Add" (or a second keyboard return) while it runs is ignored instead of inserting the same item twice.
 - A newly inserted row appears immediately at full size: the sortable grid disables the library's scale-in/out item animation, so expanding the note/photo details and closing the keyboard or picker can never leave the new row stuck at half scale.
+- The gallery and camera keep working after Android re-creates the activity (system font/display-size change, locale change, or returning from another app): `patches/expo-modules-core+57.0.26.patch` re-registers the dropped activity-result launcher against the live activity on demand. If a launcher is still rejected, the photo action shows `item_photos_picker_unavailable` / `item_photos_picker_restart` telling the user to force-close and reopen Listly.
 - Validation (`item_name_*` messages, per constitution 5-validations):
   - Trimmed name non-empty after trim.
   - Max `MAX_ITEM_NAME_LENGTH = 200`.
@@ -94,4 +95,5 @@
 - [x] The edit modal's name wraps to 3 lines and its note shows 7 lines, both scrolling internally while the action buttons stay fixed.
 - [x] Modals lift above the keyboard and clamp their height; focusing the item note scrolls the whole field into view.
 - [x] A list with no items shows the empty-state message and keeps the add input visible.
+- [x] Gallery/camera photo capture still opens after an Android activity recreation (font-size change or app switch); a rejected launcher shows the restart message.
 - [x] All texts are multilingual and respect theme + text size.
