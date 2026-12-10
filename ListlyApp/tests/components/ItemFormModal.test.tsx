@@ -5,6 +5,8 @@ import ItemFormModal from '../../src/components/ItemFormModal';
 import { resetStub, setConfig } from '../helpers/configStub';
 import { darkColors } from '../../src/constants/themes';
 import { EDIT_ITEM_NAME_LINES, EDIT_ITEM_NOTE_LINES } from '../../src/constants/layout';
+import { AMOUNT_FORMATS } from '../../src/constants/types';
+import { CURRENCY_NONE } from '../../src/constants/currencies';
 
 const setPhotosMock = vi.fn();
 const photoMocks = vi.hoisted(() => ({
@@ -69,6 +71,31 @@ describe('ItemFormModal', () => {
     const view = await render(<ItemFormModal {...baseProps} />);
     expect(view.getByLabelText('Note')).toBeTruthy();
     expect(view.getByLabelText('Add photo')).toBeTruthy();
+  });
+
+  it('calculates the amount and keeps the shared field padding', async () => {
+    const user = userEvent.setup();
+    const view = await render(
+      <ItemFormModal
+        {...baseProps}
+        numeric
+        initialAmountMinor={1234}
+        amountFormat={{ currency: CURRENCY_NONE, amountFormat: AMOUNT_FORMATS.comma }}
+      />,
+    );
+
+    const amount = view.getByLabelText('Amount');
+    expect(amount.props.value).toBe('12,34');
+    expect(flattenStyle(amount.props.style).paddingHorizontal).toBe(12);
+
+    await user.press(view.getByLabelText('Open calculator'));
+    expect(view.getByText('12,34')).toBeTruthy();
+    await user.press(view.getByLabelText('+'));
+    await user.press(view.getByLabelText('1'));
+    await user.press(view.getByLabelText('='));
+    await user.press(view.getByLabelText('Accept'));
+
+    expect(view.getByLabelText('Amount').props.value).toBe('13,34');
   });
 
   it('shows the record timestamps when provided', async () => {

@@ -5,8 +5,8 @@ import { resetStub, setConfig } from '../helpers/configStub';
 import { darkColors } from '../../src/constants/themes';
 import AddItemBar from '../../src/components/AddItemBar';
 import { itemRepo } from '../../src/database';
-import { currencySuffixWidth } from '../../src/constants/currencies';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../../src/constants/types';
+import { CURRENCY_NONE, currencySuffixWidth } from '../../src/constants/currencies';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, AMOUNT_FORMATS } from '../../src/constants/types';
 import {
   ADD_ITEM_NOTE_LINES,
   ADD_ITEM_NOTE_VERTICAL_PADDING,
@@ -61,6 +61,28 @@ describe('AddItemBar', () => {
 
     expect(view.getByLabelText('Note')).toBeTruthy();
     expect(view.getByLabelText('Add photo')).toBeTruthy();
+  });
+
+  it('calculates the amount from the compact numeric row', async () => {
+    const user = userEvent.setup();
+    const view = await render(
+      <AddItemBar
+        {...baseProps}
+        numeric
+        amountFormat={{ currency: CURRENCY_NONE, amountFormat: AMOUNT_FORMATS.comma }}
+      />,
+    );
+
+    await user.press(view.getByLabelText('Open calculator'));
+    await user.press(view.getByLabelText('2'));
+    await user.press(view.getByLabelText('+'));
+    await user.press(view.getByLabelText('3'));
+    await user.press(view.getByLabelText('×'));
+    await user.press(view.getByLabelText('4'));
+    await user.press(view.getByLabelText('='));
+    await user.press(view.getByLabelText('Accept'));
+
+    expect(view.getByLabelText('Amount').props.value).toBe('14,00');
   });
 
   it('uses a three-line note that starts at the top-left and compact photo tiles in the details area', async () => {
