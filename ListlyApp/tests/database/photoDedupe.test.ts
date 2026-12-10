@@ -22,7 +22,7 @@ describe('autoMergeDuplicatePhotos', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.replace.mockResolvedValue({ refsUpdated: 1, filesRemoved: 1 });
+    mocks.replace.mockResolvedValue({ refsUpdated: 1, filesReleased: 1 });
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
