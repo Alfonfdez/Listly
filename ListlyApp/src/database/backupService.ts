@@ -1,6 +1,7 @@
 import { buildBackup, applyBackup, parseBackup, serializeBackup, BackupValidationError, type BackupSnapshot } from './backup';
 import { initDatabase, SCHEMA_VERSION } from './database';
 import { collectAllPhotoUris } from './wipe';
+import { autoMergeDuplicatePhotos } from './photoDedupe';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import { BackupTooLargeError } from '../utils/errors';
 import { isWeb } from '../utils/platform';
@@ -81,6 +82,8 @@ export async function importBackup(json: string): Promise<ImportBackupResult> {
     throw error;
   }
   await deleteUnreferencedImportPhotos(previousPhotos, prepared.snapshot, prepared.written);
+  // Legacy files in the backup may contain the same photo under several names.
+  await autoMergeDuplicatePhotos();
   return { missingPhotos: prepared.missingPhotos };
 }
 

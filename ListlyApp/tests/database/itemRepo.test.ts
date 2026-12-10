@@ -752,3 +752,118 @@ describe('itemRepo.removePhotos', () => {
     expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
   });
 });
+
+describe('itemRepo.removePhotoRefs', () => {
+  const PHOTO = 'file:///item_photo_1700000000000_1.jpg';
+  const OTHER = 'file:///item_photo_1700000000001_2.jpg';
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+    photoMocks.deleteItemPhotos.mockClear();
+  });
+
+  async function seed(pictures: string[]) {
+    const list = await b.lists.create({ name: 'Photos', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const item = await b.items.create({
+      list_id: list.id,
+      name: 'Photo item',
+      checked: 0,
+      note: null,
+      pictures: JSON.stringify(pictures),
+      position: 0,
+    });
+    return { list, item };
+  }
+
+  it('removes one reference and keeps the shared file for the other item', async () => {
+    const { list, item } = await seed([PHOTO]);
+    const second = await b.items.create({
+      list_id: list.id,
+      name: 'Second',
+      checked: 0,
+      note: null,
+      pictures: JSON.stringify([PHOTO, OTHER]),
+      position: 1,
+    });
+
+    const result = await b.items.removePhotoRefs([{ itemId: item.id, uri: PHOTO }]);
+
+    expect(result).toEqual({ refsRemoved: 1, filesRemoved: 0 });
+    expect((await b.items.get(item.id))?.pictures).toBeNull();
+    expect(JSON.parse((await b.items.get(second.id))?.pictures ?? '[]')).toEqual([PHOTO, OTHER]);
+    expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+  });
+
+  it('deletes the file when the last reference goes', async () => {
+    const { list, item } = await seed([PHOTO]);
+    const second = await b.items.create({
+      list_id: list.id,
+      name: 'Second',
+      checked: 0,
+      note: null,
+      pictures: JSON.stringify([PHOTO, OTHER]),
+      position: 1,
+    });
+
+    await b.items.removePhotoRefs([{ itemId: item.id, uri: PHOTO }]);
+    const result = await b.items.removePhotoRefs([{ itemId: second.id, uri: PHOTO }]);
+
+    expect(result).toEqual({ refsRemoved: 1, filesRemoved: 1 });
+    expect(JSON.parse((await b.items.get(second.id))?.pictures ?? '[]')).toEqual([OTHER]);
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([PHOTO]);
+  });
+
+  it('ignores an unknown item or URI', async () => {
+    const { item } = await seed([PHOTO]);
+
+    const result = await b.items.removePhotoRefs([{ itemId: 99_999, uri: PHOTO }]);
+
+    expect(result).toEqual({ refsRemoved: 0, filesRemoved: 0 });
+    expect((await b.items.get(item.id))?.pictures).toBe(JSON.stringify([PHOTO]));
+    expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+  });
+});
+
+describe('itemRepo.replacePhotoUris', () => {
+  const OLD = 'file:///item_photo_1700000000002_3.jpg';
+  const OLD_2 = 'file:///item_photo_1700000000003_4.jpg';
+  const CANONICAL = `file:///item_photo_${'a'.repeat(64)}.jpg`;
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+    photoMocks.deleteItemPhotos.mockClear();
+  });
+
+  it('repoints every reference and deletes the replaced file', async () => {
+    const list = await b.lists.create({ name: 'Photos', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const first = await b.items.create({ list_id: list.id, name: 'a', checked: 0, note: null, pictures: JSON.stringify([OLD]), position: 0 });
+    const second = await b.items.create({ list_id: list.id, name: 'b', checked: 0, note: null, pictures: JSON.stringify([OLD]), position: 1 });
+
+    const result = await b.items.replacePhotoUris(new Map([[OLD, CANONICAL]]));
+
+    expect(result).toEqual({ refsUpdated: 2, filesRemoved: 1 });
+    expect(JSON.parse((await b.items.get(first.id))?.pictures ?? '[]')).toEqual([CANONICAL]);
+    expect(JSON.parse((await b.items.get(second.id))?.pictures ?? '[]')).toEqual([CANONICAL]);
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([OLD]);
+  });
+
+  it('dedupes the same canonical URI inside one item', async () => {
+    const list = await b.lists.create({ name: 'Photos', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const item = await b.items.create({ list_id: list.id, name: 'a', checked: 0, note: null, pictures: JSON.stringify([OLD, OLD_2]), position: 0 });
+
+    await b.items.replacePhotoUris(new Map([[OLD, CANONICAL], [OLD_2, CANONICAL]]));
+
+    expect(JSON.parse((await b.items.get(item.id))?.pictures ?? '[]')).toEqual([CANONICAL]);
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith(expect.arrayContaining([OLD, OLD_2]));
+  });
+});

@@ -3,10 +3,21 @@ import { MAX_BACKUP_BYTES } from '../constants/types';
 import { parseItemPhotos, type StoredPhotoFile } from './itemPhotos';
 import { parsePhotoFilePath } from './photoUri';
 
+export interface PhotoOwner {
+  listId: number;
+  listName: string;
+  itemId: number;
+  itemName: string;
+}
+
 export interface PhotoEntry {
   uri: string;
   bytes: number;
   missing: boolean;
+  /** Distinct items that reference this photo (content-addressed files are shared). */
+  sharedWith: number;
+  /** The items (with their list) that reference this photo. */
+  owners: PhotoOwner[];
 }
 
 export interface PhotoItem {
@@ -57,16 +68,21 @@ export function dataUriBytes(uri: string): number {
   return Math.max(0, Math.floor((base64.length * 3) / 4) - padding);
 }
 
-function photoEntry(uri: string, filesByName: ReadonlyMap<string, number>, web: boolean): PhotoEntry {
+function photoEntry(
+  uri: string,
+  filesByName: ReadonlyMap<string, number>,
+  web: boolean,
+  owners: PhotoOwner[],
+): PhotoEntry {
   if (uri.startsWith('data:')) {
-    return { uri, bytes: dataUriBytes(uri), missing: false };
+    return { uri, bytes: dataUriBytes(uri), missing: false, sharedWith: owners.length, owners };
   }
   const parsed = parsePhotoFilePath(uri);
   if (!parsed || web) {
-    return { uri, bytes: 0, missing: true };
+    return { uri, bytes: 0, missing: true, sharedWith: owners.length, owners };
   }
   const size = filesByName.get(parsed.name);
-  return { uri, bytes: size ?? 0, missing: size === undefined };
+  return { uri, bytes: size ?? 0, missing: size === undefined, sharedWith: owners.length, owners };
 }
 
 /**
@@ -78,9 +94,26 @@ export function buildPhotoLibrary({ items, lists, files, web }: BuildPhotoLibrar
   const filesByName = new Map(files.map(file => [file.name, file.size]));
   const listById = new Map(lists.map(list => [list.id, list]));
   const groupsById = new Map<number, PhotoGroup>();
+  const ownersByUri = new Map<string, PhotoOwner[]>();
 
   for (const item of items) {
-    const photos = parseItemPhotos(item.pictures).map(uri => photoEntry(uri, filesByName, web));
+    const list = listById.get(item.list_id);
+    for (const uri of parseItemPhotos(item.pictures)) {
+      if (!list) continue;
+      let owners = ownersByUri.get(uri);
+      if (!owners) {
+        owners = [];
+        ownersByUri.set(uri, owners);
+      }
+      if (!owners.some(owner => owner.itemId === item.id)) {
+        owners.push({ listId: list.id, listName: list.name, itemId: item.id, itemName: item.name });
+      }
+    }
+  }
+
+  for (const item of items) {
+    const photos = parseItemPhotos(item.pictures).map(uri =>
+      photoEntry(uri, filesByName, web, ownersByUri.get(uri) ?? []));
     if (photos.length === 0) continue;
     const list = listById.get(item.list_id);
     if (!list) continue;
@@ -153,6 +186,35 @@ export function visiblePhotoUris(groups: readonly PhotoGroup[]): string[] {
     }
   }
   return uris;
+}
+
+/** One selectable reference: a photo under a specific item. */
+export interface PhotoRef {
+  itemId: number;
+  uri: string;
+}
+
+export function photoRefKey(ref: PhotoRef): string {
+  return `${ref.itemId}:${ref.uri}`;
+}
+
+/** Visible references in display order; a duplicated URI in one item counts once. */
+export function visiblePhotoRefs(groups: readonly PhotoGroup[]): PhotoRef[] {
+  const refs: PhotoRef[] = [];
+  const seen = new Set<string>();
+  for (const group of groups) {
+    for (const item of group.items) {
+      for (const photo of item.photos) {
+        if (photo.missing) continue;
+        const ref = { itemId: item.id, uri: photo.uri };
+        const key = photoRefKey(ref);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        refs.push(ref);
+      }
+    }
+  }
+  return refs;
 }
 
 export function missingPhotoUris(groups: readonly PhotoGroup[]): string[] {

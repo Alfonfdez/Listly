@@ -18,10 +18,16 @@ vi.mock('../../src/context/AppContext', () => ({
   AppProvider: ({ children }: { children: ReactNode }) => children as ReactNode,
 }));
 
-const repoMocks = vi.hoisted(() => ({ removePhotos: vi.fn() }));
+const repoMocks = vi.hoisted(() => ({
+  removePhotos: vi.fn(),
+  removePhotoRefs: vi.fn(),
+}));
 
 vi.mock('../../src/database', () => ({
-  itemRepo: { removePhotos: repoMocks.removePhotos },
+  itemRepo: {
+    removePhotos: repoMocks.removePhotos,
+    removePhotoRefs: repoMocks.removePhotoRefs,
+  },
 }));
 
 const libraryMocks = vi.hoisted(() => ({
@@ -36,6 +42,8 @@ vi.mock('../../src/hooks/usePhotoLibrary', () => ({
 const URI_1 = 'file:///data/user/0/com.listly.app/files/item_photo_1_1.jpg';
 const URI_2 = 'file:///data/user/0/com.listly.app/files/item_photo_2_2.jpg';
 const MISSING = 'file:///data/user/0/com.listly.app/files/item_photo_9_9.jpg';
+const MILK_OWNER = { listId: 1, listName: 'Groceries', itemId: 1, itemName: 'Milk' };
+const REPORT_OWNER = { listId: 2, listName: 'Work', itemId: 2, itemName: 'Report' };
 
 const LIBRARY: PhotoLibrary = {
   groups: [
@@ -53,8 +61,8 @@ const LIBRARY: PhotoLibrary = {
           position: 0,
           bytes: 2048,
           photos: [
-            { uri: URI_1, bytes: 1024, missing: false },
-            { uri: URI_2, bytes: 1024, missing: false },
+            { uri: URI_1, bytes: 1024, missing: false, sharedWith: 1, owners: [MILK_OWNER] },
+            { uri: URI_2, bytes: 1024, missing: false, sharedWith: 1, owners: [MILK_OWNER] },
           ],
         },
       ],
@@ -72,7 +80,7 @@ const LIBRARY: PhotoLibrary = {
           name: 'Report',
           position: 0,
           bytes: 0,
-          photos: [{ uri: MISSING, bytes: 0, missing: true }],
+          photos: [{ uri: MISSING, bytes: 0, missing: true, sharedWith: 1, owners: [REPORT_OWNER] }],
         },
       ],
     },
@@ -99,6 +107,8 @@ describe('PhotosScreen', () => {
     nav.setOptions.mockClear();
     repoMocks.removePhotos.mockReset();
     repoMocks.removePhotos.mockResolvedValue({ refsRemoved: 1, filesRemoved: 1 });
+    repoMocks.removePhotoRefs.mockReset();
+    repoMocks.removePhotoRefs.mockResolvedValue({ refsRemoved: 1, filesRemoved: 0 });
     libraryMocks.reload.mockReset();
     libraryMocks.reload.mockResolvedValue(undefined);
     setLibrary(LIBRARY);
@@ -167,6 +177,55 @@ describe('PhotosScreen', () => {
 
     expect(view.getByText('No photos yet')).toBeTruthy();
     expect(view.getByText('Add photos from an item.')).toBeTruthy();
+  });
+
+  it('marks a photo shared and names the other item', async () => {
+    const sharedOwners = [
+      MILK_OWNER,
+      { listId: 1, listName: 'Groceries', itemId: 3, itemName: 'Bread' },
+    ];
+    const sharedPhoto = { uri: URI_1, bytes: 1024, missing: false, sharedWith: 2, owners: sharedOwners };
+    setLibrary({
+      ...LIBRARY,
+      groups: [
+        {
+          ...LIBRARY.groups[0],
+          items: [
+            {
+              ...LIBRARY.groups[0].items[0],
+              photos: [
+                sharedPhoto,
+                { uri: URI_2, bytes: 1024, missing: false, sharedWith: 1, owners: [MILK_OWNER] },
+              ],
+            },
+            { id: 3, name: 'Bread', position: 1, bytes: 1024, photos: [sharedPhoto] },
+          ],
+        },
+        LIBRARY.groups[1],
+      ],
+    });
+
+    const view = await render(<PhotosScreen />);
+
+    expect(view.getByTestId('photos-thumb-1-0').props.accessibilityLabel).toContain('Also in Bread');
+    expect(view.getByTestId('photos-thumb-3-0').props.accessibilityLabel).toContain('Also in Milk');
+    expect(view.getByText('Also in Bread')).toBeTruthy();
+
+    await fireEvent.press(view.getByTestId('photos-owners-1-0'));
+    expect(view.getByText('Used in')).toBeTruthy();
+    await fireEvent.press(view.getByLabelText('Groceries, Bread'));
+
+    expect(nav.navigate).toHaveBeenCalledWith(ROUTES.ListDetail, { listId: 1 });
+  });
+
+  it('shows the missing-photo card with filter and remove buttons', async () => {
+    const view = await render(<PhotosScreen />);
+
+    expect(view.getByTestId('photos-missing-card')).toBeTruthy();
+    expect(view.getByText('1 missing photo')).toBeTruthy();
+    expect(view.getByText('The original files are gone. Only the references remain.')).toBeTruthy();
+    expect(view.getByTestId('photos-missing-toggle')).toBeTruthy();
+    expect(view.getByTestId('photos-remove-missing')).toBeTruthy();
   });
 
   it('shows a loading indicator before the first library load', async () => {
