@@ -271,6 +271,29 @@ export interface PhotoCollectionBands {
   standalone: PhotoGroup[];
 }
 
+/** One renderable card: a collection with its lists, or the standalone lists. */
+export interface PhotoCard {
+  key: string;
+  collection: PhotoCollectionGroup | null;
+  lists: PhotoGroup[];
+}
+
+const COLLECTION_CARD_KEY = 'collection-';
+const STANDALONE_CARD_KEY = 'standalone';
+
+/** Turns the collection bands into the list of cards the screen renders. */
+export function photoCards(bands: PhotoCollectionBands): PhotoCard[] {
+  const cards: PhotoCard[] = bands.collections.map(band => ({
+    key: `${COLLECTION_CARD_KEY}${band.id}`,
+    collection: band,
+    lists: band.lists,
+  }));
+  if (bands.standalone.length > 0) {
+    cards.push({ key: STANDALONE_CARD_KEY, collection: null, lists: bands.standalone });
+  }
+  return cards;
+}
+
 /**
  * Lifts the flat list groups into their collections, preserving the list order
  * inside each band and the collection order. Lists without a collection (or a

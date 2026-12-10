@@ -6,6 +6,7 @@ import {
   filterPhotoLibrary,
   groupPhotoGroupsByCollection,
   missingPhotoUris,
+  photoCards,
   photoRefKey,
   visiblePhotoRefs,
   type PhotoGroup,
@@ -215,6 +216,13 @@ describe('photoLibrary', () => {
     const withoutCollections = groupPhotoGroupsByCollection(groups, []);
     expect(withoutCollections.collections).toEqual([]);
     expect(withoutCollections.standalone.map(list => list.name)).toEqual(['Groceries', 'Reports', 'Someday']);
+
+    const cards = photoCards(bands);
+    expect(cards.map(card => card.key)).toEqual(['collection-1', 'standalone']);
+    expect(cards[0].lists.map(list => list.name)).toEqual(['Groceries', 'Reports']);
+    expect(cards[1].collection).toBeNull();
+    expect(cards[1].lists.map(list => list.name)).toEqual(['Someday']);
+    expect(photoCards({ collections: [], standalone: [] })).toEqual([]);
   });
 
   it('reports the missing photo URIs without duplicates', () => {
