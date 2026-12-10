@@ -62,3 +62,4 @@ AppNavigator (Drawer → Main native stack)
 ```
 
 Drawer entries: Home, Collections, Lists, Settings (with a separator before Settings).
+- The drawer footer shows the app version; it reserves the bottom safe-area inset so the system navigation/gesture bar never covers it (web and 3-button navigation keep the same spacing).

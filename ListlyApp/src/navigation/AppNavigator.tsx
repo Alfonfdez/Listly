@@ -33,6 +33,7 @@ import RegionalScreen from '../screens/settings/RegionalScreen';
 import PersonalizationScreen from '../screens/settings/PersonalizationScreen';
 import DataScreen from '../screens/settings/DataScreen';
 import DrawerMenuButton from '../components/DrawerMenuButton';
+import DrawerFooter from '../components/DrawerFooter';
 import { TYPE_SCALE } from '../constants/typography';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -124,9 +125,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
             />
           ))}
       </DrawerContentScrollView>
-      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}>
-        v{appConfig.expo.version}
-      </Text>
+      <DrawerFooter version={appConfig.expo.version} />
     </View>
   );
 }
@@ -241,11 +240,6 @@ const styles = StyleSheet.create({
     height: 1,
     marginVertical: 8,
     marginHorizontal: 16,
-  },
-  drawerVersion: {
-    textAlign: 'right',
-    paddingVertical: 12,
-    paddingRight: 16,
   },
   headerTitleRow: {
     flexDirection: 'row',
