@@ -1,0 +1,569 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  SectionList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { useConfig } from '../context/ConfigContext';
+import { useApp } from '../context/AppContext';
+import { useFontSize } from '../hooks/useFontSize';
+import { useLabels } from '../hooks/useLabels';
+import { useAmountFormat } from '../hooks/useAmountFormat';
+import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
+import { usePhotoLibrary } from '../hooks/usePhotoLibrary';
+import { usePhotoSelection } from '../hooks/usePhotoSelection';
+import { itemRepo } from '../database';
+import { logError, ERROR_SCOPE } from '../utils/errors';
+import { formatBytes } from '../utils/formatBytes';
+import {
+  backupPercent,
+  filterPhotoLibrary,
+  missingPhotoUris,
+  visiblePhotoUris,
+  type PhotoEntry,
+  type PhotoGroup,
+  type PhotoItem,
+} from '../utils/photoLibrary';
+import { ensureContrast, withAlpha } from '../utils/color';
+import {
+  ALPHA_TINT,
+  ALPHA_TRACK,
+  ALPHA_TRACK_BORDER,
+  BUTTON_BORDER_RADIUS,
+  CARD_BORDER_RADIUS,
+} from '../components/componentStyles';
+import { AMOUNT_FORMATS, MAX_BACKUP_BYTES, ROUTES, type NavigationProp } from '../constants/types';
+import { ICONS, ICON_SIZES } from '../constants/icons';
+import { TYPE_SCALE } from '../constants/typography';
+import ScreenShell from '../components/ScreenShell';
+import SearchBar from '../components/SearchBar';
+import SelectAllRow from '../components/SelectAllRow';
+import SelectionActionBar from '../components/SelectionActionBar';
+import SelectionCheck from '../components/SelectionCheck';
+import ConfirmModal from '../components/ConfirmModal';
+import EmptyState from '../components/EmptyState';
+import EntityIconBadge from '../components/EntityIconBadge';
+import ProgressBar from '../components/ProgressBar';
+import PhotoViewer from '../components/PhotoViewer';
+
+type PhotoSection = PhotoGroup & { data: PhotoItem[] };
+
+interface ViewerState {
+  photos: string[];
+  index: number;
+}
+
+export default function PhotosScreen() {
+  const navigation = useNavigation<NavigationProp<'Photos'>>();
+  const { activeColors: c } = useConfig();
+  const fs = useFontSize();
+  const labels = useLabels();
+  const { amountFormat } = useAmountFormat();
+  const { clearListItemsCache, refresh } = useApp();
+  const { library, loading, error, reload } = usePhotoLibrary();
+  const {
+    selectMode,
+    selectedIds,
+    toggleSelectMode,
+    toggleItem,
+    allSelected,
+    toggleSelectAll,
+    reconcileSelection,
+    exitSelectMode,
+  } = usePhotoSelection();
+
+  const [searchActive, setSearchActive] = useState(false);
+  const [query, setQuery] = useState('');
+  const [missingOnly, setMissingOnly] = useState(false);
+  const [viewer, setViewer] = useState<ViewerState | null>(null);
+  const [confirm, setConfirm] = useState<'delete' | 'missing' | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const amount = amountFormat === AMOUNT_FORMATS.comma ? AMOUNT_FORMATS.comma : AMOUNT_FORMATS.plain;
+  const sizeText = useCallback((bytes: number) => formatBytes(bytes, amount), [amount]);
+
+  const groups = useMemo(() => library?.groups ?? [], [library]);
+  const summary = library?.summary;
+  const photoCount = summary?.photoCount ?? 0;
+  const missingCount = summary?.missingCount ?? 0;
+  const visibleGroups = useMemo(
+    () => filterPhotoLibrary(groups, query, missingOnly),
+    [groups, query, missingOnly],
+  );
+  const visibleUris = useMemo(() => visiblePhotoUris(visibleGroups), [visibleGroups]);
+  const missingUris = useMemo(() => missingPhotoUris(groups), [groups]);
+  const sections = useMemo<PhotoSection[]>(
+    () => visibleGroups.map(group => ({ ...group, data: group.items })),
+    [visibleGroups],
+  );
+
+  useEffect(() => {
+    if (selectMode) reconcileSelection(visibleUris);
+  }, [selectMode, visibleUris, reconcileSelection]);
+
+  const closeSearch = useCallback(() => {
+    setQuery('');
+    setSearchActive(false);
+  }, []);
+
+  useSelectSearchHeader({
+    navigation,
+    searchActive,
+    onSearchClose: closeSearch,
+    onSearchToggle: useCallback(() => setSearchActive(true), []),
+    selectMode,
+    visible: photoCount > 0,
+    showSelect: photoCount > 0,
+    onToggleSelect: toggleSelectMode,
+  });
+
+  const openViewer = (item: PhotoItem, index: number) => {
+    if (item.photos[index]?.missing) return;
+    setViewer({ photos: item.photos.map(photo => photo.uri), index });
+  };
+
+  const onPhotoPress = (item: PhotoItem, photo: PhotoEntry, index: number) => {
+    if (photo.missing) return;
+    if (selectMode) toggleItem(photo.uri);
+    else openViewer(item, index);
+  };
+
+  const openList = (listId: number) => {
+    if (selectMode) return;
+    navigation.navigate(ROUTES.ListDetail, { listId });
+  };
+
+  const acceptDelete = useCallback(async () => {
+    if (busy || confirm === null) return;
+    const uris = confirm === 'delete' ? [...selectedIds] : missingUris;
+    if (uris.length === 0) {
+      setConfirm(null);
+      return;
+    }
+    setBusy(true);
+    try {
+      await itemRepo.removePhotos(uris);
+      setConfirm(null);
+      setMissingOnly(false);
+      exitSelectMode();
+      clearListItemsCache();
+      await refresh();
+      await reload();
+    } catch (error) {
+      logError(ERROR_SCOPE.deletePhotos, error);
+      setConfirm(null);
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, confirm, selectedIds, missingUris, exitSelectMode, clearListItemsCache, refresh, reload]);
+
+  const percent = backupPercent(summary?.backupEstimate ?? 0);
+  // Keep a tiny visible sliver: a real photo library is far below 1% of 100 MB.
+  const fillPercent = photoCount > 0 ? Math.max(1, percent) : 0;
+  const barColor = ensureContrast(
+    percent >= 95 ? c.red : percent >= 80 ? c.warning : c.primary,
+    c.surface,
+  );
+
+  if (loading && !library) {
+    return (
+      <ScreenShell>
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" color={c.primary} />
+        </View>
+      </ScreenShell>
+    );
+  }
+
+  const header = (
+    <View style={styles.header}>
+      <View
+        testID="photos-summary"
+        style={[styles.summary, { backgroundColor: c.surface, borderColor: c.border }]}
+      >
+        <View style={styles.summaryRow}>
+          <Text style={[styles.summaryTitle, { color: c.text, fontSize: fs(TYPE_SCALE.subtitle) }]}>
+            {labels.photos_count(photoCount)}
+          </Text>
+          <Text style={[styles.summarySize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
+            {sizeText(summary?.bytes ?? 0)}
+          </Text>
+        </View>
+
+        <View style={styles.bar}>
+          <ProgressBar
+            trackTestID="photos-backup-track"
+            fillTestID="photos-backup-fill"
+            percent={fillPercent}
+            barColor={barColor}
+            trackBackground={withAlpha(c.textSecondary, ALPHA_TRACK)}
+            trackBorder={withAlpha(c.textSecondary, ALPHA_TRACK_BORDER)}
+          />
+        </View>
+        <Text style={[styles.caption, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+          {labels.photos_backup_estimate(sizeText(summary?.backupEstimate ?? 0), sizeText(MAX_BACKUP_BYTES))}
+        </Text>
+
+        {missingCount > 0 ? (
+          <View style={styles.metaRow}>
+            <TouchableOpacity
+              testID="photos-missing-toggle"
+              onPress={() => setMissingOnly(previous => !previous)}
+              style={[
+                styles.chip,
+                {
+                  borderColor: missingOnly ? c.warning : c.border,
+                  backgroundColor: missingOnly ? withAlpha(c.warning, ALPHA_TINT) : 'transparent',
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: missingOnly }}
+              accessibilityLabel={labels.photos_missing_count(missingCount)}
+            >
+              <Ionicons name={ICONS.warning} size={ICON_SIZES.sm} color={c.warning} />
+              <Text style={[styles.chipText, { color: missingOnly ? c.warning : c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+                {labels.photos_missing_count(missingCount)}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              testID="photos-remove-missing"
+              onPress={() => setConfirm('missing')}
+              accessibilityRole="button"
+              accessibilityLabel={labels.photos_remove_missing}
+            >
+              <Text style={[styles.removeMissing, { color: c.red, fontSize: fs(TYPE_SCALE.caption) }]}>
+                {labels.photos_remove_missing}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
+        {summary && summary.unlinkedBytes > 0 ? (
+          <Text style={[styles.unlinked, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+            {labels.photos_unlinked(sizeText(summary.unlinkedBytes))}
+          </Text>
+        ) : null}
+      </View>
+
+      {searchActive && !selectMode ? (
+        <SearchBar
+          placeholder={labels.photos_search_placeholder}
+          value={query}
+          onChangeText={setQuery}
+          onClose={closeSearch}
+        />
+      ) : null}
+    </View>
+  );
+
+  const listHeader = (
+    <>
+      {header}
+      {selectMode && visibleUris.length > 0 ? (
+        <SelectAllRow
+          allSelected={allSelected(visibleUris)}
+          countLabel={labels.photos_count(visibleUris.length)}
+          selectAllLabel={labels.photos_select_all}
+          deselectAllLabel={labels.photos_deselect_all}
+          onToggle={() => toggleSelectAll(visibleUris)}
+        />
+      ) : null}
+    </>
+  );
+
+  return (
+    <ScreenShell>
+      <SectionList
+        testID="photos-list"
+        sections={sections}
+        keyExtractor={item => String(item.id)}
+        ListHeaderComponent={listHeader}
+        renderSectionHeader={({ section }) => (
+          <View style={styles.sectionHeader}>
+            <EntityIconBadge icon={section.icon} color={section.color} size={28} iconSize={16} />
+            <View style={styles.sectionInfo}>
+              <Text
+                numberOfLines={1}
+                style={[styles.sectionName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
+              >
+                {section.name}
+              </Text>
+              <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+                {labels.photos_section_count(section.photoCount, sizeText(section.bytes))}
+              </Text>
+            </View>
+          </View>
+        )}
+        renderItem={({ item, section }) => (
+          <View
+            testID={`photos-item-${item.id}`}
+            style={[styles.itemCard, { backgroundColor: c.surface, borderColor: c.border }]}
+          >
+            <Pressable
+              onPress={() => openList(section.id)}
+              disabled={selectMode}
+              accessibilityRole="button"
+              accessibilityLabel={item.name}
+              style={styles.itemHeader}
+            >
+              <Text
+                numberOfLines={1}
+                style={[styles.itemName, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
+              >
+                {item.name}
+              </Text>
+              <Text style={[styles.itemMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+                {labels.photos_section_count(
+                  item.photos.filter(photo => !photo.missing).length,
+                  sizeText(item.bytes),
+                )}
+              </Text>
+            </Pressable>
+
+            <View style={styles.photoRow}>
+              {item.photos.map((photo, index) => (
+                <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
+                  <Pressable
+                    testID={`photos-thumb-${item.id}-${index}`}
+                    onPress={() => onPhotoPress(item, photo, index)}
+                    disabled={photo.missing}
+                    style={[
+                      styles.photoTile,
+                      {
+                        borderColor: photo.missing ? c.warning : c.border,
+                        backgroundColor: c.background,
+                      },
+                    ]}
+                    accessibilityRole="imagebutton"
+                    accessibilityLabel={
+                      photo.missing ? labels.photos_missing_photo : labels.photos_photo_label(sizeText(photo.bytes))
+                    }
+                    accessibilityState={
+                      selectMode && !photo.missing ? { selected: selectedIds.has(photo.uri) } : undefined
+                    }
+                  >
+                    {photo.missing ? (
+                      <Ionicons name={ICONS.alertCircle} size={ICON_SIZES.lg} color={c.warning} />
+                    ) : (
+                      <Image source={{ uri: photo.uri }} style={styles.photoImage} />
+                    )}
+                    {selectMode && !photo.missing ? (
+                      <View style={styles.checkOverlay}>
+                        <SelectionCheck selected={selectedIds.has(photo.uri)} />
+                      </View>
+                    ) : null}
+                  </Pressable>
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
+                  >
+                    {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            {query.trim() !== '' || missingOnly ? (
+              <EmptyState icon={ICONS.search} message={labels.home_no_results} />
+            ) : (
+              <EmptyState
+                icon={ICONS.images}
+                message={labels.photos_empty}
+                hint={error ? undefined : labels.photos_empty_hint}
+              />
+            )}
+          </View>
+        }
+        contentContainerStyle={styles.listContent}
+        stickySectionHeadersEnabled={false}
+      />
+
+      {selectMode ? (
+        <SelectionActionBar
+          selectedCount={selectedIds.size}
+          countLabel={labels.select_selected(selectedIds.size)}
+          deleteLabel={labels.select_delete}
+          cancelLabel={labels.common_cancel}
+          onDelete={() => setConfirm('delete')}
+          onCancel={exitSelectMode}
+          deleteAccessibilityLabel={labels.select_delete}
+        />
+      ) : null}
+
+      <ConfirmModal
+        visible={confirm !== null}
+        title={
+          confirm === 'delete'
+            ? labels.photos_delete_title(selectedIds.size)
+            : labels.photos_remove_missing_title(missingUris.length)
+        }
+        message={confirm === 'delete' ? labels.photos_delete_message : labels.photos_remove_missing_message}
+        cancelLabel={labels.common_cancel}
+        confirmLabel={confirm === 'delete' ? labels.select_delete : labels.photos_remove_missing}
+        destructive
+        busy={busy}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => void acceptDelete()}
+      />
+
+      <PhotoViewer
+        photos={viewer?.photos ?? []}
+        visible={viewer !== null}
+        selectedIndex={viewer?.index ?? 0}
+        onClose={() => setViewer(null)}
+      />
+    </ScreenShell>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listContent: {
+    paddingBottom: 24,
+  },
+  header: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  summary: {
+    borderWidth: 1,
+    borderRadius: CARD_BORDER_RADIUS,
+    padding: 16,
+    marginBottom: 16,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  summaryTitle: {
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  summarySize: {
+    fontWeight: '600',
+  },
+  bar: {
+    marginTop: 12,
+  },
+  caption: {
+    marginTop: 6,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 10,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: BUTTON_BORDER_RADIUS,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  chipText: {
+    fontWeight: '600',
+  },
+  removeMissing: {
+    fontWeight: '600',
+  },
+  unlinked: {
+    marginTop: 8,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 18,
+    paddingBottom: 8,
+  },
+  sectionInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  sectionName: {
+    fontWeight: '600',
+  },
+  sectionMeta: {
+    fontWeight: '500',
+  },
+  itemCard: {
+    borderWidth: 1,
+    borderRadius: CARD_BORDER_RADIUS,
+    padding: 12,
+    marginHorizontal: 16,
+    marginBottom: 10,
+  },
+  itemHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  itemName: {
+    flex: 1,
+    fontWeight: '600',
+  },
+  itemMeta: {
+    flexShrink: 1,
+    textAlign: 'right',
+    fontWeight: '500',
+  },
+  photoRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 10,
+  },
+  photoCell: {
+    alignItems: 'center',
+    gap: 4,
+    maxWidth: 72,
+  },
+  photoTile: {
+    width: 56,
+    height: 56,
+    borderRadius: 8,
+    borderWidth: 1,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoImage: {
+    width: '100%',
+    height: '100%',
+  },
+  checkOverlay: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+  },
+  photoSize: {
+    textAlign: 'center',
+    fontWeight: '500',
+  },
+  empty: {
+    flex: 1,
+    minHeight: 260,
+  },
+});

@@ -639,3 +639,102 @@ describe('itemRepo.create position', () => {
     expect(explicit.position).toBe(7);
   });
 });
+
+describe('itemRepo.removePhotos', () => {
+  let b: Backend;
+  const P1 = 'file:///data/user/0/com.listly.app/files/item_photo_1_1.jpg';
+  const P2 = 'file:///data/user/0/com.listly.app/files/item_photo_2_2.jpg';
+  const MISSING = 'file:///data/user/0/com.listly.app/files/item_photo_9_9.jpg';
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+    photoMocks.deleteItemPhotos.mockClear();
+  });
+
+  async function seedPhotoItem(pictures: string[], note: string | null = 'keep me') {
+    const list = await b.lists.create({ name: 'Photos', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const item = await b.items.create({
+      list_id: list.id,
+      name: 'With photos',
+      checked: 0,
+      note,
+      pictures: JSON.stringify(pictures),
+      position: 0,
+    });
+    return { list, item };
+  }
+
+  it('removes only the selected photo and keeps the rest of the row', async () => {
+    const { item } = await seedPhotoItem([P1, P2]);
+
+    const result = await b.items.removePhotos([P1]);
+    const stored = await b.items.get(item.id);
+
+    expect(result).toEqual({ refsRemoved: 1, filesRemoved: 1 });
+    expect(JSON.parse(stored?.pictures ?? '[]')).toEqual([P2]);
+    expect(stored?.note).toBe('keep me');
+    expect(stored?.position).toBe(0);
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([P1]);
+  });
+
+  it('clears the column when the last photo goes', async () => {
+    const { item } = await seedPhotoItem([P1]);
+
+    await b.items.removePhotos([P1]);
+
+    expect((await b.items.get(item.id))?.pictures).toBeNull();
+  });
+
+  it('removes a reference whose file is already gone', async () => {
+    const { item } = await seedPhotoItem([MISSING]);
+
+    const result = await b.items.removePhotos([MISSING]);
+
+    expect(result.refsRemoved).toBe(1);
+    expect((await b.items.get(item.id))?.pictures).toBeNull();
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([MISSING]);
+  });
+
+  it('removes the URI from every item that references it', async () => {
+    const { list, item } = await seedPhotoItem([P1, P2]);
+    const second = await b.items.create({
+      list_id: list.id,
+      name: 'Also has it',
+      checked: 0,
+      note: null,
+      pictures: JSON.stringify([P1]),
+      position: 1,
+    });
+
+    const result = await b.items.removePhotos([P1]);
+
+    expect(result.refsRemoved).toBe(2);
+    expect(JSON.parse((await b.items.get(item.id))?.pictures ?? '[]')).toEqual([P2]);
+    expect((await b.items.get(second.id))?.pictures).toBeNull();
+  });
+
+  it('stamps updated_at on the affected item', async () => {
+    const { item } = await seedPhotoItem([P1, P2]);
+    const before = dbTimestamp();
+
+    await b.items.removePhotos([P1]);
+
+    const after = dbTimestamp();
+    expectStamped((await b.items.get(item.id))!.updated_at, before, after);
+    expect((await b.items.get(item.id))?.created_at).toBe(item.created_at);
+  });
+
+  it('ignores an empty selection', async () => {
+    const { item } = await seedPhotoItem([P1]);
+
+    const result = await b.items.removePhotos([]);
+
+    expect(result).toEqual({ refsRemoved: 0, filesRemoved: 0 });
+    expect(JSON.parse((await b.items.get(item.id))?.pictures ?? '[]')).toEqual([P1]);
+    expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+  });
+});

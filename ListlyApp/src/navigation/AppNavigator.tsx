@@ -21,6 +21,7 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import HomeScreen from '../screens/HomeScreen';
 import ListsScreen from '../screens/ListsScreen';
 import CollectionsScreen from '../screens/CollectionsScreen';
+import PhotosScreen from '../screens/PhotosScreen';
 import ListDetailScreen from '../screens/ListDetailScreen';
 import CreateListScreen from '../screens/CreateListScreen';
 import EditListScreen from '../screens/EditListScreen';
@@ -65,7 +66,7 @@ const StackHeaderLeft = memo(function StackHeaderLeft() {
   return <DrawerMenuButton accessibilityLabel={labels.home_open_menu} />;
 });
 
-type DrawerScreenName = typeof ROUTES.Home | typeof ROUTES.Lists | typeof ROUTES.Collections | typeof ROUTES.Settings;
+type DrawerScreenName = typeof ROUTES.Home | typeof ROUTES.Lists | typeof ROUTES.Collections | typeof ROUTES.Photos | typeof ROUTES.Settings;
 
 const DRAWER_ROUTE = 'Main' as const;
 
@@ -74,7 +75,7 @@ type DrawerItemDef =
   | { separator: true };
 
 function openDrawerScreen(navigation: DrawerContentComponentProps['navigation'], screen: DrawerScreenName) {
-  if (screen === ROUTES.Home || screen === ROUTES.Lists || screen === ROUTES.Collections) {
+  if (screen === ROUTES.Home || screen === ROUTES.Lists || screen === ROUTES.Collections || screen === ROUTES.Photos) {
     if (_stackNav) {
       _stackNav.dispatch(
         CommonActions.reset({
@@ -98,6 +99,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
     { label: labels.nav_home, icon: ICONS.home, screen: ROUTES.Home },
     { label: labels.nav_collections, icon: ICONS.collection, screen: ROUTES.Collections },
     { label: labels.nav_lists, icon: ICONS.list, screen: ROUTES.Lists },
+    { label: labels.nav_photos, icon: ICONS.images, screen: ROUTES.Photos },
     { separator: true },
     { label: labels.nav_settings, icon: ICONS.settings, screen: ROUTES.Settings },
   ];
@@ -156,6 +158,7 @@ const HomeStack = memo(function HomeStack() {
     { name: ROUTES.Home, component: HomeNavCapture, title: labels.app_name, icon: ICONS.home, headerLeft: true },
     { name: ROUTES.Lists, component: ListsNavCapture, title: labels.nav_lists, icon: ICONS.list, headerLeft: true },
     { name: ROUTES.Collections, component: CollectionsNavCapture, title: labels.nav_collections, icon: ICONS.collection, headerLeft: true },
+    { name: ROUTES.Photos, component: PhotosScreen, title: labels.nav_photos, icon: ICONS.images, headerLeft: true },
     { name: ROUTES.ListDetail, component: ListDetailScreen, title: labels.list_detail_title, icon: ICONS.checkbox },
     { name: ROUTES.CreateList, component: CreateListScreen, title: labels.create_list_title, icon: ICONS.add },
     { name: ROUTES.EditList, component: EditListScreen, title: labels.edit_list_title, icon: ICONS.edit },

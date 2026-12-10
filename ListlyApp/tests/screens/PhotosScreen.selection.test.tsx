@@ -1,0 +1,134 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+import PhotosScreen from '../../src/screens/PhotosScreen';
+import { buildAppMock, getAppStub, resetAppStub } from '../helpers/appStub';
+import { resetStub } from '../helpers/configStub';
+import type { PhotoLibrary } from '../../src/utils/photoLibrary';
+
+const nav = { navigate: vi.fn(), setOptions: vi.fn() };
+
+vi.mock('@react-navigation/native', () => ({
+  useNavigation: () => nav,
+}));
+
+vi.mock('../../src/context/AppContext', () => ({
+  useApp: () => buildAppMock(),
+  AppProvider: ({ children }: { children: ReactNode }) => children as ReactNode,
+}));
+
+const repoMocks = vi.hoisted(() => ({ removePhotos: vi.fn() }));
+
+vi.mock('../../src/database', () => ({
+  itemRepo: { removePhotos: repoMocks.removePhotos },
+}));
+
+const selectionMocks = vi.hoisted(() => ({
+  selectedIds: new Set<string>(),
+  toggleSelectMode: vi.fn(),
+  toggleItem: vi.fn(),
+  allSelected: vi.fn(() => false),
+  toggleSelectAll: vi.fn(),
+  reconcileSelection: vi.fn(),
+  exitSelectMode: vi.fn(),
+}));
+
+vi.mock('../../src/hooks/usePhotoSelection', () => ({
+  usePhotoSelection: () => ({
+    selectMode: true,
+    selectedIds: selectionMocks.selectedIds,
+    toggleSelectMode: selectionMocks.toggleSelectMode,
+    toggleItem: selectionMocks.toggleItem,
+    allSelected: selectionMocks.allSelected,
+    toggleSelectAll: selectionMocks.toggleSelectAll,
+    reconcileSelection: selectionMocks.reconcileSelection,
+    exitSelectMode: selectionMocks.exitSelectMode,
+  }),
+}));
+
+const libraryMocks = vi.hoisted(() => ({
+  value: null as unknown,
+  reload: vi.fn(),
+}));
+
+vi.mock('../../src/hooks/usePhotoLibrary', () => ({
+  usePhotoLibrary: () => libraryMocks.value,
+}));
+
+const URI_1 = 'file:///data/user/0/com.listly.app/files/item_photo_1_1.jpg';
+const URI_2 = 'file:///data/user/0/com.listly.app/files/item_photo_2_2.jpg';
+
+const LIBRARY: PhotoLibrary = {
+  groups: [
+    {
+      id: 1,
+      name: 'Groceries',
+      color: '#22D3EE',
+      icon: 'cart-outline',
+      bytes: 2048,
+      photoCount: 2,
+      items: [
+        {
+          id: 1,
+          name: 'Milk',
+          position: 0,
+          bytes: 2048,
+          photos: [
+            { uri: URI_1, bytes: 1024, missing: false },
+            { uri: URI_2, bytes: 1024, missing: false },
+          ],
+        },
+      ],
+    },
+  ],
+  summary: {
+    photoCount: 2,
+    bytes: 2048,
+    missingCount: 0,
+    storedBytes: 2048,
+    unlinkedBytes: 0,
+    backupEstimate: 6000,
+  },
+};
+
+describe('PhotosScreen selection', () => {
+  beforeEach(() => {
+    resetStub();
+    resetAppStub();
+    repoMocks.removePhotos.mockReset();
+    repoMocks.removePhotos.mockResolvedValue({ refsRemoved: 1, filesRemoved: 1 });
+    selectionMocks.toggleSelectAll.mockClear();
+    selectionMocks.exitSelectMode.mockClear();
+    selectionMocks.reconcileSelection.mockClear();
+    selectionMocks.selectedIds = new Set([URI_1]);
+    libraryMocks.value = { library: LIBRARY, loading: false, error: false, reload: libraryMocks.reload };
+  });
+
+  it('offers select-all for the visible photos', async () => {
+    const view = await render(<PhotosScreen />);
+
+    expect(view.getByTestId('select-all-row')).toBeTruthy();
+    expect(view.getByText('Select all photos')).toBeTruthy();
+    expect(within(view.getByTestId('select-all-row')).getByText('2 photos')).toBeTruthy();
+
+    await fireEvent.press(view.getByTestId('select-all-row'));
+    expect(selectionMocks.toggleSelectAll).toHaveBeenCalledWith([URI_1, URI_2]);
+  });
+
+  it('deletes the selected photos after confirmation', async () => {
+    const view = await render(<PhotosScreen />);
+
+    expect(view.getByText('1 selected')).toBeTruthy();
+    await fireEvent.press(view.getByLabelText('Delete'));
+    expect(view.getByText('Delete 1 photo?')).toBeTruthy();
+
+    const deleteButtons = view.getAllByText('Delete');
+    await fireEvent.press(deleteButtons[deleteButtons.length - 1]);
+
+    await waitFor(() => expect(repoMocks.removePhotos).toHaveBeenCalledWith([URI_1]));
+    expect(selectionMocks.exitSelectMode).toHaveBeenCalled();
+    expect(getAppStub().clearListItemsCache).toHaveBeenCalled();
+    expect(getAppStub().refresh).toHaveBeenCalled();
+    expect(libraryMocks.reload).toHaveBeenCalled();
+  });
+});
