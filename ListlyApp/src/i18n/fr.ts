@@ -30,6 +30,7 @@ export const fr: Translations = {
   photos_missing_message: 'Les fichiers d\'origine ont disparu. Seules les références restent.',
   photos_show_missing: 'Afficher seulement les manquantes',
   photos_show_all: 'Afficher toutes les photos',
+  photos_no_collection: 'Sans collection',
   photos_unlinked: (size: string) => `Listes verrouillées et autres photos : ${size}`,
   photos_search_placeholder: 'Rechercher des photos',
   photos_empty: 'Aucune photo pour le moment',

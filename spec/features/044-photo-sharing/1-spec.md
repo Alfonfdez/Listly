@@ -1,8 +1,8 @@
-# 044 - Photo owners, automatic dedupe and missing UI
+# 044 - Photo owners, collection context, automatic dedupe and missing UI
 
 Make sharing understandable and the cleanup invisible: name the items that use a
-shared photo, clean legacy duplicate files automatically, and give the
-missing-photo actions a real, centred UI.
+shared photo, group the lists under their collection, clean legacy duplicate
+files automatically, and give the missing-photo actions a real, centred UI.
 
 ## Requirements
 
@@ -31,7 +31,22 @@ missing-photo actions a real, centred UI.
      count, a one-line explanation and two centred buttons: a **Show only
      missing / Show all photos** toggle and a proper **Remove missing** button.
    - The buttons wrap and stack at large text; the confirm modal stays.
-5. **Invariants**
+5. **Collection context**
+   - The list sections are grouped into the collections that own them, keeping
+     the collection order and the list order inside each band.
+   - Each collection is one container card: the band is its header row (icon,
+     colour, name, totals, chevron), a hairline separates it from the lists, and
+     a left accent bar carries the collection colour. The lists and their item
+     cards live inside that card; item cards use the screen background fill so
+     the collection > list > item nesting reads without extra borders.
+   - A collection band shows the collection icon/colour, name and totals, and
+     opens that collection; lists keep their own header and open their list.
+   - Lists with no collection (or a deleted one) go in a final **"Not in a
+     collection"** label above a neutral card; when the user has no collections
+     at all the label is omitted and the lists still live in one card.
+   - Search also matches the collection name; a band stays while any of its
+     lists or items match.
+6. **Invariants**
    - Rows are written before files are removed (rollback deletes nothing).
    - No schema change; the existing Photos screen is reworked in place.
 
@@ -45,6 +60,11 @@ missing-photo actions a real, centred UI.
       with no manual action (covered by the service/repo tests).
 - [x] The missing-photo card shows its explanation and two centred buttons; the
       filter toggles the list and Remove missing stays a proper button.
+- [x] Lists sit under their collection band (standalone lists in the final band,
+      now shown only when a collection exists) and both headers navigate.
+- [x] Each collection is one card with its lists and item cards nested inside,
+      the standalone label sits above its own card, and a user without
+      collections sees no label.
 - [x] `npm run test:all` is green and the flows are checked on the web and phone.
 
 Spec: spec/features/044-photo-sharing/.

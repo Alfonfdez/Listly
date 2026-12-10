@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  FlatList,
   Image,
   Pressable,
   ScrollView,
-  SectionList,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -26,9 +26,11 @@ import { formatBytes } from '../utils/formatBytes';
 import {
   backupPercent,
   filterPhotoLibrary,
+  groupPhotoGroupsByCollection,
   missingPhotoUris,
   photoRefKey,
   visiblePhotoRefs,
+  type PhotoCollectionGroup,
   type PhotoEntry,
   type PhotoGroup,
   type PhotoItem,
@@ -58,7 +60,11 @@ import PhotoViewer from '../components/PhotoViewer';
 import ModalShell from '../components/ModalShell';
 import ModalHeader from '../components/ModalHeader';
 
-type PhotoSection = PhotoGroup & { data: PhotoItem[] };
+type PhotoCard = {
+  key: string;
+  collection: PhotoCollectionGroup | null;
+  lists: PhotoGroup[];
+};
 
 interface ViewerState {
   photos: string[];
@@ -71,7 +77,7 @@ export default function PhotosScreen() {
   const fs = useFontSize();
   const labels = useLabels();
   const { amountFormat } = useAmountFormat();
-  const { clearListItemsCache, refresh } = useApp();
+  const { collections, clearListItemsCache, refresh } = useApp();
   const { library, loading, error, reload } = usePhotoLibrary();
   const {
     selectMode,
@@ -99,18 +105,33 @@ export default function PhotosScreen() {
   const summary = library?.summary;
   const photoCount = summary?.photoCount ?? 0;
   const missingCount = summary?.missingCount ?? 0;
+  const collectionNameById = useMemo(
+    () => new Map(collections.map(collection => [collection.id, collection.name])),
+    [collections],
+  );
   const visibleGroups = useMemo(
-    () => filterPhotoLibrary(groups, query, missingOnly),
-    [groups, query, missingOnly],
+    () => filterPhotoLibrary(groups, query, missingOnly, collectionNameById),
+    [groups, query, missingOnly, collectionNameById],
+  );
+  const bands = useMemo(
+    () => groupPhotoGroupsByCollection(visibleGroups, collections),
+    [visibleGroups, collections],
   );
   const visibleRefs = useMemo(() => visiblePhotoRefs(visibleGroups), [visibleGroups]);
   const visibleKeys = useMemo(() => visibleRefs.map(photoRefKey), [visibleRefs]);
   const refsByKey = useMemo(() => new Map(visibleRefs.map(ref => [photoRefKey(ref), ref])), [visibleRefs]);
   const missingUris = useMemo(() => missingPhotoUris(groups), [groups]);
-  const sections = useMemo<PhotoSection[]>(
-    () => visibleGroups.map(group => ({ ...group, data: group.items })),
-    [visibleGroups],
-  );
+  const cards = useMemo<PhotoCard[]>(() => {
+    const result: PhotoCard[] = bands.collections.map(band => ({
+      key: `collection-${band.id}`,
+      collection: band,
+      lists: band.lists,
+    }));
+    if (bands.standalone.length > 0) {
+      result.push({ key: 'standalone', collection: null, lists: bands.standalone });
+    }
+    return result;
+  }, [bands]);
 
   useEffect(() => {
     if (selectMode) reconcileSelection(visibleKeys);
@@ -146,6 +167,11 @@ export default function PhotosScreen() {
   const openList = (listId: number) => {
     if (selectMode) return;
     navigation.navigate(ROUTES.ListDetail, { listId });
+  };
+
+  const openCollection = (collectionId: number) => {
+    if (selectMode) return;
+    navigation.navigate(ROUTES.CollectionDetail, { collectionId });
   };
 
   const acceptDelete = useCallback(async () => {
@@ -321,133 +347,206 @@ export default function PhotosScreen() {
     </>
   );
 
+  const renderItemCard = (group: PhotoGroup, item: PhotoItem) => (
+    <View
+      key={item.id}
+      testID={`photos-item-${item.id}`}
+      style={[styles.itemCard, { backgroundColor: c.background, borderColor: c.border }]}
+    >
+      <Pressable
+        onPress={() => openList(group.id)}
+        disabled={selectMode}
+        accessibilityRole="button"
+        accessibilityLabel={item.name}
+        style={styles.itemHeader}
+      >
+        <Text
+          numberOfLines={1}
+          style={[styles.itemName, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
+        >
+          {item.name}
+        </Text>
+        <Text style={[styles.itemMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+          {labels.photos_section_count(
+            item.photos.filter(photo => !photo.missing).length,
+            sizeText(item.bytes),
+          )}
+        </Text>
+      </Pressable>
+
+      <View style={styles.photoRow}>
+        {item.photos.map((photo, index) => {
+          const refKey = photoRefKey({ itemId: item.id, uri: photo.uri });
+          const selected = selectedIds.has(refKey);
+          const others = photo.owners.filter(owner => owner.itemId !== item.id);
+          const sharedCaption = others.length === 0
+            ? null
+            : others.length === 1
+              ? labels.photos_also_in(others[0].itemName)
+              : labels.photos_also_in_count(others.length);
+          return (
+            <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
+              <Pressable
+                testID={`photos-thumb-${item.id}-${index}`}
+                onPress={() => onPhotoPress(item, photo, index)}
+                disabled={photo.missing}
+                style={[
+                  styles.photoTile,
+                  {
+                    borderColor: photo.missing ? c.warning : c.border,
+                    backgroundColor: c.surface,
+                  },
+                ]}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={
+                  photo.missing
+                    ? labels.photos_missing_photo
+                    : [labels.photos_photo_label(sizeText(photo.bytes)), sharedCaption]
+                      .filter(Boolean)
+                      .join(', ')
+                }
+                accessibilityState={selectMode && !photo.missing ? { selected } : undefined}
+              >
+                {photo.missing ? (
+                  <Ionicons name={ICONS.alertCircle} size={ICON_SIZES.lg} color={c.warning} />
+                ) : (
+                  <Image source={{ uri: photo.uri }} style={styles.photoImage} />
+                )}
+                {photo.sharedWith > 1 ? (
+                  <View style={[styles.sharedBadge, { backgroundColor: c.primary }]}>
+                    <Text style={[styles.sharedText, { color: contrastInk(c.primary), fontSize: fs(TYPE_SCALE.micro) }]}>
+                      {photo.sharedWith}
+                    </Text>
+                  </View>
+                ) : null}
+                {selectMode && !photo.missing ? (
+                  <View style={styles.checkOverlay}>
+                    <SelectionCheck selected={selected} />
+                  </View>
+                ) : null}
+              </Pressable>
+              <Text
+                numberOfLines={2}
+                style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
+              >
+                {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
+              </Text>
+              {sharedCaption ? (
+                <TouchableOpacity
+                  testID={`photos-owners-${item.id}-${index}`}
+                  onPress={() => setOwnersFor({ photo, currentItemId: item.id })}
+                  accessibilityRole="button"
+                  accessibilityLabel={sharedCaption}
+                >
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.photoShared, { color: c.primary, fontSize: fs(TYPE_SCALE.micro) }]}
+                  >
+                    {sharedCaption}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+
+  const renderCard = ({ item: card }: { item: PhotoCard }) => {
+    const band = card.collection;
+    const lists = card.lists.map(group => (
+      <View key={group.id} testID={`photos-list-${group.id}`}>
+        <Pressable
+          testID={`photos-list-header-${group.id}`}
+          onPress={() => openList(group.id)}
+          disabled={selectMode}
+          accessibilityRole="button"
+          accessibilityLabel={group.name}
+          style={styles.listRow}
+        >
+          <EntityIconBadge icon={group.icon} color={group.color} size={24} iconSize={14} />
+          <View style={styles.sectionInfo}>
+            <Text
+              numberOfLines={1}
+              style={[styles.sectionName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
+            >
+              {group.name}
+            </Text>
+            <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+              {labels.photos_section_count(group.photoCount, sizeText(group.bytes))}
+            </Text>
+          </View>
+        </Pressable>
+        {group.items.map(item => renderItemCard(group, item))}
+      </View>
+    ));
+
+    if (!band) {
+      return (
+        <View>
+          {bands.collections.length > 0 ? (
+            <Text style={[styles.standaloneHeader, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+              {labels.photos_no_collection}
+            </Text>
+          ) : null}
+          <View
+            testID="photos-card-standalone"
+            style={[
+              styles.collectionCard,
+              bands.collections.length > 0 ? styles.standaloneCard : null,
+              { backgroundColor: c.surface, borderColor: c.border },
+            ]}
+          >
+            {lists}
+          </View>
+        </View>
+      );
+    }
+
+    return (
+      <View
+        testID={`photos-collection-card-${band.id}`}
+        style={[
+          styles.collectionCard,
+          { backgroundColor: c.surface, borderColor: c.border, borderLeftColor: band.color },
+        ]}
+      >
+        <Pressable
+          testID={`photos-collection-${band.id}`}
+          onPress={() => openCollection(band.id)}
+          disabled={selectMode}
+          accessibilityRole="button"
+          accessibilityLabel={band.name}
+          style={[styles.collectionHeader, { borderBottomColor: c.border }]}
+        >
+          <EntityIconBadge icon={band.icon} color={band.color} size={30} iconSize={16} />
+          <View style={styles.sectionInfo}>
+            <Text
+              numberOfLines={1}
+              style={[styles.collectionName, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
+            >
+              {band.name}
+            </Text>
+            <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+              {labels.photos_section_count(band.photoCount, sizeText(band.bytes))}
+            </Text>
+          </View>
+          <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
+        </Pressable>
+        {lists}
+      </View>
+    );
+  };
+
   return (
     <ScreenShell>
-      <SectionList
+      <FlatList
         testID="photos-list"
-        sections={sections}
-        keyExtractor={item => String(item.id)}
+        data={cards}
+        keyExtractor={card => card.key}
         ListHeaderComponent={listHeader}
-        renderSectionHeader={({ section }) => (
-          <View style={styles.sectionHeader}>
-            <EntityIconBadge icon={section.icon} color={section.color} size={28} iconSize={16} />
-            <View style={styles.sectionInfo}>
-              <Text
-                numberOfLines={1}
-                style={[styles.sectionName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
-              >
-                {section.name}
-              </Text>
-              <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-                {labels.photos_section_count(section.photoCount, sizeText(section.bytes))}
-              </Text>
-            </View>
-          </View>
-        )}
-        renderItem={({ item, section }) => (
-          <View
-            testID={`photos-item-${item.id}`}
-            style={[styles.itemCard, { backgroundColor: c.surface, borderColor: c.border }]}
-          >
-            <Pressable
-              onPress={() => openList(section.id)}
-              disabled={selectMode}
-              accessibilityRole="button"
-              accessibilityLabel={item.name}
-              style={styles.itemHeader}
-            >
-              <Text
-                numberOfLines={1}
-                style={[styles.itemName, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
-              >
-                {item.name}
-              </Text>
-              <Text style={[styles.itemMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-                {labels.photos_section_count(
-                  item.photos.filter(photo => !photo.missing).length,
-                  sizeText(item.bytes),
-                )}
-              </Text>
-            </Pressable>
-
-            <View style={styles.photoRow}>
-              {item.photos.map((photo, index) => {
-                const refKey = photoRefKey({ itemId: item.id, uri: photo.uri });
-                const selected = selectedIds.has(refKey);
-                const others = photo.owners.filter(owner => owner.itemId !== item.id);
-                const sharedCaption = others.length === 0
-                  ? null
-                  : others.length === 1
-                    ? labels.photos_also_in(others[0].itemName)
-                    : labels.photos_also_in_count(others.length);
-                return (
-                  <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
-                    <Pressable
-                      testID={`photos-thumb-${item.id}-${index}`}
-                      onPress={() => onPhotoPress(item, photo, index)}
-                      disabled={photo.missing}
-                      style={[
-                        styles.photoTile,
-                        {
-                          borderColor: photo.missing ? c.warning : c.border,
-                          backgroundColor: c.background,
-                        },
-                      ]}
-                      accessibilityRole="imagebutton"
-                      accessibilityLabel={
-                        photo.missing
-                          ? labels.photos_missing_photo
-                          : [labels.photos_photo_label(sizeText(photo.bytes)), sharedCaption]
-                            .filter(Boolean)
-                            .join(', ')
-                      }
-                      accessibilityState={selectMode && !photo.missing ? { selected } : undefined}
-                    >
-                      {photo.missing ? (
-                        <Ionicons name={ICONS.alertCircle} size={ICON_SIZES.lg} color={c.warning} />
-                      ) : (
-                        <Image source={{ uri: photo.uri }} style={styles.photoImage} />
-                      )}
-                      {photo.sharedWith > 1 ? (
-                        <View style={[styles.sharedBadge, { backgroundColor: c.primary }]}>
-                          <Text style={[styles.sharedText, { color: contrastInk(c.primary), fontSize: fs(TYPE_SCALE.micro) }]}>
-                            {photo.sharedWith}
-                          </Text>
-                        </View>
-                      ) : null}
-                      {selectMode && !photo.missing ? (
-                        <View style={styles.checkOverlay}>
-                          <SelectionCheck selected={selected} />
-                        </View>
-                      ) : null}
-                    </Pressable>
-                    <Text
-                      numberOfLines={2}
-                      style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
-                    >
-                      {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
-                    </Text>
-                    {sharedCaption ? (
-                      <TouchableOpacity
-                        testID={`photos-owners-${item.id}-${index}`}
-                        onPress={() => setOwnersFor({ photo, currentItemId: item.id })}
-                        accessibilityRole="button"
-                        accessibilityLabel={sharedCaption}
-                      >
-                        <Text
-                          numberOfLines={2}
-                          style={[styles.photoShared, { color: c.primary, fontSize: fs(TYPE_SCALE.micro) }]}
-                        >
-                          {sharedCaption}
-                        </Text>
-                      </TouchableOpacity>
-                    ) : null}
-                  </View>
-                );
-              })}
-            </View>
-          </View>
-        )}
+        renderItem={renderCard}
         ListEmptyComponent={
           <View style={styles.empty}>
             {query.trim() !== '' || missingOnly ? (
@@ -462,7 +561,6 @@ export default function PhotosScreen() {
           </View>
         }
         contentContainerStyle={styles.listContent}
-        stickySectionHeadersEnabled={false}
       />
 
       {selectMode ? (
@@ -671,13 +769,43 @@ const styles = StyleSheet.create({
   unlinked: {
     marginTop: 8,
   },
-  sectionHeader: {
+  collectionCard: {
+    marginHorizontal: 16,
+    marginTop: 16,
+    borderWidth: 1,
+    borderLeftWidth: 4,
+    borderRadius: 16,
+    paddingBottom: 6,
+  },
+  standaloneCard: {
+    marginTop: 6,
+  },
+  collectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    padding: 12,
+    borderBottomWidth: 1,
+  },
+  collectionName: {
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 4,
+  },
+  standaloneHeader: {
     paddingHorizontal: 16,
     paddingTop: 18,
-    paddingBottom: 8,
+    paddingBottom: 0,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
   sectionInfo: {
     flex: 1,
@@ -693,8 +821,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: CARD_BORDER_RADIUS,
     padding: 12,
-    marginHorizontal: 16,
-    marginBottom: 10,
+    marginHorizontal: 8,
+    marginBottom: 8,
   },
   itemHeader: {
     flexDirection: 'row',

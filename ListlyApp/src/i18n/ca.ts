@@ -30,6 +30,7 @@ export const ca: Translations = {
   photos_missing_message: 'Els fitxers originals ja no hi són. Només queden les referències.',
   photos_show_missing: 'Mostra només les que falten',
   photos_show_all: 'Mostra totes les fotos',
+  photos_no_collection: 'Sense col·lecció',
   photos_unlinked: (size: string) => `Llistes bloquejades i altres fotos: ${size}`,
   photos_search_placeholder: 'Cerca fotos',
   photos_empty: 'Encara no hi ha fotos',
