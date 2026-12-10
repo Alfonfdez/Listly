@@ -5,10 +5,10 @@ import type { Item, ItemSearchRow } from '../types';
 import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { deleteItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
+import { deleteItemPhotos, isAppPhotoUri, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
-import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, writeDeletingPhotos } from './shared';
+import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, referencedPhotoUris, writeDeletingPhotos } from './shared';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
@@ -188,6 +188,20 @@ export const itemRepo = {
       if (excludeId !== undefined) conditions.push(ne(items.id, excludeId));
       return (await countRows(db, items, conditions)) > 0;
     });
+  },
+
+  /**
+   * Deletes the given app photo files only when no item references them any
+   * more. Used by the add/edit form, whose unsaved changes live outside the
+   * repositories.
+   */
+  async deletePhotosIfUnreferenced(uris: string[]): Promise<number> {
+    const candidates = uris.filter(isAppPhotoUri);
+    if (candidates.length === 0) return 0;
+    const referenced = await read(referencedPhotoUris);
+    const free = candidates.filter(uri => !referenced.has(uri));
+    if (free.length > 0) await deleteItemPhotos(free);
+    return free.length;
   },
 
   /**

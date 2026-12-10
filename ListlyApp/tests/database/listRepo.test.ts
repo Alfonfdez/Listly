@@ -336,7 +336,7 @@ describe('listRepo.duplicate', () => {
     expect(copies.map(i => i.position)).toEqual([0, 1]);
     expect(copies[0].checked).toBe(1);
     expect(copies[0].note).toBe('n1');
-    expect(copies[0].pictures).toBe('["copy-of-p1.jpg"]');
+    expect(copies[0].pictures).toBe('["p1.jpg"]');
 
     const sourceItems = await b.items.listByList(source.id);
     expect(sourceItems.map(i => i.name)).toEqual(['a1', 'a2']);

@@ -1,7 +1,10 @@
-/** Files created by the app: item_photo_<timestamp>_<counter>.<ext>. */
+/** Files created by the app: item_photo_<sha256>.<ext> or the legacy item_photo_<timestamp>_<counter>.<ext>. */
 export const PHOTO_FILE_PREFIX = 'item_photo_';
 
-const PHOTO_FILE_RE = new RegExp(`^${PHOTO_FILE_PREFIX}\\d+_\\d+\\.(?:jpe?g|png|webp)$`, 'i');
+const PHOTO_FILE_RE = new RegExp(
+  `^${PHOTO_FILE_PREFIX}(?:\\d+_\\d+|[a-f0-9]{64})\\.(?:jpe?g|png|webp)$`,
+  'i',
+);
 
 /**
  * Web photos are embedded as base64 data URIs. Keep the check broad for image

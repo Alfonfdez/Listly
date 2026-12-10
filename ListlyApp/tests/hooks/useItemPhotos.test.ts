@@ -29,6 +29,14 @@ vi.mock('../../src/utils/itemPhotos', () => ({
   savePickedPhoto: itemPhotoMocks.savePickedPhoto,
 }));
 
+const itemRepoMocks = vi.hoisted(() => ({
+  deletePhotosIfUnreferenced: vi.fn(),
+}));
+
+vi.mock('../../src/database', () => ({
+  itemRepo: { deletePhotosIfUnreferenced: itemRepoMocks.deletePhotosIfUnreferenced },
+}));
+
 const SAVED = 'file:///docs/item_photo_1700000000000_1.jpg';
 const SAVED_2 = 'file:///docs/item_photo_1700000000001_2.jpg';
 const CREATED = 'file:///docs/item_photo_1700000000002_3.jpg';
@@ -39,7 +47,8 @@ describe('useItemPhotos', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     itemPhotoMocks.deleteItemPhotos.mockResolvedValue(undefined);
-    itemPhotoMocks.savePickedPhoto.mockResolvedValue(CREATED);
+    itemPhotoMocks.savePickedPhoto.mockResolvedValue({ uri: CREATED, created: true });
+    itemRepoMocks.deletePhotosIfUnreferenced.mockResolvedValue(0);
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -161,6 +170,7 @@ describe('useItemPhotos', () => {
       });
 
       expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+      expect(itemRepoMocks.deletePhotosIfUnreferenced).not.toHaveBeenCalled();
       expect(result.current.photos).toEqual([SAVED_2]);
     });
 
@@ -174,8 +184,9 @@ describe('useItemPhotos', () => {
         await result.current.finalizePhotos();
       });
 
-      expect(itemPhotoMocks.deleteItemPhotos).toHaveBeenCalledTimes(1);
-      expect(itemPhotoMocks.deleteItemPhotos).toHaveBeenCalledWith([SAVED]);
+      expect(itemRepoMocks.deletePhotosIfUnreferenced).toHaveBeenCalledTimes(1);
+      expect(itemRepoMocks.deletePhotosIfUnreferenced).toHaveBeenCalledWith([SAVED]);
+      expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
     });
 
     it('keeps the file on discard because the row still references it', async () => {
@@ -189,6 +200,7 @@ describe('useItemPhotos', () => {
       });
 
       expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+      expect(itemRepoMocks.deletePhotosIfUnreferenced).not.toHaveBeenCalled();
     });
 
     it('does not delete a saved photo again after it is committed', async () => {
@@ -198,13 +210,14 @@ describe('useItemPhotos', () => {
         await result.current.handleRemovePhoto(SAVED);
         await result.current.finalizePhotos();
       });
-      itemPhotoMocks.deleteItemPhotos.mockClear();
+      itemRepoMocks.deletePhotosIfUnreferenced.mockClear();
 
       await act(async () => {
         await result.current.discardPhotos();
       });
 
       expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+      expect(itemRepoMocks.deletePhotosIfUnreferenced).not.toHaveBeenCalled();
     });
   });
 
@@ -255,6 +268,38 @@ describe('useItemPhotos', () => {
       unmount();
 
       await waitFor(() => expect(itemPhotoMocks.deleteItemPhotos).toHaveBeenCalledWith([CREATED]));
+    });
+
+    it('does not add the same photo twice', async () => {
+      requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' });
+      launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/new.jpg' }] });
+      const { result } = await renderHook(() => useItemPhotos());
+
+      await act(async () => {
+        await result.current.handlePickFromGallery();
+        await result.current.handlePickFromGallery();
+      });
+
+      expect(result.current.photos).toEqual([CREATED]);
+    });
+
+    it('never deletes a reused photo that another item already owns', async () => {
+      const shared = `file:///docs/item_photo_${'a'.repeat(64)}.jpg`;
+      requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' });
+      launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/same.jpg' }] });
+      itemPhotoMocks.savePickedPhoto.mockResolvedValueOnce({ uri: shared, created: false });
+      const { result } = await renderHook(() => useItemPhotos());
+
+      await act(async () => {
+        await result.current.handlePickFromGallery();
+      });
+      await act(async () => {
+        await result.current.handleRemovePhoto(shared);
+      });
+
+      expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+      expect(itemRepoMocks.deletePhotosIfUnreferenced).not.toHaveBeenCalled();
+      expect(result.current.photos).toEqual([]);
     });
   });
 });
