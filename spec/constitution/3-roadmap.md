@@ -978,6 +978,15 @@ Status: done.
 
 Spec: spec/features/038-entity-metadata/, spec/features/002-db-design/.
 
+## Drawer footer safe area
+Status: done.
+
+- The drawer version moved into `DrawerFooter` (`testID="drawer-version"`): same right alignment, top padding and right padding, but `paddingBottom = insets.bottom + 12` from `useSafeAreaInsets`, so the Android gesture/navigation bar no longer covers `v1.3.0`.
+- `AppNavigator` renders `<DrawerFooter version={appConfig.expo.version} />` after `DrawerContentScrollView`; the inline footer and its style are gone. Web and 3-button navigation look unchanged.
+- Tests: `tests/components/DrawerFooter.test.tsx` (zero inset keeps padding 12; a 24 dp inset becomes 36; text/alignment). Gate: `npm run test:all` green (114 files / 1037 tests). Phone check: the version sits above the system bar with the same right alignment.
+
+Spec: spec/constitution/6-screens.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

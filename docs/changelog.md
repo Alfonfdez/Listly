@@ -1622,3 +1622,7 @@ pm run test:all green.
 - Move list/collection metadata from the detail footers to the Edit screens (above the actions); the item edit modal keeps its block.
 - Add the Finly-style 11px clock/refresh marks to EntityTimestamps and a shared time icon.
 - Drop the ItemList/ListsView/ListsSections footer plumbing and move the screen assertions to the Edit-screen tests.
+
+[2026-12-10] fix | ListlyApp/src/components/DrawerFooter.tsx, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/tests/components/DrawerFooter.test.tsx, spec/constitution/6-screens.md
+- Extract the drawer version footer and add the bottom safe-area inset so the system navigation/gesture bar no longer covers it.
+- Keep the previous right alignment/top spacing (web and 3-button navigation unchanged); test zero and 24dp insets.

@@ -1,0 +1,47 @@
+import { StyleSheet, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useConfig } from '../context/ConfigContext';
+import { useFontSize } from '../hooks/useFontSize';
+import { TYPE_SCALE } from '../constants/typography';
+
+interface Props {
+  version: string;
+}
+
+/**
+ * Version footer of the drawer.
+ *
+ * It is the last element of the drawer content and sits outside its scroll
+ * view, so it adds the bottom safe-area inset itself: on gesture-navigation
+ * devices the system bar would otherwise cover the version (same fix as
+ * Finly's DrawerFooter).
+ */
+export default function DrawerFooter({ version }: Props) {
+  const { activeColors: c } = useConfig();
+  const fs = useFontSize();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Text
+      testID="drawer-version"
+      style={[
+        styles.version,
+        {
+          color: c.textSecondary,
+          fontSize: fs(TYPE_SCALE.micro),
+          paddingBottom: insets.bottom + 12,
+        },
+      ]}
+    >
+      v{version}
+    </Text>
+  );
+}
+
+const styles = StyleSheet.create({
+  version: {
+    textAlign: 'right',
+    paddingTop: 12,
+    paddingRight: 16,
+  },
+});
