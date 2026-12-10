@@ -38,6 +38,7 @@ import { useListDetailActions } from '../hooks/useListDetailActions';
 import { useListDetailVault } from '../hooks/useListDetailVault';
 import { useListDetailProgress } from '../hooks/useListDetailProgress';
 import { useItemStore } from '../hooks/useItemStore';
+import { useScrollToNewItem } from '../hooks/useScrollToNewItem';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { listDetailStyles } from './listDetailStyles';
 
@@ -186,6 +187,12 @@ export default function ListDetailScreen() {
     sortOptions,
     sortLabel,
   } = useItemSort({ filteredItems, dragItems });
+
+  const { scrollToNewItem, onContentSizeChange } = useScrollToNewItem({
+    scrollRef: itemsScrollRef,
+    sortActive,
+    query,
+  });
 
   const {
     copiedAction,
@@ -337,6 +344,7 @@ export default function ListDetailScreen() {
           noResults={noResults}
           emptyIcon={list.icon as IconName}
           scrollRef={itemsScrollRef}
+          onContentSizeChange={onContentSizeChange}
           selectMode={selectMode}
         />
 
@@ -347,7 +355,7 @@ export default function ListDetailScreen() {
             numeric={numeric}
             photosAllowed={!locked}
             amountFormat={listFormat}
-            onAdded={() => undefined}
+            onAdded={scrollToNewItem}
             onSubmitOverride={store.add}
           />
         ) : (

@@ -307,4 +307,19 @@ describe('AddItemBar', () => {
     await waitFor(() => expect(onAdded).toHaveBeenCalledTimes(1));
     expect(view.getByLabelText('Add').props.accessibilityState).toMatchObject({ disabled: false });
   });
+
+  it('does not report a successful add when the insert fails', async () => {
+    vi.mocked(itemRepo.create).mockRejectedValue(new Error('boom'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onAdded = vi.fn();
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} onAdded={onAdded} />);
+
+    fireEvent.changeText(view.getByLabelText('Add an item...'), 'Milk');
+    await user.press(view.getByLabelText('Add'));
+
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
+    expect(onAdded).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
 });

@@ -1669,3 +1669,13 @@ pm run test:all green.
 - Detect the unregistered-launcher rejection in pickerErrors and show the localized restart alert from useItemPhotos for gallery and camera; ordinary errors stay quiet.
 - Add item_photos_picker_unavailable and item_photos_picker_restart to the 9 language packs.
 - Cover the detection and alerts in tests (125 files / 1117 tests); document the recovery path in the list-detail spec, harness and roadmap.
+
+[2026-12-10] feat | ListlyApp/src/hooks/useScrollToNewItem.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useScrollToNewItem.test.ts, ListlyApp/tests/utils/itemScroll.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Scroll the item list to the end after a successful add, so the new row is visible above the compact bar; the scroll runs from an effect after the row is committed.
+- Limit the jump to Manual sort with an empty search (shouldScrollToNewItem); sorted and filtered views stay put.
+- Call AddItemBar's onAdded only after a written row, so a failed insert keeps the draft and never scrolls.
+- Cover the guard, the hook, the success-only callback and the screen wiring (127 files / 1125 tests); update the list-detail spec, roadmap and harness.
+
+[2026-12-10] fix | ListlyApp/src/hooks/useScrollToNewItem.ts, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useScrollToNewItem.test.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx
+- Scroll on the list's next content-size change instead of right after the insert, so the new row's height is part of the target; the first version landed one row short on web.
+- Forward the content-size callback through ItemList and cover the screen wiring; gate 127 files / 1127 tests.

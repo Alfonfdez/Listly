@@ -82,6 +82,10 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
 }));
 
 const vaultAvailability = vi.hoisted(() => ({ available: true }));
+const scrollMocks = vi.hoisted(() => ({
+  scrollToNewItem: vi.fn(),
+  onContentSizeChange: vi.fn(),
+}));
 
 vi.mock('../../src/utils/vaultCrypto', async () => {
   const actual =
@@ -109,6 +113,13 @@ vi.mock('../../src/hooks/useItemPhotos', () => ({
     finalizePhotos: photoMocks.finalizePhotos,
     discardPhotos: photoMocks.discardPhotos,
     syncBaseline: photoMocks.syncBaseline,
+  }),
+}));
+
+vi.mock('../../src/hooks/useScrollToNewItem', () => ({
+  useScrollToNewItem: () => ({
+    scrollToNewItem: scrollMocks.scrollToNewItem,
+    onContentSizeChange: scrollMocks.onContentSizeChange,
   }),
 }));
 
@@ -209,6 +220,8 @@ describe('ListDetailScreen', () => {
     resetStub();
     resetAppStub();
     keyboardHeight.value = 0;
+    scrollMocks.scrollToNewItem.mockClear();
+    scrollMocks.onContentSizeChange.mockClear();
     itemRepositoryMock.create.mockReset();
     itemRepositoryMock.update.mockReset();
     itemRepositoryMock.delete.mockReset();
@@ -326,6 +339,12 @@ describe('ListDetailScreen', () => {
         amount_minor: null,
         quantity: 0,
       }));
+
+    expect(scrollMocks.scrollToNewItem).toHaveBeenCalledTimes(1);
+    fireEvent(view.getByTestId('item-list'), 'contentSizeChange', {
+      nativeEvent: { contentSize: { width: 375, height: 900 } },
+    });
+    expect(scrollMocks.onContentSizeChange).toHaveBeenCalledTimes(1);
   });
 
   it('rejects adding a duplicate item name', async () => {
@@ -338,6 +357,7 @@ describe('ListDetailScreen', () => {
     expect(await view.findByText('An item with this name already exists')).toBeTruthy();
     expect(flattenStyle(view.getByLabelText('Add an item...').props.style).borderColor).toBe(darkColors.red);
     expect(itemRepositoryMock.create).not.toHaveBeenCalled();
+    expect(scrollMocks.scrollToNewItem).not.toHaveBeenCalled();
   });
 
   it('rejects an empty item name', async () => {
