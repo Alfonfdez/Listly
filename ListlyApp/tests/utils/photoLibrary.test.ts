@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import {
+  backupPercent,
+  buildPhotoLibrary,
+  dataUriBytes,
+  filterPhotoLibrary,
+  missingPhotoUris,
+  visiblePhotoUris,
+  type PhotoGroup,
+} from '../../src/utils/photoLibrary';
+import type { Item, List } from '../../src/database/types';
+
+const LISTS: Pick<List, 'id' | 'name' | 'color' | 'icon'>[] = [
+  { id: 1, name: 'Groceries', color: '#22D3EE', icon: 'cart-outline' },
+  { id: 2, name: 'Work', color: '#34D399', icon: 'briefcase-outline' },
+];
+
+function item(id: number, listId: number, name: string, pictures: string | null, position = 0): Item {
+  return {
+    id,
+    list_id: listId,
+    name,
+    checked: 0,
+    note: null,
+    position,
+    created_at: 'x',
+    updated_at: 'x',
+    pictures,
+    amount_minor: null,
+    quantity: 0,
+  };
+}
+
+const PHOTO_1 = 'file:///data/user/0/com.listly.app/files/item_photo_1_1.jpg';
+const PHOTO_2 = 'file:///data/user/0/com.listly.app/files/item_photo_2_2.jpg';
+const MISSING = 'file:///data/user/0/com.listly.app/files/item_photo_9_9.jpg';
+const DATA_PHOTO = 'data:image/jpeg;base64,QUJD';
+
+function library() {
+  return buildPhotoLibrary({
+    items: [
+      item(1, 1, 'Milk', JSON.stringify([PHOTO_1, DATA_PHOTO]), 0),
+      item(2, 1, 'No photos', null, 1),
+      item(3, 1, 'Missing', JSON.stringify([MISSING]), 2),
+      item(4, 2, 'Reports', JSON.stringify([PHOTO_2]), 0),
+    ],
+    lists: LISTS,
+    files: [
+      { name: 'item_photo_1_1.jpg', size: 1000 },
+      { name: 'item_photo_2_2.jpg', size: 2000 },
+      { name: 'item_photo_3_3.jpg', size: 500 }, // not referenced: locked/orphan
+    ],
+    web: false,
+  });
+}
+
+describe('photoLibrary', () => {
+  it('groups photos by list and sorts items by position', () => {
+    const { groups } = library();
+
+    expect(groups.map(group => group.name)).toEqual(['Groceries', 'Work']);
+    expect(groups[0].items.map(entry => entry.name)).toEqual(['Milk', 'Missing']);
+    expect(groups[0].photoCount).toBe(2);
+    expect(groups[1].photoCount).toBe(1);
+  });
+
+  it('computes per-photo, item, group and stored sizes', () => {
+    const { groups } = library();
+
+    expect(groups[0].items[0].photos[0]).toEqual({ uri: PHOTO_1, bytes: 1000, missing: false });
+    expect(groups[0].items[0].photos[1]).toEqual({ uri: DATA_PHOTO, bytes: 3, missing: false });
+    expect(groups[0].items[1].photos[0]).toEqual({ uri: MISSING, bytes: 0, missing: true });
+    expect(groups[0].bytes).toBe(1003);
+    expect(groups[1].bytes).toBe(2000);
+  });
+
+  it('summarises visible, missing, unlinked and backup sizes', () => {
+    const { summary } = library();
+
+    expect(summary.photoCount).toBe(3);
+    expect(summary.missingCount).toBe(1);
+    expect(summary.bytes).toBe(3003);
+    expect(summary.storedBytes).toBe(3500);
+    expect(summary.unlinkedBytes).toBe(497);
+    expect(summary.backupEstimate).toBe(Math.ceil(3500 * 4 / 3) + 4096 + 4 * 40);
+  });
+
+  it('treats a foreign file URI as missing on web and sizes data URIs', () => {
+    const { groups, summary } = buildPhotoLibrary({
+      items: [item(1, 1, 'Web', JSON.stringify([DATA_PHOTO, PHOTO_1]), 0)],
+      lists: LISTS,
+      files: [],
+      web: true,
+    });
+
+    expect(groups[0].items[0].photos[0]).toEqual({ uri: DATA_PHOTO, bytes: 3, missing: false });
+    expect(groups[0].items[0].photos[1]).toEqual({ uri: PHOTO_1, bytes: 0, missing: true });
+    expect(summary.storedBytes).toBe(3);
+    expect(summary.unlinkedBytes).toBe(0);
+  });
+
+  it('filters by list name, item name and missing references', () => {
+    const { groups } = library();
+
+    expect(filterPhotoLibrary(groups, 'grocer', false).map(group => group.name)).toEqual(['Groceries']);
+    expect(filterPhotoLibrary(groups, 'reports', false)[0].items.map(entry => entry.name)).toEqual(['Reports']);
+
+    const missing = filterPhotoLibrary(groups, '', true);
+    expect(missing).toHaveLength(1);
+    expect(missing[0].items[0].photos.map(photo => photo.missing)).toEqual([true]);
+    expect(filterPhotoLibrary(groups, 'nothing', false)).toEqual([]);
+  });
+
+  it('reports visible and missing photo URIs without duplicates', () => {
+    const { groups } = library();
+
+    expect(visiblePhotoUris(groups)).toEqual([PHOTO_1, DATA_PHOTO, PHOTO_2]);
+    expect(missingPhotoUris(groups)).toEqual([MISSING]);
+  });
+
+  it('decodes base64 data URI sizes', () => {
+    expect(dataUriBytes('data:image/jpeg;base64,QUJD')).toBe(3);
+    expect(dataUriBytes('data:image/jpeg;base64,QQ==')).toBe(1);
+    expect(dataUriBytes('data:image/jpeg;base64,QUI=')).toBe(2);
+    expect(dataUriBytes('file:///photo.jpg')).toBe(0);
+  });
+
+  it('clamps the backup percentage', () => {
+    expect(backupPercent(0)).toBe(0);
+    expect(backupPercent(50 * 1024 * 1024)).toBe(50);
+    expect(backupPercent(200 * 1024 * 1024)).toBe(100);
+  });
+
+  it('handles an empty library', () => {
+    const empty = buildPhotoLibrary({ items: [], lists: [], files: [], web: false });
+
+    expect(empty.groups).toEqual([]);
+    expect(empty.summary.photoCount).toBe(0);
+    expect(empty.summary.backupEstimate).toBeGreaterThan(0);
+  });
+
+  it('exposes the filtered groups as a group type', () => {
+    const groups: PhotoGroup[] = filterPhotoLibrary(library().groups, '', false);
+    expect(groups[0].items.length).toBeGreaterThan(0);
+  });
+});

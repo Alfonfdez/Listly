@@ -1651,3 +1651,10 @@ pm run test:all green.
 - Import writes the bytes back, rewrites item URIs (data URIs on web), keeps restored locked-list photos and reports missing photos.
 - Data screen export-too-large and partial-import alerts; 9-language keys and a 100 MB import message.
 - Cover format 1/2, embedding/cap, import rewrite/missing count, resize/JPEG and alerts; gate 117 files / 1076 tests.
+
+[2026-12-10] feat | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/src/hooks/usePhotoSelection.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/formatBytes.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/i18n, ListlyApp/tests/screens/PhotosScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, ListlyApp/tests/components/SelectAllRow.test.tsx, ListlyApp/tests/hooks/usePhotoLibrary.test.ts, ListlyApp/tests/hooks/usePhotoSelection.test.ts, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/formatBytes.test.ts, ListlyApp/tests/database/itemRepo.test.ts, spec/features/042-photos-library/, spec/constitution/6-screens.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Add a Photos drawer screen with photos grouped by list/item, per-photo sizes, a summary of local size, the 100 MB backup estimate bar and the locked/unlinked size.
+- Support search, a missing-photo filter with Remove missing, the fullscreen viewer and navigation to the item's list.
+- Select mode with per-photo selection, SelectAllRow (select all/deselect all over visible photos) and confirmed bulk delete.
+- itemRepo.removePhotos rewrites every referencing item's pictures in one transaction and deletes app-owned files only after the commit.
+- Add photo library/size/filter utilities, library/selection hooks, 9-language keys and tests (124 files / 1110 tests).

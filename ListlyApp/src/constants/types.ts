@@ -155,6 +155,7 @@ export type RootStackParamList = {
   Home: undefined;
   Lists: undefined;
   Collections: undefined;
+  Photos: undefined;
   ListDetail: { listId: number; notice?: typeof MERGE_NOTICE };
   CreateList: { collectionId?: number; duplicateFromListId?: number } | undefined;
   EditList: { listId: number };
@@ -176,6 +177,7 @@ export const ROUTES = {
   Home: 'Home',
   Lists: 'Lists',
   Collections: 'Collections',
+  Photos: 'Photos',
   ListDetail: 'ListDetail',
   CreateList: 'CreateList',
   EditList: 'EditList',

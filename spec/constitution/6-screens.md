@@ -49,17 +49,26 @@ Listly 1.0 screens. Each maps to a feature spec (`spec/features/<NNN>-…/`) wit
 ## 8. Settings (005, 015)
 - Hub with four rows: Appearance (theme, text size), Regional (language), Personalization (Home/Lists/Collections/Collection detail layouts + item/edit visibility), Data (export/import backup, delete all lists, factory reset).
 
+## 9. Photos (042-photos-library)
+- Drawer screen listing every item photo across lists, grouped by list (icon/name + photo count/size per section) and by item (name, photo count/size, up to 3 thumbnails with their size).
+- Summary card: total photos/size, a bar with the estimated embedded-backup size against the 100 MB cap, a missing-photos chip (filters the list; offers *Remove missing*), and the size of locked-list/orphan photos that cannot be listed.
+- Search by list/item name; empty and no-results states.
+- Tap a photo → fullscreen viewer; tap an item → its list detail.
+- Select mode (header toggle) supports per-photo selection, **select all/deselect all** over the currently visible photos, and bulk delete after confirmation.
+- Delete removes the reference from every item and only then deletes the app-owned files; missing references are dropped without touching a file.
+
 ## Navigation map
 ```
 AppNavigator (Drawer → Main native stack)
 ├── Home          → HomeScreen (lists + collections overview)
 ├── Lists         → ListsScreen (standalone lists)
 ├── Collections   → CollectionsScreen
+├── Photos        → PhotosScreen (all item photos)
 ├── ListDetail / CollectionDetail
 ├── CreateList / EditList
 ├── CreateCollection / EditCollection
 └── Settings      → SettingsScreen → Appearance / Regional / Personalization / Data
 ```
 
-Drawer entries: Home, Collections, Lists, Settings (with a separator before Settings).
+Drawer entries: Home, Collections, Lists, Photos, Settings (with a separator before Settings).
 - The drawer footer shows the app version; it reserves the bottom safe-area inset so the system navigation/gesture bar never covers it (web and 3-button navigation keep the same spacing).

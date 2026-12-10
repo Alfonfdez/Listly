@@ -5,6 +5,7 @@ import type { Item, ItemSearchRow } from '../types';
 import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
+import { deleteItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
 import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, writeDeletingPhotos } from './shared';
@@ -187,5 +188,38 @@ export const itemRepo = {
       if (excludeId !== undefined) conditions.push(ne(items.id, excludeId));
       return (await countRows(db, items, conditions)) > 0;
     });
+  },
+
+  /**
+   * Removes the given photo URIs from every item that references them and then
+   * deletes the matching app-owned files. Missing references are simply dropped;
+   * a rolled-back transaction never deletes a file.
+   */
+  async removePhotos(uris: string[]): Promise<{ refsRemoved: number; filesRemoved: number }> {
+    const targets = new Set(uris);
+    if (targets.size === 0) return { refsRemoved: 0, filesRemoved: 0 };
+    const removed = new Set<string>();
+    let refsRemoved = 0;
+    await write(async db => {
+      const rows = await db.select({ id: items.id, pictures: items.pictures }).from(items).all();
+      for (const row of rows) {
+        const pictures = parseItemPhotos(row.pictures);
+        if (!pictures.some(uri => targets.has(uri))) continue;
+        const kept = pictures.filter(uri => !targets.has(uri));
+        refsRemoved += pictures.length - kept.length;
+        for (const uri of pictures) {
+          if (targets.has(uri)) removed.add(uri);
+        }
+        await db
+          .update(items)
+          .set({ pictures: serializeItemPhotos(kept), updated_at: dbTimestamp() })
+          .where(eq(items.id, row.id))
+          .run();
+      }
+    });
+    if (removed.size > 0) {
+      await deleteItemPhotos([...removed]);
+    }
+    return { refsRemoved, filesRemoved: removed.size };
   },
 };
