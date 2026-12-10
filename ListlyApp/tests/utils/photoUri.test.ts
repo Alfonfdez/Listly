@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_PHOTO_URI_LENGTH,
+  dataUriPayload,
   isDataPhotoUri,
   isFilePhotoUri,
   isImportablePhotoUri,
@@ -56,6 +57,19 @@ describe('photoUri', () => {
       expect(isDataPhotoUri('data:image/png;base64,AAA')).toBe(true);
       expect(isDataPhotoUri('data:text/plain;base64,AAA')).toBe(false);
       expect(isDataPhotoUri('data:image/jpeg,not-base64')).toBe(false);
+    });
+  });
+
+  describe('dataUriPayload', () => {
+    it('returns the base64 payload after the marker', () => {
+      expect(dataUriPayload(DATA_URI)).toBe('/9j/4AAQSkZJRg==');
+      expect(dataUriPayload('data:image/png;base64,AAA')).toBe('AAA');
+    });
+
+    it('rejects non-base64 data uris and other schemes', () => {
+      expect(dataUriPayload('data:image/jpeg,not-base64')).toBeNull();
+      expect(dataUriPayload('file:///docs/item_photo_1_2.jpg')).toBeNull();
+      expect(dataUriPayload('')).toBeNull();
     });
   });
 

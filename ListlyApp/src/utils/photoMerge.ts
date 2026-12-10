@@ -62,18 +62,6 @@ export function duplicatePhotoGroups(files: HashedPhotoFile[]): DuplicatePhotoGr
   return groups.sort((a, b) => a.hash.localeCompare(b.hash));
 }
 
-/** Old URI -> canonical URI for every duplicate file. */
-export function photoMergeMapping(groups: DuplicatePhotoGroup[]): Map<string, string> {
-  const mapping = new Map<string, string>();
-  for (const group of groups) {
-    const canonicalUri = appPhotoUri(group.canonicalName);
-    for (const name of group.names) {
-      if (name !== group.canonicalName) mapping.set(appPhotoUri(name), canonicalUri);
-    }
-  }
-  return mapping;
-}
-
 /** Reads and hashes stored files, skipping sizes that cannot be duplicates. */
 export async function scanPhotoDuplicates(): Promise<DuplicatePhotoGroup[]> {
   if (isWeb) return [];

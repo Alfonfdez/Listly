@@ -2,8 +2,17 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Directory, File, Paths } from './fileIo';
 import { isWeb } from './platform';
 import { MAX_PHOTO_DIMENSION, PHOTO_QUALITY } from '../constants/types';
-import { fileUriPath, isPhotoFileName, parsePhotoFilePath, parsePhotoField } from './photoUri';
+import {
+  fileUriPath,
+  isPhotoFileName,
+  JPEG_DATA_URI_PREFIX,
+  parsePhotoFilePath,
+  parsePhotoField,
+  PHOTO_FILE_EXTENSION,
+  PHOTO_FILE_PREFIX,
+} from './photoUri';
 import { platformCrypto } from './vaultCrypto';
+import { ERROR_SCOPE, logError } from './errors';
 
 export function parseItemPhotos(pictures: string | null | undefined): string[] {
   return parsePhotoField(pictures);
@@ -15,7 +24,7 @@ export function serializeItemPhotos(photos: string[]): string | null {
 
 /** Content-addressed name: identical stored bytes always land in one file. */
 export function itemPhotoFileName(hash: string): string {
-  return `item_photo_${hash}.jpg`;
+  return `${PHOTO_FILE_PREFIX}${hash}.${PHOTO_FILE_EXTENSION}`;
 }
 
 /** Absolute URI of an app photo stored in the document directory. */
@@ -61,7 +70,7 @@ export async function savePickedPhoto(asset: PickedPhoto): Promise<SavedPhoto> {
   const base64 = isWeb ? saved.base64 : await new File(saved.uri).base64();
   if (!base64) throw new Error('Photo could not be encoded');
   if (isWeb) {
-    return { uri: `data:image/jpeg;base64,${base64}`, created: false };
+    return { uri: `${JPEG_DATA_URI_PREFIX}${base64}`, created: false };
   }
 
   const hash = await platformCrypto.sha256Hex(base64);
@@ -115,11 +124,6 @@ export function storedPhotoExists(name: string): boolean {
   }
 }
 
-/** Whether the photo name is one the app itself produces (and may overwrite). */
-export function isStoredPhotoName(name: string): boolean {
-  return isPhotoFileName(name);
-}
-
 /**
  * Only files the app created, inside its own documents directory, are ever
  * deleted: a photo URI coming from an imported backup must not be able to
@@ -148,16 +152,7 @@ export async function deleteItemPhotos(photos: string[]): Promise<void> {
       const file = new File(uri);
       if (file.exists) file.delete();
     } catch (error) {
-      console.warn('Failed to delete photo:', uri, error);
+      logError(ERROR_SCOPE.deletePhotoFile, error);
     }
   }
-}
-
-/**
- * Photos are content-addressed, so a copy/duplicate/merge shares the same file
- * and URI instead of writing a second copy. File deletion is reference-aware
- * (see the repositories), so the last owner removes it.
- */
-export async function duplicateItemPhotos(photos: string[]): Promise<string[]> {
-  return [...photos];
 }

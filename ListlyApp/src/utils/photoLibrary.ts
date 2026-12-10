@@ -1,7 +1,12 @@
 import type { Collection, Item, List } from '../database/types';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import { parseItemPhotos, type StoredPhotoFile } from './itemPhotos';
-import { parsePhotoFilePath } from './photoUri';
+import { dataUriPayload, parsePhotoFilePath } from './photoUri';
+import {
+  BACKUP_JSON_OVERHEAD_BYTES,
+  base64DecodedBytes,
+  estimateBackupBytes,
+} from './byteSize';
 
 export interface PhotoOwner {
   listId: number;
@@ -63,11 +68,8 @@ export interface BuildPhotoLibraryInput {
 
 /** Decoded byte size of a base64 `data:` URI (0 when it is not one). */
 export function dataUriBytes(uri: string): number {
-  const comma = uri.indexOf(',');
-  if (comma < 0 || !uri.slice(0, comma).includes(';base64')) return 0;
-  const base64 = uri.slice(comma + 1).replace(/\s/g, '');
-  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
-  return Math.max(0, Math.floor((base64.length * 3) / 4) - padding);
+  const payload = dataUriPayload(uri);
+  return payload === null ? 0 : base64DecodedBytes(payload.replace(/\s/g, ''));
 }
 
 function photoEntry(
@@ -160,6 +162,11 @@ export function buildPhotoLibrary({ items, lists, files, web }: BuildPhotoLibrar
   const storedBytes = web ? visibleBytes : files.reduce((sum, file) => sum + file.size, 0);
   const unlinkedBytes = Math.max(0, storedBytes - visibleBytes);
   const photoCount = [...unique.values()].filter(photo => !photo.missing).length;
+  // Native exports embed every stored file; web photos already live (base64)
+  // inside the item rows, so only the JSON overhead is added there.
+  const backupEstimate = web
+    ? BACKUP_JSON_OVERHEAD_BYTES + storedBytes
+    : estimateBackupBytes(0, files);
 
   return {
     groups,
@@ -169,26 +176,9 @@ export function buildPhotoLibrary({ items, lists, files, web }: BuildPhotoLibrar
       missingCount,
       storedBytes,
       unlinkedBytes,
-      // Base64 grows 4/3; the per-entry overhead covers names and JSON syntax.
-      backupEstimate: Math.ceil((storedBytes * 4) / 3) + 4096 + unique.size * 40,
+      backupEstimate,
     },
   };
-}
-
-export function visiblePhotoUris(groups: readonly PhotoGroup[]): string[] {
-  const uris: string[] = [];
-  const seen = new Set<string>();
-  for (const group of groups) {
-    for (const item of group.items) {
-      for (const photo of item.photos) {
-        if (!photo.missing && !seen.has(photo.uri)) {
-          seen.add(photo.uri);
-          uris.push(photo.uri);
-        }
-      }
-    }
-  }
-  return uris;
 }
 
 /** One selectable reference: a photo under a specific item. */

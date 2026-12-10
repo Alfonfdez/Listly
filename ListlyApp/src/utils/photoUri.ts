@@ -1,10 +1,21 @@
 /** Files created by the app: item_photo_<sha256>.<ext> or the legacy item_photo_<timestamp>_<counter>.<ext>. */
 export const PHOTO_FILE_PREFIX = 'item_photo_';
+/** Extension the app writes; imported backups may carry the other image ones. */
+export const PHOTO_FILE_EXTENSION = 'jpg';
 
 const PHOTO_FILE_RE = new RegExp(
   `^${PHOTO_FILE_PREFIX}(?:\\d+_\\d+|[a-f0-9]{64})\\.(?:jpe?g|png|webp)$`,
   'i',
 );
+
+/** Scheme of a local file URI. */
+export const FILE_URI_SCHEME = 'file://';
+/** Web photos are embedded as base64 data URIs. */
+export const DATA_URI_PREFIX = 'data:';
+/** Separator between the media type/parameters and the base64 payload. */
+export const DATA_URI_BASE64_MARKER = ';base64,';
+/** Prefix of the JPEG data URI written by the app. */
+export const JPEG_DATA_URI_PREFIX = `data:image/jpeg${DATA_URI_BASE64_MARKER}`;
 
 /**
  * Web photos are embedded as base64 data URIs. Keep the check broad for image
@@ -19,10 +30,17 @@ export function isPhotoFileName(name: string): boolean {
   return PHOTO_FILE_RE.test(name);
 }
 
+/** Base64 payload of a data URI, or null when the URI is not base64-encoded. */
+export function dataUriPayload(uri: string): string | null {
+  if (!uri.startsWith(DATA_URI_PREFIX)) return null;
+  const index = uri.indexOf(DATA_URI_BASE64_MARKER);
+  return index < 0 ? null : uri.slice(index + DATA_URI_BASE64_MARKER.length);
+}
+
 /** Decoded pathname of a file:// URI, or null for any other URI/scheme. */
 export function fileUriPath(uri: string): string | null {
-  if (!uri.startsWith('file://')) return null;
-  const raw = uri.slice('file://'.length);
+  if (!uri.startsWith(FILE_URI_SCHEME)) return null;
+  const raw = uri.slice(FILE_URI_SCHEME.length);
   const path = raw.startsWith('/') ? raw : `/${raw}`;
   try {
     return decodeURIComponent(path);

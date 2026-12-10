@@ -44,7 +44,7 @@ import {
   BUTTON_BORDER_RADIUS,
   CARD_BORDER_RADIUS,
 } from '../components/componentStyles';
-import { AMOUNT_FORMATS, MAX_BACKUP_BYTES, ROUTES, type NavigationProp } from '../constants/types';
+import { MAX_BACKUP_BYTES, ROUTES, type NavigationProp } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TYPE_SCALE } from '../constants/typography';
 import ScreenShell from '../components/ScreenShell';
@@ -98,8 +98,7 @@ export default function PhotosScreen() {
   const [busy, setBusy] = useState(false);
   const [ownersFor, setOwnersFor] = useState<{ photo: PhotoEntry; currentItemId: number } | null>(null);
 
-  const amount = amountFormat === AMOUNT_FORMATS.comma ? AMOUNT_FORMATS.comma : AMOUNT_FORMATS.plain;
-  const sizeText = useCallback((bytes: number) => formatBytes(bytes, amount), [amount]);
+  const sizeText = useCallback((bytes: number) => formatBytes(bytes, amountFormat), [amountFormat]);
 
   const groups = useMemo(() => library?.groups ?? [], [library]);
   const summary = library?.summary;

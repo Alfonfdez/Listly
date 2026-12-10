@@ -12,7 +12,7 @@ import { TYPE_SCALE } from '../constants/typography';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
-import { amountToExpression, evaluate, resultToMinor, toDisplayExpression } from '../utils/calculator';
+import { amountToExpression, currentOperand, evaluate, isCalcOperator, resultToMinor, toDisplayExpression } from '../utils/calculator';
 
 interface Props {
   visible: boolean;
@@ -31,13 +31,6 @@ const BUTTONS: string[][] = [
   [CALC_KEYS.clear, '0', CALC_KEYS.decimal, CALC_KEYS.add],
   [CALC_KEYS.backspace, '', '', CALC_KEYS.equals],
 ];
-
-const OPERATORS = new Set<string>([
-  CALC_KEYS.add,
-  CALC_KEYS.subtract,
-  CALC_KEYS.multiply,
-  CALC_KEYS.divide,
-]);
 
 /** Safe keypad calculator; the accepted value replaces the amount field. */
 export default function CalculatorModal({
@@ -92,18 +85,18 @@ export default function CalculatorModal({
       return;
     }
 
-    const startsNew = justEvaluated.current && !OPERATORS.has(key);
+    const startsNew = justEvaluated.current && !isCalcOperator(key);
     setHasError(false);
     justEvaluated.current = false;
     setExpression(previous => {
       if (startsNew) return key === CALC_KEYS.decimal ? `0${key}` : key;
       const last = previous.slice(-1);
-      if (OPERATORS.has(key)) {
+      if (isCalcOperator(key)) {
         if (!previous) return key === CALC_KEYS.subtract ? previous + key : previous;
-        if (OPERATORS.has(last)) return previous.slice(0, -1) + key;
+        if (isCalcOperator(last)) return previous.slice(0, -1) + key;
       }
       if (key === CALC_KEYS.decimal) {
-        const currentNumber = previous.split(/[+\-*/]/).pop() ?? '';
+        const currentNumber = currentOperand(previous);
         if (currentNumber.includes(CALC_KEYS.decimal)) return previous;
       }
       return previous + key;
@@ -128,7 +121,7 @@ export default function CalculatorModal({
   };
 
   const buttonBackground = (key: string) => {
-    if (OPERATORS.has(key)) return c.primary;
+    if (isCalcOperator(key)) return c.primary;
     if (key === CALC_KEYS.equals) return c.green;
     if (key === CALC_KEYS.clear) return c.red;
     if (key === CALC_KEYS.backspace) return c.surface;
@@ -136,7 +129,7 @@ export default function CalculatorModal({
   };
 
   const buttonColor = (key: string) => (
-    OPERATORS.has(key) || key === CALC_KEYS.equals || key === CALC_KEYS.clear
+    isCalcOperator(key) || key === CALC_KEYS.equals || key === CALC_KEYS.clear
       ? WHITE
       : c.text
   );

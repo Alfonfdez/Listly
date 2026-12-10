@@ -1,7 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import {
   deleteItemPhotos,
-  duplicateItemPhotos,
   isAppPhotoUri,
   itemPhotoFileName,
   listStoredPhotoFiles,
@@ -162,15 +161,6 @@ describe('itemPhotos', () => {
 
     it('is a no-op for an empty list', async () => {
       await expect(deleteItemPhotos([])).resolves.toBeUndefined();
-    });
-  });
-
-  describe('duplicateItemPhotos', () => {
-    it('shares file and data uris instead of copying them', async () => {
-      await expect(duplicateItemPhotos([APP_PHOTO, 'data:image/png;base64,AAA'])).resolves.toEqual([
-        APP_PHOTO,
-        'data:image/png;base64,AAA',
-      ]);
     });
   });
 
