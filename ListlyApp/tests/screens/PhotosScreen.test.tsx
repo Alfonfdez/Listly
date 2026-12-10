@@ -109,9 +109,9 @@ describe('PhotosScreen', () => {
     nav.navigate.mockClear();
     nav.setOptions.mockClear();
     repoMocks.removePhotos.mockReset();
-    repoMocks.removePhotos.mockResolvedValue({ refsRemoved: 1, filesRemoved: 1 });
+    repoMocks.removePhotos.mockResolvedValue({ refsRemoved: 1, filesReleased: 1 });
     repoMocks.removePhotoRefs.mockReset();
-    repoMocks.removePhotoRefs.mockResolvedValue({ refsRemoved: 1, filesRemoved: 0 });
+    repoMocks.removePhotoRefs.mockResolvedValue({ refsRemoved: 1, filesReleased: 0 });
     libraryMocks.reload.mockReset();
     libraryMocks.reload.mockResolvedValue(undefined);
     setLibrary(LIBRARY);

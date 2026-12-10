@@ -678,7 +678,7 @@ describe('itemRepo.removePhotos', () => {
     const result = await b.items.removePhotos([P1]);
     const stored = await b.items.get(item.id);
 
-    expect(result).toEqual({ refsRemoved: 1, filesRemoved: 1 });
+    expect(result).toEqual({ refsRemoved: 1, filesReleased: 1 });
     expect(JSON.parse(stored?.pictures ?? '[]')).toEqual([P2]);
     expect(stored?.note).toBe('keep me');
     expect(stored?.position).toBe(0);
@@ -737,7 +737,7 @@ describe('itemRepo.removePhotos', () => {
 
     const result = await b.items.removePhotos([]);
 
-    expect(result).toEqual({ refsRemoved: 0, filesRemoved: 0 });
+    expect(result).toEqual({ refsRemoved: 0, filesReleased: 0 });
     expect(JSON.parse((await b.items.get(item.id))?.pictures ?? '[]')).toEqual([P1]);
     expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
   });
@@ -783,10 +783,23 @@ describe('itemRepo.removePhotoRefs', () => {
 
     const result = await b.items.removePhotoRefs([{ itemId: item.id, uri: PHOTO }]);
 
-    expect(result).toEqual({ refsRemoved: 1, filesRemoved: 0 });
+    expect(result).toEqual({ refsRemoved: 1, filesReleased: 0 });
     expect((await b.items.get(item.id))?.pictures).toBeNull();
     expect(JSON.parse((await b.items.get(second.id))?.pictures ?? '[]')).toEqual([PHOTO, OTHER]);
     expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+  });
+
+  it('counts only the references the item actually had', async () => {
+    const { item } = await seed([PHOTO]);
+
+    const result = await b.items.removePhotoRefs([
+      { itemId: item.id, uri: PHOTO },
+      { itemId: item.id, uri: OTHER },
+    ]);
+
+    expect(result).toEqual({ refsRemoved: 1, filesReleased: 1 });
+    expect((await b.items.get(item.id))?.pictures).toBeNull();
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([PHOTO]);
   });
 
   it('deletes the file when the last reference goes', async () => {
@@ -803,7 +816,7 @@ describe('itemRepo.removePhotoRefs', () => {
     await b.items.removePhotoRefs([{ itemId: item.id, uri: PHOTO }]);
     const result = await b.items.removePhotoRefs([{ itemId: second.id, uri: PHOTO }]);
 
-    expect(result).toEqual({ refsRemoved: 1, filesRemoved: 1 });
+    expect(result).toEqual({ refsRemoved: 1, filesReleased: 1 });
     expect(JSON.parse((await b.items.get(second.id))?.pictures ?? '[]')).toEqual([OTHER]);
     expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([PHOTO]);
   });
@@ -813,7 +826,7 @@ describe('itemRepo.removePhotoRefs', () => {
 
     const result = await b.items.removePhotoRefs([{ itemId: 99_999, uri: PHOTO }]);
 
-    expect(result).toEqual({ refsRemoved: 0, filesRemoved: 0 });
+    expect(result).toEqual({ refsRemoved: 0, filesReleased: 0 });
     expect((await b.items.get(item.id))?.pictures).toBe(JSON.stringify([PHOTO]));
     expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
   });
@@ -841,7 +854,7 @@ describe('itemRepo.replacePhotoUris', () => {
 
     const result = await b.items.replacePhotoUris(new Map([[OLD, CANONICAL]]));
 
-    expect(result).toEqual({ refsUpdated: 2, filesRemoved: 1 });
+    expect(result).toEqual({ refsUpdated: 2, filesReleased: 1 });
     expect(JSON.parse((await b.items.get(first.id))?.pictures ?? '[]')).toEqual([CANONICAL]);
     expect(JSON.parse((await b.items.get(second.id))?.pictures ?? '[]')).toEqual([CANONICAL]);
     expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([OLD]);

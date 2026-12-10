@@ -112,9 +112,9 @@ describe('PhotosScreen selection', () => {
     resetStub();
     resetAppStub();
     repoMocks.removePhotos.mockReset();
-    repoMocks.removePhotos.mockResolvedValue({ refsRemoved: 1, filesRemoved: 1 });
+    repoMocks.removePhotos.mockResolvedValue({ refsRemoved: 1, filesReleased: 1 });
     repoMocks.removePhotoRefs.mockReset();
-    repoMocks.removePhotoRefs.mockResolvedValue({ refsRemoved: 1, filesRemoved: 0 });
+    repoMocks.removePhotoRefs.mockResolvedValue({ refsRemoved: 1, filesReleased: 0 });
     selectionMocks.toggleSelectAll.mockClear();
     selectionMocks.exitSelectMode.mockClear();
     selectionMocks.reconcileSelection.mockClear();

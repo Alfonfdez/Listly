@@ -1,4 +1,5 @@
 import type { DatabaseHandle } from '../types';
+import { addColumnIfMissing } from './columns';
 
 /**
  * Per-list numeric display overrides (feature 037, PR 2).
@@ -7,13 +8,6 @@ import type { DatabaseHandle } from '../types';
  * explicit `currency = 'none'` value disables the symbol for one list.
  */
 export async function addListAmountFormat(db: DatabaseHandle): Promise<void> {
-  const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(lists);');
-  const names = new Set(columns.map(column => column.name));
-
-  if (!names.has('currency')) {
-    await db.execAsync('ALTER TABLE lists ADD COLUMN currency TEXT;');
-  }
-  if (!names.has('amount_format')) {
-    await db.execAsync('ALTER TABLE lists ADD COLUMN amount_format TEXT;');
-  }
+  await addColumnIfMissing(db, 'lists', 'currency', 'TEXT');
+  await addColumnIfMissing(db, 'lists', 'amount_format', 'TEXT');
 }
