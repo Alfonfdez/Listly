@@ -29,6 +29,10 @@ export const FEEDBACK_LINE_HEIGHT = 16;
 export const ADD_ITEM_NOTE_LINES = 3;
 export const ADD_ITEM_NOTE_VERTICAL_PADDING = 8;
 
+// Item list breathing room: the gap above the first row when the batch toolbar
+// is hidden (keyboard open) and below the last row before the add bar.
+export const ITEM_LIST_EDGE_GAP = 12;
+
 // Numeric line totals render in a fixed slot so a long value never squeezes the
 // amount/quantity fields. `LINE_TOTAL_SLOT_WIDTH` fits the grouped clamped
 // maximum (`999.999,99` / `999,999.99`) at the total font sizes; the currency

@@ -20,6 +20,7 @@ import { fireGridDragEnd, lastGrid } from '../mocks/react-native-sortables';
 import type { CollectionWithCounts, Item, ListWithCounts } from '../../src/database/types';
 import type { UnlockedItems } from '../../src/database/repositories/vaultRepo';
 import { darkColors } from '../../src/constants/themes';
+import { ITEM_LIST_EDGE_GAP } from '../../src/constants/layout';
 import { ALPHA_SELECTED } from '../../src/components/componentStyles';
 import { withAlpha } from '../../src/utils/color';
 
@@ -300,6 +301,19 @@ describe('ListDetailScreen', () => {
     await view.findByText('Milk');
 
     expect(flattenStyle(view.getByTestId('list-body').props.style).paddingBottom).toBe(320);
+    // The batch toolbar is hidden while typing, so the list supplies the gap.
+    expect(view.queryByLabelText('Sort items: Manual')).toBeNull();
+    expect(flattenStyle(view.getByTestId('item-list').props.contentContainerStyle).paddingTop).toBe(
+      ITEM_LIST_EDGE_GAP,
+    );
+  });
+
+  it('keeps the toolbar gap and no list top pad with the keyboard closed', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    expect(view.getByLabelText('Sort items: Manual')).toBeTruthy();
+    expect(flattenStyle(view.getByTestId('item-list').props.contentContainerStyle).paddingTop).toBeUndefined();
   });
 
   it('leaves no bottom gap when the keyboard is hidden', async () => {

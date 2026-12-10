@@ -3,6 +3,7 @@ import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import { useLabels } from '../hooks/useLabels';
 import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, type IconName } from '../constants/types';
+import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
 import type { Item } from '../database/types';
 import { ICONS } from '../constants/icons';
 import EmptyState from './EmptyState';
@@ -18,6 +19,8 @@ interface Props {
   scrollRef: AnimatedRef<ScrollView>;
   /** Fired when the content grows, e.g. to scroll to a just-added row. */
   onContentSizeChange?: (width: number, height: number) => void;
+  /** Gap above the first row; used when the batch toolbar is hidden. */
+  contentPaddingTop?: number;
   /** Select mode hides the batch toolbar; keep the same gap above the grid. */
   selectMode?: boolean;
 }
@@ -32,6 +35,7 @@ export default function ItemList({
   emptyIcon,
   scrollRef,
   onContentSizeChange,
+  contentPaddingTop = 0,
   selectMode = false,
 }: Props) {
   const labels = useLabels();
@@ -41,7 +45,11 @@ export default function ItemList({
       ref={scrollRef}
       testID="item-list"
       style={styles.list}
-      contentContainerStyle={[styles.content, selectMode && styles.selectContent]}
+      contentContainerStyle={[
+        styles.content,
+        selectMode && styles.selectContent,
+        contentPaddingTop > 0 && { paddingTop: contentPaddingTop },
+      ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       onContentSizeChange={onContentSizeChange}
@@ -86,7 +94,7 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     paddingHorizontal: 12,
-    paddingBottom: 12,
+    paddingBottom: ITEM_LIST_EDGE_GAP,
   },
   selectContent: {
     paddingTop: 8,
