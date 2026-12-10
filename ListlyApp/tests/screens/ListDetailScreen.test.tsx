@@ -84,7 +84,10 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
 
 const vaultAvailability = vi.hoisted(() => ({ available: true }));
 const scrollMocks = vi.hoisted(() => ({
-  scrollToNewItem: vi.fn(),
+  registerRow: vi.fn(),
+  requestReveal: vi.fn(),
+  onScroll: vi.fn(),
+  onLayout: vi.fn(),
   onContentSizeChange: vi.fn(),
 }));
 
@@ -117,9 +120,12 @@ vi.mock('../../src/hooks/useItemPhotos', () => ({
   }),
 }));
 
-vi.mock('../../src/hooks/useScrollToNewItem', () => ({
-  useScrollToNewItem: () => ({
-    scrollToNewItem: scrollMocks.scrollToNewItem,
+vi.mock('../../src/hooks/useItemScroll', () => ({
+  useItemScroll: () => ({
+    registerRow: scrollMocks.registerRow,
+    requestReveal: scrollMocks.requestReveal,
+    onScroll: scrollMocks.onScroll,
+    onLayout: scrollMocks.onLayout,
     onContentSizeChange: scrollMocks.onContentSizeChange,
   }),
 }));
@@ -216,12 +222,29 @@ const ITEMS: Item[] = [
   { id: 2, list_id: 1, name: 'Eggs', checked: 0, note: 'free-range', position: 1, created_at: 'x', updated_at: 'x', pictures: null, amount_minor: null, quantity: 0 },
 ];
 
+const NEW_ITEM: Item = {
+  id: 9,
+  list_id: 1,
+  name: 'Tea',
+  checked: 0,
+  note: null,
+  position: 2,
+  created_at: 'x',
+  updated_at: 'x',
+  pictures: null,
+  amount_minor: null,
+  quantity: 0,
+};
+
 describe('ListDetailScreen', () => {
   beforeEach(() => {
     resetStub();
     resetAppStub();
     keyboardHeight.value = 0;
-    scrollMocks.scrollToNewItem.mockClear();
+    scrollMocks.registerRow.mockClear();
+    scrollMocks.requestReveal.mockClear();
+    scrollMocks.onScroll.mockClear();
+    scrollMocks.onLayout.mockClear();
     scrollMocks.onContentSizeChange.mockClear();
     itemRepositoryMock.create.mockReset();
     itemRepositoryMock.update.mockReset();
@@ -337,6 +360,7 @@ describe('ListDetailScreen', () => {
   });
 
   it('adds a new item at the end of the list', async () => {
+    itemRepositoryMock.create.mockResolvedValueOnce(NEW_ITEM);
     const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
@@ -354,7 +378,7 @@ describe('ListDetailScreen', () => {
         quantity: 0,
       }));
 
-    expect(scrollMocks.scrollToNewItem).toHaveBeenCalledTimes(1);
+    expect(scrollMocks.requestReveal).toHaveBeenCalledWith(NEW_ITEM.id);
     fireEvent(view.getByTestId('item-list'), 'contentSizeChange', {
       nativeEvent: { contentSize: { width: 375, height: 900 } },
     });
@@ -371,7 +395,7 @@ describe('ListDetailScreen', () => {
     expect(await view.findByText('An item with this name already exists')).toBeTruthy();
     expect(flattenStyle(view.getByLabelText('Add an item...').props.style).borderColor).toBe(darkColors.red);
     expect(itemRepositoryMock.create).not.toHaveBeenCalled();
-    expect(scrollMocks.scrollToNewItem).not.toHaveBeenCalled();
+    expect(scrollMocks.requestReveal).not.toHaveBeenCalled();
   });
 
   it('rejects an empty item name', async () => {

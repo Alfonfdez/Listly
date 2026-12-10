@@ -5,6 +5,7 @@ import { resetStub, setConfig } from '../helpers/configStub';
 import { darkColors } from '../../src/constants/themes';
 import AddItemBar from '../../src/components/AddItemBar';
 import { itemRepo } from '../../src/database';
+import type { Item } from '../../src/database/types';
 import { CURRENCY_NONE, currencySuffixWidth } from '../../src/constants/currencies';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, AMOUNT_FORMATS } from '../../src/constants/types';
 import {
@@ -306,6 +307,31 @@ describe('AddItemBar', () => {
     });
     await waitFor(() => expect(onAdded).toHaveBeenCalledTimes(1));
     expect(view.getByLabelText('Add').props.accessibilityState).toMatchObject({ disabled: false });
+  });
+
+  it('passes the created row to onAdded', async () => {
+    const created: Item = {
+      id: 42,
+      list_id: 1,
+      name: 'Milk',
+      checked: 0,
+      note: null,
+      position: 3,
+      created_at: 'x',
+      updated_at: 'x',
+      pictures: null,
+      amount_minor: null,
+      quantity: 0,
+    };
+    vi.mocked(itemRepo.create).mockResolvedValueOnce(created);
+    const onAdded = vi.fn();
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} onAdded={onAdded} />);
+
+    fireEvent.changeText(view.getByLabelText('Add an item...'), 'Milk');
+    await user.press(view.getByLabelText('Add'));
+
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(created));
   });
 
   it('does not report a successful add when the insert fails', async () => {

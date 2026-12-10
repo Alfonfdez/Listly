@@ -1,18 +1,52 @@
 import { describe, expect, it } from 'vitest';
-import { shouldScrollToNewItem } from '../../src/utils/itemScroll';
+import { isListAtBottom, revealScrollTarget } from '../../src/utils/itemScroll';
 
-describe('shouldScrollToNewItem', () => {
-  it('scrolls in the manual, unfiltered view', () => {
-    expect(shouldScrollToNewItem({ sortActive: false, query: '' })).toBe(true);
-    expect(shouldScrollToNewItem({ sortActive: false, query: '   ' })).toBe(true);
+const METRICS = {
+  offset: 0,
+  contentHeight: 1200,
+  viewportHeight: 500,
+};
+
+describe('isListAtBottom', () => {
+  it('treats a short or fully scrolled list as at the bottom', () => {
+    expect(isListAtBottom({ offset: 0, contentHeight: 400, viewportHeight: 500 })).toBe(true);
+    expect(isListAtBottom({ ...METRICS, offset: 700 })).toBe(true);
+    expect(isListAtBottom({ ...METRICS, offset: 680 })).toBe(true);
   });
 
-  it('does not scroll while a sort is active', () => {
-    expect(shouldScrollToNewItem({ sortActive: true, query: '' })).toBe(false);
+  it('is false above the bottom threshold', () => {
+    expect(isListAtBottom({ ...METRICS, offset: 600 })).toBe(false);
+    expect(isListAtBottom({ ...METRICS, offset: 0 })).toBe(false);
+  });
+});
+
+describe('revealScrollTarget', () => {
+  const base = { ...METRICS, gap: 12 };
+
+  it('does not scroll a row that is already visible', () => {
+    expect(revealScrollTarget({ ...base, rowTop: 200, rowHeight: 60 })).toBeNull();
   });
 
-  it('does not scroll while searching', () => {
-    expect(shouldScrollToNewItem({ sortActive: false, query: 'milk' })).toBe(false);
-    expect(shouldScrollToNewItem({ sortActive: true, query: 'milk' })).toBe(false);
+  it('brings a row above the viewport to the top with the gap', () => {
+    expect(revealScrollTarget({ ...base, offset: 400, rowTop: 200, rowHeight: 60 })).toBe(188);
+    expect(revealScrollTarget({ ...base, offset: 400, rowTop: 0, rowHeight: 60 })).toBe(0);
+  });
+
+  it('brings a row below the viewport to the bottom with the gap', () => {
+    expect(revealScrollTarget({ ...base, rowTop: 800, rowHeight: 60 })).toBe(372);
+  });
+
+  it('clamps to the scrollable range', () => {
+    expect(
+      revealScrollTarget({ ...base, rowTop: 1100, rowHeight: 100, contentHeight: 1100 }),
+    ).toBe(600);
+    expect(
+      revealScrollTarget({ ...base, rowTop: 0, rowHeight: 60, offset: 700, viewportHeight: 500 }),
+    ).toBe(0);
+  });
+
+  it('waits until the list has been measured', () => {
+    expect(revealScrollTarget({ ...base, viewportHeight: 0, rowTop: 200, rowHeight: 60 })).toBeNull();
+    expect(revealScrollTarget({ ...base, contentHeight: 0, rowTop: 200, rowHeight: 60 })).toBeNull();
   });
 });

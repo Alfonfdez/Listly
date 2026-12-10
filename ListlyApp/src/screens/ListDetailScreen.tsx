@@ -12,7 +12,7 @@ import { useDragOrder } from '../hooks/useDragOrder';
 import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { uniqueNormalizedNames } from '../utils/validation';
-import { filterItemsByQuery } from '../utils/search';
+import { filterItemsByQuery, searchHidesItem } from '../utils/search';
 import { otherUnlockedLists } from '../utils/listFilters';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { resolveListAmountFormat } from '../utils/numeric';
@@ -38,7 +38,7 @@ import { useListDetailActions } from '../hooks/useListDetailActions';
 import { useListDetailVault } from '../hooks/useListDetailVault';
 import { useListDetailProgress } from '../hooks/useListDetailProgress';
 import { useItemStore } from '../hooks/useItemStore';
-import { useScrollToNewItem } from '../hooks/useScrollToNewItem';
+import { useItemScroll } from '../hooks/useItemScroll';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
 import { listDetailStyles } from './listDetailStyles';
@@ -189,12 +189,13 @@ export default function ListDetailScreen() {
     sortLabel,
   } = useItemSort({ filteredItems, dragItems });
 
-  const { scrollToNewItem, onContentSizeChange } = useScrollToNewItem({
-    scrollRef: itemsScrollRef,
-    sortActive,
-    query,
-  });
-
+  const {
+    registerRow,
+    requestReveal,
+    onScroll: handleItemsScroll,
+    onLayout: handleItemsLayout,
+    onContentSizeChange: handleItemsContentSize,
+  } = useItemScroll({ scrollRef: itemsScrollRef, keyboardOpen });
   const {
     copiedAction,
     copiedToName,
@@ -228,19 +229,32 @@ export default function ListDetailScreen() {
   const numeric = list?.kind === LIST_KINDS.numeric;
   const { done, total, pct, countPercentText, valueProgress } = useListDetailProgress(items, numeric, listFormat);
 
+  const handleAdded = useCallback((item: Item | null) => {
+    if (!item) return;
+    // A search that hides the item you just wrote is worse than losing the
+    // filter: clear it so the new row can actually be shown.
+    if (query.trim() !== '' && searchHidesItem(query, item)) {
+      setQuery('');
+      setSearchActive(false);
+    }
+    requestReveal(item.id);
+  }, [query, requestReveal]);
+
   const renderItem = useCallback<SortableGridRenderItem<Item>>(
     ({ item }) => (
-      <ItemRow
-        item={item}
-        selectMode={selectMode}
-        selected={selectedIds.has(item.id)}
-        numeric={numeric}
-        amountFormat={listFormat}
-        onToggle={() => (selectMode ? toggleItem(item.id) : void toggle(item.id))}
-        onEdit={() => setEditing(item)}
-      />
+      <View ref={node => registerRow(item.id, node)} collapsable={false}>
+        <ItemRow
+          item={item}
+          selectMode={selectMode}
+          selected={selectedIds.has(item.id)}
+          numeric={numeric}
+          amountFormat={listFormat}
+          onToggle={() => (selectMode ? toggleItem(item.id) : void toggle(item.id))}
+          onEdit={() => setEditing(item)}
+        />
+      </View>
     ),
-    [selectMode, selectedIds, toggleItem, toggle, setEditing, numeric, listFormat],
+    [selectMode, selectedIds, toggleItem, toggle, setEditing, numeric, listFormat, registerRow],
   );
 
   if (!list) {
@@ -345,7 +359,9 @@ export default function ListDetailScreen() {
           noResults={noResults}
           emptyIcon={list.icon as IconName}
           scrollRef={itemsScrollRef}
-          onContentSizeChange={onContentSizeChange}
+          onContentSizeChange={handleItemsContentSize}
+          onScroll={handleItemsScroll}
+          onLayout={handleItemsLayout}
           contentPaddingTop={keyboardOpen && !selectMode ? ITEM_LIST_EDGE_GAP : 0}
           selectMode={selectMode}
         />
@@ -357,7 +373,7 @@ export default function ListDetailScreen() {
             numeric={numeric}
             photosAllowed={!locked}
             amountFormat={listFormat}
-            onAdded={scrollToNewItem}
+            onAdded={handleAdded}
             onSubmitOverride={store.add}
           />
         ) : (

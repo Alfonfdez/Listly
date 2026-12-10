@@ -1683,3 +1683,9 @@ pm run test:all green.
 [2026-12-10] fix | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
 - Keep a 12px gap above the first item row while the keyboard is open, when the batch toolbar is hidden: ItemList takes contentPaddingTop and reuses ITEM_LIST_EDGE_GAP for both edges; select mode and the normal view are unchanged.
 - Cover the keyboard-open padding and the toolbar visibility in the screen test (127 files / 1128 tests).
+
+[2026-12-10] fix | ListlyApp/src/hooks/useItemStore.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/src/utils/search.ts, ListlyApp/tests/utils/itemScroll.test.ts, ListlyApp/tests/hooks/useItemScroll.test.ts, ListlyApp/tests/hooks/useItemStore.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/utils/search.test.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Reveal the exact row that was added (minimum scroll with the 12px edge gap) in every sort: the store and add bar return the created item, rows register their refs, and the reveal waits for the grid to stop moving the new cell before scrolling.
+- Close a search that would hide the new item so the row can be shown.
+- Keep a list that was already at the bottom anchored when the keyboard opens; a mid-list position is left alone.
+- Cover the reveal/at-bottom math, the settled reveal, the returned row, searchHidesItem and the screen wiring (127 files / 1138 tests).
