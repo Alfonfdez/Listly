@@ -158,6 +158,8 @@ export const gl: Translations = {
   item_photos_remove: 'Quitar foto',
   item_photos_remove_confirm: 'Eliminar esta foto?',
   item_photos_remove_message: 'A foto eliminarase permanentemente.',
+  item_photos_picker_unavailable: 'Selector de fotos non dispoñible',
+  item_photos_picker_restart: 'Android interrompeu o selector ao reiniciar a aplicación en segundo plano. Pecha Listly por completo e volve abrila.',
   item_add_note_toggle: 'Mostrar detalles',
   item_complete_all: 'Todo',
   item_complete_all_a11y: 'Marcar todo',

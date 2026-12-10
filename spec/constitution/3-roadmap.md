@@ -1036,6 +1036,16 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/.
 
+## Photo pickers recover after activity recreation
+Status: done.
+
+- Android drops Expo's activity-result launchers when it destroys and re-creates `MainActivity` (font/display-size change, locale, or "don't keep activities" + resume), so `launchImageLibraryAsync` / `launchCameraAsync` rejected with `Attempting to launch an unregistered ActivityResultLauncher` and the picker stayed dead until the process restarted.
+- `patches/expo-modules-core+57.0.26.patch` backports Expo PR #49634 (issue #50386): `launch()` re-registers the key against the live Activity on the main thread, so the gallery and camera open again. `patch-package` applies it from the `postinstall` hook, EAS included; delete the patch when upgrading to `expo-modules-core` 58+ (`patches/README.md`).
+- `src/utils/pickerErrors.ts` detects the rejection and `useItemPhotos` shows `item_photos_picker_unavailable` / `item_photos_picker_restart` (9 language packs) instead of failing silently; ordinary errors stay quiet.
+- Tests: the detection plus the gallery/camera restart alert and the silent ordinary error. Gate: `npm run test:all` green (125 files / 1117 tests). Phone (local release build): after a font-scale 1.15 change and after "don't keep activities" + Home/resume (Activity re-created with the JS process alive) both the gallery and the camera opened; a real photo was picked into the compact add bar and then removed (file deleted), with no ReactNativeJS errors. Font scale and the developer option were restored.
+
+Spec: spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
