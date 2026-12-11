@@ -225,9 +225,8 @@ export default function PhotosScreen() {
     </View>
   );
 
-  const listHeader = (
-    <>
-      {header}
+  return (
+    <ScreenShell>
       {selectMode && visibleKeys.length > 0 ? (
         <SelectAllRow
           allSelected={allSelected(visibleKeys)}
@@ -237,16 +236,12 @@ export default function PhotosScreen() {
           onToggle={() => toggleSelectAll(visibleKeys)}
         />
       ) : null}
-    </>
-  );
 
-  return (
-    <ScreenShell>
       <FlatList
         testID={PHOTO_TEST_IDS.list}
         data={cards}
         keyExtractor={photoCardKey}
-        ListHeaderComponent={listHeader}
+        ListHeaderComponent={header}
         renderItem={renderCard}
         ListEmptyComponent={
           <View style={styles.empty}>

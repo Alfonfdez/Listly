@@ -127,6 +127,7 @@ describe('PhotosScreen selection', () => {
     const view = await render(<PhotosScreen />);
 
     expect(view.getByTestId('select-all-row')).toBeTruthy();
+    expect(within(view.getByTestId('photos-list')).queryByTestId('select-all-row')).toBeNull();
     expect(view.getByText('Select all photos')).toBeTruthy();
     expect(within(view.getByTestId('select-all-row')).getByText('2 photos')).toBeTruthy();
 
