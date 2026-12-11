@@ -57,8 +57,10 @@ export function TileShell({
 }: TileShellProps) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
-  // The lock glyph is decorative, so the state lives in the tile's label.
-  const label = [name, locked ? labels.home_locked : null, selected ? labels.select_selected(1) : null]
+  // The lock glyph is decorative, so the state lives in the tile's label. The
+  // selected state is exposed through `accessibilityState.checked` instead of
+  // repeating it in the label.
+  const label = [name, locked ? labels.home_locked : null]
     .filter(Boolean)
     .join(', ');
 

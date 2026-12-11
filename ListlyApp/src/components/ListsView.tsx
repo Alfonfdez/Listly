@@ -7,6 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import { useListsViewData } from '../hooks/useListsViewData';
 import { useListsSelection } from '../hooks/useListsSelection';
 import { useListsDrag } from '../hooks/useListsDrag';
+import { everyInSet } from '../utils/set';
 import { LIST_VIEW_MODES, type ListViewMode, type ListLayout } from '../constants/types';
 import SearchBar from './SearchBar';
 import SelectAllRow from './SelectAllRow';
@@ -138,8 +139,8 @@ export default function ListsView({
   );
   const selectableCount = selectableListIds.length + selectableCollectionIds.length;
   const allSelected = selectableCount > 0
-    && selectableListIds.every(id => selectedIds.has(id))
-    && selectableCollectionIds.every(id => selectedCollectionIds.has(id));
+    && everyInSet(selectedIds, selectableListIds)
+    && everyInSet(selectedCollectionIds, selectableCollectionIds);
 
   if (loading) {
     return (

@@ -1788,3 +1788,9 @@ pm run test:all green.
 [2026-12-11] fix | ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTile.test.tsx, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
 - Draw the selected border of grid cards and rows in the theme primary instead of the entity colour, which blended into the entity-coloured tint and made selected items hard to spot; drop the now-unused selectionColor prop from TileShell.
 - Assert the primary border on a selected collection card and row (entity colours differ from primary) and update spec 045, the roadmap and the harness.
+
+[2026-12-11] refactor | ListlyApp/src/hooks/useSelectionSet.ts, ListlyApp/src/hooks/useSelectMode.ts, ListlyApp/src/hooks/usePhotoSelection.ts, ListlyApp/src/utils/set.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/tests/utils/set.test.ts, ListlyApp/tests/hooks/useSelectionSet.test.ts, ListlyApp/tests/components/EntityTile.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Extract useSelectionSet (select mode, toggle, set/all/toggle-all, reconcile, exit) and compose useSelectMode (delete confirm) and usePhotoSelection on it; the mode toggle is now a pure state update instead of a side effect inside an updater.
+- Add allInSet / everyInSet / toggleSelectionSet to utils/set and reuse them in ListsView and ListsScreenBase, removing three copies of the all-selected rule.
+- Announce a selected tile through the checkbox role/state only and drop the fabricated '1 selected' label; remove SelectAllRow's unused disabled prop.
+- Cover the set helpers and the generic hook (133 files / 1193 tests); spec 045, roadmap and harness updated.

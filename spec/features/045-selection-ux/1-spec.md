@@ -23,6 +23,9 @@ chip on cards, instead of a small circle drawn over the icon.
    - In select mode, rows (list-layout tiles, item rows, the select-all row)
      show a **leading checkbox glyph**: outline when unselected, filled primary
      when selected. No small circle overlaying the entity icon.
+   - The tile's accessibility label stays the entity name (plus the locked
+     hint); selection is announced through the checkbox role and checked
+     state, never as a fabricated "1 selected" count.
 3. **Tile indicator**
    - Cards keep their normal layout; in select mode a **checkbox chip sits at
      the card's top-right** (outline when unselected, filled primary when

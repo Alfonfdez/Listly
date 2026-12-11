@@ -213,7 +213,7 @@ describe('EntityTile', () => {
   it('marks the tile as a selectable checkbox in select mode', async () => {
     const view = await renderTile(LIST, { selectMode: true, selected: true });
 
-    const tile = view.getByLabelText('Groceries, 1 selected');
+    const tile = view.getByLabelText('Groceries');
     expect(tile.props.accessibilityRole).toBe('checkbox');
     expect(tile.props.accessibilityState).toEqual({ checked: true });
   });
@@ -229,10 +229,10 @@ describe('EntityTile', () => {
 
   it('draws the selected border in the primary colour, not the entity colour', async () => {
     const card = await renderTile(COLLECTION, { selectMode: true, selected: true });
-    expect(flattenStyle(card.getByLabelText('Shopping, 1 selected').props.style).borderColor).toBe(darkColors.primary);
+    expect(flattenStyle(card.getByLabelText('Shopping').props.style).borderColor).toBe(darkColors.primary);
 
     const row = await renderTile(COLLECTION, { layout: 'row', selectMode: true, selected: true });
-    expect(flattenStyle(row.getByLabelText('Shopping, 1 selected').props.style).borderColor).toBe(darkColors.primary);
+    expect(flattenStyle(row.getByLabelText('Shopping').props.style).borderColor).toBe(darkColors.primary);
   });
 
   it('keeps the checkbox outline on unselected rows and cards', async () => {

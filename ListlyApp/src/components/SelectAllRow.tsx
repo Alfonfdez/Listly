@@ -1,7 +1,6 @@
 import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { DISABLED_OPACITY } from './componentStyles';
 import SelectionCheckbox from './SelectionCheckbox';
 import { TYPE_SCALE } from '../constants/typography';
 
@@ -10,7 +9,6 @@ interface Props {
   countLabel: string;
   selectAllLabel: string;
   deselectAllLabel: string;
-  disabled?: boolean;
   onToggle: () => void;
 }
 
@@ -23,7 +21,6 @@ export default function SelectAllRow({
   countLabel,
   selectAllLabel,
   deselectAllLabel,
-  disabled = false,
   onToggle,
 }: Props) {
   const { activeColors: c } = useConfig();
@@ -32,11 +29,10 @@ export default function SelectAllRow({
   return (
     <TouchableOpacity
       testID="select-all-row"
-      style={[styles.row, { borderBottomColor: c.border }, disabled && styles.disabled]}
+      style={[styles.row, { borderBottomColor: c.border }]}
       onPress={onToggle}
-      disabled={disabled}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: allSelected, disabled }}
+      accessibilityState={{ checked: allSelected }}
     >
       <SelectionCheckbox selected={allSelected} />
       <Text
@@ -67,8 +63,5 @@ const styles = StyleSheet.create({
   },
   count: {
     fontWeight: '500',
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
   },
 });
