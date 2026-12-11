@@ -104,6 +104,6 @@ const styles = StyleSheet.create({
     paddingBottom: ITEM_LIST_EDGE_GAP,
   },
   selectContent: {
-    paddingTop: 8,
+    paddingTop: ITEM_LIST_EDGE_GAP,
   },
 });

@@ -1800,3 +1800,8 @@ pm run test:all green.
 - Photo library metrics: one PHOTO_LIBRARY_TILE_SIZE for tile/cell, sizeLines/sharedCaptionLines and borderWidth/selectedBorderWidth tokens; drop the dead checkOffset and rename selectChipSize to selectionChipSize.
 - Reuse tileStyles.badgeWrap instead of the EntityTile copy, drop the unused tileBadgeSize export, use LIST_LAYOUTS.grid and stable EMPTY_SELECTION/NOOP props in Collection detail, and pass toggleSelectAll directly.
 - Add the SelectionChip unit test and update the Collection detail select-all call assertion; no visual change (134 files / 1195 tests).
+
+[2026-12-11] fix | ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Keep the collection pill visible on list tiles in select mode so selecting no longer drops a line and reflows the Lists screen; the tile keeps its normal height and content.
+- Raise List detail's select-mode item-grid top padding from 8 to ITEM_LIST_EDGE_GAP (12) so it matches Home/Lists/Collections/Collection detail.
+- Assert the pill in select mode and the 12 px item-list padding; spec 045, roadmap and harness updated (134 files / 1195 tests).

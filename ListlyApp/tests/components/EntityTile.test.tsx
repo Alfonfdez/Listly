@@ -149,7 +149,7 @@ describe('EntityTile', () => {
     expect(view.getByText('cart-outline').props.color).toBe(contrastInk('#22D3EE'));
   });
 
-  it('shows the collection name on a list tile when provided and hides it in select mode', async () => {
+  it('shows the collection name on a list tile when provided and keeps it in select mode', async () => {
     const view = await renderTile(LIST, { entity: { ...LIST, collection: { name: 'Shopping', color: '#A855F7' } } });
     expect(view.getByText('Shopping')).toBeTruthy();
 
@@ -157,7 +157,7 @@ describe('EntityTile', () => {
       entity: { ...LIST, collection: { name: 'Shopping', color: '#A855F7' } },
       selectMode: true,
     });
-    expect(selecting.queryByText('Shopping')).toBeNull();
+    expect(selecting.getByText('Shopping')).toBeTruthy();
   });
 
   it('shows a star when pinned and hides it otherwise (kept visible in select mode)', async () => {

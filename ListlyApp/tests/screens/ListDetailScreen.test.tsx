@@ -683,6 +683,9 @@ describe('ListDetailScreen', () => {
 
     const row = await view.findByTestId('select-all-row');
     expect(within(row).getByText('2 items')).toBeTruthy();
+    expect(flattenStyle(view.getByTestId('item-list').props.contentContainerStyle).paddingTop).toBe(
+      ITEM_LIST_EDGE_GAP,
+    );
 
     fireEvent.press(row);
     expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1, 2]);
