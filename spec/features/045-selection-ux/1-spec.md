@@ -2,8 +2,8 @@
 
 Adopt the Finly selection pattern so every list surface can select everything
 visible in one tap, and make the per-item selection state readable: a leading
-checkbox on rows and a tinted, coloured-border tile with a corner check on
-cards, instead of a small circle drawn over the icon.
+checkbox on rows and a tinted tile with a primary-coloured border and a checkbox
+chip on cards, instead of a small circle drawn over the icon.
 
 ## Requirements
 
@@ -26,8 +26,10 @@ cards, instead of a small circle drawn over the icon.
 3. **Tile indicator**
    - Cards keep their normal layout; in select mode a **checkbox chip sits at
      the card's top-right** (outline when unselected, filled primary when
-     selected), and a selected card also gets a border in the **entity colour**
-     and a stronger tint.
+     selected), and a selected card also gets a border in the **theme primary**
+     and a stronger tint. The primary border keeps the selection readable over
+     the entity-coloured tint (a border in the entity colour would blend into
+     the card).
    - Grid photos use the same tile language with the primary colour: a 2 px
      primary border and a **checkbox chip on the top-left of every tile in
      select mode** (outline when unselected, filled primary when selected).
@@ -46,8 +48,8 @@ cards, instead of a small circle drawn over the icon.
 - [x] One tap selects/deselects every visible entity; the count shows the
       visible total; the row hides when nothing is visible.
 - [x] Rows and grid cards use the standard checkbox (leading glyph / corner
-      chip); photos show a checkbox chip on every tile; no circle is drawn over
-      an icon or photo.
+      chip) and a selected tile takes the theme-primary border; photos show a
+      checkbox chip on every tile; no circle is drawn over an icon or photo.
 - [x] Bulk delete, pin and drag/reorder keep working; locked lists stay out of
       totals and selection.
 - [x] `npm run test:all` is green and the flows are checked on the web and on

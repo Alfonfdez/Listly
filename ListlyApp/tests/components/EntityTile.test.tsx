@@ -225,7 +225,14 @@ describe('EntityTile', () => {
     const card = await renderTile(LIST, { selectMode: true, selected: true });
     expect(card.getByText('checkbox')).toBeTruthy();
     expect(card.queryByText('checkmark')).toBeNull();
-    expect(flattenStyle(card.getByLabelText('Groceries, 1 selected').props.style).borderColor).toBe('#22D3EE');
+  });
+
+  it('draws the selected border in the primary colour, not the entity colour', async () => {
+    const card = await renderTile(COLLECTION, { selectMode: true, selected: true });
+    expect(flattenStyle(card.getByLabelText('Shopping, 1 selected').props.style).borderColor).toBe(darkColors.primary);
+
+    const row = await renderTile(COLLECTION, { layout: 'row', selectMode: true, selected: true });
+    expect(flattenStyle(row.getByLabelText('Shopping, 1 selected').props.style).borderColor).toBe(darkColors.primary);
   });
 
   it('keeps the checkbox outline on unselected rows and cards', async () => {
