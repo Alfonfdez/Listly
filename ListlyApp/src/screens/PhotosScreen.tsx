@@ -22,6 +22,7 @@ import {
   type PhotoRef,
 } from '../utils/photoLibrary';
 import { PHOTO_CONFIRM, ROUTES, type NavigationProp, type PhotoConfirm } from '../constants/types';
+import { PHOTO_CARD_METRICS } from '../constants/layout';
 import { ICONS } from '../constants/icons';
 import ScreenShell from '../components/ScreenShell';
 import SearchBar from '../components/SearchBar';
@@ -310,11 +311,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listContent: {
-    paddingBottom: 24,
+    paddingBottom: PHOTO_CARD_METRICS.page.listBottom,
   },
   header: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: PHOTO_CARD_METRICS.page.gutter,
+    paddingTop: PHOTO_CARD_METRICS.page.headerTop,
   },
   empty: {
     flex: 1,

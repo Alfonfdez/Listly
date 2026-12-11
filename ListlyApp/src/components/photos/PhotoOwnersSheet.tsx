@@ -6,7 +6,7 @@ import { useLabels } from '../../hooks/useLabels';
 import type { PhotoEntry } from '../../utils/photoLibrary';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
-import { BUTTON_BORDER_RADIUS } from '../componentStyles';
+import { BUTTON_BORDER_RADIUS, MODAL_MAX_HEIGHT } from '../componentStyles';
 import ModalHeader from '../ModalHeader';
 import ModalShell from '../ModalShell';
 
@@ -31,7 +31,7 @@ export default function PhotoOwnersSheet({ ownersFor, onClose, onOpenList }: Pro
     <ModalShell
       visible={ownersFor !== null}
       onClose={onClose}
-      maxHeight="70%"
+      maxHeight={MODAL_MAX_HEIGHT.default}
     >
       <ModalHeader icon={ICONS.images} title={labels.photos_used_in} />
       <ScrollView style={styles.ownerList} contentContainerStyle={styles.ownerListContent}>

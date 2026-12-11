@@ -1,18 +1,13 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
-import { useAmountFormat } from '../../hooks/useAmountFormat';
-import { formatBytes } from '../../utils/formatBytes';
 import type { PhotoCard, PhotoEntry, PhotoItem } from '../../utils/photoLibrary';
-import { PHOTO_LIBRARY_METRICS } from '../../constants/layout';
-import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { TYPE_SCALE } from '../../constants/typography';
-import EntityIconBadge from '../EntityIconBadge';
 import PhotoItemCard from './PhotoItemCard';
-import PhotoListRow from './PhotoListRow';
+import PhotoSectionHeader from './PhotoSectionHeader';
 import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
@@ -43,12 +38,21 @@ function PhotoCollectionCard({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
-  const { amountFormat } = useAmountFormat();
   const band = card.collection;
 
   const lists = card.lists.map(group => (
     <View key={group.id} testID={PHOTO_TEST_IDS.listGroup(group.id)}>
-      <PhotoListRow group={group} selectMode={selectMode} onOpenList={onOpenList} />
+      <PhotoSectionHeader
+        variant="list"
+        testID={PHOTO_TEST_IDS.listHeader(group.id)}
+        name={group.name}
+        icon={group.icon}
+        color={group.color}
+        photoCount={group.photoCount}
+        bytes={group.bytes}
+        onPress={() => onOpenList(group.id)}
+        disabled={selectMode}
+      />
       {group.items.map(item => (
         <PhotoItemCard
           key={item.id}
@@ -94,28 +98,18 @@ function PhotoCollectionCard({
         { backgroundColor: c.surface, borderColor: c.border, borderLeftColor: band.color },
       ]}
     >
-      <Pressable
+      <PhotoSectionHeader
+        variant="collection"
         testID={PHOTO_TEST_IDS.collection(band.id)}
+        name={band.name}
+        icon={band.icon}
+        color={band.color}
+        photoCount={band.photoCount}
+        bytes={band.bytes}
         onPress={() => onOpenCollection(band.id)}
         disabled={selectMode}
-        accessibilityRole="button"
-        accessibilityLabel={band.name}
-        style={[styles.collectionHeader, { borderBottomColor: c.border }]}
-      >
-        <EntityIconBadge icon={band.icon} color={band.color} size={30} iconSize={16} />
-        <View style={styles.sectionInfo}>
-          <Text
-            numberOfLines={1}
-            style={[styles.collectionName, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
-          >
-            {band.name}
-          </Text>
-          <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-            {labels.photos_section_count(band.photoCount, formatBytes(band.bytes, amountFormat))}
-          </Text>
-        </View>
-        <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
-      </Pressable>
+        showChevron
+      />
       {lists}
     </View>
   );
@@ -123,41 +117,23 @@ function PhotoCollectionCard({
 
 const styles = StyleSheet.create({
   collectionCard: {
-    marginHorizontal: 16,
-    marginTop: 16,
+    marginHorizontal: PHOTO_CARD_METRICS.page.gutter,
+    marginTop: PHOTO_CARD_METRICS.card.marginTop,
     borderWidth: 1,
     borderLeftWidth: PHOTO_LIBRARY_METRICS.cardAccentWidth,
     borderRadius: PHOTO_LIBRARY_METRICS.cardRadius,
-    paddingBottom: 6,
+    paddingBottom: PHOTO_CARD_METRICS.card.paddingBottom,
   },
   standaloneCard: {
-    marginTop: 6,
-  },
-  collectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 12,
-    borderBottomWidth: 1,
-  },
-  collectionName: {
-    fontWeight: '700',
-    flexShrink: 1,
+    marginTop: PHOTO_CARD_METRICS.card.standaloneMarginTop,
   },
   standaloneHeader: {
-    paddingHorizontal: 16,
-    paddingTop: 18,
+    paddingHorizontal: PHOTO_CARD_METRICS.page.gutter,
+    paddingTop: PHOTO_CARD_METRICS.header.standaloneTop,
     paddingBottom: 0,
     fontWeight: '600',
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  sectionInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  sectionMeta: {
-    fontWeight: '500',
+    letterSpacing: PHOTO_CARD_METRICS.header.standaloneLetterSpacing,
   },
 });
 

@@ -8,6 +8,7 @@ import { withAlpha } from '../../utils/color';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TINT, BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS } from '../componentStyles';
+import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
@@ -90,18 +91,18 @@ const styles = StyleSheet.create({
   missingCard: {
     borderWidth: 1,
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 14,
-    marginBottom: 16,
-    gap: 10,
+    padding: PHOTO_CARD_METRICS.missing.padding,
+    marginBottom: PHOTO_CARD_METRICS.missing.marginBottom,
+    gap: PHOTO_CARD_METRICS.missing.gap,
   },
   missingHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
+    gap: PHOTO_CARD_METRICS.missing.headerGap,
   },
   missingHeadingText: {
     flex: 1,
-    gap: 2,
+    gap: PHOTO_CARD_METRICS.missing.textGap,
   },
   missingTitle: {
     fontWeight: '700',
@@ -112,17 +113,17 @@ const styles = StyleSheet.create({
   missingActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: PHOTO_CARD_METRICS.missing.actionsGap,
   },
   missingButton: {
     flexGrow: 1,
-    flexBasis: 140,
+    flexBasis: PHOTO_CARD_METRICS.missing.buttonBasis,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingHorizontal: PHOTO_CARD_METRICS.missing.buttonPaddingHorizontal,
+    paddingVertical: PHOTO_CARD_METRICS.missing.buttonPaddingVertical,
   },
   missingButtonText: {
     fontWeight: '600',
