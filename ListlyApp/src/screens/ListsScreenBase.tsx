@@ -44,6 +44,7 @@ export default function ListsScreenBase({
     selectedIds,
     toggleItem,
     toggleSelectMode,
+    setSelection,
     exitSelectMode,
     deleteConfirmVisible,
     openDeleteConfirm,
@@ -95,6 +96,17 @@ export default function ListsScreenBase({
   const toggleCollection = useCallback((id: number) => {
     setSelectedCollectionIds(prev => toggleInSet(prev, id));
   }, []);
+
+  const handleToggleSelectAll = useCallback(
+    (listIds: readonly number[], collectionIds: readonly number[]) => {
+      const allLists = listIds.every(id => selectedIds.has(id));
+      const allCollections = collectionIds.every(id => selectedCollectionIds.has(id));
+      const clear = allLists && allCollections;
+      setSelection(clear ? [] : listIds);
+      setSelectedCollectionIds(clear ? new Set() : new Set(collectionIds));
+    },
+    [selectedIds, selectedCollectionIds, setSelection],
+  );
 
   const runCollectionDelete = useCallback(
     async (deleteMode: CollectionDeleteMode, closeModal: () => void, scope: ErrorScope) => {
@@ -157,6 +169,7 @@ export default function ListsScreenBase({
         onCancelDeleteConfirm={closeDeleteConfirm}
         onConfirmDelete={confirmDelete}
         selectedCount={selectedCount}
+        onToggleSelectAll={handleToggleSelectAll}
       />
 
       <CollectionDeleteModal

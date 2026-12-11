@@ -13,7 +13,8 @@ cards, instead of a small circle drawn over the icon.
      Collections, Collection detail, List detail and Photos.
    - The row toggles every **visible** entity of that screen in one tap: lists,
      collections (Home), member lists (Collection detail), items (List detail),
-     photo references (Photos).
+     photo references (Photos). The first section keeps a 12 px gap under the
+     row so nothing touches its bottom border.
    - It shows the visible count on the right ("N items"; Photos keeps "N
      photos") and is hidden when nothing is visible.
    - Tapping again (or selecting everything manually) switches the label to
@@ -39,16 +40,16 @@ cards, instead of a small circle drawn over the icon.
 
 ## Acceptance criteria
 
-- [ ] The select toggle shows a Select-all row above the list on Home, Lists,
+- [x] The select toggle shows a Select-all row above the list on Home, Lists,
       Collections, Collection detail and List detail (Photos already had one).
-- [ ] One tap selects/deselects every visible entity; the count shows the
+- [x] One tap selects/deselects every visible entity; the count shows the
       visible total; the row hides when nothing is visible.
-- [ ] Rows use a leading checkbox and tiles use the tinted border + corner
+- [x] Rows use a leading checkbox and tiles use the tinted border + corner
       check; photos show a checkbox chip on every tile; no circle is drawn over
       an icon or photo.
-- [ ] Bulk delete, pin and drag/reorder keep working; locked lists stay out of
+- [x] Bulk delete, pin and drag/reorder keep working; locked lists stay out of
       totals and selection.
-- [ ] `npm run test:all` is green and the flows are checked on the web and on
+- [x] `npm run test:all` is green and the flows are checked on the web and on
       the phone.
 
 Spec: spec/features/045-selection-ux/.

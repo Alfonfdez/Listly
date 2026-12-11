@@ -56,7 +56,11 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     meta: vi.fn(async () => null),
   },
   selectMocks: {
+    selectMode: false,
+    selectedIds: new Set<number>(),
     toggleSelectMode: vi.fn(),
+    toggleSelectAll: vi.fn(),
+    setSelection: vi.fn(),
   },
   routeParams: { value: { listId: 1 } as { listId: number; notice?: 'merged' } },
   photoMocks: {
@@ -137,9 +141,12 @@ vi.mock('../../src/context/AppContext', () => ({
 
 vi.mock('../../src/hooks/useSelectMode', () => ({
   useSelectMode: () => ({
-    selectMode: false,
-    selectedIds: new Set(),
+    selectMode: selectMocks.selectMode,
+    selectedIds: selectMocks.selectedIds,
     toggleItem: vi.fn(),
+    allSelected: vi.fn(() => false),
+    setSelection: selectMocks.setSelection,
+    toggleSelectAll: selectMocks.toggleSelectAll,
     toggleSelectMode: selectMocks.toggleSelectMode,
     exitSelectMode: vi.fn(),
     deleteConfirmVisible: false,
@@ -271,6 +278,10 @@ describe('ListDetailScreen', () => {
     listRepositoryMock.removeFromCollection.mockReset();
     listRepositoryMock.removeFromCollection.mockResolvedValue(undefined);
     selectMocks.toggleSelectMode.mockReset();
+    selectMocks.toggleSelectAll.mockReset();
+    selectMocks.setSelection.mockReset();
+    selectMocks.selectMode = false;
+    selectMocks.selectedIds = new Set();
     nav.setOptions.mockReset();
     nav.goBack.mockReset();
     nav.replace.mockReset();
@@ -663,6 +674,18 @@ describe('ListDetailScreen', () => {
     await view.findByPlaceholderText('Search items...', {}, { timeout: 2000 });
     expect(view.queryByLabelText('Complete all')).toBeNull();
     expect(view.queryByLabelText('Uncomplete all')).toBeNull();
+  });
+
+  it('selects all visible items with the select-all row', async () => {
+    selectMocks.selectMode = true;
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('2 items')).toBeTruthy();
+
+    fireEvent.press(row);
+    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1, 2]);
   });
 
   it('ignores complete all when every item is already completed', async () => {

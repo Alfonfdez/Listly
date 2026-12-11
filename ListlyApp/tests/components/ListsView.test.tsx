@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import ListsView, { type ListsViewVariant, type ListViewMode } from '../../src/components/ListsView';
 import { buildAppMock, setItemsByListId, setLists, setBaseLists, setCollections, setListsByCollectionId, resetAppStub } from '../helpers/appStub';
 import { resetStub } from '../helpers/configStub';
+import { flattenStyle } from '../helpers/style';
 import { getZoneHandlers, resetZoneHandlers, fireGridDragEnd, fireGridDragStart, fireGridActiveItemDropped, lastGrid } from '../mocks/react-native-sortables';
 import { listRepo, collectionRepo } from '../../src/database';
 import type { CollectionWithCounts, Item, ListWithCounts } from '../../src/database/types';
@@ -79,6 +80,7 @@ async function renderView(overrides: Overrides = {}) {
     onCancelDeleteConfirm: vi.fn(),
     onConfirmDelete: vi.fn(),
     selectedCount: (overrides.selectedIds?.size ?? 0) + (overrides.selectedCollectionIds?.size ?? 0),
+    onToggleSelectAll: vi.fn(),
   };
   lastViewProps = props;
   lastView = await render(<ListsView {...props} />);
@@ -138,6 +140,16 @@ describe('ListsView', () => {
     expect(view.getByText('Work Tasks')).toBeTruthy();
   });
 
+  it('leaves breathing room under the select-all row', async () => {
+    const normal = await renderView();
+    const normalContent = flattenStyle(normal.getByTestId('lists-scroll').props.contentContainerStyle);
+    expect(normalContent.paddingTop).toBeUndefined();
+
+    const selecting = await renderView({ selectMode: true });
+    const selectContent = flattenStyle(selecting.getByTestId('lists-scroll').props.contentContainerStyle);
+    expect(selectContent.paddingTop).toBe(12);
+  });
+
   it('marks numeric lists with the numeric badge', async () => {
     const numericList: ListWithCounts = {
       ...LISTS[0],
@@ -191,6 +203,7 @@ describe('ListsView', () => {
         selectedCollectionIds={new Set()}
         onToggleItem={onToggleItem}
         onToggleCollection={vi.fn()}
+        onToggleSelectAll={vi.fn()}
         onOpenDeleteConfirm={vi.fn()}
         onExitSelectMode={onExitSelectMode}
         deleteConfirmVisible={false}
@@ -220,6 +233,7 @@ describe('ListsView', () => {
         selectedCollectionIds={new Set()}
         onToggleItem={vi.fn()}
         onToggleCollection={vi.fn()}
+        onToggleSelectAll={vi.fn()}
         onOpenDeleteConfirm={onOpenDeleteConfirm}
         onExitSelectMode={vi.fn()}
         deleteConfirmVisible={false}
@@ -249,6 +263,7 @@ describe('ListsView', () => {
         selectedCollectionIds={new Set()}
         onToggleItem={vi.fn()}
         onToggleCollection={vi.fn()}
+        onToggleSelectAll={vi.fn()}
         onOpenDeleteConfirm={vi.fn()}
         onExitSelectMode={onExitSelectMode}
         deleteConfirmVisible={false}

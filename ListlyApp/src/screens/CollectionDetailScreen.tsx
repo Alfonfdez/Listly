@@ -33,6 +33,7 @@ export default function CollectionDetailScreen() {
     selectedIds,
     toggleItem,
     toggleSelectMode,
+    toggleSelectAll,
     exitSelectMode,
     deleteConfirmVisible: listDeleteVisible,
     openDeleteConfirm,
@@ -44,6 +45,10 @@ export default function CollectionDetailScreen() {
   });
 
   const hasLists = listsInCollection.length > 0;
+
+  const handleToggleSelectAll = useCallback((listIds: readonly number[]) => {
+    toggleSelectAll(listIds);
+  }, [toggleSelectAll]);
 
   useSelectSearchHeader({
     navigation,
@@ -98,6 +103,7 @@ export default function CollectionDetailScreen() {
         onCancelDeleteConfirm={closeDeleteConfirm}
         onConfirmDelete={confirmDelete}
         selectedCount={selectedIds.size}
+        onToggleSelectAll={handleToggleSelectAll}
       />
 
       <ConfirmModal

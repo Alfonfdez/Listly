@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import HomeScreen from '../../src/screens/HomeScreen';
@@ -149,6 +149,23 @@ describe('Home combined selection', () => {
 
     await waitFor(() => expect(dbMocks.deleteManyCollections).toHaveBeenCalledWith([10], 'cascade'));
     await waitFor(() => expect(dbMocks.deleteManyLists).toHaveBeenCalledWith([1]));
+  });
+
+  it('selects every visible collection and list in one tap', async () => {
+    const view = await renderScreen();
+    fireEvent.press(view.getByLabelText('Enter select mode'));
+
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('Select all')).toBeTruthy();
+    expect(within(row).getByText('3 items')).toBeTruthy();
+
+    fireEvent.press(row);
+    await waitFor(() => expect(view.getByText('3 selected')).toBeTruthy());
+    expect(within(row).getByText('Deselect all')).toBeTruthy();
+
+    fireEvent.press(row);
+    await waitFor(() => expect(view.getByText('0 selected')).toBeTruthy());
+    expect(within(row).getByText('Select all')).toBeTruthy();
   });
 
   it('shows a single confirm when no selected collection has lists', async () => {
