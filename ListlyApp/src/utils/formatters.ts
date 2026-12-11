@@ -53,17 +53,27 @@ export function parseDbDate(value: string): Date | null {
 
 /**
  * `HH:MM - d mmm yyyy` (the metadata footer format): the short month names come
- * from the active language pack, like Finly's transaction timestamps.
+ * from the active language pack, like Finly's transaction timestamps. Most
+ * locales use lowercase dates; `keepMonthCase` preserves proper-noun months
+ * (German `Mär`).
  */
-export function formatDateTimeShort(date: Date, shortMonths: readonly string[]): string {
+export function formatDateTimeShort(
+  date: Date,
+  shortMonths: readonly string[],
+  keepMonthCase = false,
+): string {
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
   const month = shortMonths[date.getMonth()] ?? '';
-  return `${hours}:${minutes} - ${date.getDate()} ${month.toLowerCase()} ${date.getFullYear()}`;
+  return `${hours}:${minutes} - ${date.getDate()} ${keepMonthCase ? month : month.toLowerCase()} ${date.getFullYear()}`;
 }
 
 /** Formats a stored timestamp for the metadata rows, returning '' when invalid. */
-export function formatDbTimestamp(value: string, shortMonths: readonly string[]): string {
+export function formatDbTimestamp(
+  value: string,
+  shortMonths: readonly string[],
+  keepMonthCase = false,
+): string {
   const date = parseDbDate(value);
-  return date ? formatDateTimeShort(date, shortMonths) : '';
+  return date ? formatDateTimeShort(date, shortMonths, keepMonthCase) : '';
 }

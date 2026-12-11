@@ -1832,3 +1832,7 @@ pm run test:all green.
 - Add PHOTO_CARD_METRICS for photo page gutters, card/header spacing, badge sizes, summary/missing-card padding and use it across the Photos components.
 - Replace PhotoOwnersSheet's literal maxHeight with MODAL_MAX_HEIGHT.default; no visual change.
 - Cover both header variants, badge sizes and disabled press; spec 042, roadmap, harness and changelog updated (135 files / 1204 tests).
+
+[2026-12-12] fix | ListlyApp/src/constants/languages.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/tests/utils/formatters.test.ts, ListlyApp/tests/components/EntityTimestamps.test.tsx, docs/harnesses.md, spec/features/038-entity-metadata/1-spec.md, spec/constitution/3-roadmap.md
+- Keep German month nouns capitalised in metadata dates: formatDateTimeShort/formatDbTimestamp gained an optional keepMonthCase flag and EntityTimestamps passes it for the languages in KEEP_MONTH_CASE_LANGUAGES (German); every other locale keeps the lowercase output.
+- Cover the German formatter and EntityTimestamps cases; spec 038, roadmap, harness and changelog updated (135 files / 1206 tests).

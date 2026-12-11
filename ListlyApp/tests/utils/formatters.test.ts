@@ -40,6 +40,7 @@ describe('backupFileName', () => {
 
 describe('parseDbDate / formatDateTimeShort', () => {
   const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DE_MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 
   it('parses the stored timestamp into a local Date', () => {
     const date = parseDbDate('2026-12-05 10:37:09');
@@ -62,6 +63,13 @@ describe('parseDbDate / formatDateTimeShort', () => {
   it('formats as HH:MM - d mmm yyyy with the language month names', () => {
     expect(formatDateTimeShort(new Date(2026, 11, 5, 10, 37), EN_MONTHS)).toBe('10:37 - 5 dec 2026');
     expect(formatDbTimestamp('2026-01-09 08:05:00', EN_MONTHS)).toBe('08:05 - 9 jan 2026');
+  });
+
+  it('can keep the language month case for proper nouns', () => {
+    expect(formatDateTimeShort(new Date(2026, 2, 5, 10, 37), DE_MONTHS, true))
+      .toBe('10:37 - 5 Mär 2026');
+    expect(formatDbTimestamp('2026-03-05 10:37:00', DE_MONTHS, true))
+      .toBe('10:37 - 5 Mär 2026');
   });
 
   it('returns an empty string for an invalid stored value', () => {
