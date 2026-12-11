@@ -1826,3 +1826,9 @@ pm run test:all green.
 - Sequence usePhotoLibrary loads so a slower earlier response cannot replace a newer library.
 - Include the item/list JSON base (utf8ByteLength) in the Photos backup estimate; on web use the base instead of decoded bytes, and drop the redundant storedBytes term.
 - Cover the dedupe timestamp, collection move stamp, stale load and base-bytes estimate (134 files / 1202 tests); spec 038/042, roadmap, harness and changelog updated.
+
+[2026-12-12] refactor | ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/src/components/photos/PhotoListRow.tsx (removed), ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/photos/MissingPhotosCard.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/PhotoSectionHeader.test.tsx, docs/harnesses.md, spec/features/042-photos-library/1-spec.md, spec/constitution/3-roadmap.md
+- Extract PhotoSectionHeader for the collection and nested list headers (badge, name, count, optional chevron, disabled state) and remove the redundant PhotoListRow wrapper.
+- Add PHOTO_CARD_METRICS for photo page gutters, card/header spacing, badge sizes, summary/missing-card padding and use it across the Photos components.
+- Replace PhotoOwnersSheet's literal maxHeight with MODAL_MAX_HEIGHT.default; no visual change.
+- Cover both header variants, badge sizes and disabled press; spec 042, roadmap, harness and changelog updated (135 files / 1204 tests).

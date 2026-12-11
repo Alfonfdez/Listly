@@ -5,6 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import { useAmountFormat } from '../../hooks/useAmountFormat';
 import { formatBytes } from '../../utils/formatBytes';
+import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { backupPercent, type PhotoSummary } from '../../utils/photoLibrary';
 import { ensureContrast, withAlpha } from '../../utils/color';
 import {
@@ -80,8 +81,8 @@ const styles = StyleSheet.create({
   summary: {
     borderWidth: 1,
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 16,
-    marginBottom: 16,
+    padding: PHOTO_CARD_METRICS.summary.padding,
+    marginBottom: PHOTO_CARD_METRICS.summary.marginBottom,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -97,13 +98,13 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   bar: {
-    marginTop: 12,
+    marginTop: PHOTO_CARD_METRICS.summary.barTop,
   },
   caption: {
-    marginTop: 6,
+    marginTop: PHOTO_CARD_METRICS.summary.captionTop,
   },
   unlinked: {
-    marginTop: 8,
+    marginTop: PHOTO_CARD_METRICS.summary.unlinkedTop,
   },
 });
 

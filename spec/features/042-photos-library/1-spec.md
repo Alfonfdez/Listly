@@ -21,7 +21,8 @@ tools to delete or clean them.
    - The size of photos that cannot be listed (locked-list payloads/orphans).
 3. **Content**
    - Photos grouped by list (icon, name, count and size), then by item (name,
-     count/size, up to 3 thumbnails with their own size).
+     count/size, up to 3 thumbnails with their own size). Collection and list
+     section headers share one component and metric tokens.
    - Tap a thumbnail → fullscreen viewer; tap an item → its list detail.
    - Search by list or item name; empty and no-results states.
    - Native sizes come from the stored files; web sizes come from the inline

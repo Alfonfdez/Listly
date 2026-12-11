@@ -97,3 +97,53 @@ export const PHOTO_LIBRARY_METRICS = {
   badgePadding: 4,
   selectionChipSize: 20,
 } as const;
+
+// Photo library container chrome and section headers: page gutters, card
+// padding, header rows, summary/missing cards.
+export const PHOTO_CARD_METRICS = {
+  page: {
+    gutter: 16,
+    headerTop: 12,
+    listBottom: 24,
+  },
+  card: {
+    marginTop: 16,
+    paddingBottom: 6,
+    itemPadding: 12,
+    itemMargin: 8,
+    standaloneMarginTop: 6,
+  },
+  header: {
+    gap: 10,
+    padding: 12,
+    listPaddingTop: 10,
+    listPaddingBottom: 4,
+    sectionGap: 2,
+    standaloneTop: 18,
+    standaloneLetterSpacing: 0.6,
+  },
+  badge: {
+    collection: 30,
+    collectionIcon: 16,
+    list: 24,
+    listIcon: 14,
+  },
+  summary: {
+    padding: 16,
+    marginBottom: 16,
+    barTop: 12,
+    captionTop: 6,
+    unlinkedTop: 8,
+  },
+  missing: {
+    padding: 14,
+    marginBottom: 16,
+    gap: 10,
+    headerGap: 10,
+    textGap: 2,
+    actionsGap: 8,
+    buttonBasis: 140,
+    buttonPaddingHorizontal: 10,
+    buttonPaddingVertical: 8,
+  },
+} as const;

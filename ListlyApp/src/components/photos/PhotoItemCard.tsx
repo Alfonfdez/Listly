@@ -8,7 +8,7 @@ import { useAmountFormat } from '../../hooks/useAmountFormat';
 import { formatBytes } from '../../utils/formatBytes';
 import { contrastInk } from '../../utils/color';
 import { photoRefKey, type PhotoEntry, type PhotoItem } from '../../utils/photoLibrary';
-import { PHOTO_LIBRARY_METRICS } from '../../constants/layout';
+import { PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
 import { CARD_BORDER_RADIUS } from '../componentStyles';
@@ -158,9 +158,9 @@ const styles = StyleSheet.create({
   itemCard: {
     borderWidth: 1,
     borderRadius: CARD_BORDER_RADIUS,
-    padding: 12,
-    marginHorizontal: 8,
-    marginBottom: 8,
+    padding: PHOTO_CARD_METRICS.card.itemPadding,
+    marginHorizontal: PHOTO_CARD_METRICS.card.itemMargin,
+    marginBottom: PHOTO_CARD_METRICS.card.itemMargin,
   },
   itemHeader: {
     flexDirection: 'row',
