@@ -103,7 +103,6 @@ export default function EntityTile({
       locked={entity.locked}
       onPress={onPress}
       dropTarget={dropTarget}
-      selectionColor={entity.color}
       accessibilityHint={dropTarget ? labels.home_drop_hint : undefined}
       accessibilityActions={actions.length > 0 ? actions.map(action => ({ name: action.name, label: action.label })) : undefined}
       onAccessibilityAction={actions.length > 0

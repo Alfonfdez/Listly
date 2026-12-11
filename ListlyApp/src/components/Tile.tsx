@@ -34,8 +34,6 @@ interface TileShellProps {
   locked?: boolean;
   onPress: () => void;
   dropTarget?: boolean;
-  /** Border colour of a selected tile; defaults to the theme primary. */
-  selectionColor?: string;
   accessibilityHint?: string;
   /** Screen-reader actions (e.g. Move up / Move down); ignored on web. */
   accessibilityActions?: AccessibilityActionInfo[];
@@ -51,7 +49,6 @@ export function TileShell({
   locked = false,
   onPress,
   dropTarget = false,
-  selectionColor,
   accessibilityHint,
   accessibilityActions,
   onAccessibilityAction,
@@ -69,7 +66,9 @@ export function TileShell({
     <SortablePressable
       style={[
         style,
-        selectMode && selected && { borderColor: selectionColor ?? c.primary },
+        // The selected border is the theme primary so it never blends into the
+        // entity-coloured tint behind the card.
+        selectMode && selected && { borderColor: c.primary },
         selectMode && !selected && { borderColor: c.border },
         dropTarget && { borderColor: c.primary, backgroundColor: withAlpha(c.primary, ALPHA_TINT) },
       ]}

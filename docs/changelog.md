@@ -1784,3 +1784,7 @@ pm run test:all green.
 [2026-12-11] fix | ListlyApp/src/components/SelectionChip.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/tests/components/EntityTile.test.tsx, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
 - Replace the circular check badge on grid cards with the standard selection checkbox on a 28 px chip at the card's top-right (outline unselected, filled primary selected), while keeping the entity-colour border and stronger tint.
 - Share the chip between grid cards and photo tiles through SelectionChip and drop the circular badge from TileBadge; update the EntityTile indicators test and spec 045/roadmap/harness.
+
+[2026-12-11] fix | ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTile.test.tsx, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Draw the selected border of grid cards and rows in the theme primary instead of the entity colour, which blended into the entity-coloured tint and made selected items hard to spot; drop the now-unused selectionColor prop from TileShell.
+- Assert the primary border on a selected collection card and row (entity colours differ from primary) and update spec 045, the roadmap and the harness.
