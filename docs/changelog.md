@@ -1776,3 +1776,7 @@ pm run test:all green.
 [2026-12-11] fix | ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsView.test.tsx, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
 - Pad the lists grid by 12 px in select mode so the first tile/section no longer touches the select-all row's bottom border (Lists, Collections, Collection detail and Home).
 - Cover the scroll content padding in the ListsView test (131 files / 1183 tests).
+
+[2026-12-11] fix | ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/testIds.ts, ListlyApp/src/constants/layout.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Fix the photo cell to the 56 px tile width and wrap the shared caption inside it (up to 3 lines) instead of letting a long 'Also in ...' name widen the cell and shift the grid.
+- Cover the fixed cell width, the full-width caption and the 3-line cap in the shared-owners screen test; spec 044, roadmap and harness updated.

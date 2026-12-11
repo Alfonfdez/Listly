@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import PhotosScreen from '../../src/screens/PhotosScreen';
 import { buildAppMock, getAppStub, resetAppStub, setCollections } from '../helpers/appStub';
 import { resetStub } from '../helpers/configStub';
+import { flattenStyle } from '../helpers/style';
 import type { CollectionWithCounts } from '../../src/database/types';
 import type { PhotoLibrary } from '../../src/utils/photoLibrary';
 import { ROUTES } from '../../src/constants/types';
@@ -253,6 +254,11 @@ describe('PhotosScreen', () => {
     expect(view.getByTestId('photos-thumb-1-0').props.accessibilityLabel).toContain('Also in Bread');
     expect(view.getByTestId('photos-thumb-3-0').props.accessibilityLabel).toContain('Also in Milk');
     expect(view.getByText('Also in Bread')).toBeTruthy();
+
+    // The caption wraps inside the tile-width cell instead of widening it.
+    expect(flattenStyle(view.getByTestId('photos-cell-1-0').props.style).width).toBe(56);
+    expect(flattenStyle(view.getByTestId('photos-owners-1-0').props.style).width).toBe('100%');
+    expect(view.getByText('Also in Bread').props.numberOfLines).toBe(3);
 
     await fireEvent.press(view.getByTestId('photos-owners-1-0'));
     expect(view.getByText('Used in')).toBeTruthy();

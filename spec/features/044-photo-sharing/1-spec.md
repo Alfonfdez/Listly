@@ -9,7 +9,9 @@ files automatically, and give the missing-photo actions a real, centred UI.
 1. **Shared owners**
    - The library returns each photo's owner items (list + item).
    - A shared thumbnail shows a count badge plus an **"Also in <item>"** caption
-     (or **"Also in N items"** for more than one other owner).
+     (or **"Also in N items"** for more than one other owner). The caption
+     wraps inside the 56 px photo cell (up to 3 lines) so a long item name
+     never widens the cell or shifts the grid.
    - Tapping the caption/badge opens a **"Used in"** sheet listing every owner
      (`item` + `list`); each row navigates to that list, and the current item is
      highlighted.
@@ -56,7 +58,8 @@ files automatically, and give the missing-photo actions a real, centred UI.
 ## Acceptance criteria
 
 - [x] A shared tile names the other item(s) and the "Used in" sheet lists and
-      navigates to every owner.
+      navigates to every owner; the caption wraps under the tile (max 3 lines)
+      without widening the photo cell.
 - [x] Removing one reference keeps the photo for the other item; removing both
       deletes the file; select all covers the visible references.
 - [x] Legacy duplicates are cleaned automatically at startup and after import,
