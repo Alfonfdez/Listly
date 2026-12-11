@@ -111,7 +111,14 @@ export async function reorderWithPin(
   });
 }
 
-/** Every photo URI referenced by any item (content-addressed files are shared). */
+/**
+ * Every photo URI referenced by any item (content-addressed files are shared).
+ *
+ * Locked lists cannot contain photos (spec 027; enforced by the lock modal and
+ * `vaultRepo.lock`), so vault payloads are intentionally not scanned here. If
+ * photos are ever allowed in locked lists, a plaintext URI index is required
+ * before this can stay safe.
+ */
 export async function referencedPhotoUris(db: DrizzleDb): Promise<Set<string>> {
   const referenced = new Set<string>();
   const rows = await db.select({ pictures: items.pictures }).from(items).all();

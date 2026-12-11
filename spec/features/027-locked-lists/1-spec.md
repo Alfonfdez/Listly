@@ -22,7 +22,7 @@
 - Locking asks for a passphrase (entered twice to confirm) and requires an explicit acknowledgement that the passphrase is unrecoverable if lost.
 - Passphrase rule: **minimum 6 characters**, no maximum. The UI states that longer is stronger (a 6-char passphrase is weak against offline brute force) — the work factor compensates as far as possible.
 - On confirm, the list's items are encrypted into the vault and the plaintext item rows are **deleted** from the `items` table in one transaction. From that moment the items exist only as ciphertext.
-- A list that contains photos **cannot** be locked: the *Lock list* action is blocked with a clear message (photos are not encrypted in v1), and the user is told to remove the photos first.
+- A list that contains photos **cannot** be locked: the *Lock list* action is blocked with a clear message (photos are not encrypted in v1), and the user is told to remove the photos first. `vaultRepo.lock` enforces the same rule (it rejects items with pictures), so the invariant does not depend on the screen.
 
 ### 2. Locked state
 - A locked list shows a **lock badge** wherever the list is displayed (Home, Lists, Collections screen, Collection detail, list detail header).

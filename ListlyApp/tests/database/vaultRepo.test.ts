@@ -54,6 +54,25 @@ describe('vaultRepo', () => {
     expect(meta?.kdf_version).toBe(1);
   });
 
+  it('rejects locking a list whose items still have photos', async () => {
+    const { vaultRepo, itemRepo, listRepo } = await createBackend();
+    const list = await listRepo.create({ name: 'Photos', color: '#22D3EE', icon: 'cart-outline' });
+    await itemRepo.create({
+      list_id: list.id,
+      name: 'Receipt',
+      checked: 0,
+      note: null,
+      pictures: JSON.stringify(['file:///data/user/0/com.listly.app/files/item_photo_1_1.jpg']),
+      position: 0,
+    });
+
+    await expect(vaultRepo.lock(list.id, 'secret123', await vaultRepo.readPlainItems(list.id)))
+      .rejects.toThrow('locked lists cannot contain photos');
+
+    expect(await vaultRepo.exists(list.id)).toBe(false);
+    expect(await itemRepo.listByList(list.id)).toHaveLength(1);
+  });
+
   it('unlocks and returns the items in order with full fidelity', async () => {
     const { vaultRepo, listId } = await seedList();
     await vaultRepo.lock(listId, 'secret123', await vaultRepo.readPlainItems(listId));
