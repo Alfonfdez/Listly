@@ -30,7 +30,8 @@ transactions.
      item edit modal. Create screens and the list/collection detail screens do
      not show it.
    - Format: `HH:mm - d mmm yyyy` with the active language's short month names
-     (e.g. `10:37 - 5 dec 2026`).
+     (e.g. `10:37 - 5 dec 2026`). Months are lowercase in most locales; German
+     month nouns keep their capitalisation (`10:37 - 5 Mär 2026`).
 4. **Storage and backups**
    - `SCHEMA_VERSION` 10 → 11 with one idempotent migration adding
      `lists.updated_at` and `collections.updated_at`.
@@ -51,6 +52,8 @@ transactions.
 - [x] The item edit modal shows the item's `Created` and, when it differs,
       `Updated`.
 - [x] Dates are localized in all 9 languages (`HH:mm - d mmm yyyy`).
+- [x] Dates keep the language casing: lowercase month abbreviations in most
+      locales and capitalised German nouns (`Mär`).
 - [x] An existing schema-9/10 database upgrades to 11 without losing rows; an old
       backup without `updated_at` imports and shows `Created` only.
 - [x] `npm run test:all` is green.

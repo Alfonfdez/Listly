@@ -35,4 +35,12 @@ describe('EntityTimestamps', () => {
 
     expect(view.getByText('Creado: 10:37 - 5 dic 2026')).toBeTruthy();
   });
+
+  it('keeps German month nouns capitalised', async () => {
+    setConfig({ language: 'de' });
+
+    const view = await render(<EntityTimestamps createdAt={CREATED} />);
+
+    expect(view.getByText('Erstellt: 10:37 - 5 Dez 2026')).toBeTruthy();
+  });
 });

@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { formatDbTimestamp } from '../utils/formatters';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import { KEEP_MONTH_CASE_LANGUAGES } from '../constants/languages';
 import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
@@ -20,13 +21,14 @@ interface Props {
  * clock/refresh marks mirror Finly's record footer.
  */
 export default function EntityTimestamps({ createdAt, updatedAt, compact = false }: Props) {
-  const { activeColors: c } = useConfig();
+  const { activeColors: c, config } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
+  const keepMonthCase = KEEP_MONTH_CASE_LANGUAGES.has(config.language);
 
-  const created = formatDbTimestamp(createdAt, labels.months_short);
+  const created = formatDbTimestamp(createdAt, labels.months_short, keepMonthCase);
   const updated = updatedAt && updatedAt !== createdAt
-    ? formatDbTimestamp(updatedAt, labels.months_short)
+    ? formatDbTimestamp(updatedAt, labels.months_short, keepMonthCase)
     : '';
 
   if (!created) return null;
