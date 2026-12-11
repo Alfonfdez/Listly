@@ -80,7 +80,9 @@ export const PHOTO_LIBRARY_METRICS = {
   cardAccentWidth: 4,
   tileSize: 56,
   tileRadius: 8,
-  cellMaxWidth: 96,
+  // The cell matches the tile so the shared caption wraps under the photo
+  // instead of widening the cell and shifting the grid.
+  cellWidth: 56,
   cellGap: 4,
   rowGap: 8,
   rowGapBefore: 10,

@@ -19,6 +19,7 @@ export const PHOTO_TEST_IDS = {
   listGroup: (id: number) => `photos-list-${id}`,
   listHeader: (id: number) => `photos-list-header-${id}`,
   item: (id: number) => `photos-item-${id}`,
+  cell: (itemId: number, index: number) => `photos-cell-${itemId}-${index}`,
   thumb: (itemId: number, index: number) => `photos-thumb-${itemId}-${index}`,
   owners: (itemId: number, index: number) => `photos-owners-${itemId}-${index}`,
 } as const;

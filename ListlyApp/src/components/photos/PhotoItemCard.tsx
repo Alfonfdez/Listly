@@ -78,7 +78,7 @@ function PhotoItemCard({
               ? labels.photos_also_in(others[0].itemName)
               : labels.photos_also_in_count(others.length);
           return (
-            <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
+            <View key={`${photo.uri}-${index}`} testID={PHOTO_TEST_IDS.cell(item.id, index)} style={styles.photoCell}>
               <Pressable
                 testID={PHOTO_TEST_IDS.thumb(item.id, index)}
                 onPress={() => onPhotoPress(item, photo, index)}
@@ -129,11 +129,12 @@ function PhotoItemCard({
                 <TouchableOpacity
                   testID={PHOTO_TEST_IDS.owners(item.id, index)}
                   onPress={() => onShowOwners(photo, item.id)}
+                  style={styles.sharedCaption}
                   accessibilityRole="button"
                   accessibilityLabel={sharedCaption}
                 >
                   <Text
-                    numberOfLines={2}
+                    numberOfLines={3}
                     style={[styles.photoShared, { color: c.primary, fontSize: fs(TYPE_SCALE.micro) }]}
                   >
                     {sharedCaption}
@@ -178,9 +179,9 @@ const styles = StyleSheet.create({
     marginTop: PHOTO_LIBRARY_METRICS.rowGapBefore,
   },
   photoCell: {
+    width: PHOTO_LIBRARY_METRICS.cellWidth,
     alignItems: 'center',
     gap: PHOTO_LIBRARY_METRICS.cellGap,
-    maxWidth: PHOTO_LIBRARY_METRICS.cellMaxWidth,
   },
   photoTile: {
     width: PHOTO_LIBRARY_METRICS.tileSize,
@@ -229,6 +230,9 @@ const styles = StyleSheet.create({
   photoShared: {
     textAlign: 'center',
     fontWeight: '600',
+  },
+  sharedCaption: {
+    width: '100%',
   },
 });
 
