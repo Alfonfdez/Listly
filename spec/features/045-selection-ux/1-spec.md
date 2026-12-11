@@ -24,9 +24,10 @@ cards, instead of a small circle drawn over the icon.
      show a **leading checkbox glyph**: outline when unselected, filled primary
      when selected. No small circle overlaying the entity icon.
 3. **Tile indicator**
-   - Cards keep their normal layout; a selected card gets a border in the
-     **entity colour**, a stronger tint and an 18 px checkmark badge on the
-     icon (entity colour fill, contrast ink check).
+   - Cards keep their normal layout; in select mode a **checkbox chip sits at
+     the card's top-right** (outline when unselected, filled primary when
+     selected), and a selected card also gets a border in the **entity colour**
+     and a stronger tint.
    - Grid photos use the same tile language with the primary colour: a 2 px
      primary border and a **checkbox chip on the top-left of every tile in
      select mode** (outline when unselected, filled primary when selected).
@@ -44,8 +45,8 @@ cards, instead of a small circle drawn over the icon.
       Collections, Collection detail and List detail (Photos already had one).
 - [x] One tap selects/deselects every visible entity; the count shows the
       visible total; the row hides when nothing is visible.
-- [x] Rows use a leading checkbox and tiles use the tinted border + corner
-      check; photos show a checkbox chip on every tile; no circle is drawn over
+- [x] Rows and grid cards use the standard checkbox (leading glyph / corner
+      chip); photos show a checkbox chip on every tile; no circle is drawn over
       an icon or photo.
 - [x] Bulk delete, pin and drag/reorder keep working; locked lists stay out of
       totals and selection.
