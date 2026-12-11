@@ -1,0 +1,222 @@
+import { Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useConfig } from '../../context/ConfigContext';
+import { useFontSize } from '../../hooks/useFontSize';
+import { useLabels } from '../../hooks/useLabels';
+import { useAmountFormat } from '../../hooks/useAmountFormat';
+import { formatBytes } from '../../utils/formatBytes';
+import { contrastInk } from '../../utils/color';
+import { photoRefKey, type PhotoEntry, type PhotoItem } from '../../utils/photoLibrary';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { TYPE_SCALE } from '../../constants/typography';
+import { CARD_BORDER_RADIUS } from '../componentStyles';
+import SelectionCheck from '../SelectionCheck';
+
+interface Props {
+  item: PhotoItem;
+  listId: number;
+  selectMode: boolean;
+  selectedIds: ReadonlySet<string>;
+  onOpenList: (listId: number) => void;
+  onPhotoPress: (item: PhotoItem, photo: PhotoEntry, index: number) => void;
+  onShowOwners: (photo: PhotoEntry, currentItemId: number) => void;
+}
+
+/** One item inside a photo list: name, totals and its thumbnails. */
+export default function PhotoItemCard({
+  item,
+  listId,
+  selectMode,
+  selectedIds,
+  onOpenList,
+  onPhotoPress,
+  onShowOwners,
+}: Props) {
+  const { activeColors: c } = useConfig();
+  const fs = useFontSize();
+  const labels = useLabels();
+  const { amountFormat } = useAmountFormat();
+  const sizeText = (bytes: number) => formatBytes(bytes, amountFormat);
+
+  return (
+    <View
+      testID={`photos-item-${item.id}`}
+      style={[styles.itemCard, { backgroundColor: c.background, borderColor: c.border }]}
+    >
+      <Pressable
+        onPress={() => onOpenList(listId)}
+        disabled={selectMode}
+        accessibilityRole="button"
+        accessibilityLabel={item.name}
+        style={styles.itemHeader}
+      >
+        <Text
+          numberOfLines={1}
+          style={[styles.itemName, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
+        >
+          {item.name}
+        </Text>
+        <Text style={[styles.itemMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+          {labels.photos_section_count(
+            item.photos.filter(photo => !photo.missing).length,
+            sizeText(item.bytes),
+          )}
+        </Text>
+      </Pressable>
+
+      <View style={styles.photoRow}>
+        {item.photos.map((photo, index) => {
+          const refKey = photoRefKey({ itemId: item.id, uri: photo.uri });
+          const selected = selectedIds.has(refKey);
+          const others = photo.owners.filter(owner => owner.itemId !== item.id);
+          const sharedCaption = others.length === 0
+            ? null
+            : others.length === 1
+              ? labels.photos_also_in(others[0].itemName)
+              : labels.photos_also_in_count(others.length);
+          return (
+            <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
+              <Pressable
+                testID={`photos-thumb-${item.id}-${index}`}
+                onPress={() => onPhotoPress(item, photo, index)}
+                disabled={photo.missing}
+                style={[
+                  styles.photoTile,
+                  {
+                    borderColor: photo.missing ? c.warning : c.border,
+                    backgroundColor: c.surface,
+                  },
+                ]}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={
+                  photo.missing
+                    ? labels.photos_missing_photo
+                    : [labels.photos_photo_label(sizeText(photo.bytes)), sharedCaption]
+                      .filter(Boolean)
+                      .join(', ')
+                }
+                accessibilityState={selectMode && !photo.missing ? { selected } : undefined}
+              >
+                {photo.missing ? (
+                  <Ionicons name={ICONS.alertCircle} size={ICON_SIZES.lg} color={c.warning} />
+                ) : (
+                  <Image source={{ uri: photo.uri }} style={styles.photoImage} />
+                )}
+                {photo.sharedWith > 1 ? (
+                  <View style={[styles.sharedBadge, { backgroundColor: c.primary }]}>
+                    <Text style={[styles.sharedText, { color: contrastInk(c.primary), fontSize: fs(TYPE_SCALE.micro) }]}>
+                      {photo.sharedWith}
+                    </Text>
+                  </View>
+                ) : null}
+                {selectMode && !photo.missing ? (
+                  <View style={styles.checkOverlay}>
+                    <SelectionCheck selected={selected} />
+                  </View>
+                ) : null}
+              </Pressable>
+              <Text
+                numberOfLines={2}
+                style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
+              >
+                {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
+              </Text>
+              {sharedCaption ? (
+                <TouchableOpacity
+                  testID={`photos-owners-${item.id}-${index}`}
+                  onPress={() => onShowOwners(photo, item.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={sharedCaption}
+                >
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.photoShared, { color: c.primary, fontSize: fs(TYPE_SCALE.micro) }]}
+                  >
+                    {sharedCaption}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  itemCard: {
+    borderWidth: 1,
+    borderRadius: CARD_BORDER_RADIUS,
+    padding: 12,
+    marginHorizontal: 8,
+    marginBottom: 8,
+  },
+  itemHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  itemName: {
+    flex: 1,
+    fontWeight: '600',
+  },
+  itemMeta: {
+    flexShrink: 1,
+    textAlign: 'right',
+    fontWeight: '500',
+  },
+  photoRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 10,
+  },
+  photoCell: {
+    alignItems: 'center',
+    gap: 4,
+    maxWidth: 96,
+  },
+  photoTile: {
+    width: 56,
+    height: 56,
+    borderRadius: 8,
+    borderWidth: 1,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoImage: {
+    width: '100%',
+    height: '100%',
+  },
+  checkOverlay: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+  },
+  sharedBadge: {
+    position: 'absolute',
+    right: 3,
+    bottom: 3,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    pointerEvents: 'none',
+  },
+  sharedText: {
+    fontWeight: '700',
+  },
+  photoSize: {
+    textAlign: 'center',
+    fontWeight: '500',
+  },
+  photoShared: {
+    textAlign: 'center',
+    fontWeight: '600',
+  },
+});

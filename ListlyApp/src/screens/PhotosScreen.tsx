@@ -1,70 +1,38 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useApp } from '../context/AppContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { useAmountFormat } from '../hooks/useAmountFormat';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { usePhotoLibrary } from '../hooks/usePhotoLibrary';
 import { usePhotoSelection } from '../hooks/usePhotoSelection';
 import { itemRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
-import { formatBytes } from '../utils/formatBytes';
 import {
-  backupPercent,
   filterPhotoLibrary,
   groupPhotoGroupsByCollection,
   missingPhotoUris,
+  photoCards,
   photoRefKey,
   visiblePhotoRefs,
-  type PhotoCollectionGroup,
   type PhotoEntry,
-  type PhotoGroup,
   type PhotoItem,
   type PhotoRef,
 } from '../utils/photoLibrary';
-import { contrastInk, ensureContrast, withAlpha } from '../utils/color';
-import {
-  ALPHA_TINT,
-  ALPHA_TRACK,
-  ALPHA_TRACK_BORDER,
-  BUTTON_BORDER_RADIUS,
-  CARD_BORDER_RADIUS,
-} from '../components/componentStyles';
-import { MAX_BACKUP_BYTES, ROUTES, type NavigationProp } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import { TYPE_SCALE } from '../constants/typography';
+import { ROUTES, type NavigationProp } from '../constants/types';
+import { ICONS } from '../constants/icons';
 import ScreenShell from '../components/ScreenShell';
 import SearchBar from '../components/SearchBar';
 import SelectAllRow from '../components/SelectAllRow';
 import SelectionActionBar from '../components/SelectionActionBar';
-import SelectionCheck from '../components/SelectionCheck';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
-import EntityIconBadge from '../components/EntityIconBadge';
-import ProgressBar from '../components/ProgressBar';
 import PhotoViewer from '../components/PhotoViewer';
-import ModalShell from '../components/ModalShell';
-import ModalHeader from '../components/ModalHeader';
-
-type PhotoCard = {
-  key: string;
-  collection: PhotoCollectionGroup | null;
-  lists: PhotoGroup[];
-};
+import PhotoSummaryCard from '../components/photos/PhotoSummaryCard';
+import MissingPhotosCard from '../components/photos/MissingPhotosCard';
+import PhotoCollectionCard from '../components/photos/PhotoCollectionCard';
+import PhotoOwnersSheet, { type PhotoOwnersTarget } from '../components/photos/PhotoOwnersSheet';
 
 interface ViewerState {
   photos: string[];
@@ -74,9 +42,7 @@ interface ViewerState {
 export default function PhotosScreen() {
   const navigation = useNavigation<NavigationProp<'Photos'>>();
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
-  const { amountFormat } = useAmountFormat();
   const { collections, clearListItemsCache, refresh } = useApp();
   const { library, loading, error, reload } = usePhotoLibrary();
   const {
@@ -96,9 +62,7 @@ export default function PhotosScreen() {
   const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [confirm, setConfirm] = useState<'delete' | 'missing' | null>(null);
   const [busy, setBusy] = useState(false);
-  const [ownersFor, setOwnersFor] = useState<{ photo: PhotoEntry; currentItemId: number } | null>(null);
-
-  const sizeText = useCallback((bytes: number) => formatBytes(bytes, amountFormat), [amountFormat]);
+  const [ownersFor, setOwnersFor] = useState<PhotoOwnersTarget | null>(null);
 
   const groups = useMemo(() => library?.groups ?? [], [library]);
   const summary = library?.summary;
@@ -120,17 +84,11 @@ export default function PhotosScreen() {
   const visibleKeys = useMemo(() => visibleRefs.map(photoRefKey), [visibleRefs]);
   const refsByKey = useMemo(() => new Map(visibleRefs.map(ref => [photoRefKey(ref), ref])), [visibleRefs]);
   const missingUris = useMemo(() => missingPhotoUris(groups), [groups]);
-  const cards = useMemo<PhotoCard[]>(() => {
-    const result: PhotoCard[] = bands.collections.map(band => ({
-      key: `collection-${band.id}`,
-      collection: band,
-      lists: band.lists,
-    }));
-    if (bands.standalone.length > 0) {
-      result.push({ key: 'standalone', collection: null, lists: bands.standalone });
-    }
-    return result;
-  }, [bands]);
+  const cards = useMemo(() => photoCards(bands), [bands]);
+  const showStandaloneLabel = useMemo(
+    () => cards.some(card => card.collection !== null),
+    [cards],
+  );
 
   useEffect(() => {
     if (selectMode) reconcileSelection(visibleKeys);
@@ -173,6 +131,10 @@ export default function PhotosScreen() {
     navigation.navigate(ROUTES.CollectionDetail, { collectionId });
   };
 
+  const showOwners = useCallback((photo: PhotoEntry, currentItemId: number) => {
+    setOwnersFor({ photo, currentItemId });
+  }, []);
+
   const acceptDelete = useCallback(async () => {
     if (busy || confirm === null) return;
     const refs = confirm === 'delete'
@@ -204,14 +166,6 @@ export default function PhotosScreen() {
     }
   }, [busy, confirm, selectedIds, refsByKey, missingUris, exitSelectMode, clearListItemsCache, refresh, reload]);
 
-  const percent = backupPercent(summary?.backupEstimate ?? 0);
-  // Keep a tiny visible sliver: a real photo library is far below 1% of 100 MB.
-  const fillPercent = photoCount > 0 ? Math.max(1, percent) : 0;
-  const barColor = ensureContrast(
-    percent >= 95 ? c.red : percent >= 80 ? c.warning : c.primary,
-    c.surface,
-  );
-
   if (loading && !library) {
     return (
       <ScreenShell>
@@ -224,100 +178,15 @@ export default function PhotosScreen() {
 
   const header = (
     <View style={styles.header}>
-      <View
-        testID="photos-summary"
-        style={[styles.summary, { backgroundColor: c.surface, borderColor: c.border }]}
-      >
-        <View style={styles.summaryRow}>
-          <Text style={[styles.summaryTitle, { color: c.text, fontSize: fs(TYPE_SCALE.subtitle) }]}>
-            {labels.photos_count(photoCount)}
-          </Text>
-          <Text style={[styles.summarySize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
-            {sizeText(summary?.bytes ?? 0)}
-          </Text>
-        </View>
-
-        <View style={styles.bar}>
-          <ProgressBar
-            trackTestID="photos-backup-track"
-            fillTestID="photos-backup-fill"
-            percent={fillPercent}
-            barColor={barColor}
-            trackBackground={withAlpha(c.textSecondary, ALPHA_TRACK)}
-            trackBorder={withAlpha(c.textSecondary, ALPHA_TRACK_BORDER)}
-          />
-        </View>
-        <Text style={[styles.caption, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-          {labels.photos_backup_estimate(sizeText(summary?.backupEstimate ?? 0), sizeText(MAX_BACKUP_BYTES))}
-        </Text>
-
-        {summary && summary.unlinkedBytes > 0 ? (
-          <Text style={[styles.unlinked, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-            {labels.photos_unlinked(sizeText(summary.unlinkedBytes))}
-          </Text>
-        ) : null}
-      </View>
+      <PhotoSummaryCard summary={summary} />
 
       {missingCount > 0 ? (
-        <View
-          testID="photos-missing-card"
-          style={[
-            styles.missingCard,
-            {
-              backgroundColor: withAlpha(c.warning, ALPHA_TINT),
-              borderColor: c.warning,
-            },
-          ]}
-        >
-          <View style={styles.missingHeader}>
-            <Ionicons name={ICONS.warning} size={ICON_SIZES.lg} color={c.warning} />
-            <View style={styles.missingHeadingText}>
-              <Text style={[styles.missingTitle, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
-                {labels.photos_missing_count(missingCount)}
-              </Text>
-              <Text style={[styles.missingMessage, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-                {labels.photos_missing_message}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.missingActions}>
-            <TouchableOpacity
-              testID="photos-missing-toggle"
-              onPress={() => setMissingOnly(previous => !previous)}
-              style={[
-                styles.missingButton,
-                {
-                  borderColor: missingOnly ? c.warning : c.border,
-                  backgroundColor: missingOnly ? withAlpha(c.warning, ALPHA_TINT) : c.surface,
-                },
-              ]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: missingOnly }}
-              accessibilityLabel={missingOnly ? labels.photos_show_all : labels.photos_show_missing}
-            >
-              <Text style={[styles.missingButtonText, { color: missingOnly ? c.warning : c.text, fontSize: fs(TYPE_SCALE.caption) }]}>
-                {missingOnly ? labels.photos_show_all : labels.photos_show_missing}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              testID="photos-remove-missing"
-              onPress={() => setConfirm('missing')}
-              style={[
-                styles.missingButton,
-                {
-                  borderColor: c.red,
-                  backgroundColor: withAlpha(c.red, ALPHA_TINT),
-                },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={labels.photos_remove_missing}
-            >
-              <Text style={[styles.missingButtonText, { color: c.red, fontSize: fs(TYPE_SCALE.caption) }]}>
-                {labels.photos_remove_missing}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        <MissingPhotosCard
+          missingCount={missingCount}
+          missingOnly={missingOnly}
+          onToggleFilter={() => setMissingOnly(previous => !previous)}
+          onRemove={() => setConfirm('missing')}
+        />
       ) : null}
 
       {searchActive && !selectMode ? (
@@ -346,198 +215,6 @@ export default function PhotosScreen() {
     </>
   );
 
-  const renderItemCard = (group: PhotoGroup, item: PhotoItem) => (
-    <View
-      key={item.id}
-      testID={`photos-item-${item.id}`}
-      style={[styles.itemCard, { backgroundColor: c.background, borderColor: c.border }]}
-    >
-      <Pressable
-        onPress={() => openList(group.id)}
-        disabled={selectMode}
-        accessibilityRole="button"
-        accessibilityLabel={item.name}
-        style={styles.itemHeader}
-      >
-        <Text
-          numberOfLines={1}
-          style={[styles.itemName, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
-        >
-          {item.name}
-        </Text>
-        <Text style={[styles.itemMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-          {labels.photos_section_count(
-            item.photos.filter(photo => !photo.missing).length,
-            sizeText(item.bytes),
-          )}
-        </Text>
-      </Pressable>
-
-      <View style={styles.photoRow}>
-        {item.photos.map((photo, index) => {
-          const refKey = photoRefKey({ itemId: item.id, uri: photo.uri });
-          const selected = selectedIds.has(refKey);
-          const others = photo.owners.filter(owner => owner.itemId !== item.id);
-          const sharedCaption = others.length === 0
-            ? null
-            : others.length === 1
-              ? labels.photos_also_in(others[0].itemName)
-              : labels.photos_also_in_count(others.length);
-          return (
-            <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
-              <Pressable
-                testID={`photos-thumb-${item.id}-${index}`}
-                onPress={() => onPhotoPress(item, photo, index)}
-                disabled={photo.missing}
-                style={[
-                  styles.photoTile,
-                  {
-                    borderColor: photo.missing ? c.warning : c.border,
-                    backgroundColor: c.surface,
-                  },
-                ]}
-                accessibilityRole="imagebutton"
-                accessibilityLabel={
-                  photo.missing
-                    ? labels.photos_missing_photo
-                    : [labels.photos_photo_label(sizeText(photo.bytes)), sharedCaption]
-                      .filter(Boolean)
-                      .join(', ')
-                }
-                accessibilityState={selectMode && !photo.missing ? { selected } : undefined}
-              >
-                {photo.missing ? (
-                  <Ionicons name={ICONS.alertCircle} size={ICON_SIZES.lg} color={c.warning} />
-                ) : (
-                  <Image source={{ uri: photo.uri }} style={styles.photoImage} />
-                )}
-                {photo.sharedWith > 1 ? (
-                  <View style={[styles.sharedBadge, { backgroundColor: c.primary }]}>
-                    <Text style={[styles.sharedText, { color: contrastInk(c.primary), fontSize: fs(TYPE_SCALE.micro) }]}>
-                      {photo.sharedWith}
-                    </Text>
-                  </View>
-                ) : null}
-                {selectMode && !photo.missing ? (
-                  <View style={styles.checkOverlay}>
-                    <SelectionCheck selected={selected} />
-                  </View>
-                ) : null}
-              </Pressable>
-              <Text
-                numberOfLines={2}
-                style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
-              >
-                {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
-              </Text>
-              {sharedCaption ? (
-                <TouchableOpacity
-                  testID={`photos-owners-${item.id}-${index}`}
-                  onPress={() => setOwnersFor({ photo, currentItemId: item.id })}
-                  accessibilityRole="button"
-                  accessibilityLabel={sharedCaption}
-                >
-                  <Text
-                    numberOfLines={2}
-                    style={[styles.photoShared, { color: c.primary, fontSize: fs(TYPE_SCALE.micro) }]}
-                  >
-                    {sharedCaption}
-                  </Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          );
-        })}
-      </View>
-    </View>
-  );
-
-  const renderCard = ({ item: card }: { item: PhotoCard }) => {
-    const band = card.collection;
-    const lists = card.lists.map(group => (
-      <View key={group.id} testID={`photos-list-${group.id}`}>
-        <Pressable
-          testID={`photos-list-header-${group.id}`}
-          onPress={() => openList(group.id)}
-          disabled={selectMode}
-          accessibilityRole="button"
-          accessibilityLabel={group.name}
-          style={styles.listRow}
-        >
-          <EntityIconBadge icon={group.icon} color={group.color} size={24} iconSize={14} />
-          <View style={styles.sectionInfo}>
-            <Text
-              numberOfLines={1}
-              style={[styles.sectionName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
-            >
-              {group.name}
-            </Text>
-            <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-              {labels.photos_section_count(group.photoCount, sizeText(group.bytes))}
-            </Text>
-          </View>
-        </Pressable>
-        {group.items.map(item => renderItemCard(group, item))}
-      </View>
-    ));
-
-    if (!band) {
-      return (
-        <View>
-          {bands.collections.length > 0 ? (
-            <Text style={[styles.standaloneHeader, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-              {labels.photos_no_collection}
-            </Text>
-          ) : null}
-          <View
-            testID="photos-card-standalone"
-            style={[
-              styles.collectionCard,
-              bands.collections.length > 0 ? styles.standaloneCard : null,
-              { backgroundColor: c.surface, borderColor: c.border },
-            ]}
-          >
-            {lists}
-          </View>
-        </View>
-      );
-    }
-
-    return (
-      <View
-        testID={`photos-collection-card-${band.id}`}
-        style={[
-          styles.collectionCard,
-          { backgroundColor: c.surface, borderColor: c.border, borderLeftColor: band.color },
-        ]}
-      >
-        <Pressable
-          testID={`photos-collection-${band.id}`}
-          onPress={() => openCollection(band.id)}
-          disabled={selectMode}
-          accessibilityRole="button"
-          accessibilityLabel={band.name}
-          style={[styles.collectionHeader, { borderBottomColor: c.border }]}
-        >
-          <EntityIconBadge icon={band.icon} color={band.color} size={30} iconSize={16} />
-          <View style={styles.sectionInfo}>
-            <Text
-              numberOfLines={1}
-              style={[styles.collectionName, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
-            >
-              {band.name}
-            </Text>
-            <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-              {labels.photos_section_count(band.photoCount, sizeText(band.bytes))}
-            </Text>
-          </View>
-          <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
-        </Pressable>
-        {lists}
-      </View>
-    );
-  };
-
   return (
     <ScreenShell>
       <FlatList
@@ -545,7 +222,18 @@ export default function PhotosScreen() {
         data={cards}
         keyExtractor={card => card.key}
         ListHeaderComponent={listHeader}
-        renderItem={renderCard}
+        renderItem={({ item }) => (
+          <PhotoCollectionCard
+            card={item}
+            showStandaloneLabel={showStandaloneLabel}
+            selectMode={selectMode}
+            selectedIds={selectedIds}
+            onOpenList={openList}
+            onOpenCollection={openCollection}
+            onPhotoPress={onPhotoPress}
+            onShowOwners={showOwners}
+          />
+        )}
         ListEmptyComponent={
           <View style={styles.empty}>
             {query.trim() !== '' || missingOnly ? (
@@ -590,56 +278,11 @@ export default function PhotosScreen() {
         onConfirm={() => void acceptDelete()}
       />
 
-      <ModalShell
-        visible={ownersFor !== null}
+      <PhotoOwnersSheet
+        ownersFor={ownersFor}
         onClose={() => setOwnersFor(null)}
-        maxHeight="70%"
-      >
-        <ModalHeader icon={ICONS.images} title={labels.photos_used_in} />
-        <ScrollView style={styles.ownerList} contentContainerStyle={styles.ownerListContent}>
-          {ownersFor?.photo.owners.map(owner => (
-            <TouchableOpacity
-              key={`${owner.listId}:${owner.itemId}`}
-              onPress={() => {
-                setOwnersFor(null);
-                openList(owner.listId);
-              }}
-              style={[
-                styles.ownerRow,
-                { borderColor: owner.itemId === ownersFor.currentItemId ? c.primary : c.border },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={`${owner.listName}, ${owner.itemName}`}
-            >
-              <View style={styles.ownerText}>
-                <Text
-                  numberOfLines={1}
-                  style={[styles.ownerItem, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
-                >
-                  {owner.itemName}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  style={[styles.ownerListName, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
-                >
-                  {owner.listName}
-                </Text>
-              </View>
-              <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-        <TouchableOpacity
-          onPress={() => setOwnersFor(null)}
-          style={[styles.ownerClose, { borderColor: c.border }]}
-          accessibilityRole="button"
-          accessibilityLabel={labels.common_close}
-        >
-          <Text style={[styles.ownerCloseText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>
-            {labels.common_close}
-          </Text>
-        </TouchableOpacity>
-      </ModalShell>
+        onOpenList={openList}
+      />
 
       <PhotoViewer
         photos={viewer?.photos ?? []}
@@ -663,232 +306,6 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 16,
     paddingTop: 12,
-  },
-  summary: {
-    borderWidth: 1,
-    borderRadius: CARD_BORDER_RADIUS,
-    padding: 16,
-    marginBottom: 16,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  summaryTitle: {
-    fontWeight: '700',
-    flexShrink: 1,
-  },
-  summarySize: {
-    fontWeight: '600',
-  },
-  bar: {
-    marginTop: 12,
-  },
-  caption: {
-    marginTop: 6,
-  },
-  missingCard: {
-    borderWidth: 1,
-    borderRadius: CARD_BORDER_RADIUS,
-    padding: 14,
-    marginBottom: 16,
-    gap: 10,
-  },
-  missingHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  missingHeadingText: {
-    flex: 1,
-    gap: 2,
-  },
-  missingTitle: {
-    fontWeight: '700',
-  },
-  missingMessage: {
-    fontWeight: '500',
-  },
-  missingActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  missingButton: {
-    flexGrow: 1,
-    flexBasis: 140,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  missingButtonText: {
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  ownerList: {
-    marginTop: 12,
-  },
-  ownerListContent: {
-    gap: 8,
-  },
-  ownerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  ownerText: {
-    flex: 1,
-    gap: 1,
-  },
-  ownerItem: {
-    fontWeight: '600',
-  },
-  ownerListName: {
-    fontWeight: '500',
-  },
-  ownerClose: {
-    marginTop: 14,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: 10,
-  },
-  ownerCloseText: {
-    fontWeight: '600',
-  },
-  unlinked: {
-    marginTop: 8,
-  },
-  collectionCard: {
-    marginHorizontal: 16,
-    marginTop: 16,
-    borderWidth: 1,
-    borderLeftWidth: 4,
-    borderRadius: 16,
-    paddingBottom: 6,
-  },
-  standaloneCard: {
-    marginTop: 6,
-  },
-  collectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 12,
-    borderBottomWidth: 1,
-  },
-  collectionName: {
-    fontWeight: '700',
-    flexShrink: 1,
-  },
-  listRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 4,
-  },
-  standaloneHeader: {
-    paddingHorizontal: 16,
-    paddingTop: 18,
-    paddingBottom: 0,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  sectionInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  sectionName: {
-    fontWeight: '600',
-  },
-  sectionMeta: {
-    fontWeight: '500',
-  },
-  itemCard: {
-    borderWidth: 1,
-    borderRadius: CARD_BORDER_RADIUS,
-    padding: 12,
-    marginHorizontal: 8,
-    marginBottom: 8,
-  },
-  itemHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  itemName: {
-    flex: 1,
-    fontWeight: '600',
-  },
-  itemMeta: {
-    flexShrink: 1,
-    textAlign: 'right',
-    fontWeight: '500',
-  },
-  photoRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 10,
-  },
-  photoCell: {
-    alignItems: 'center',
-    gap: 4,
-    maxWidth: 96,
-  },
-  photoTile: {
-    width: 56,
-    height: 56,
-    borderRadius: 8,
-    borderWidth: 1,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  photoImage: {
-    width: '100%',
-    height: '100%',
-  },
-  checkOverlay: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-  },
-  sharedBadge: {
-    position: 'absolute',
-    right: 3,
-    bottom: 3,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    pointerEvents: 'none',
-  },
-  sharedText: {
-    fontWeight: '700',
-  },
-  photoSize: {
-    textAlign: 'center',
-    fontWeight: '500',
-  },
-  photoShared: {
-    textAlign: 'center',
-    fontWeight: '600',
   },
   empty: {
     flex: 1,
