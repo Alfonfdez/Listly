@@ -1809,3 +1809,7 @@ pm run test:all green.
 [2026-12-11] fix | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
 - Render the Photos select-all row outside the FlatList header so it stays pinned under the app header while the summary and photo cards scroll, matching Home/Lists/Collection detail/List detail.
 - Assert the row is outside the photos list in the selection test; spec 045, roadmap and harness updated (134 files / 1195 tests).
+
+[2026-12-11] fix | ListlyApp/src/hooks/useItemStore.ts, ListlyApp/tests/hooks/useItemStore.test.ts, docs/harnesses.md, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Make useItemStore.update/remove propagate itemRepo failures instead of swallowing them through runSafelyAsync, so a failed save or delete keeps the edit modal open with its draft and photos; background toggle/batch/reorder actions still log and continue.
+- Cover the rejected repo update/delete (refresh not called) and update spec 003, roadmap, harness and changelog (134 files / 1196 tests).

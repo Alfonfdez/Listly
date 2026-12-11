@@ -85,6 +85,18 @@ describe('useItemStore', () => {
     await expect(result.current.remove(5)).rejects.toThrow('delete failed');
   });
 
+  it('propagates a failed repo update/delete so the form keeps its draft', async () => {
+    const refresh = vi.fn(async () => true);
+    itemRepoMock.update.mockRejectedValueOnce(new Error('update failed'));
+    itemRepoMock.delete.mockRejectedValueOnce(new Error('delete failed'));
+    const { result } = await renderHook(() =>
+      useItemStore({ listId: 10, repoItems: [item(1, 0)], refresh, vault: vaultStub(false) as unknown as Vault }));
+
+    await expect(result.current.update(1, DRAFT)).rejects.toThrow('update failed');
+    await expect(result.current.remove(1)).rejects.toThrow('delete failed');
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
   it('logs a failed vault save instead of rejecting', async () => {
     const vault = vaultStub(true, [item(5, 0)]);
     vault.toggleItem.mockRejectedValueOnce(new Error('save failed'));

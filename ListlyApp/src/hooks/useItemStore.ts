@@ -30,6 +30,11 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
     [unlocked, vault.items, repoItems],
   );
 
+  /**
+   * Background/optimistic repo actions (toggle, batch, reorder): a failure is
+   * logged and the UI continues with whatever the next refresh returns.
+   * Edits and deletes use the strict paths below so the form can stay open.
+   */
   const runRepo = useCallback(
     async (action: Promise<unknown>, scope: Parameters<typeof runSafelyAsync>[1]) => {
       await runSafelyAsync(action, scope);
@@ -58,9 +63,12 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
         await vault.updateItem(id, data);
         return;
       }
-      await runRepo(itemRepo.update(id, data), ERROR_SCOPE.updateItem);
+      // Repo failures must propagate so the edit form keeps its draft and stays
+      // open; ItemFormModal logs the error.
+      await itemRepo.update(id, data);
+      await refresh();
     },
-    [unlocked, vault, runRepo],
+    [unlocked, vault, refresh],
   );
 
   const remove = useCallback(
@@ -70,9 +78,12 @@ export function useItemStore({ listId, repoItems, refresh, vault }: Options) {
         await vault.deleteItem(id);
         return;
       }
-      await runRepo(itemRepo.delete(id), ERROR_SCOPE.deleteItem);
+      // Same strict path: a failed delete must not close the modal as if it had
+      // succeeded; useItemEditing logs the error.
+      await itemRepo.delete(id);
+      await refresh();
     },
-    [unlocked, vault, runRepo],
+    [unlocked, vault, refresh],
   );
 
   // `removeMany` is called by `useSelectMode`, which refreshes afterwards.
