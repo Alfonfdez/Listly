@@ -13,8 +13,9 @@ chip on cards, instead of a small circle drawn over the icon.
      Collections, Collection detail, List detail and Photos.
    - The row toggles every **visible** entity of that screen in one tap: lists,
      collections (Home), member lists (Collection detail), items (List detail),
-     photo references (Photos). The first section keeps a 12 px gap under the
-     row so nothing touches its bottom border.
+     photo references (Photos). The first section — including List detail's item
+     grid — keeps a 12 px gap under the row so nothing touches its bottom
+     border.
    - It shows the visible count on the right ("N items"; Photos keeps "N
      photos") and is hidden when nothing is visible.
    - Tapping again (or selecting everything manually) switches the label to
@@ -41,6 +42,8 @@ chip on cards, instead of a small circle drawn over the icon.
    - Chip size/radius, the tile corner inset, the list row gap and the photo
      cell line caps/border widths come from named tokens/constants, never
      inline literals.
+   - The collection pill on a list tile stays visible in select mode, so the
+     tile keeps its normal height and content when selection is toggled.
 4. **Behaviour kept**
    - Bulk delete, pin/unpin, drag/reorder, search filtering, locked-list rules
      and the existing confirmations are unchanged.
@@ -56,6 +59,8 @@ chip on cards, instead of a small circle drawn over the icon.
 - [x] Rows and grid cards use the standard checkbox (leading glyph / corner
       chip) and a selected tile takes the theme-primary border; photos show a
       checkbox chip on every tile; no circle is drawn over an icon or photo.
+- [x] The collection pill stays visible in select mode and List detail keeps
+      the same 12 px gap under the select-all row as the other screens.
 - [x] Bulk delete, pin and drag/reorder keep working; locked lists stay out of
       totals and selection.
 - [x] `npm run test:all` is green and the flows are checked on the web and on

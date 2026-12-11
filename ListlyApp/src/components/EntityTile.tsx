@@ -81,7 +81,7 @@ export default function EntityTile({
 
   const isCard = layout === TILE_LAYOUTS.card;
   const isCollection = entity.kind === ENTITY_KINDS.collection;
-  const showCollection = entity.kind === ENTITY_KINDS.list && !selectMode;
+  const showCollection = entity.kind === ENTITY_KINDS.list;
   const progressFont = fs(isCard ? TYPE_SCALE.caption : TYPE_SCALE.label);
   const progress = (
     <TileProgress
