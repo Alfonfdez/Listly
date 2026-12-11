@@ -3,6 +3,7 @@ import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from '
 import { TRANSPARENT } from '../constants/themes';
 import { withAlpha } from '../utils/color';
 import SelectionCheckbox from './SelectionCheckbox';
+import SelectionChip from './SelectionChip';
 import TypeBadge from './TypeBadge';
 import NumericBadge from './NumericBadge';
 import {
@@ -120,18 +121,15 @@ export default function EntityTile({
       ) : null}
       {isCard ? (
         <>
-          {!selectMode ? (
+          {selectMode ? (
+            <SelectionChip selected={selected} style={styles.selectionChip} />
+          ) : (
             <View style={tileStyles.typeBadge}>
               {entity.listKind === LIST_KINDS.numeric ? <NumericBadge /> : null}
               <TypeBadge type={entity.kind} />
             </View>
-          ) : null}
-          <TileBadge
-            icon={entity.icon}
-            color={entity.color}
-            locked={entity.locked}
-            selected={selectMode && selected}
-          />
+          )}
+          <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
           <TileName name={entity.name} pinned={entity.pinned} fontSize={fs(TYPE_SCALE.body)} />
           {showCollection ? (
             <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
@@ -206,6 +204,11 @@ const styles = StyleSheet.create({
     width: tileBadgeSize,
     height: tileBadgeSize,
     position: 'relative',
+  },
+  selectionChip: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
   },
   nameColumn: {
     flex: 1,

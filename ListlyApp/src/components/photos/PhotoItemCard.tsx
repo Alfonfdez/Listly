@@ -12,7 +12,7 @@ import { PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
 import { CARD_BORDER_RADIUS } from '../componentStyles';
-import SelectionCheckbox from '../SelectionCheckbox';
+import SelectionChip from '../SelectionChip';
 import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
@@ -114,9 +114,12 @@ function PhotoItemCard({
                   </View>
                 ) : null}
                 {selectMode && !photo.missing ? (
-                  <View style={[styles.selectionChip, { backgroundColor: c.background, borderColor: c.border }]}>
-                    <SelectionCheckbox selected={selected} size={ICON_SIZES.xxs} />
-                  </View>
+                  <SelectionChip
+                    selected={selected}
+                    size={PHOTO_LIBRARY_METRICS.selectChipSize}
+                    glyphSize={ICON_SIZES.xxs}
+                    style={styles.selectionChip}
+                  />
                 ) : null}
               </Pressable>
               <Text
@@ -200,13 +203,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: PHOTO_LIBRARY_METRICS.badgeOffset,
     left: PHOTO_LIBRARY_METRICS.badgeOffset,
-    width: PHOTO_LIBRARY_METRICS.selectChipSize,
-    height: PHOTO_LIBRARY_METRICS.selectChipSize,
-    borderRadius: 4,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    pointerEvents: 'none',
   },
   sharedBadge: {
     position: 'absolute',

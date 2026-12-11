@@ -1092,7 +1092,7 @@ Spec: spec/features/044-photo-sharing/.
 Status: done.
 
 Finly-style bulk selection across every list surface:
-- Selection indicators: rows and the select-all row lead with a checkbox glyph (filled primary when selected); selected cards take their entity-colour border, a stronger tint and an 18 px corner check on the icon; selected photos take a primary border plus a top-left checkbox chip (always visible in select mode), and the tile exposes a checkbox role/state.
+- Selection indicators: rows and the select-all row lead with a checkbox glyph (filled primary when selected); grid cards show a checkbox chip at their top-right plus the entity-colour border and a stronger tint; selected photos take a primary border plus a top-left checkbox chip (always visible in select mode), and the tile exposes a checkbox role/state.
 - A select-all row sits above the list on Home, Lists, Collections, Collection detail and List detail (Photos already had one): one tap selects/clears every visible entity, the count shows the visible total, the row hides when nothing is visible, and the first section keeps a 12 px gap under its border.
 - `useSelectMode` gained `allSelected`, `setSelection` and `toggleSelectAll`; Home's row selects its collections and standalone lists together.
 - No schema change; bulk delete, pin, drag/reorder and locked-list rules are unchanged. `SelectionCheck` and its tokens were removed.

@@ -218,21 +218,22 @@ describe('EntityTile', () => {
     expect(tile.props.accessibilityState).toEqual({ checked: true });
   });
 
-  it('leads a selected row with the checkbox and marks a card with a corner check', async () => {
+  it('leads a selected row with the checkbox and shows the chip on a card', async () => {
     const row = await renderTile(LIST, { layout: 'row', selectMode: true, selected: true });
     expect(row.getByText('checkbox')).toBeTruthy();
 
     const card = await renderTile(LIST, { selectMode: true, selected: true });
-    expect(card.getByText('checkmark')).toBeTruthy();
+    expect(card.getByText('checkbox')).toBeTruthy();
+    expect(card.queryByText('checkmark')).toBeNull();
     expect(flattenStyle(card.getByLabelText('Groceries, 1 selected').props.style).borderColor).toBe('#22D3EE');
   });
 
-  it('keeps the checkbox outline and hides the corner check when unselected', async () => {
+  it('keeps the checkbox outline on unselected rows and cards', async () => {
     const row = await renderTile(LIST, { layout: 'row', selectMode: true, selected: false });
     expect(row.getByText('checkbox-outline')).toBeTruthy();
 
     const card = await renderTile(LIST, { selectMode: true, selected: false });
-    expect(card.queryByText('checkmark')).toBeNull();
+    expect(card.getByText('checkbox-outline')).toBeTruthy();
   });
 
   it('clears the pressed opacity when the gesture ends', async () => {

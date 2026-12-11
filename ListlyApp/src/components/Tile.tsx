@@ -154,17 +154,12 @@ const BADGE_SIZE = 40;
 const COLLECTION_ICON_SIZE = 10;
 const LOCK_BADGE_SIZE = 16;
 
-export function TileBadge({ icon, color, locked = false, selected = false }: { icon: string; color: string; locked?: boolean; selected?: boolean }) {
+export function TileBadge({ icon, color, locked = false }: { icon: string; color: string; locked?: boolean }) {
   const { activeColors: c } = useConfig();
 
   return (
     <View style={tileStyles.badgeWrap}>
       <EntityIconBadge icon={icon} color={color} size={BADGE_SIZE} iconSize={ICON_SIZES.lg} />
-      {selected ? (
-        <View style={[tileStyles.selectedBadge, { backgroundColor: color }]}>
-          <Ionicons name={ICONS.checkmark} size={12} color={contrastInk(color)} />
-        </View>
-      ) : null}
       {locked ? (
         <View
           testID="tile-lock"
@@ -207,16 +202,6 @@ export function TileProgress({ completed, total, fontSize, hidden = false }: Til
 }
 
 export const tileStyles = StyleSheet.create({
-  selectedBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   typeBadge: {
     position: 'absolute',
     top: 8,
