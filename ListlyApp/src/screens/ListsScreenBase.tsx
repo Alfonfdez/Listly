@@ -8,7 +8,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { useLabels } from '../hooks/useLabels';
-import { toggleInSet } from '../utils/set';
+import { toggleInSet, everyInSet } from '../utils/set';
 import { LIST_VIEW_MODES, LIST_LAYOUTS, COLLECTION_DELETE_MODES, type ListViewMode, type CollectionDeleteMode } from '../constants/types';
 import ListsView from '../components/ListsView';
 import ScreenShell from '../components/ScreenShell';
@@ -99,9 +99,10 @@ export default function ListsScreenBase({
 
   const handleToggleSelectAll = useCallback(
     (listIds: readonly number[], collectionIds: readonly number[]) => {
-      const allLists = listIds.every(id => selectedIds.has(id));
-      const allCollections = collectionIds.every(id => selectedCollectionIds.has(id));
-      const clear = allLists && allCollections;
+      const hasSelection = listIds.length > 0 || collectionIds.length > 0;
+      const clear = hasSelection
+        && everyInSet(selectedIds, listIds)
+        && everyInSet(selectedCollectionIds, collectionIds);
       setSelection(clear ? [] : listIds);
       setSelectedCollectionIds(clear ? new Set() : new Set(collectionIds));
     },

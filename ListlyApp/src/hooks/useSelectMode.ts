@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { toggleInSet } from '../utils/set';
+import { useSelectionSet } from './useSelectionSet';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 
 interface Options {
@@ -9,40 +9,9 @@ interface Options {
 }
 
 export function useSelectMode({ deleteMany, afterDelete }: Options) {
-  const [selectMode, setSelectMode] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(new Set());
+  const selection = useSelectionSet<number>();
+  const { selectedIds, exitSelectMode } = selection;
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
-
-  const toggleSelectMode = useCallback(() => {
-    setSelectMode(prev => {
-      if (prev) setSelectedIds(new Set());
-      return !prev;
-    });
-  }, []);
-
-  const toggleItem = useCallback((id: number) => {
-    setSelectedIds(prev => toggleInSet(prev, id));
-  }, []);
-
-  const allSelected = useCallback(
-    (ids: readonly number[]) => ids.length > 0 && ids.every(id => selectedIds.has(id)),
-    [selectedIds],
-  );
-
-  const setSelection = useCallback((ids: readonly number[]) => {
-    setSelectedIds(new Set(ids));
-  }, []);
-
-  const toggleSelectAll = useCallback((ids: readonly number[]) => {
-    setSelectedIds(prev => (
-      ids.length > 0 && ids.every(id => prev.has(id)) ? new Set() : new Set(ids)
-    ));
-  }, []);
-
-  const exitSelectMode = useCallback(() => {
-    setSelectedIds(new Set());
-    setSelectMode(false);
-  }, []);
 
   const closeDeleteConfirm = useCallback(() => setDeleteConfirmVisible(false), []);
 
@@ -59,15 +28,8 @@ export function useSelectMode({ deleteMany, afterDelete }: Options) {
   }, [selectedIds, deleteMany, afterDelete, exitSelectMode]);
 
   return {
-    selectMode,
-    selectedIds,
+    ...selection,
     deleteConfirmVisible,
-    toggleSelectMode,
-    toggleItem,
-    allSelected,
-    setSelection,
-    toggleSelectAll,
-    exitSelectMode,
     openDeleteConfirm: useCallback(() => setDeleteConfirmVisible(true), []),
     closeDeleteConfirm,
     confirmDelete,
