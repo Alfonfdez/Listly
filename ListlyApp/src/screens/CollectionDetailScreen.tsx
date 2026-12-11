@@ -6,12 +6,15 @@ import { useLabels } from '../hooks/useLabels';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { listRepo } from '../database';
-import { LIST_VIEW_MODES, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
+import { LIST_VIEW_MODES, LIST_LAYOUTS, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
 import ScreenShell from '../components/ScreenShell';
 import NotFoundScreen from '../components/NotFoundScreen';
 import DetailHeader from '../components/DetailHeader';
 import ListsView from '../components/ListsView';
 import ConfirmModal from '../components/ConfirmModal';
+
+const EMPTY_SELECTION: ReadonlySet<number> = new Set();
+const NOOP = () => undefined;
 
 export default function CollectionDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'CollectionDetail'>>();
@@ -45,10 +48,6 @@ export default function CollectionDetailScreen() {
   });
 
   const hasLists = listsInCollection.length > 0;
-
-  const handleToggleSelectAll = useCallback((listIds: readonly number[]) => {
-    toggleSelectAll(listIds);
-  }, [toggleSelectAll]);
 
   useSelectSearchHeader({
     navigation,
@@ -85,7 +84,7 @@ export default function CollectionDetailScreen() {
       <ListsView
         mode={LIST_VIEW_MODES.collection}
         variant={config.collectionDetailLayout}
-        collectionsVariant="grid"
+        collectionsVariant={LIST_LAYOUTS.grid}
         collectionId={collectionId}
         header={header}
         searchActive={searchActive && !selectMode}
@@ -94,16 +93,16 @@ export default function CollectionDetailScreen() {
         onSearchClose={() => { setQuery(''); setSearchActive(false); }}
         selectMode={selectMode}
         selectedIds={selectedIds}
-        selectedCollectionIds={new Set()}
+        selectedCollectionIds={EMPTY_SELECTION}
         onToggleItem={toggleItem}
-        onToggleCollection={() => {}}
+        onToggleCollection={NOOP}
         onOpenDeleteConfirm={openDeleteConfirm}
         onExitSelectMode={exitSelectMode}
         deleteConfirmVisible={listDeleteVisible}
         onCancelDeleteConfirm={closeDeleteConfirm}
         onConfirmDelete={confirmDelete}
         selectedCount={selectedIds.size}
-        onToggleSelectAll={handleToggleSelectAll}
+        onToggleSelectAll={toggleSelectAll}
       />
 
       <ConfirmModal

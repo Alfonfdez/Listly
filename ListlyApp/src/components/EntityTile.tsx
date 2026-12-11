@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from './componentStyles';
+import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT, TILE_CORNER_INSET } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { withAlpha } from '../utils/color';
 import SelectionCheckbox from './SelectionCheckbox';
@@ -13,7 +13,6 @@ import {
   TileProgress,
   TileBadge,
   tileStyles,
-  tileBadgeSize,
 } from './Tile';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -63,6 +62,8 @@ export interface TileMoveActions {
   down?: () => void;
 }
 
+const ROW_STAR_SIZE = 13;
+
 export default function EntityTile({
   entity,
   layout,
@@ -81,7 +82,7 @@ export default function EntityTile({
   const isCard = layout === TILE_LAYOUTS.card;
   const isCollection = entity.kind === ENTITY_KINDS.collection;
   const showCollection = entity.kind === ENTITY_KINDS.list && !selectMode;
-  const progressFont = fs(isCard ? 12 : 13);
+  const progressFont = fs(isCard ? TYPE_SCALE.caption : TYPE_SCALE.label);
   const progress = (
     <TileProgress
       completed={entity.completed}
@@ -138,7 +139,7 @@ export default function EntityTile({
       ) : (
         <>
           {selectMode ? <SelectionCheckbox selected={selected} /> : null}
-          <View style={styles.badgeWrap}>
+          <View style={tileStyles.badgeWrap}>
             <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
           </View>
           <View style={styles.nameColumn}>
@@ -146,7 +147,7 @@ export default function EntityTile({
               name={entity.name}
               pinned={entity.pinned}
               fontSize={fs(TYPE_SCALE.control)}
-              starSize={13}
+              starSize={ROW_STAR_SIZE}
               style={styles.nameRow}
             />
             {showCollection ? (
@@ -199,15 +200,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 4,
   },
-  badgeWrap: {
-    width: tileBadgeSize,
-    height: tileBadgeSize,
-    position: 'relative',
-  },
   selectionChip: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: TILE_CORNER_INSET,
+    right: TILE_CORNER_INSET,
   },
   nameColumn: {
     flex: 1,

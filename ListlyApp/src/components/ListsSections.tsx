@@ -30,6 +30,7 @@ import RemoveFromCollectionTarget from './RemoveFromCollectionTarget';
 import ListsEmptyState from './ListsEmptyState';
 import {
   GRID_GAP,
+  LIST_ROW_GAP,
   WIDE_BREAKPOINT,
   MEDIUM_BREAKPOINT,
   ZONE_MIN_ACTIVATION_DISTANCE,
@@ -303,7 +304,7 @@ export default function ListsSections({
               columns={isCollectionsGrid ? columns : 1}
               sortEnabled={canReorderCollections}
               columnGap={isCollectionsGrid ? GRID_GAP : 0}
-              rowGap={isCollectionsGrid ? GRID_GAP : 10}
+              rowGap={isCollectionsGrid ? GRID_GAP : LIST_ROW_GAP}
               scrollableRef={scrollRef}
               autoScrollDirection="vertical"
               autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
@@ -324,7 +325,7 @@ export default function ListsSections({
               columns={isGrid ? columns : 1}
               sortEnabled={sortEnabled}
               columnGap={isGrid ? GRID_GAP : 0}
-              rowGap={isGrid ? GRID_GAP : 10}
+              rowGap={isGrid ? GRID_GAP : LIST_ROW_GAP}
               scrollableRef={scrollRef}
               autoScrollDirection="vertical"
               autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
@@ -358,7 +359,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingBottom: LIST_BOTTOM_FAB_PADDING,
-    gap: 12,
+    gap: GRID_GAP,
   },
   selectContent: {
     // Breathing room under the fixed select-all row.

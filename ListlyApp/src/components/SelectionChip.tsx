@@ -1,7 +1,12 @@
 import { memo } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
+import { ICON_SIZES } from '../constants/icons';
 import SelectionCheckbox from './SelectionCheckbox';
+
+const DEFAULT_CHIP_SIZE = 28;
+const CHIP_RADIUS = 6;
+const CHIP_BORDER_WIDTH = 1;
 
 interface Props {
   selected: boolean;
@@ -13,11 +18,17 @@ interface Props {
 }
 
 /** The standard selection checkbox on a small surface chip, overlaid on tiles. */
-function SelectionChip({ selected, size = 28, glyphSize = 20, style }: Props) {
+function SelectionChip({
+  selected,
+  size = DEFAULT_CHIP_SIZE,
+  glyphSize = ICON_SIZES.md,
+  style,
+}: Props) {
   const { activeColors: c } = useConfig();
 
   return (
     <View
+      testID="selection-chip"
       style={[
         styles.chip,
         { width: size, height: size, backgroundColor: c.background, borderColor: c.border },
@@ -31,8 +42,8 @@ function SelectionChip({ selected, size = 28, glyphSize = 20, style }: Props) {
 
 const styles = StyleSheet.create({
   chip: {
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: CHIP_RADIUS,
+    borderWidth: CHIP_BORDER_WIDTH,
     alignItems: 'center',
     justifyContent: 'center',
     pointerEvents: 'none',

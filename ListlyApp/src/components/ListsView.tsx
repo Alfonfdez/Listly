@@ -13,6 +13,7 @@ import SearchBar from './SearchBar';
 import SelectAllRow from './SelectAllRow';
 import ListsSections from './ListsSections';
 import ListsActions from './ListsActions';
+import { SCREEN_PADDING } from './componentStyles';
 
 export type { ListViewMode };
 export type ListsViewVariant = ListLayout;
@@ -213,11 +214,11 @@ export default function ListsView({
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-    paddingHorizontal: 12,
-    paddingTop: 12,
+    paddingHorizontal: SCREEN_PADDING,
+    paddingTop: SCREEN_PADDING,
   },
   selectAllWrap: {
-    marginHorizontal: -12,
+    marginHorizontal: -SCREEN_PADDING,
   },
   loading: {
     flex: 1,

@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { ALPHA_TINT, PILL_RADIUS } from './componentStyles';
+import { ALPHA_TINT, PILL_RADIUS, TILE_CORNER_INSET } from './componentStyles';
 import { NBSP } from '../constants/text';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { contrastInk, withAlpha } from '../utils/color';
@@ -154,6 +154,7 @@ export function TileCollection({ collection, reserveLine = false }: TileCollecti
 const BADGE_SIZE = 40;
 const COLLECTION_ICON_SIZE = 10;
 const LOCK_BADGE_SIZE = 16;
+const LOCK_ICON_SIZE = 10;
 
 export function TileBadge({ icon, color, locked = false }: { icon: string; color: string; locked?: boolean }) {
   const { activeColors: c } = useConfig();
@@ -170,14 +171,12 @@ export function TileBadge({ icon, color, locked = false }: { icon: string; color
             { backgroundColor: c.surface, borderColor: c.border },
           ]}
         >
-          <Ionicons name={ICONS.lockFilled} size={10} color={c.textSecondary} />
+          <Ionicons name={ICONS.lockFilled} size={LOCK_ICON_SIZE} color={c.textSecondary} />
         </View>
       ) : null}
     </View>
   );
 }
-
-export const tileBadgeSize = BADGE_SIZE;
 
 interface TileProgressProps {
   completed: number;
@@ -205,8 +204,8 @@ export function TileProgress({ completed, total, fontSize, hidden = false }: Til
 export const tileStyles = StyleSheet.create({
   typeBadge: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: TILE_CORNER_INSET,
+    right: TILE_CORNER_INSET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

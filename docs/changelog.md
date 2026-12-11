@@ -1794,3 +1794,9 @@ pm run test:all green.
 - Add allInSet / everyInSet / toggleSelectionSet to utils/set and reuse them in ListsView and ListsScreenBase, removing three copies of the all-selected rule.
 - Announce a selected tile through the checkbox role/state only and drop the fabricated '1 selected' label; remove SelectAllRow's unused disabled prop.
 - Cover the set helpers and the generic hook (133 files / 1193 tests); spec 045, roadmap and harness updated.
+
+[2026-12-11] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/SelectionChip.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/tests/components/SelectionChip.test.tsx, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Name the selection/tile metrics: TILE_CORNER_INSET, SCREEN_PADDING and LIST_ROW_GAP in componentStyles; chip size/radius/border and row star/lock glyph sizes as named constants; TYPE_SCALE for the tile progress fonts.
+- Photo library metrics: one PHOTO_LIBRARY_TILE_SIZE for tile/cell, sizeLines/sharedCaptionLines and borderWidth/selectedBorderWidth tokens; drop the dead checkOffset and rename selectChipSize to selectionChipSize.
+- Reuse tileStyles.badgeWrap instead of the EntityTile copy, drop the unused tileBadgeSize export, use LIST_LAYOUTS.grid and stable EMPTY_SELECTION/NOOP props in Collection detail, and pass toggleSelectAll directly.
+- Add the SelectionChip unit test and update the Collection detail select-all call assertion; no visual change (134 files / 1195 tests).

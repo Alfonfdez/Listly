@@ -38,6 +38,9 @@ chip on cards, instead of a small circle drawn over the icon.
      select mode** (outline when unselected, filled primary when selected).
      Tapping the tile or its chip toggles that reference; unselected keeps the
      neutral border.
+   - Chip size/radius, the tile corner inset, the list row gap and the photo
+     cell line caps/border widths come from named tokens/constants, never
+     inline literals.
 4. **Behaviour kept**
    - Bulk delete, pin/unpin, drag/reorder, search filtering, locked-list rules
      and the existing confirmations are unchanged.
