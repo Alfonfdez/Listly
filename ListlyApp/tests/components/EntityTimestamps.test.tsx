@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react-native';
 import EntityTimestamps from '../../src/components/EntityTimestamps';
-import { resetStub } from '../helpers/configStub';
+import { resetStub, setConfig } from '../helpers/configStub';
 
 const CREATED = '2026-12-05 10:37:00';
 
@@ -26,5 +26,13 @@ describe('EntityTimestamps', () => {
   it('renders nothing for an unparseable creation timestamp', async () => {
     const view = await render(<EntityTimestamps createdAt="x" />);
     expect(view.queryByTestId('entity-timestamps')).toBeNull();
+  });
+
+  it('composes the label from the active language pack', async () => {
+    setConfig({ language: 'es' });
+
+    const view = await render(<EntityTimestamps createdAt={CREATED} />);
+
+    expect(view.getByText('Creado: 10:37 - 5 dic 2026')).toBeTruthy();
   });
 });
