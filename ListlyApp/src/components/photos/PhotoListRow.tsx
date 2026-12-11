@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
@@ -7,6 +8,7 @@ import { formatBytes } from '../../utils/formatBytes';
 import type { PhotoGroup } from '../../utils/photoLibrary';
 import { TYPE_SCALE } from '../../constants/typography';
 import EntityIconBadge from '../EntityIconBadge';
+import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
   group: PhotoGroup;
@@ -15,7 +17,7 @@ interface Props {
 }
 
 /** Header row of one list inside a photo card. */
-export default function PhotoListRow({ group, selectMode, onOpenList }: Props) {
+function PhotoListRow({ group, selectMode, onOpenList }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
@@ -23,7 +25,7 @@ export default function PhotoListRow({ group, selectMode, onOpenList }: Props) {
 
   return (
     <Pressable
-      testID={`photos-list-header-${group.id}`}
+      testID={PHOTO_TEST_IDS.listHeader(group.id)}
       onPress={() => onOpenList(group.id)}
       disabled={selectMode}
       accessibilityRole="button"
@@ -66,3 +68,5 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 });
+
+export default memo(PhotoListRow);

@@ -1734,3 +1734,8 @@ pm run test:all green.
 - Move the photo library UI into components/photos: summary card, missing-photo card, Used in sheet, collection card, list row and item card, each with its own styles; PhotosScreen keeps the hooks, state, selection, delete flow and navigation wiring.
 - Add photoLibrary.photoCards() to build the render cards from the collection bands, removing the screen-local PhotoCard type and its standalone sentinel.
 - Keep every testID, accessibility label and callback identical so both screen suites pass untouched, and cover photoCards in the library tests (130 files / 1169 tests). Web 375 renders the same cards; the phone build installs and shows the empty state.
+
+[2026-12-11] refactor | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/photos, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/layout.ts
+- Memoize the photo summary, missing-photo card, collection card, list row and item card, and stabilize the screen handlers, renderItem and keyExtractor so modals, loading and unrelated state stop re-rendering the whole card tree (selection still re-renders on purpose).
+- Move the photo library geometry to PHOTO_LIBRARY_METRICS and the backup bar thresholds / confirmation targets to constants, replacing the 95/80/1 sliver literals, the tile/badge sizes and the delete/missing strings.
+- Centralize the photo testIDs in one factory used by the components and the screen; the tests keep their literals so the values stay pinned. No behaviour or visual change: 130 files / 1169 tests, web screenshot byte-identical.

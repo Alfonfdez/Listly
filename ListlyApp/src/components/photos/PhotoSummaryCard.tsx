@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
@@ -6,17 +7,23 @@ import { useAmountFormat } from '../../hooks/useAmountFormat';
 import { formatBytes } from '../../utils/formatBytes';
 import { backupPercent, type PhotoSummary } from '../../utils/photoLibrary';
 import { ensureContrast, withAlpha } from '../../utils/color';
-import { MAX_BACKUP_BYTES } from '../../constants/types';
+import {
+  BACKUP_DANGER_PERCENT,
+  BACKUP_FILL_SLIVER_PERCENT,
+  BACKUP_WARN_PERCENT,
+  MAX_BACKUP_BYTES,
+} from '../../constants/types';
 import { TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TRACK, ALPHA_TRACK_BORDER, CARD_BORDER_RADIUS } from '../componentStyles';
 import ProgressBar from '../ProgressBar';
+import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
   summary?: PhotoSummary;
 }
 
 /** Library size, the embedded-backup estimate and the photos without an owner. */
-export default function PhotoSummaryCard({ summary }: Props) {
+function PhotoSummaryCard({ summary }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
@@ -26,15 +33,15 @@ export default function PhotoSummaryCard({ summary }: Props) {
   const photoCount = summary?.photoCount ?? 0;
   const percent = backupPercent(summary?.backupEstimate ?? 0);
   // Keep a tiny visible sliver: a real photo library is far below 1% of 100 MB.
-  const fillPercent = photoCount > 0 ? Math.max(1, percent) : 0;
+  const fillPercent = photoCount > 0 ? Math.max(BACKUP_FILL_SLIVER_PERCENT, percent) : 0;
   const barColor = ensureContrast(
-    percent >= 95 ? c.red : percent >= 80 ? c.warning : c.primary,
+    percent >= BACKUP_DANGER_PERCENT ? c.red : percent >= BACKUP_WARN_PERCENT ? c.warning : c.primary,
     c.surface,
   );
 
   return (
     <View
-      testID="photos-summary"
+      testID={PHOTO_TEST_IDS.summary}
       style={[styles.summary, { backgroundColor: c.surface, borderColor: c.border }]}
     >
       <View style={styles.summaryRow}>
@@ -48,8 +55,8 @@ export default function PhotoSummaryCard({ summary }: Props) {
 
       <View style={styles.bar}>
         <ProgressBar
-          trackTestID="photos-backup-track"
-          fillTestID="photos-backup-fill"
+          trackTestID={PHOTO_TEST_IDS.backupTrack}
+          fillTestID={PHOTO_TEST_IDS.backupFill}
           percent={fillPercent}
           barColor={barColor}
           trackBackground={withAlpha(c.textSecondary, ALPHA_TRACK)}
@@ -99,3 +106,5 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 });
+
+export default memo(PhotoSummaryCard);

@@ -16,11 +16,12 @@ import {
   photoCards,
   photoRefKey,
   visiblePhotoRefs,
+  type PhotoCard,
   type PhotoEntry,
   type PhotoItem,
   type PhotoRef,
 } from '../utils/photoLibrary';
-import { ROUTES, type NavigationProp } from '../constants/types';
+import { PHOTO_CONFIRM, ROUTES, type NavigationProp, type PhotoConfirm } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import ScreenShell from '../components/ScreenShell';
 import SearchBar from '../components/SearchBar';
@@ -33,11 +34,14 @@ import PhotoSummaryCard from '../components/photos/PhotoSummaryCard';
 import MissingPhotosCard from '../components/photos/MissingPhotosCard';
 import PhotoCollectionCard from '../components/photos/PhotoCollectionCard';
 import PhotoOwnersSheet, { type PhotoOwnersTarget } from '../components/photos/PhotoOwnersSheet';
+import { PHOTO_TEST_IDS } from '../components/photos/testIds';
 
 interface ViewerState {
   photos: string[];
   index: number;
 }
+
+const photoCardKey = (card: PhotoCard) => card.key;
 
 export default function PhotosScreen() {
   const navigation = useNavigation<NavigationProp<'Photos'>>();
@@ -60,7 +64,7 @@ export default function PhotosScreen() {
   const [query, setQuery] = useState('');
   const [missingOnly, setMissingOnly] = useState(false);
   const [viewer, setViewer] = useState<ViewerState | null>(null);
-  const [confirm, setConfirm] = useState<'delete' | 'missing' | null>(null);
+  const [confirm, setConfirm] = useState<PhotoConfirm | null>(null);
   const [busy, setBusy] = useState(false);
   const [ownersFor, setOwnersFor] = useState<PhotoOwnersTarget | null>(null);
 
@@ -110,44 +114,52 @@ export default function PhotosScreen() {
     onToggleSelect: toggleSelectMode,
   });
 
-  const openViewer = (item: PhotoItem, index: number) => {
+  const openViewer = useCallback((item: PhotoItem, index: number) => {
     if (item.photos[index]?.missing) return;
     setViewer({ photos: item.photos.map(photo => photo.uri), index });
-  };
+  }, []);
 
-  const onPhotoPress = (item: PhotoItem, photo: PhotoEntry, index: number) => {
+  const onPhotoPress = useCallback((item: PhotoItem, photo: PhotoEntry, index: number) => {
     if (photo.missing) return;
     if (selectMode) toggleItem(photoRefKey({ itemId: item.id, uri: photo.uri }));
     else openViewer(item, index);
-  };
+  }, [selectMode, toggleItem, openViewer]);
 
-  const openList = (listId: number) => {
+  const openList = useCallback((listId: number) => {
     if (selectMode) return;
     navigation.navigate(ROUTES.ListDetail, { listId });
-  };
+  }, [selectMode, navigation]);
 
-  const openCollection = (collectionId: number) => {
+  const openCollection = useCallback((collectionId: number) => {
     if (selectMode) return;
     navigation.navigate(ROUTES.CollectionDetail, { collectionId });
-  };
+  }, [selectMode, navigation]);
 
   const showOwners = useCallback((photo: PhotoEntry, currentItemId: number) => {
     setOwnersFor({ photo, currentItemId });
   }, []);
 
+  const toggleMissingFilter = useCallback(() => {
+    setMissingOnly(previous => !previous);
+  }, []);
+
+  const removeMissing = useCallback(() => {
+    setConfirm(PHOTO_CONFIRM.missing);
+  }, []);
+
   const acceptDelete = useCallback(async () => {
     if (busy || confirm === null) return;
-    const refs = confirm === 'delete'
+    const refs = confirm === PHOTO_CONFIRM.delete
       ? [...selectedIds].map(key => refsByKey.get(key)).filter((ref): ref is PhotoRef => ref !== undefined)
       : [];
-    const uris = confirm === 'missing' ? missingUris : [];
-    if (confirm === 'delete' ? refs.length === 0 : uris.length === 0) {
+    const uris = confirm === PHOTO_CONFIRM.missing ? missingUris : [];
+    if (confirm === PHOTO_CONFIRM.delete ? refs.length === 0 : uris.length === 0) {
       setConfirm(null);
       return;
     }
     setBusy(true);
     try {
-      if (confirm === 'delete') {
+      if (confirm === PHOTO_CONFIRM.delete) {
         await itemRepo.removePhotoRefs(refs);
       } else {
         await itemRepo.removePhotos(uris);
@@ -165,6 +177,19 @@ export default function PhotosScreen() {
       setBusy(false);
     }
   }, [busy, confirm, selectedIds, refsByKey, missingUris, exitSelectMode, clearListItemsCache, refresh, reload]);
+
+  const renderCard = useCallback(({ item }: { item: PhotoCard }) => (
+    <PhotoCollectionCard
+      card={item}
+      showStandaloneLabel={showStandaloneLabel}
+      selectMode={selectMode}
+      selectedIds={selectedIds}
+      onOpenList={openList}
+      onOpenCollection={openCollection}
+      onPhotoPress={onPhotoPress}
+      onShowOwners={showOwners}
+    />
+  ), [showStandaloneLabel, selectMode, selectedIds, openList, openCollection, onPhotoPress, showOwners]);
 
   if (loading && !library) {
     return (
@@ -184,8 +209,8 @@ export default function PhotosScreen() {
         <MissingPhotosCard
           missingCount={missingCount}
           missingOnly={missingOnly}
-          onToggleFilter={() => setMissingOnly(previous => !previous)}
-          onRemove={() => setConfirm('missing')}
+          onToggleFilter={toggleMissingFilter}
+          onRemove={removeMissing}
         />
       ) : null}
 
@@ -218,22 +243,11 @@ export default function PhotosScreen() {
   return (
     <ScreenShell>
       <FlatList
-        testID="photos-list"
+        testID={PHOTO_TEST_IDS.list}
         data={cards}
-        keyExtractor={card => card.key}
+        keyExtractor={photoCardKey}
         ListHeaderComponent={listHeader}
-        renderItem={({ item }) => (
-          <PhotoCollectionCard
-            card={item}
-            showStandaloneLabel={showStandaloneLabel}
-            selectMode={selectMode}
-            selectedIds={selectedIds}
-            onOpenList={openList}
-            onOpenCollection={openCollection}
-            onPhotoPress={onPhotoPress}
-            onShowOwners={showOwners}
-          />
-        )}
+        renderItem={renderCard}
         ListEmptyComponent={
           <View style={styles.empty}>
             {query.trim() !== '' || missingOnly ? (
@@ -256,7 +270,7 @@ export default function PhotosScreen() {
           countLabel={labels.select_selected(selectedIds.size)}
           deleteLabel={labels.select_delete}
           cancelLabel={labels.common_cancel}
-          onDelete={() => setConfirm('delete')}
+          onDelete={() => setConfirm(PHOTO_CONFIRM.delete)}
           onCancel={exitSelectMode}
           deleteAccessibilityLabel={labels.select_delete}
         />
@@ -265,13 +279,13 @@ export default function PhotosScreen() {
       <ConfirmModal
         visible={confirm !== null}
         title={
-          confirm === 'delete'
+          confirm === PHOTO_CONFIRM.delete
             ? labels.photos_delete_title(selectedIds.size)
             : labels.photos_remove_missing_title(missingUris.length)
         }
-        message={confirm === 'delete' ? labels.photos_delete_message : labels.photos_remove_missing_message}
+        message={confirm === PHOTO_CONFIRM.delete ? labels.photos_delete_message : labels.photos_remove_missing_message}
         cancelLabel={labels.common_cancel}
-        confirmLabel={confirm === 'delete' ? labels.select_delete : labels.photos_remove_missing}
+        confirmLabel={confirm === PHOTO_CONFIRM.delete ? labels.select_delete : labels.photos_remove_missing}
         destructive
         busy={busy}
         onCancel={() => setConfirm(null)}

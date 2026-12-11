@@ -126,6 +126,18 @@ export const MAX_PHOTO_DIMENSION = 1600;
 export const TOAST_DURATION_MS = 3000;
 export const MIN_PASSPHRASE_LENGTH = 6;
 
+/** Photos summary: keep a visible sliver and colour the bar by backup usage. */
+export const BACKUP_FILL_SLIVER_PERCENT = 1;
+export const BACKUP_WARN_PERCENT = 80;
+export const BACKUP_DANGER_PERCENT = 95;
+
+/** Photos screen confirmation targets. */
+export const PHOTO_CONFIRM = {
+  delete: 'delete',
+  missing: 'missing',
+} as const;
+export type PhotoConfirm = (typeof PHOTO_CONFIRM)[keyof typeof PHOTO_CONFIRM];
+
 // Sortable drag auto-scroll (react-native-sortables): scrolling starts once the
 // dragged item is within AUTO_SCROLL_ACTIVATION_OFFSET px of the scroll area's
 // edge, at up to AUTO_SCROLL_MAX_VELOCITY px/second.

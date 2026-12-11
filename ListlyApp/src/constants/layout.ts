@@ -70,3 +70,20 @@ export const PHOTO_METRICS = {
     bottomMargin: 0,
   },
 } as const;
+
+// Photo library cards: the thumbnail grid inside one item, the shared badge
+// and the container card chrome (a collection band or the standalone lists).
+export const PHOTO_LIBRARY_METRICS = {
+  cardRadius: 16,
+  cardAccentWidth: 4,
+  tileSize: 56,
+  tileRadius: 8,
+  cellMaxWidth: 96,
+  cellGap: 4,
+  rowGap: 8,
+  rowGapBefore: 10,
+  checkOffset: 4,
+  badgeSize: 18, // radius = badgeSize / 2
+  badgeOffset: 3,
+  badgePadding: 4,
+} as const;

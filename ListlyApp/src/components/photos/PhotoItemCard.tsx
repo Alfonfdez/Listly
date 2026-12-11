@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
@@ -7,10 +8,12 @@ import { useAmountFormat } from '../../hooks/useAmountFormat';
 import { formatBytes } from '../../utils/formatBytes';
 import { contrastInk } from '../../utils/color';
 import { photoRefKey, type PhotoEntry, type PhotoItem } from '../../utils/photoLibrary';
+import { PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
 import { CARD_BORDER_RADIUS } from '../componentStyles';
 import SelectionCheck from '../SelectionCheck';
+import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
   item: PhotoItem;
@@ -23,7 +26,7 @@ interface Props {
 }
 
 /** One item inside a photo list: name, totals and its thumbnails. */
-export default function PhotoItemCard({
+function PhotoItemCard({
   item,
   listId,
   selectMode,
@@ -40,7 +43,7 @@ export default function PhotoItemCard({
 
   return (
     <View
-      testID={`photos-item-${item.id}`}
+      testID={PHOTO_TEST_IDS.item(item.id)}
       style={[styles.itemCard, { backgroundColor: c.background, borderColor: c.border }]}
     >
       <Pressable
@@ -77,7 +80,7 @@ export default function PhotoItemCard({
           return (
             <View key={`${photo.uri}-${index}`} style={styles.photoCell}>
               <Pressable
-                testID={`photos-thumb-${item.id}-${index}`}
+                testID={PHOTO_TEST_IDS.thumb(item.id, index)}
                 onPress={() => onPhotoPress(item, photo, index)}
                 disabled={photo.missing}
                 style={[
@@ -123,7 +126,7 @@ export default function PhotoItemCard({
               </Text>
               {sharedCaption ? (
                 <TouchableOpacity
-                  testID={`photos-owners-${item.id}-${index}`}
+                  testID={PHOTO_TEST_IDS.owners(item.id, index)}
                   onPress={() => onShowOwners(photo, item.id)}
                   accessibilityRole="button"
                   accessibilityLabel={sharedCaption}
@@ -170,18 +173,18 @@ const styles = StyleSheet.create({
   photoRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 10,
+    gap: PHOTO_LIBRARY_METRICS.rowGap,
+    marginTop: PHOTO_LIBRARY_METRICS.rowGapBefore,
   },
   photoCell: {
     alignItems: 'center',
-    gap: 4,
-    maxWidth: 96,
+    gap: PHOTO_LIBRARY_METRICS.cellGap,
+    maxWidth: PHOTO_LIBRARY_METRICS.cellMaxWidth,
   },
   photoTile: {
-    width: 56,
-    height: 56,
-    borderRadius: 8,
+    width: PHOTO_LIBRARY_METRICS.tileSize,
+    height: PHOTO_LIBRARY_METRICS.tileSize,
+    borderRadius: PHOTO_LIBRARY_METRICS.tileRadius,
     borderWidth: 1,
     overflow: 'hidden',
     alignItems: 'center',
@@ -193,17 +196,17 @@ const styles = StyleSheet.create({
   },
   checkOverlay: {
     position: 'absolute',
-    top: 4,
-    right: 4,
+    top: PHOTO_LIBRARY_METRICS.checkOffset,
+    right: PHOTO_LIBRARY_METRICS.checkOffset,
   },
   sharedBadge: {
     position: 'absolute',
-    right: 3,
-    bottom: 3,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
+    right: PHOTO_LIBRARY_METRICS.badgeOffset,
+    bottom: PHOTO_LIBRARY_METRICS.badgeOffset,
+    minWidth: PHOTO_LIBRARY_METRICS.badgeSize,
+    height: PHOTO_LIBRARY_METRICS.badgeSize,
+    borderRadius: PHOTO_LIBRARY_METRICS.badgeSize / 2,
+    paddingHorizontal: PHOTO_LIBRARY_METRICS.badgePadding,
     alignItems: 'center',
     justifyContent: 'center',
     pointerEvents: 'none',
@@ -220,3 +223,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+
+export default memo(PhotoItemCard);
