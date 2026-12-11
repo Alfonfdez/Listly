@@ -1,0 +1,54 @@
+# 045 - Bulk selection UI
+
+Adopt the Finly selection pattern so every list surface can select everything
+visible in one tap, and make the per-item selection state readable: a leading
+checkbox on rows and a tinted, coloured-border tile with a corner check on
+cards, instead of a small circle drawn over the icon.
+
+## Requirements
+
+1. **Select-all row**
+   - Tapping the header select toggle (next to Search) shows a fixed
+     **Select all / Deselect all** row above the list, on Home, Lists,
+     Collections, Collection detail, List detail and Photos.
+   - The row toggles every **visible** entity of that screen in one tap: lists,
+     collections (Home), member lists (Collection detail), items (List detail),
+     photo references (Photos).
+   - It shows the visible count on the right ("N items"; Photos keeps "N
+     photos") and is hidden when nothing is visible.
+   - Tapping again (or selecting everything manually) switches the label to
+     **Deselect all** and clears the selection.
+2. **Row indicator**
+   - In select mode, rows (list-layout tiles, item rows, the select-all row)
+     show a **leading checkbox glyph**: outline when unselected, filled primary
+     when selected. No small circle overlaying the entity icon.
+3. **Tile indicator**
+   - Cards keep their normal layout; a selected card gets a border in the
+     **entity colour**, a stronger tint and an 18 px checkmark badge on the
+     icon (entity colour fill, contrast ink check).
+   - Grid photos use the same tile language with the primary colour: a 2 px
+     primary border and a **checkbox chip on the top-left of every tile in
+     select mode** (outline when unselected, filled primary when selected).
+     Tapping the tile or its chip toggles that reference; unselected keeps the
+     neutral border.
+4. **Behaviour kept**
+   - Bulk delete, pin/unpin, drag/reorder, search filtering, locked-list rules
+     and the existing confirmations are unchanged.
+   - Selection acts on the filtered/visible set only.
+5. **No new gestures**; the header toggle and the action bar stay as they are.
+
+## Acceptance criteria
+
+- [ ] The select toggle shows a Select-all row above the list on Home, Lists,
+      Collections, Collection detail and List detail (Photos already had one).
+- [ ] One tap selects/deselects every visible entity; the count shows the
+      visible total; the row hides when nothing is visible.
+- [ ] Rows use a leading checkbox and tiles use the tinted border + corner
+      check; photos show a checkbox chip on every tile; no circle is drawn over
+      an icon or photo.
+- [ ] Bulk delete, pin and drag/reorder keep working; locked lists stay out of
+      totals and selection.
+- [ ] `npm run test:all` is green and the flows are checked on the web and on
+      the phone.
+
+Spec: spec/features/045-selection-ux/.

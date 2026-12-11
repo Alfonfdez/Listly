@@ -1758,3 +1758,12 @@ pm run test:all green.
 - Make vaultRepo.lock reject items that still reference photos, enforcing the v1 photo rule at the data layer behind the lock modal; saveUnlocked stays permissive so imported/legacy payloads with pictures remain editable.
 - Document why referencedPhotoUris may ignore vault payloads (locked lists cannot hold photos) and that a plaintext URI index is the prerequisite for allowing them.
 - Cover the rejected lock (nothing sealed, plaintext rows intact): 131 files / 1174 tests; spec 027, roadmap and harness updated.
+
+[2026-12-11] feat | ListlyApp/src/components/SelectionCheckbox.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/componentStyles.ts, ListlyApp/tests/components/SelectionCheckbox.test.tsx, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/components/ItemRow.test.tsx, spec/features/045-selection-ux/, docs/harnesses.md
+- Replace the small selection circle with Finly's indicators: a leading checkbox glyph (primary when selected) on rows, the select-all row and item rows.
+- Selected cards get a border in the entity colour, a stronger tint and an 18 px corner check badge; selected photos get a primary 2 px border and a primary check badge; removal of SelectionCheck and its tokens.
+- Seed feature 045 (spec/plan/tasks) for the two-part selection UX; cover the new indicators (131 files / 1176 tests) and update the harness.
+
+[2026-12-11] feat | ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/SelectionCheckbox.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, spec/features/045-selection-ux/1-spec.md, docs/harnesses.md
+- Give every photo tile a checkbox chip in select mode (top-left, surface background, outline/filled glyph) so the tap target is visible; the selected tile keeps its primary border and the chip replaces the old corner badge.
+- Switch the photo tile to the checkbox role and checked state in select mode, keep the shared count badge, and cover the chip/role/tap in the selection test (131 files / 1177 tests).

@@ -88,4 +88,5 @@ export const PHOTO_LIBRARY_METRICS = {
   badgeSize: 18, // radius = badgeSize / 2
   badgeOffset: 3,
   badgePadding: 4,
+  selectChipSize: 20,
 } as const;
