@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
@@ -6,11 +7,13 @@ import { useLabels } from '../../hooks/useLabels';
 import { useAmountFormat } from '../../hooks/useAmountFormat';
 import { formatBytes } from '../../utils/formatBytes';
 import type { PhotoCard, PhotoEntry, PhotoItem } from '../../utils/photoLibrary';
+import { PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
 import EntityIconBadge from '../EntityIconBadge';
 import PhotoItemCard from './PhotoItemCard';
 import PhotoListRow from './PhotoListRow';
+import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
   card: PhotoCard;
@@ -27,7 +30,7 @@ interface Props {
  * One container card: a collection header over its lists, or the standalone
  * lists under the "not in a collection" label.
  */
-export default function PhotoCollectionCard({
+function PhotoCollectionCard({
   card,
   showStandaloneLabel,
   selectMode,
@@ -44,7 +47,7 @@ export default function PhotoCollectionCard({
   const band = card.collection;
 
   const lists = card.lists.map(group => (
-    <View key={group.id} testID={`photos-list-${group.id}`}>
+    <View key={group.id} testID={PHOTO_TEST_IDS.listGroup(group.id)}>
       <PhotoListRow group={group} selectMode={selectMode} onOpenList={onOpenList} />
       {group.items.map(item => (
         <PhotoItemCard
@@ -70,7 +73,7 @@ export default function PhotoCollectionCard({
           </Text>
         ) : null}
         <View
-          testID="photos-card-standalone"
+          testID={PHOTO_TEST_IDS.standaloneCard}
           style={[
             styles.collectionCard,
             showStandaloneLabel ? styles.standaloneCard : null,
@@ -85,14 +88,14 @@ export default function PhotoCollectionCard({
 
   return (
     <View
-      testID={`photos-collection-card-${band.id}`}
+      testID={PHOTO_TEST_IDS.collectionCard(band.id)}
       style={[
         styles.collectionCard,
         { backgroundColor: c.surface, borderColor: c.border, borderLeftColor: band.color },
       ]}
     >
       <Pressable
-        testID={`photos-collection-${band.id}`}
+        testID={PHOTO_TEST_IDS.collection(band.id)}
         onPress={() => onOpenCollection(band.id)}
         disabled={selectMode}
         accessibilityRole="button"
@@ -123,8 +126,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 16,
     borderWidth: 1,
-    borderLeftWidth: 4,
-    borderRadius: 16,
+    borderLeftWidth: PHOTO_LIBRARY_METRICS.cardAccentWidth,
+    borderRadius: PHOTO_LIBRARY_METRICS.cardRadius,
     paddingBottom: 6,
   },
   standaloneCard: {
@@ -157,3 +160,5 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 });
+
+export default memo(PhotoCollectionCard);

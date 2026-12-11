@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
@@ -7,6 +8,7 @@ import { withAlpha } from '../../utils/color';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TINT, BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS } from '../componentStyles';
+import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
   missingCount: number;
@@ -16,14 +18,14 @@ interface Props {
 }
 
 /** Warning card under the summary: explain, filter and remove missing references. */
-export default function MissingPhotosCard({ missingCount, missingOnly, onToggleFilter, onRemove }: Props) {
+function MissingPhotosCard({ missingCount, missingOnly, onToggleFilter, onRemove }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
 
   return (
     <View
-      testID="photos-missing-card"
+      testID={PHOTO_TEST_IDS.missingCard}
       style={[
         styles.missingCard,
         {
@@ -45,7 +47,7 @@ export default function MissingPhotosCard({ missingCount, missingOnly, onToggleF
       </View>
       <View style={styles.missingActions}>
         <TouchableOpacity
-          testID="photos-missing-toggle"
+          testID={PHOTO_TEST_IDS.missingToggle}
           onPress={onToggleFilter}
           style={[
             styles.missingButton,
@@ -63,7 +65,7 @@ export default function MissingPhotosCard({ missingCount, missingOnly, onToggleF
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          testID="photos-remove-missing"
+          testID={PHOTO_TEST_IDS.removeMissing}
           onPress={onRemove}
           style={[
             styles.missingButton,
@@ -127,3 +129,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
+export default memo(MissingPhotosCard);
