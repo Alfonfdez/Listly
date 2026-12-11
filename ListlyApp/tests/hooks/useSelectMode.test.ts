@@ -44,6 +44,22 @@ describe('useSelectMode', () => {
     expect(result.current.selectedIds.has(7)).toBe(false);
   });
 
+  it('selects every visible id in one tap and clears them again', async () => {
+    const { result } = await renderHook(() => useSelectMode({ deleteMany: vi.fn() }));
+
+    await act(() => result.current.setSelection([1, 2]));
+    expect([...result.current.selectedIds].sort()).toEqual([1, 2]);
+    expect(result.current.allSelected([1, 2])).toBe(true);
+    expect(result.current.allSelected([1, 3])).toBe(false);
+    expect(result.current.allSelected([])).toBe(false);
+
+    await act(() => result.current.toggleSelectAll([1, 2]));
+    expect(result.current.selectedIds.size).toBe(0);
+
+    await act(() => result.current.toggleSelectAll([1, 2]));
+    expect([...result.current.selectedIds].sort()).toEqual([1, 2]);
+  });
+
   it('opens and closes the delete confirmation', async () => {
     const { result } = await renderHook(() => useSelectMode({ deleteMany: vi.fn() }));
 

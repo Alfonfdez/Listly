@@ -66,6 +66,7 @@ const props = {
   onCancelDeleteConfirm: () => {},
   onConfirmDelete: () => {},
   selectedCount: 0,
+  onToggleSelectAll: () => {},
 };
 
 describe('ListsView accessible reordering', () => {

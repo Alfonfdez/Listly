@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import CollectionsScreen from '../../src/screens/CollectionsScreen';
@@ -160,6 +160,21 @@ describe('CollectionsScreen', () => {
     fireEvent.press(view.getByLabelText('Move lists to Lists'));
     await waitFor(() => expect(dbMocks.deleteManyCollections).toHaveBeenCalledWith([10], 'move'));
     expect(dbMocks.deleteManyLists).not.toHaveBeenCalled();
+  });
+
+  it('selects every visible collection in one tap', async () => {
+    const view = await renderScreen();
+    fireEvent.press(view.getByLabelText('Enter select mode'));
+
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('2 items')).toBeTruthy();
+
+    fireEvent.press(row);
+    await waitFor(() => expect(view.getByText('2 selected')).toBeTruthy());
+    expect(within(row).getByText('Deselect all')).toBeTruthy();
+
+    fireEvent.press(row);
+    await waitFor(() => expect(view.getByText('0 selected')).toBeTruthy());
   });
 
   it('supports cascading list deletion from the collection delete modal', async () => {

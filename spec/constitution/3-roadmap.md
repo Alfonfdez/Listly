@@ -1088,6 +1088,18 @@ Status: done.
 
 Spec: spec/features/044-photo-sharing/.
 
+## 045-selection-ux
+Status: done.
+
+Finly-style bulk selection across every list surface:
+- Selection indicators: rows and the select-all row lead with a checkbox glyph (filled primary when selected); selected cards take their entity-colour border, a stronger tint and an 18 px corner check on the icon; selected photos take a primary border plus a top-left checkbox chip (always visible in select mode), and the tile exposes a checkbox role/state.
+- A select-all row sits above the list on Home, Lists, Collections, Collection detail and List detail (Photos already had one): one tap selects/clears every visible entity, the count shows the visible total, the row hides when nothing is visible, and the first section keeps a 12 px gap under its border.
+- `useSelectMode` gained `allSelected`, `setSelection` and `toggleSelectAll`; Home's row selects its collections and standalone lists together.
+- No schema change; bulk delete, pin, drag/reorder and locked-list rules are unchanged. `SelectionCheck` and its tokens were removed.
+- Tests: indicators (checkbox, tile border/check, photo chip), the hook select-all API and the Home/Lists/Collections/Collection detail/List detail rows and flows. Gate: `npm run test:all` green (131 files / 1182 tests). Web 375 px: Home 4 items, Lists 5, Collections 2, Collection detail 2 and List detail 5, each selected and deselected in one tap with the count; no page errors. Phone: Home selected its 6 collections/lists and the Deuda list its 3 items in one tap, with the action bar counting them.
+
+- Spec: spec/features/045-selection-ux/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

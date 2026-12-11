@@ -27,6 +27,7 @@ import ListDetailModals from '../components/ListDetailModals';
 import ListDetailLockGate from '../components/ListDetailLockGate';
 import AddItemBar from '../components/AddItemBar';
 import SelectionActionBar from '../components/SelectionActionBar';
+import SelectAllRow from '../components/SelectAllRow';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { useItemSort } from '../hooks/useItemSort';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
@@ -144,6 +145,8 @@ export default function ListDetailScreen() {
     selectedIds,
     toggleItem,
     toggleSelectMode,
+    allSelected,
+    toggleSelectAll,
     exitSelectMode,
     deleteConfirmVisible,
     openDeleteConfirm,
@@ -188,6 +191,8 @@ export default function ListDetailScreen() {
     sortOptions,
     sortLabel,
   } = useItemSort({ filteredItems, dragItems });
+
+  const selectableItemIds = useMemo(() => displayItems.map(item => item.id), [displayItems]);
 
   const {
     registerRow,
@@ -350,6 +355,16 @@ export default function ListDetailScreen() {
             />
           ) : null}
         </View>
+
+        {selectMode && selectableItemIds.length > 0 ? (
+          <SelectAllRow
+            allSelected={allSelected(selectableItemIds)}
+            countLabel={labels.select_count(selectableItemIds.length)}
+            selectAllLabel={labels.select_all}
+            deselectAllLabel={labels.deselect_all}
+            onToggle={() => toggleSelectAll(selectableItemIds)}
+          />
+        ) : null}
 
         <ItemList
           displayItems={displayItems}

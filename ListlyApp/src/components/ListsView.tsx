@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
@@ -9,6 +9,7 @@ import { useListsSelection } from '../hooks/useListsSelection';
 import { useListsDrag } from '../hooks/useListsDrag';
 import { LIST_VIEW_MODES, type ListViewMode, type ListLayout } from '../constants/types';
 import SearchBar from './SearchBar';
+import SelectAllRow from './SelectAllRow';
 import ListsSections from './ListsSections';
 import ListsActions from './ListsActions';
 
@@ -36,6 +37,8 @@ interface Props {
   onCancelDeleteConfirm: () => void;
   onConfirmDelete: () => void;
   selectedCount: number;
+  /** Selects/clears every visible entity of the screen (lists + collections). */
+  onToggleSelectAll: (listIds: readonly number[], collectionIds: readonly number[]) => void;
 }
 
 /**
@@ -64,6 +67,7 @@ export default function ListsView({
   onCancelDeleteConfirm,
   onConfirmDelete,
   selectedCount,
+  onToggleSelectAll,
 }: Props) {
   const {
     lists,
@@ -122,6 +126,21 @@ export default function ListsView({
 
   const searching = searchActive && query.trim().length > 0;
 
+  const selectableListIds = useMemo(
+    () => (mode === LIST_VIEW_MODES.collections ? [] : filteredLists.map(list => list.id)),
+    [mode, filteredLists],
+  );
+  const selectableCollectionIds = useMemo(
+    () => (mode === LIST_VIEW_MODES.home || mode === LIST_VIEW_MODES.collections
+      ? displayCollections.map(collection => collection.id)
+      : []),
+    [mode, displayCollections],
+  );
+  const selectableCount = selectableListIds.length + selectableCollectionIds.length;
+  const allSelected = selectableCount > 0
+    && selectableListIds.every(id => selectedIds.has(id))
+    && selectableCollectionIds.every(id => selectedCollectionIds.has(id));
+
   if (loading) {
     return (
       <View style={styles.loading}>
@@ -141,6 +160,18 @@ export default function ListsView({
           onClose={onSearchClose}
           autoFocus
         />
+      ) : null}
+
+      {selectMode && selectableCount > 0 ? (
+        <View style={styles.selectAllWrap}>
+          <SelectAllRow
+            allSelected={allSelected}
+            countLabel={labels.select_count(selectableCount)}
+            selectAllLabel={labels.select_all}
+            deselectAllLabel={labels.deselect_all}
+            onToggle={() => onToggleSelectAll(selectableListIds, selectableCollectionIds)}
+          />
+        </View>
       ) : null}
 
       <ListsSections
@@ -183,6 +214,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 12,
     paddingTop: 12,
+  },
+  selectAllWrap: {
+    marginHorizontal: -12,
   },
   loading: {
     flex: 1,

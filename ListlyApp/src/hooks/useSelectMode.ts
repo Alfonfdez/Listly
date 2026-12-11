@@ -24,6 +24,21 @@ export function useSelectMode({ deleteMany, afterDelete }: Options) {
     setSelectedIds(prev => toggleInSet(prev, id));
   }, []);
 
+  const allSelected = useCallback(
+    (ids: readonly number[]) => ids.length > 0 && ids.every(id => selectedIds.has(id)),
+    [selectedIds],
+  );
+
+  const setSelection = useCallback((ids: readonly number[]) => {
+    setSelectedIds(new Set(ids));
+  }, []);
+
+  const toggleSelectAll = useCallback((ids: readonly number[]) => {
+    setSelectedIds(prev => (
+      ids.length > 0 && ids.every(id => prev.has(id)) ? new Set() : new Set(ids)
+    ));
+  }, []);
+
   const exitSelectMode = useCallback(() => {
     setSelectedIds(new Set());
     setSelectMode(false);
@@ -49,6 +64,9 @@ export function useSelectMode({ deleteMany, afterDelete }: Options) {
     deleteConfirmVisible,
     toggleSelectMode,
     toggleItem,
+    allSelected,
+    setSelection,
+    toggleSelectAll,
     exitSelectMode,
     openDeleteConfirm: useCallback(() => setDeleteConfirmVisible(true), []),
     closeDeleteConfirm,

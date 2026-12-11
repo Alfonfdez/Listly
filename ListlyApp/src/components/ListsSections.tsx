@@ -286,7 +286,8 @@ export default function ListsSections({
       {hasContent ? (
         <Animated.ScrollView
           ref={scrollRef}
-          contentContainerStyle={styles.scrollContent}
+          testID="lists-scroll"
+          contentContainerStyle={[styles.scrollContent, selectMode && styles.selectContent]}
           showsVerticalScrollIndicator={false}
           onScrollBeginDrag={resetDragState}
         >
@@ -358,5 +359,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: LIST_BOTTOM_FAB_PADDING,
     gap: 12,
+  },
+  selectContent: {
+    // Breathing room under the fixed select-all row.
+    paddingTop: GRID_GAP,
   },
 });
