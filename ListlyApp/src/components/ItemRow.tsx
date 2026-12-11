@@ -15,7 +15,7 @@ import { withAlpha } from '../utils/color';
 import { isOn } from '../utils/flags';
 import { formatAmount, type AmountFormatOptions } from '../utils/numeric';
 import SortablePressable from './SortablePressable';
-import SelectionCheck from './SelectionCheck';
+import SelectionCheckbox from './SelectionCheckbox';
 import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import { ItemLineTotal } from './ItemFields';
@@ -47,7 +47,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
   const [noteViewerVisible, setNoteViewerVisible] = useState(false);
 
   const checkbox = selectMode ? (
-    <SelectionCheck selected={selected} style={styles.check} />
+    <SelectionCheckbox selected={selected} />
   ) : (
     <Ionicons
       name={isDone ? ICONS.checkmarkCircle : ICONS.ellipseOutline}
@@ -181,9 +181,6 @@ const styles = StyleSheet.create({
   },
   checkbox: {
     marginRight: 2,
-  },
-  check: {
-    marginRight: 4,
   },
   content: {
     flex: 1,

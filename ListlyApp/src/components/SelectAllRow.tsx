@@ -2,7 +2,7 @@ import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { DISABLED_OPACITY } from './componentStyles';
-import SelectionCheck from './SelectionCheck';
+import SelectionCheckbox from './SelectionCheckbox';
 import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
@@ -38,7 +38,7 @@ export default function SelectAllRow({
       accessibilityRole="checkbox"
       accessibilityState={{ checked: allSelected, disabled }}
     >
-      <SelectionCheck selected={allSelected} />
+      <SelectionCheckbox selected={allSelected} />
       <Text
         style={[styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
         numberOfLines={1}

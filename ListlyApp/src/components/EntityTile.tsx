@@ -1,8 +1,8 @@
 import { View, StyleSheet } from 'react-native';
-import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_PIN_HINT } from './componentStyles';
+import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { withAlpha } from '../utils/color';
-import SelectionCheck from './SelectionCheck';
+import SelectionCheckbox from './SelectionCheckbox';
 import TypeBadge from './TypeBadge';
 import NumericBadge from './NumericBadge';
 import {
@@ -27,7 +27,6 @@ import {
   type TileLayout,
 } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
-import { ICON_SIZES } from '../constants/icons';
 
 export interface TileEntity {
   id: number;
@@ -103,6 +102,7 @@ export default function EntityTile({
       locked={entity.locked}
       onPress={onPress}
       dropTarget={dropTarget}
+      selectionColor={entity.color}
       accessibilityHint={dropTarget ? labels.home_drop_hint : undefined}
       accessibilityActions={actions.length > 0 ? actions.map(action => ({ name: action.name, label: action.label })) : undefined}
       onAccessibilityAction={actions.length > 0
@@ -111,7 +111,7 @@ export default function EntityTile({
       style={[
         isCard ? styles.card : styles.row,
         isCollection && styles.clip,
-        { backgroundColor: withAlpha(entity.color, ALPHA_TINT) },
+        { backgroundColor: withAlpha(entity.color, selectMode && selected ? ALPHA_SELECTED : ALPHA_TINT) },
         pinZoneHint && { borderColor: c.primary, backgroundColor: withAlpha(c.primary, ALPHA_PIN_HINT) },
       ]}
     >
@@ -120,14 +120,18 @@ export default function EntityTile({
       ) : null}
       {isCard ? (
         <>
-          {selectMode ? <SelectionCheck selected={selected} style={tileStyles.check} iconSize={ICON_SIZES.xxs} /> : null}
           {!selectMode ? (
             <View style={tileStyles.typeBadge}>
               {entity.listKind === LIST_KINDS.numeric ? <NumericBadge /> : null}
               <TypeBadge type={entity.kind} />
             </View>
           ) : null}
-          <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
+          <TileBadge
+            icon={entity.icon}
+            color={entity.color}
+            locked={entity.locked}
+            selected={selectMode && selected}
+          />
           <TileName name={entity.name} pinned={entity.pinned} fontSize={fs(TYPE_SCALE.body)} />
           {showCollection ? (
             <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
@@ -136,11 +140,9 @@ export default function EntityTile({
         </>
       ) : (
         <>
+          {selectMode ? <SelectionCheckbox selected={selected} /> : null}
           <View style={styles.badgeWrap}>
             <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
-            {selectMode ? (
-              <SelectionCheck selected={selected} style={tileStyles.rowCheck} unselectedBackground={c.surface} />
-            ) : null}
           </View>
           <View style={styles.nameColumn}>
             <TileName

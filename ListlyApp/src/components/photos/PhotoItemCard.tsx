@@ -12,7 +12,7 @@ import { PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
 import { CARD_BORDER_RADIUS } from '../componentStyles';
-import SelectionCheck from '../SelectionCheck';
+import SelectionCheckbox from '../SelectionCheckbox';
 import { PHOTO_TEST_IDS } from './testIds';
 
 interface Props {
@@ -86,11 +86,12 @@ function PhotoItemCard({
                 style={[
                   styles.photoTile,
                   {
-                    borderColor: photo.missing ? c.warning : c.border,
+                    borderColor: photo.missing ? c.warning : selected ? c.primary : c.border,
+                    borderWidth: !photo.missing && selected ? 2 : 1,
                     backgroundColor: c.surface,
                   },
                 ]}
-                accessibilityRole="imagebutton"
+                accessibilityRole={selectMode && !photo.missing ? 'checkbox' : 'imagebutton'}
                 accessibilityLabel={
                   photo.missing
                     ? labels.photos_missing_photo
@@ -98,7 +99,7 @@ function PhotoItemCard({
                       .filter(Boolean)
                       .join(', ')
                 }
-                accessibilityState={selectMode && !photo.missing ? { selected } : undefined}
+                accessibilityState={selectMode && !photo.missing ? { checked: selected } : undefined}
               >
                 {photo.missing ? (
                   <Ionicons name={ICONS.alertCircle} size={ICON_SIZES.lg} color={c.warning} />
@@ -113,8 +114,8 @@ function PhotoItemCard({
                   </View>
                 ) : null}
                 {selectMode && !photo.missing ? (
-                  <View style={styles.checkOverlay}>
-                    <SelectionCheck selected={selected} />
+                  <View style={[styles.selectionChip, { backgroundColor: c.background, borderColor: c.border }]}>
+                    <SelectionCheckbox selected={selected} size={ICON_SIZES.xxs} />
                   </View>
                 ) : null}
               </Pressable>
@@ -194,10 +195,17 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  checkOverlay: {
+  selectionChip: {
     position: 'absolute',
-    top: PHOTO_LIBRARY_METRICS.checkOffset,
-    right: PHOTO_LIBRARY_METRICS.checkOffset,
+    top: PHOTO_LIBRARY_METRICS.badgeOffset,
+    left: PHOTO_LIBRARY_METRICS.badgeOffset,
+    width: PHOTO_LIBRARY_METRICS.selectChipSize,
+    height: PHOTO_LIBRARY_METRICS.selectChipSize,
+    borderRadius: 4,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    pointerEvents: 'none',
   },
   sharedBadge: {
     position: 'absolute',

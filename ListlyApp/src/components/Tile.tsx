@@ -34,6 +34,8 @@ interface TileShellProps {
   locked?: boolean;
   onPress: () => void;
   dropTarget?: boolean;
+  /** Border colour of a selected tile; defaults to the theme primary. */
+  selectionColor?: string;
   accessibilityHint?: string;
   /** Screen-reader actions (e.g. Move up / Move down); ignored on web. */
   accessibilityActions?: AccessibilityActionInfo[];
@@ -49,6 +51,7 @@ export function TileShell({
   locked = false,
   onPress,
   dropTarget = false,
+  selectionColor,
   accessibilityHint,
   accessibilityActions,
   onAccessibilityAction,
@@ -66,7 +69,7 @@ export function TileShell({
     <SortablePressable
       style={[
         style,
-        selectMode && selected && { borderColor: c.primary },
+        selectMode && selected && { borderColor: selectionColor ?? c.primary },
         selectMode && !selected && { borderColor: c.border },
         dropTarget && { borderColor: c.primary, backgroundColor: withAlpha(c.primary, ALPHA_TINT) },
       ]}
@@ -151,12 +154,17 @@ const BADGE_SIZE = 40;
 const COLLECTION_ICON_SIZE = 10;
 const LOCK_BADGE_SIZE = 16;
 
-export function TileBadge({ icon, color, locked = false }: { icon: string; color: string; locked?: boolean }) {
+export function TileBadge({ icon, color, locked = false, selected = false }: { icon: string; color: string; locked?: boolean; selected?: boolean }) {
   const { activeColors: c } = useConfig();
 
   return (
     <View style={tileStyles.badgeWrap}>
       <EntityIconBadge icon={icon} color={color} size={BADGE_SIZE} iconSize={ICON_SIZES.lg} />
+      {selected ? (
+        <View style={[tileStyles.selectedBadge, { backgroundColor: color }]}>
+          <Ionicons name={ICONS.checkmark} size={12} color={contrastInk(color)} />
+        </View>
+      ) : null}
       {locked ? (
         <View
           testID="tile-lock"
@@ -199,10 +207,15 @@ export function TileProgress({ completed, total, fontSize, hidden = false }: Til
 }
 
 export const tileStyles = StyleSheet.create({
-  check: {
+  selectedBadge: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: -2,
+    right: -2,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   typeBadge: {
     position: 'absolute',
@@ -211,11 +224,6 @@ export const tileStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  rowCheck: {
-    position: 'absolute',
-    top: -3,
-    right: -3,
   },
   badgeWrap: {
     width: BADGE_SIZE,

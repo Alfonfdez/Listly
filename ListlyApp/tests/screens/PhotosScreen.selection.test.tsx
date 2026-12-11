@@ -116,6 +116,7 @@ describe('PhotosScreen selection', () => {
     repoMocks.removePhotoRefs.mockReset();
     repoMocks.removePhotoRefs.mockResolvedValue({ refsRemoved: 1, filesReleased: 0 });
     selectionMocks.toggleSelectAll.mockClear();
+    selectionMocks.toggleItem.mockClear();
     selectionMocks.exitSelectMode.mockClear();
     selectionMocks.reconcileSelection.mockClear();
     selectionMocks.selectedIds = new Set([photoRefKey({ itemId: 1, uri: URI_1 })]);
@@ -134,6 +135,22 @@ describe('PhotosScreen selection', () => {
       photoRefKey({ itemId: 1, uri: URI_1 }),
       photoRefKey({ itemId: 1, uri: URI_2 }),
     ]);
+  });
+
+  it('gives every photo a checkbox control in select mode', async () => {
+    const view = await render(<PhotosScreen />);
+    const selected = view.getByTestId('photos-thumb-1-0');
+    const unselected = view.getByTestId('photos-thumb-1-1');
+
+    expect(selected.props.accessibilityRole).toBe('checkbox');
+    expect(selected.props.accessibilityState).toMatchObject({ checked: true });
+    expect(unselected.props.accessibilityRole).toBe('checkbox');
+    expect(unselected.props.accessibilityState).toMatchObject({ checked: false });
+    expect(within(selected).getByText('checkbox')).toBeTruthy();
+    expect(within(unselected).getByText('checkbox-outline')).toBeTruthy();
+
+    await fireEvent.press(unselected);
+    expect(selectionMocks.toggleItem).toHaveBeenCalledWith(photoRefKey({ itemId: 1, uri: URI_2 }));
   });
 
   it('deletes the selected references after confirmation', async () => {

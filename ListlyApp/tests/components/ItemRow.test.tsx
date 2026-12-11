@@ -71,6 +71,19 @@ describe('ItemRow', () => {
     expect(flattenStyle(row.props.style).backgroundColor).toBe(withAlpha(darkColors.green, ALPHA_SUBTLE));
   });
 
+  it('shows the checkbox instead of the completion icon in select mode', async () => {
+    const view = await render(
+      <ItemRow item={makeItem()} {...defaults} selectMode onToggle={() => {}} onEdit={() => {}} />,
+    );
+    expect(view.getByText('checkbox-outline')).toBeTruthy();
+    expect(view.queryByText('ellipse-outline')).toBeNull();
+
+    const selectedView = await render(
+      <ItemRow item={makeItem()} {...defaults} selectMode selected onToggle={() => {}} onEdit={() => {}} />,
+    );
+    expect(selectedView.getByText('checkbox')).toBeTruthy();
+  });
+
   it('shows the note preview only when a note is set', async () => {
     const noNote = await render(<ItemRow item={makeItem()} {...defaults} onToggle={() => {}} onEdit={() => {}} />);
     expect(noNote.queryByText('medium roast')).toBeNull();
