@@ -117,6 +117,30 @@ describe('importBackup photo cleanup', () => {
     expect(photoMocks.writeStoredPhotoBase64).toHaveBeenCalledWith(name, 'QUJD');
   });
 
+  it('restores a file overwritten by a failed import', async () => {
+    await seedListWithPhoto();
+    const { exportBackup, importBackup } = await import('../../src/database/backupService');
+
+    const snapshot = JSON.parse(await exportBackup());
+    snapshot.data.photos = {
+      [PHOTO_NAME]: 'data:image/jpeg;base64,TkVX',
+      [OTHER_NAME]: 'data:image/jpeg;base64,TkVX',
+    };
+    photoMocks.storedPhotoExists.mockImplementation(name => name === PHOTO_NAME);
+    photoMocks.readStoredPhotoBase64.mockResolvedValue('T0xE');
+    photoMocks.writeStoredPhotoBase64
+      .mockImplementationOnce(() => {})
+      .mockImplementationOnce(() => {
+        throw new Error('disk full');
+      });
+
+    await expect(importBackup(JSON.stringify(snapshot))).rejects.toThrow('disk full');
+
+    expect(photoMocks.writeStoredPhotoBase64).toHaveBeenNthCalledWith(1, PHOTO_NAME, 'TkVX');
+    expect(photoMocks.writeStoredPhotoBase64).toHaveBeenNthCalledWith(3, PHOTO_NAME, 'T0xE');
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([expect.stringContaining(OTHER_NAME)]);
+  });
+
   it('refuses to export a backup above the size cap', async () => {
     photoMocks.listStoredPhotoFiles.mockReturnValue([{ name: PHOTO_NAME, size: MAX_BACKUP_BYTES }]);
     const { exportBackup } = await import('../../src/database/backupService');

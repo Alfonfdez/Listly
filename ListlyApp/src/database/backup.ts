@@ -9,6 +9,7 @@ import { CURRENCY_IDS } from '../constants/currencies';
 import { isDataPhotoUri, isImportablePhotoUri, isPhotoFileName, MAX_PHOTO_URI_LENGTH, parsePhotoField } from '../utils/photoUri';
 import { isValidHexColor } from '../utils/color';
 import { toSingleLine } from '../utils/text';
+import { utf8ByteLength } from '../utils/byteSize';
 
 interface ConfigRow {
   key: string;
@@ -74,7 +75,8 @@ const backupPicturesSchema = z
     (value) => {
       if (value === null) return true;
       const photos = parsePhotoField(value);
-      return photos.length <= MAX_ITEM_PICTURES && photos.every(isImportablePhotoUri);
+      return photos.length <= MAX_ITEM_PICTURES
+        && photos.every(photo => typeof photo === 'string' && isImportablePhotoUri(photo));
     },
     { message: 'pictures must be app photos' },
   );
@@ -220,8 +222,9 @@ export function assertImportableBackup(
 
 export function parseBackup(json: string, limits: BackupLimits = BACKUP_LIMITS): BackupSnapshot {
   // Check the size before parsing: JSON.parse on a hostile file would already
-  // have allocated the whole thing in memory.
-  if (json.length > limits.maxBytes) {
+  // have allocated the whole thing in memory. The cap is in bytes; JS string
+  // length counts UTF-16 code units.
+  if (utf8ByteLength(json) > limits.maxBytes) {
     throw new BackupValidationError('too_large', `Backup is larger than ${limits.maxBytes} bytes`);
   }
   let raw: unknown;

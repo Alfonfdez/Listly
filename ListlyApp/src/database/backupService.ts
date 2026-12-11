@@ -6,7 +6,7 @@ import { MAX_BACKUP_BYTES } from '../constants/types';
 import { BackupTooLargeError, ERROR_SCOPE, logError } from '../utils/errors';
 import { isWeb } from '../utils/platform';
 import { isPhotoFileName, JPEG_DATA_URI_PREFIX, parsePhotoFilePath, DATA_URI_PREFIX, dataUriPayload } from '../utils/photoUri';
-import { estimateBackupBytes } from '../utils/byteSize';
+import { estimateBackupBytes, utf8ByteLength } from '../utils/byteSize';
 import {
   appPhotoUri,
   deleteItemPhotos,
@@ -27,7 +27,8 @@ export interface ImportBackupResult {
 
 interface WrittenPhoto {
   name: string;
-  existedBefore: boolean;
+  /** Payload to put back when the import fails; null for a newly created file. */
+  previousBase64: string | null;
 }
 
 interface PreparedImport {
@@ -41,7 +42,7 @@ export async function exportBackup(): Promise<string> {
   const snapshot = await buildBackup(db, SCHEMA_VERSION);
   const base = serializeBackup(snapshot);
   const files = listStoredPhotoFiles();
-  const estimate = estimateBackupBytes(base.length, files);
+  const estimate = estimateBackupBytes(utf8ByteLength(base), files);
   if (estimate > MAX_BACKUP_BYTES) {
     throw new BackupTooLargeError(estimate, MAX_BACKUP_BYTES);
   }
@@ -55,8 +56,9 @@ export async function exportBackup(): Promise<string> {
     }
   }
   const json = serializeBackup(snapshot);
-  if (json.length > MAX_BACKUP_BYTES) {
-    throw new BackupTooLargeError(json.length, MAX_BACKUP_BYTES);
+  const bytes = utf8ByteLength(json);
+  if (bytes > MAX_BACKUP_BYTES) {
+    throw new BackupTooLargeError(bytes, MAX_BACKUP_BYTES);
   }
   return json;
 }
@@ -74,7 +76,7 @@ export async function importBackup(json: string): Promise<ImportBackupResult> {
   try {
     await applyBackup(db, prepared.snapshot);
   } catch (error) {
-    await deletePhotosWrittenByImport(prepared.written);
+    await restorePhotosWrittenByImport(prepared.written);
     throw error;
   }
   await deleteUnreferencedImportPhotos(previousPhotos, prepared.snapshot, prepared.written);
@@ -108,9 +110,10 @@ async function prepareImportedPhotos(snapshot: BackupSnapshot): Promise<Prepared
         if (!isPhotoFileName(name)) continue;
         const payload = dataUriPayload(dataUri);
         if (payload === null) continue;
-        const existedBefore = storedPhotoExists(name);
+        const previousBase64 = storedPhotoExists(name) ? await readStoredPhotoBase64(name) : null;
+        // Record before writing so a partially written file is restored too.
+        written.push({ name, previousBase64 });
         writeStoredPhotoBase64(name, payload);
-        written.push({ name, existedBefore });
       }
     }
     for (const item of snapshot.data.items) {
@@ -122,14 +125,24 @@ async function prepareImportedPhotos(snapshot: BackupSnapshot): Promise<Prepared
     }
     return { snapshot, missingPhotos: missing.size, written };
   } catch (error) {
-    await deletePhotosWrittenByImport(written);
+    await restorePhotosWrittenByImport(written);
     throw error;
   }
 }
 
-/** Rolls back only files that did not exist before the failed import. */
-async function deletePhotosWrittenByImport(written: WrittenPhoto[]): Promise<void> {
-  const created = written.filter(photo => !photo.existedBefore).map(photo => appPhotoUri(photo.name));
+/** Restores the files an import overwrote and deletes only the ones it created. */
+async function restorePhotosWrittenByImport(written: WrittenPhoto[]): Promise<void> {
+  for (const photo of written) {
+    if (photo.previousBase64 === null) continue;
+    try {
+      writeStoredPhotoBase64(photo.name, photo.previousBase64);
+    } catch (error) {
+      logError(ERROR_SCOPE.embedPhoto, error);
+    }
+  }
+  const created = written
+    .filter(photo => photo.previousBase64 === null)
+    .map(photo => appPhotoUri(photo.name));
   if (created.length > 0) {
     await deleteItemPhotos(created);
   }

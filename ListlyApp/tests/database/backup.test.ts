@@ -93,6 +93,18 @@ describe('backup format', () => {
     );
   });
 
+  it('counts UTF-8 bytes for the size cap, not UTF-16 length', () => {
+    const snapshot = makeSnapshot();
+    snapshot.data.lists[0].name = 'é'.repeat(MAX_LIST_NAME_LENGTH);
+    const json = serializeBackup(snapshot);
+    // UTF-16 length fits, but the 100 accented characters take 100 extra bytes.
+    const maxBytes = json.length + 10;
+
+    expect(() => parseBackup(json, { maxBytes, maxRows: 100 })).toThrow(
+      expect.objectContaining({ code: 'too_large' }),
+    );
+  });
+
   it('rejects a backup with more rows than the limit', () => {
     expect(() => parseBackup(serializeBackup(makeSnapshot()), { maxBytes: MAX_BACKUP_BYTES, maxRows: 1 })).toThrow(
       expect.objectContaining({ code: 'too_large' }),
@@ -656,6 +668,11 @@ describe('backup service', () => {
     expect(() => parseBackup(withPictures(JSON.stringify(['file:///data/user/0/com.listly.app/databases/listly.db']))))
       .toThrow(expect.objectContaining({ code: 'invalid_format' }));
     expect(() => parseBackup(withPictures(JSON.stringify(['not-a-uri']))))
+      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
+    // Non-string entries must fail validation instead of throwing a TypeError.
+    expect(() => parseBackup(withPictures(JSON.stringify([null]))))
+      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
+    expect(() => parseBackup(withPictures(JSON.stringify([1]))))
       .toThrow(expect.objectContaining({ code: 'invalid_format' }));
     // More photos than the UI can create.
     expect(() =>

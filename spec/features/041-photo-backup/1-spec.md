@@ -23,13 +23,18 @@ longer exist. Make a backup self-contained and keep newly added photos small.
      photos referenced only inside encrypted locked-list payloads travel too.
    - `MAX_BACKUP_BYTES` becomes 100 MB. Export estimates the embedded size
      before reading bytes and refuses a result above the cap
-     (`BackupTooLargeError`), instead of creating an unusable file.
+     (`BackupTooLargeError`), instead of creating an unusable file. Both the
+     estimate and the final check use **UTF-8 bytes**, not JS string length.
 3. **Import**
    - Embedded photos are written back into the local document directory; item
      URIs are rewritten to this device's path (native) or to the embedded data
      URI (web, when present).
    - Photos restored from the payload are kept during the orphan cleanup; the
      previous files the snapshot does not use are deleted after the commit.
+   - A `pictures` array is valid only when every entry is an app photo string;
+     `null`/numbers reject the backup as invalid format instead of throwing.
+   - A failed import restores any existing file it overwrote and deletes only
+     the files it created.
    - `importBackup` reports `missingPhotos`; the Data screen warns when an older
      backup could not carry them.
 4. **UX and i18n**
@@ -48,6 +53,9 @@ longer exist. Make a backup self-contained and keep newly added photos small.
 - [x] A format-1 backup still imports, and the Data screen reports how many
       photos it could not restore.
 - [x] Export refuses a backup that would exceed 100 MB with a clear alert.
+- [x] A malformed `pictures` array (for example `[null]`) is rejected as
+      invalid format, the size cap counts UTF-8 bytes, and a failed import
+      restores any overwritten photo file.
 - [x] `npm run test:all` is green and the flow is checked on the phone.
 
 Spec: spec/features/041-photo-backup/.
