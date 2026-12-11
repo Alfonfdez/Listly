@@ -1749,3 +1749,7 @@ pm run test:all green.
 - Name the item-scroll reveal constants (frame fallback, stability tolerance/frames, measure attempts), the at-bottom threshold and share the 16 ms scroll throttle and 8 px row gap in the item list.
 - Extract CalculatorTrigger for the add bar (field square) and the item form (inline icon with a larger hit area), replace the 22/16/12 icon literals with ICON_SIZES/HIT_SLOP tokens and cover both variants.
 - Name the quantity-stepper metrics and the drawer footer inset gap; no visual or behaviour change (131 files / 1172 tests).
+
+[2026-12-11] fix | ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/i18n, ListlyApp/tests/components/EntityTimestamps.test.tsx, docs/harnesses.md
+- Replace the hard-coded 'Created: ' / 'Updated: ' composition with meta_created_value/meta_updated_value functions in all 9 packs (French keeps its space before the colon), and drop the now unused meta_created/meta_updated keys.
+- Cover the Spanish composition in the component test and refresh the harness count; English output is unchanged (131 files / 1173 tests).

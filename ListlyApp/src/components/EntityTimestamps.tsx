@@ -48,14 +48,14 @@ export default function EntityTimestamps({ createdAt, updatedAt, compact = false
       <View style={styles.row}>
         {icon(ICONS.time)}
         <Text testID="entity-created" style={textStyle}>
-          {`${labels.meta_created}: ${created}`}
+          {labels.meta_created_value(created)}
         </Text>
       </View>
       {updated ? (
         <View style={styles.row}>
           {icon(ICONS.refresh)}
           <Text testID="entity-updated" style={textStyle}>
-            {`${labels.meta_updated}: ${updated}`}
+            {labels.meta_updated_value(updated)}
           </Text>
         </View>
       ) : null}
