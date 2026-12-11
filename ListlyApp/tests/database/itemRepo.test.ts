@@ -869,4 +869,18 @@ describe('itemRepo.replacePhotoUris', () => {
     expect(JSON.parse((await b.items.get(item.id))?.pictures ?? '[]')).toEqual([CANONICAL]);
     expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith(expect.arrayContaining([OLD, OLD_2]));
   });
+
+  it('does not stamp updated_at for a background merge', async () => {
+    const list = await b.lists.create({ name: 'Photos', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const item = await b.items.create({ list_id: list.id, name: 'a', checked: 0, note: null, pictures: JSON.stringify([OLD]), position: 0 });
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync(
+      "UPDATE items SET updated_at = '2020-01-01 00:00:00' WHERE id = ?",
+      item.id,
+    );
+
+    await b.items.replacePhotoUris(new Map([[OLD, CANONICAL]]));
+
+    expect((await b.items.get(item.id))?.updated_at).toBe('2020-01-01 00:00:00');
+  });
 });

@@ -32,7 +32,7 @@ async function moveMembersToStandalone(db: DrizzleDb, collectionIds: number[]): 
   for (const member of members) {
     await db
       .update(lists)
-      .set({ collection_id: null, position })
+      .set({ collection_id: null, position, updated_at: dbTimestamp() })
       .where(eq(lists.id, member.id))
       .run();
     position += 1;

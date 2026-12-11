@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { itemRepo, listRepo } from '../database';
 import { isWeb } from '../utils/platform';
 import { listStoredPhotoFiles } from '../utils/itemPhotos';
+import { utf8ByteLength } from '../utils/byteSize';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { buildPhotoLibrary, type PhotoLibrary } from '../utils/photoLibrary';
 
@@ -16,21 +17,28 @@ interface PhotoLibraryState {
 export function usePhotoLibrary() {
   const { dataVersion } = useApp();
   const [state, setState] = useState<PhotoLibraryState>({ library: null, loading: true, error: false });
+  const loadSeq = useRef(0);
 
   const load = useCallback(async () => {
+    const seq = loadSeq.current + 1;
+    loadSeq.current = seq;
     try {
       const [items, lists] = await Promise.all([
         itemRepo.listAll(),
         listRepo.list(),
       ]);
+      if (seq !== loadSeq.current) return;
+      const baseBytes = utf8ByteLength(JSON.stringify({ items, lists }));
       const library = buildPhotoLibrary({
         items,
         lists,
         files: listStoredPhotoFiles(),
         web: isWeb,
+        baseBytes,
       });
       setState({ library, loading: false, error: false });
     } catch (error) {
+      if (seq !== loadSeq.current) return;
       logError(ERROR_SCOPE.loadPhotos, error);
       setState(current => ({ ...current, loading: false, error: true }));
     }

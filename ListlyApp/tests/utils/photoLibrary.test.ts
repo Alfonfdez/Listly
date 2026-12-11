@@ -107,6 +107,26 @@ describe('photoLibrary', () => {
     expect(summary.backupEstimate).toBe(4096 + 3 * (18 + 32) + 1336 + 2668 + 668);
   });
 
+  it('includes the supplied JSON base in the backup estimate', () => {
+    const native = buildPhotoLibrary({
+      items: [item(1, 1, 'Milk', JSON.stringify([PHOTO_1]), 0)],
+      lists: LISTS,
+      files: [{ name: 'item_photo_1_1.jpg', size: 1000 }],
+      web: false,
+      baseBytes: 500,
+    });
+    expect(native.summary.backupEstimate).toBe(500 + 4096 + (18 + 32 + 1336));
+
+    const web = buildPhotoLibrary({
+      items: [item(1, 1, 'Milk', JSON.stringify([DATA_PHOTO]), 0)],
+      lists: LISTS,
+      files: [],
+      web: true,
+      baseBytes: 5000,
+    });
+    expect(web.summary.backupEstimate).toBe(4096 + 5000);
+  });
+
   it('treats a foreign file URI as missing on web and sizes data URIs', () => {
     const { groups, summary } = buildPhotoLibrary({
       items: [item(1, 1, 'Web', JSON.stringify([DATA_PHOTO, PHOTO_1]), 0)],

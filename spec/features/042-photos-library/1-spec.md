@@ -13,7 +13,9 @@ tools to delete or clean them.
    - Total photos and local size.
    - A bar with the **estimated embedded-backup size vs `MAX_BACKUP_BYTES`**
      (100 MB), amber at 80% and red at 95%; a 1% sliver keeps a small library
-     visible.
+     visible. The estimate combines the item/list JSON base (UTF-8 bytes) with
+     the embedded photo files; on web the base already contains the base64 data
+     URIs.
    - A missing-photos chip that filters the list, with a *Remove missing*
      action.
    - The size of photos that cannot be listed (locked-list payloads/orphans).
@@ -46,6 +48,8 @@ tools to delete or clean them.
       with per-photo and per-group sizes.
 - [x] The summary shows the total size, the backup estimate against 100 MB and
       the unlinked size; the bar turns amber/red at the thresholds.
+- [x] The summary's backup estimate includes the JSON base and uses encoded
+      data on web; a stale library load never overwrites a newer one.
 - [x] Missing references are counted, filterable and removable without touching
       files.
 - [x] Tapping a photo opens the viewer and tapping an item opens its list.

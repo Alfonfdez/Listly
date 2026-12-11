@@ -1819,3 +1819,10 @@ pm run test:all green.
 - Measure the backup cap in UTF-8 bytes for both the pre-read estimate and the final/import checks; JS string length counted UTF-16 units and could let an accented backup exceed 100 MB.
 - Read the previous bytes of an existing photo file before an import overwrites it and restore them (deleting only newly created files) when the import fails.
 - Cover the malformed pictures, UTF-8 cap and overwrite rollback; spec 041, roadmap, harness and changelog updated (134 files / 1199 tests).
+
+[2026-12-11] fix | ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/collectionRepo.test.ts, ListlyApp/tests/hooks/usePhotoLibrary.test.ts, ListlyApp/tests/utils/photoLibrary.test.ts, docs/harnesses.md, spec/features/038-entity-metadata/1-spec.md, spec/features/042-photos-library/1-spec.md, spec/constitution/3-roadmap.md
+- Keep background photo dedupe from rewriting item updated_at: rewriteItemPictures gained a touchUpdatedAt option and replacePhotoUris disables it, so autoMergeDuplicatePhotos no longer makes old items look edited.
+- Stamp updated_at when a collection delete in keep-lists mode moves its members to standalone.
+- Sequence usePhotoLibrary loads so a slower earlier response cannot replace a newer library.
+- Include the item/list JSON base (utf8ByteLength) in the Photos backup estimate; on web use the base instead of decoded bytes, and drop the redundant storedBytes term.
+- Cover the dedupe timestamp, collection move stamp, stale load and base-bytes estimate (134 files / 1202 tests); spec 038/042, roadmap, harness and changelog updated.

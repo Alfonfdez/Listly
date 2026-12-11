@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { usePhotoLibrary } from '../../src/hooks/usePhotoLibrary';
 import type { Item, List } from '../../src/database/types';
 
@@ -79,6 +79,27 @@ describe('usePhotoLibrary', () => {
     await result.current.reload();
 
     expect(repoMocks.listAll).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a stale load that resolves after a newer one', async () => {
+    let resolveFirst!: (items: Item[]) => void;
+    const first = new Promise<Item[]>(resolve => {
+      resolveFirst = resolve;
+    });
+    repoMocks.listAll.mockReturnValueOnce(first);
+    const { result } = await renderHook(() => usePhotoLibrary());
+
+    repoMocks.listAll.mockResolvedValueOnce([{ ...ITEM, name: 'Bread' }]);
+    await act(async () => {
+      await result.current.reload();
+    });
+    await waitFor(() => expect(result.current.library?.groups[0]?.items[0]?.name).toBe('Bread'));
+
+    await act(async () => {
+      resolveFirst([ITEM]);
+    });
+
+    expect(result.current.library?.groups[0]?.items[0]?.name).toBe('Bread');
   });
 
   it('reports a load failure', async () => {

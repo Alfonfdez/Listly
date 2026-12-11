@@ -35,6 +35,7 @@ const NO_PHOTO_CHANGE = { refsRemoved: 0, filesReleased: 0 };
 async function rewriteItemPictures(
   rewrite: (row: ItemPicturesRow) => PictureRewrite | null,
   itemIds?: readonly number[],
+  touchUpdatedAt = true,
 ): Promise<{ refsRemoved: number; released: Set<string> }> {
   const released = new Set<string>();
   let refsRemoved = 0;
@@ -52,7 +53,10 @@ async function rewriteItemPictures(
       for (const uri of result.released) released.add(uri);
       await db
         .update(items)
-        .set({ pictures: serializeItemPhotos(result.pictures), updated_at: dbTimestamp() })
+        .set({
+          pictures: serializeItemPhotos(result.pictures),
+          ...(touchUpdatedAt ? { updated_at: dbTimestamp() } : {}),
+        })
         .where(eq(items.id, row.id))
         .run();
     }
@@ -290,6 +294,8 @@ export const itemRepo = {
    */
   async replacePhotoUris(mapping: Map<string, string>): Promise<{ refsUpdated: number; filesReleased: number }> {
     if (mapping.size === 0) return { refsUpdated: 0, filesReleased: 0 };
+    // This is a background cleanup (autoMergeDuplicatePhotos), not a user edit:
+    // keep the item's Updated timestamp untouched.
     const { refsRemoved: refsUpdated, released } = await rewriteItemPictures(row => {
       const pictures = parseItemPhotos(row.pictures);
       const replaced: string[] = [];
@@ -305,7 +311,7 @@ export const itemRepo = {
         refsRemoved: replaced.length,
         released: replaced,
       };
-    });
+    }, undefined, false);
 
     const filesReleased = released.size > 0
       ? await deleteUnreferencedPhotos([...released])
