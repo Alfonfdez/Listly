@@ -2,7 +2,12 @@ import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import SelectionCheckbox from './SelectionCheckbox';
+import { GRID_GAP } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
+
+const ROW_PADDING_VERTICAL = 10;
+const ROW_PADDING_HORIZONTAL = 16;
+const DIVIDER_WIDTH = 1;
 
 interface Props {
   allSelected: boolean;
@@ -52,10 +57,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
+    gap: GRID_GAP,
+    paddingVertical: ROW_PADDING_VERTICAL,
+    paddingHorizontal: ROW_PADDING_HORIZONTAL,
+    borderBottomWidth: DIVIDER_WIDTH,
   },
   label: {
     flex: 1,

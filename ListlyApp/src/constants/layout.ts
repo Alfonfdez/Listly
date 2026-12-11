@@ -75,20 +75,25 @@ export const PHOTO_METRICS = {
 
 // Photo library cards: the thumbnail grid inside one item, the shared badge
 // and the container card chrome (a collection band or the standalone lists).
+const PHOTO_LIBRARY_TILE_SIZE = 56;
+
 export const PHOTO_LIBRARY_METRICS = {
   cardRadius: 16,
   cardAccentWidth: 4,
-  tileSize: 56,
+  tileSize: PHOTO_LIBRARY_TILE_SIZE,
   tileRadius: 8,
+  borderWidth: 1,
+  selectedBorderWidth: 2,
   // The cell matches the tile so the shared caption wraps under the photo
   // instead of widening the cell and shifting the grid.
-  cellWidth: 56,
+  cellWidth: PHOTO_LIBRARY_TILE_SIZE,
   cellGap: 4,
   rowGap: 8,
   rowGapBefore: 10,
-  checkOffset: 4,
+  sizeLines: 2,
+  sharedCaptionLines: 3,
   badgeSize: 18, // radius = badgeSize / 2
   badgeOffset: 3,
   badgePadding: 4,
-  selectChipSize: 20,
+  selectionChipSize: 20,
 } as const;

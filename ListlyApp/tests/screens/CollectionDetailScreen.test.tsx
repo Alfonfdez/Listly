@@ -126,7 +126,7 @@ describe('CollectionDetailScreen', () => {
     expect(within(row).getByText('2 items')).toBeTruthy();
 
     fireEvent.press(row);
-    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1, 2]);
+    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1, 2], []);
   });
 
   it('renders exactly one screen shell (no nested safe-area inset)', async () => {

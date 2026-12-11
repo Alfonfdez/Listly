@@ -87,7 +87,9 @@ function PhotoItemCard({
                   styles.photoTile,
                   {
                     borderColor: photo.missing ? c.warning : selected ? c.primary : c.border,
-                    borderWidth: !photo.missing && selected ? 2 : 1,
+                    borderWidth: !photo.missing && selected
+                      ? PHOTO_LIBRARY_METRICS.selectedBorderWidth
+                      : PHOTO_LIBRARY_METRICS.borderWidth,
                     backgroundColor: c.surface,
                   },
                 ]}
@@ -116,14 +118,14 @@ function PhotoItemCard({
                 {selectMode && !photo.missing ? (
                   <SelectionChip
                     selected={selected}
-                    size={PHOTO_LIBRARY_METRICS.selectChipSize}
+                    size={PHOTO_LIBRARY_METRICS.selectionChipSize}
                     glyphSize={ICON_SIZES.xxs}
                     style={styles.selectionChip}
                   />
                 ) : null}
               </Pressable>
               <Text
-                numberOfLines={2}
+                numberOfLines={PHOTO_LIBRARY_METRICS.sizeLines}
                 style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
               >
                 {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
@@ -137,7 +139,7 @@ function PhotoItemCard({
                   accessibilityLabel={sharedCaption}
                 >
                   <Text
-                    numberOfLines={3}
+                    numberOfLines={PHOTO_LIBRARY_METRICS.sharedCaptionLines}
                     style={[styles.photoShared, { color: c.primary, fontSize: fs(TYPE_SCALE.micro) }]}
                   >
                     {sharedCaption}

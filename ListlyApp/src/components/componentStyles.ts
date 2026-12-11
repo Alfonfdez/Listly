@@ -70,6 +70,12 @@ export const ALPHA_HAIRLINE = 25;
 export const ALPHA_TRACK_BORDER = 40;
 
 export const GRID_GAP = 12;
+/** Horizontal/vertical inset of a screen's content area. */
+export const SCREEN_PADDING = GRID_GAP;
+/** Vertical gap between list-layout tiles. */
+export const LIST_ROW_GAP = 10;
+/** Top-right inset of a tile's corner overlay (type badge / selection chip). */
+export const TILE_CORNER_INSET = 8;
 export const WIDE_BREAKPOINT = 900;
 export const MEDIUM_BREAKPOINT = 600;
 export const ZONE_MIN_ACTIVATION_DISTANCE = 8;
