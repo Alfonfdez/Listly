@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { CALC_KEYS } from '../constants/types';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { MODAL_MAX_HEIGHT, MODAL_SIZES, BUTTON_BORDER_RADIUS, MIN_TAP_TARGET, PRESSED_OPACITY, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { WHITE } from '../constants/themes';
 import { TYPE_SCALE } from '../constants/typography';
@@ -156,7 +156,7 @@ export default function CalculatorModal({
         accessibilityLabel={isBackspace ? labels.calc_backspace : label}
       >
         {isBackspace ? (
-          <Ionicons name={ICONS.backspace} size={22} color={c.text} accessible={false} />
+          <Ionicons name={ICONS.backspace} size={ICON_SIZES.lg} color={c.text} accessible={false} />
         ) : (
           <Text style={[styles.buttonText, { color: buttonColor(key), fontSize: fs(TYPE_SCALE.heading) }]}>
             {label}

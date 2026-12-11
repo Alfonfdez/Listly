@@ -32,6 +32,8 @@ export const ADD_ITEM_NOTE_VERTICAL_PADDING = 8;
 // Item list breathing room: the gap above the first row when the batch toolbar
 // is hidden (keyboard open) and below the last row before the add bar.
 export const ITEM_LIST_EDGE_GAP = 12;
+// Vertical gap between the item grid rows.
+export const ITEM_ROW_GAP = 8;
 
 // Numeric line totals render in a fixed slot so a long value never squeezes the
 // amount/quantity fields. `LINE_TOTAL_SLOT_WIDTH` fits the grouped clamped

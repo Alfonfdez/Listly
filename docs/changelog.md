@@ -1744,3 +1744,8 @@ pm run test:all green.
 - Count distinct photo files at list, collection and card level instead of summing references: one shared URI now counts once, so a collection card reads the same as the summary (Home 1 photo, not 2).
 - Keep item headers showing what the item references and reuse the same aggregation in build, filter and band grouping; document the distinct totals on the library types.
 - Cover the shared-file totals across list, band, summary, filter and render cards (130 files / 1170 tests); spec 044, roadmap and harness updated.
+
+[2026-12-11] refactor | ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/CalculatorTrigger.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/DrawerFooter.tsx, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/CalculatorTrigger.test.tsx, docs/harnesses.md
+- Name the item-scroll reveal constants (frame fallback, stability tolerance/frames, measure attempts), the at-bottom threshold and share the 16 ms scroll throttle and 8 px row gap in the item list.
+- Extract CalculatorTrigger for the add bar (field square) and the item form (inline icon with a larger hit area), replace the 22/16/12 icon literals with ICON_SIZES/HIT_SLOP tokens and cover both variants.
+- Name the quantity-stepper metrics and the drawer footer inset gap; no visual or behaviour change (131 files / 1172 tests).

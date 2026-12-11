@@ -22,6 +22,7 @@ import CalculatorModal from './CalculatorModal';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import CalculatorTrigger from './CalculatorTrigger';
 import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
@@ -117,16 +118,7 @@ export default function AddItemBar({
     }
   };
 
-  const calculatorButton = (
-    <TouchableOpacity
-      onPress={() => setCalculatorVisible(true)}
-      style={[styles.calculatorButton, fieldSurface(c)]}
-      accessibilityRole="button"
-      accessibilityLabel={labels.a11y_calculator}
-    >
-      <Ionicons name={ICONS.calculator} size={ICON_SIZES.md} color={c.primary} />
-    </TouchableOpacity>
-  );
+  const calculatorButton = <CalculatorTrigger onPress={() => setCalculatorVisible(true)} />;
 
   return (
     <View testID="add-item-bar" style={[styles.addRow, { backgroundColor: c.surface, borderTopColor: c.border }]}>
@@ -318,14 +310,6 @@ const styles = StyleSheet.create({
     flex: 1,
     // Web inputs keep their intrinsic width unless they are allowed to shrink.
     minWidth: 0,
-  },
-  calculatorButton: {
-    height: FIELD_HEIGHT,
-    width: FIELD_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
   },
   lineTotal: {
     fontWeight: '700',

@@ -99,6 +99,8 @@ export const DEBOUNCE_MS = 300;
 export const COPY_FEEDBACK_MS = 1500;
 /** Wait for the keyboard animation before scrolling a field into view. */
 export const KEYBOARD_SETTLE_MS = 300;
+/** Scroll event sampling for the item list (one frame). */
+export const SCROLL_EVENT_THROTTLE_MS = 16;
 /** Upper bound for the press/drag feedback highlight. */
 export const PRESSED_MAX_MS = 600;
 /** The three clipboard actions that can show a header confirmation. */
