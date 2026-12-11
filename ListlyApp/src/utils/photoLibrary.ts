@@ -29,6 +29,7 @@ export interface PhotoItem {
   id: number;
   name: string;
   position: number;
+  /** Bytes of the photos this item shows (each referenced once). */
   bytes: number;
   photos: PhotoEntry[];
 }
@@ -40,7 +41,9 @@ export interface PhotoGroup {
   icon: string;
   /** Owning collection, or null for a standalone list. */
   collectionId: number | null;
+  /** Distinct files behind its items: a shared URI counts once. */
   bytes: number;
+  /** Distinct visible photos behind its items. */
   photoCount: number;
   items: PhotoItem[];
 }
@@ -87,6 +90,25 @@ function photoEntry(
   }
   const size = filesByName.get(parsed.name);
   return { uri, bytes: size ?? 0, missing: size === undefined, sharedWith: owners.length, owners };
+}
+
+/**
+ * Distinct files behind these items: a shared URI counts once, a missing file
+ * weighs 0 bytes and is not counted as a photo.
+ */
+function itemTotals(items: readonly PhotoItem[]): { bytes: number; photoCount: number } {
+  const seen = new Set<string>();
+  let bytes = 0;
+  let photoCount = 0;
+  for (const item of items) {
+    for (const photo of item.photos) {
+      if (seen.has(photo.uri)) continue;
+      seen.add(photo.uri);
+      bytes += photo.bytes;
+      if (!photo.missing) photoCount += 1;
+    }
+  }
+  return { bytes, photoCount };
 }
 
 /**
@@ -137,17 +159,16 @@ export function buildPhotoLibrary({ items, lists, files, web }: BuildPhotoLibrar
     }
     const bytes = photos.reduce((sum, photo) => sum + photo.bytes, 0);
     group.items.push({ id: item.id, name: item.name, position: item.position, bytes, photos });
-    group.bytes += bytes;
-    group.photoCount += photos.filter(photo => !photo.missing).length;
   }
 
   const groups = lists
     .map(list => groupsById.get(list.id))
     .filter((group): group is PhotoGroup => group !== undefined)
-    .map(group => ({
-      ...group,
-      items: [...group.items].sort((a, b) => a.position - b.position || a.id - b.id),
-    }));
+    .map(group => {
+      const items = [...group.items].sort((a, b) => a.position - b.position || a.id - b.id);
+      const totals = itemTotals(items);
+      return { ...group, items, bytes: totals.bytes, photoCount: totals.photoCount };
+    });
 
   const unique = new Map<string, PhotoEntry>();
   for (const group of groups) {
@@ -244,14 +265,12 @@ export function filterPhotoLibrary(
       return [{ ...item, photos, bytes }];
     });
     if (items.length === 0) return [];
+    const totals = itemTotals(items);
     return [{
       ...group,
       items,
-      bytes: items.reduce((sum, item) => sum + item.bytes, 0),
-      photoCount: items.reduce(
-        (sum, item) => sum + item.photos.filter(photo => !photo.missing).length,
-        0,
-      ),
+      bytes: totals.bytes,
+      photoCount: totals.photoCount,
     }];
   });
 }
@@ -262,7 +281,9 @@ export interface PhotoCollectionGroup {
   color: string;
   icon: string;
   lists: PhotoGroup[];
+  /** Distinct files behind its lists: a shared URI counts once. */
   bytes: number;
+  /** Distinct visible photos behind its lists. */
   photoCount: number;
 }
 
@@ -320,14 +341,15 @@ export function groupPhotoGroupsByCollection(
   const bands = collections.flatMap(collection => {
     const lists = listsByCollection.get(collection.id);
     if (!lists || lists.length === 0) return [];
+    const totals = itemTotals(lists.flatMap(list => list.items));
     return [{
       id: collection.id,
       name: collection.name,
       color: collection.color,
       icon: collection.icon,
       lists,
-      bytes: lists.reduce((sum, list) => sum + list.bytes, 0),
-      photoCount: lists.reduce((sum, list) => sum + list.photoCount, 0),
+      bytes: totals.bytes,
+      photoCount: totals.photoCount,
     }];
   });
 

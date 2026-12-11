@@ -1739,3 +1739,8 @@ pm run test:all green.
 - Memoize the photo summary, missing-photo card, collection card, list row and item card, and stabilize the screen handlers, renderItem and keyExtractor so modals, loading and unrelated state stop re-rendering the whole card tree (selection still re-renders on purpose).
 - Move the photo library geometry to PHOTO_LIBRARY_METRICS and the backup bar thresholds / confirmation targets to constants, replacing the 95/80/1 sliver literals, the tile/badge sizes and the delete/missing strings.
 - Centralize the photo testIDs in one factory used by the components and the screen; the tests keep their literals so the values stay pinned. No behaviour or visual change: 130 files / 1169 tests, web screenshot byte-identical.
+
+[2026-12-11] fix | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/utils/photoLibrary.test.ts, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Count distinct photo files at list, collection and card level instead of summing references: one shared URI now counts once, so a collection card reads the same as the summary (Home 1 photo, not 2).
+- Keep item headers showing what the item references and reuse the same aggregation in build, filter and band grouping; document the distinct totals on the library types.
+- Cover the shared-file totals across list, band, summary, filter and render cards (130 files / 1170 tests); spec 044, roadmap and harness updated.
