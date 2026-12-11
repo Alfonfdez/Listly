@@ -61,6 +61,8 @@ chip on cards, instead of a small circle drawn over the icon.
       checkbox chip on every tile; no circle is drawn over an icon or photo.
 - [x] The collection pill stays visible in select mode and List detail keeps
       the same 12 px gap under the select-all row as the other screens.
+- [x] The Photos select-all row stays pinned while the photo list scrolls,
+      like the other screens.
 - [x] Bulk delete, pin and drag/reorder keep working; locked lists stay out of
       totals and selection.
 - [x] `npm run test:all` is green and the flows are checked on the web and on

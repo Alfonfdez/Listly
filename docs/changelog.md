@@ -1805,3 +1805,7 @@ pm run test:all green.
 - Keep the collection pill visible on list tiles in select mode so selecting no longer drops a line and reflows the Lists screen; the tile keeps its normal height and content.
 - Raise List detail's select-mode item-grid top padding from 8 to ITEM_LIST_EDGE_GAP (12) so it matches Home/Lists/Collections/Collection detail.
 - Assert the pill in select mode and the 12 px item-list padding; spec 045, roadmap and harness updated (134 files / 1195 tests).
+
+[2026-12-11] fix | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Render the Photos select-all row outside the FlatList header so it stays pinned under the app header while the summary and photo cards scroll, matching Home/Lists/Collection detail/List detail.
+- Assert the row is outside the photos list in the selection test; spec 045, roadmap and harness updated (134 files / 1195 tests).
