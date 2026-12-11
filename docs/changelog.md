@@ -1753,3 +1753,8 @@ pm run test:all green.
 [2026-12-11] fix | ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/i18n, ListlyApp/tests/components/EntityTimestamps.test.tsx, docs/harnesses.md
 - Replace the hard-coded 'Created: ' / 'Updated: ' composition with meta_created_value/meta_updated_value functions in all 9 packs (French keeps its space before the colon), and drop the now unused meta_created/meta_updated keys.
 - Cover the Spanish composition in the component test and refresh the harness count; English output is unchanged (131 files / 1173 tests).
+
+[2026-12-11] fix | ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/tests/database/vaultRepo.test.ts, spec/features/027-locked-lists/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Make vaultRepo.lock reject items that still reference photos, enforcing the v1 photo rule at the data layer behind the lock modal; saveUnlocked stays permissive so imported/legacy payloads with pictures remain editable.
+- Document why referencedPhotoUris may ignore vault payloads (locked lists cannot hold photos) and that a plaintext URI index is the prerequisite for allowing them.
+- Cover the rejected lock (nothing sealed, plaintext rows intact): 131 files / 1174 tests; spec 027, roadmap and harness updated.

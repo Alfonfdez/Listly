@@ -6,10 +6,13 @@ import type { Item, Vault } from '../types';
 import { itemSchema, vaultSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
+import { parseItemPhotos } from '../../utils/itemPhotos';
 import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError, VAULT_ERROR, type SealedVault } from '../../utils/vaultCrypto';
 
 const VAULT_NOT_FOUND = 'vault not found';
 const VAULT_PAYLOAD_INVALID = 'vault payload is not a list';
+/** Photos are not encrypted in v1, so a photo item cannot enter a vault. */
+const VAULT_PHOTOS_NOT_ALLOWED = 'locked lists cannot contain photos';
 
 /** Vault payload rows are full items; keep one type for both stores. */
 export type VaultItemRecord = Item;
@@ -68,6 +71,11 @@ export const vaultRepo = {
   },
 
   async lock(listId: number, passphrase: string, unlocked: UnlockedItems): Promise<void> {
+    // Second line of defence behind the lock modal: photos are not encrypted
+    // in v1, so a photo reference must never end up inside the ciphertext.
+    if (unlocked.some(item => parseItemPhotos(item.pictures).length > 0)) {
+      throw new Error(VAULT_PHOTOS_NOT_ALLOWED);
+    }
     const sealed = await vaultCrypto.seal(passphrase, serializeItems(unlocked), KDF_ITERATIONS, KDF_DIGEST);
     const updatedAt = dbTimestamp();
     await write(async tx => {
@@ -96,6 +104,8 @@ export const vaultRepo = {
   },
 
   async saveUnlocked(listId: number, passphrase: string, unlocked: UnlockedItems): Promise<void> {
+    // Deliberately not photo-guarded: an imported/legacy payload may already
+    // carry pictures and must stay editable instead of blocking every save.
     const row = await readVault(listId);
     if (!row) throw new Error(VAULT_NOT_FOUND);
     const sealed = await vaultCrypto.seal(
