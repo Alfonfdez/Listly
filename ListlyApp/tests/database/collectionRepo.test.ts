@@ -59,14 +59,23 @@ describe('collectionRepo', () => {
 
   it('deleteMany with move mode unlinks member lists and removes the collections', async () => {
     const { collectionId, insideIds, freeId } = await seedCollection(b);
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync(
+      "UPDATE lists SET updated_at = '2020-01-01 00:00:00' WHERE id IN (?, ?, ?)",
+      insideIds[0],
+      insideIds[1],
+      freeId,
+    );
 
     await b.collections.deleteMany([collectionId], 'move');
 
     expect(await b.collections.get(collectionId)).toBeNull();
     for (const id of insideIds) {
       expect((await b.lists.get(id))?.collection_id).toBeNull();
+      expect((await b.lists.get(id))?.updated_at).not.toBe('2020-01-01 00:00:00');
     }
     expect((await b.lists.get(freeId))?.collection_id).toBeNull();
+    expect((await b.lists.get(freeId))?.updated_at).toBe('2020-01-01 00:00:00');
     const lists = await b.lists.list();
     expect(lists).toHaveLength(3);
     // The moved lists are appended after the existing standalone list instead

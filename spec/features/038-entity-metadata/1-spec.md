@@ -15,9 +15,11 @@ transactions.
    - `updated_at` is `NULL` until the first metadata edit. Creating, pinning,
      reordering or changing items does **not** stamp it.
    - List/collection edits that stamp it: name, colour, icon, kind, currency,
-     amount format, and moving the list into/out of a collection.
+     amount format, and moving the list into/out of a collection (including the
+     keep-lists mode of a collection delete).
    - Item edits keep stamping `updated_at` as before (edit, toggle, reorder, vault
-     save).
+     save). The automatic content-address photo dedupe is background maintenance
+     and does **not** change an item's `updated_at`.
 3. **Display**
    - A read-only block shows `Created: <timestamp>` always, and
      `Updated: <timestamp>` only when `updated_at` exists and differs from
@@ -42,6 +44,8 @@ transactions.
       colour/icon/kind/format/collection) it also shows `Updated`.
 - [x] Pinning and reordering a list/collection do not change `Updated`; adding,
       editing or toggling items does not change the list's `Updated`.
+- [x] Background photo dedupe leaves item `Updated` untouched, and moving
+      members out of a deleted collection stamps the list's `Updated`.
 - [x] The list and collection Edit screens show `Created` and, once edited,
       `Updated`; create screens show none.
 - [x] The item edit modal shows the item's `Created` and, when it differs,

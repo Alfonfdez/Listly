@@ -67,6 +67,8 @@ export interface BuildPhotoLibraryInput {
   lists: Pick<List, 'id' | 'name' | 'color' | 'icon' | 'collection_id'>[];
   files: StoredPhotoFile[];
   web: boolean;
+  /** UTF-8 byte length of the backup JSON base, when available. */
+  baseBytes?: number;
 }
 
 /** Decoded byte size of a base64 `data:` URI (0 when it is not one). */
@@ -116,7 +118,7 @@ function itemTotals(items: readonly PhotoItem[]): { bytes: number; photoCount: n
  * missing references, the size that has no visible owner (locked-list photos or
  * orphans) and the estimated embedded-backup size.
  */
-export function buildPhotoLibrary({ items, lists, files, web }: BuildPhotoLibraryInput): PhotoLibrary {
+export function buildPhotoLibrary({ items, lists, files, web, baseBytes = 0 }: BuildPhotoLibraryInput): PhotoLibrary {
   const filesByName = new Map(files.map(file => [file.name, file.size]));
   const listById = new Map(lists.map(list => [list.id, list]));
   const groupsById = new Map<number, PhotoGroup>();
@@ -184,10 +186,10 @@ export function buildPhotoLibrary({ items, lists, files, web }: BuildPhotoLibrar
   const unlinkedBytes = Math.max(0, storedBytes - visibleBytes);
   const photoCount = [...unique.values()].filter(photo => !photo.missing).length;
   // Native exports embed every stored file; web photos already live (base64)
-  // inside the item rows, so only the JSON overhead is added there.
+  // inside the item rows, so only the JSON base and the fixed overhead count.
   const backupEstimate = web
-    ? BACKUP_JSON_OVERHEAD_BYTES + storedBytes
-    : estimateBackupBytes(0, files);
+    ? BACKUP_JSON_OVERHEAD_BYTES + baseBytes
+    : estimateBackupBytes(baseBytes, files);
 
   return {
     groups,
