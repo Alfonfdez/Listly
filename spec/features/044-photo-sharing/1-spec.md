@@ -46,6 +46,9 @@ files automatically, and give the missing-photo actions a real, centred UI.
      at all the label is omitted and the lists still live in one card.
    - Search also matches the collection name; a band stays while any of its
      lists or items match.
+   - Every list, collection and card total counts **distinct photo files** (a
+     shared URI counts once), so a card agrees with the summary; an item header
+     keeps the references it shows.
 6. **Invariants**
    - Rows are written before files are removed (rollback deletes nothing).
    - No schema change; the existing Photos screen is reworked in place.
@@ -65,6 +68,8 @@ files automatically, and give the missing-photo actions a real, centred UI.
 - [x] Each collection is one card with its lists and item cards nested inside,
       the standalone label sits above its own card, and a user without
       collections sees no label.
+- [x] A photo shared by two lists counts once in each list, in the collection
+      card and in the summary.
 - [x] `npm run test:all` is green and the flows are checked on the web and phone.
 
 Spec: spec/features/044-photo-sharing/.

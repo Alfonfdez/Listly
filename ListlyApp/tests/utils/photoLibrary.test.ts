@@ -209,7 +209,7 @@ describe('photoLibrary', () => {
     ]);
 
     expect(bands.collections).toHaveLength(1);
-    expect(bands.collections[0]).toMatchObject({ id: 1, name: 'Home', photoCount: 2 });
+    expect(bands.collections[0]).toMatchObject({ id: 1, name: 'Home', photoCount: 1, bytes: 3 });
     expect(bands.collections[0].lists.map(list => list.name)).toEqual(['Groceries', 'Reports']);
     expect(bands.standalone.map(list => list.name)).toEqual(['Someday']);
 
@@ -223,6 +223,38 @@ describe('photoLibrary', () => {
     expect(cards[1].collection).toBeNull();
     expect(cards[1].lists.map(list => list.name)).toEqual(['Someday']);
     expect(photoCards({ collections: [], standalone: [] })).toEqual([]);
+  });
+
+  it('counts a shared file once in the list, the collection and the summary', () => {
+    const shared = 'data:image/jpeg;base64,QUJD';
+    const { groups, summary } = buildPhotoLibrary({
+      items: [
+        item(1, 1, 'Milk', JSON.stringify([shared]), 0),
+        item(2, 2, 'Reports', JSON.stringify([shared, shared]), 0),
+      ],
+      lists: [
+        { id: 1, name: 'Groceries', color: '#22D3EE', icon: 'cart-outline', collection_id: 1 },
+        { id: 2, name: 'Reports', color: '#34D399', icon: 'briefcase-outline', collection_id: 1 },
+      ],
+      files: [],
+      web: true,
+    });
+
+    expect(groups[0]).toMatchObject({ bytes: 3, photoCount: 1 });
+    expect(groups[1]).toMatchObject({ bytes: 3, photoCount: 1 });
+    expect(summary).toMatchObject({ bytes: 3, photoCount: 1 });
+
+    const bands = groupPhotoGroupsByCollection(groups, [
+      { id: 1, name: 'Home', color: '#A855F7', icon: 'folder-outline' },
+    ]);
+    expect(bands.collections[0]).toMatchObject({ bytes: 3, photoCount: 1 });
+    expect(photoCards(bands)[0].collection).toMatchObject({ bytes: 3, photoCount: 1 });
+
+    const filtered = filterPhotoLibrary(groups, 'milk', false, new Map([[1, 'Home']]));
+    expect(filtered[0]).toMatchObject({ bytes: 3, photoCount: 1 });
+
+    // The item keeps what it shows: its two references to the same file.
+    expect(groups[1].items[0].bytes).toBe(6);
   });
 
   it('reports the missing photo URIs without duplicates', () => {
