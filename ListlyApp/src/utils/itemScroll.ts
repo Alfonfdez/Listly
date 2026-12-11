@@ -11,11 +11,14 @@ interface RevealInput extends ListMetrics {
   gap: number;
 }
 
+/** How close to the bottom (px) still counts as "at the bottom". */
+const AT_BOTTOM_THRESHOLD_PX = 24;
+
 /**
  * True when the list is scrolled to (or within `threshold` of) the bottom.
  * Used to keep the last rows above the keyboard when it opens.
  */
-export function isListAtBottom({ offset, contentHeight, viewportHeight, threshold = 24 }: ListMetrics & { threshold?: number }): boolean {
+export function isListAtBottom({ offset, contentHeight, viewportHeight, threshold = AT_BOTTOM_THRESHOLD_PX }: ListMetrics & { threshold?: number }): boolean {
   if (contentHeight <= viewportHeight) return true;
   return offset + viewportHeight >= contentHeight - threshold;
 }

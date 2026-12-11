@@ -22,6 +22,16 @@ interface Props {
 
 const MAX_DIGITS = String(MAX_QUANTITY).length;
 
+/** Stepper geometry: a 44px value slot with 32px step buttons (24 compact). */
+const STEPPER_METRICS = {
+  buttonSize: 32,
+  compactButtonWidth: 24,
+  valueWidth: 44,
+  valueHeight: 32,
+  rowPadding: 4,
+  compactRowPadding: 2,
+} as const;
+
 export default function QuantityStepper({
   value,
   onChange,
@@ -94,7 +104,7 @@ export default function QuantityStepper({
           {
             color: c.text,
             fontSize: fs(TYPE_SCALE.control),
-            width: fs(44) * fontScale,
+            width: fs(STEPPER_METRICS.valueWidth) * fontScale,
           },
         ]}
       />
@@ -118,27 +128,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 4,
+    paddingHorizontal: STEPPER_METRICS.rowPadding,
     height: FIELD_HEIGHT,
   },
   rowCompact: {
-    paddingHorizontal: 2,
+    paddingHorizontal: STEPPER_METRICS.compactRowPadding,
   },
   button: {
-    width: 32,
-    height: 32,
+    width: STEPPER_METRICS.buttonSize,
+    height: STEPPER_METRICS.buttonSize,
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonCompact: {
-    width: 24,
+    width: STEPPER_METRICS.compactButtonWidth,
   },
   value: {
     textAlign: 'center',
     fontWeight: '600',
     paddingHorizontal: 0,
     paddingVertical: 0,
-    height: 32,
+    height: STEPPER_METRICS.valueHeight,
     textAlignVertical: 'center',
     fontVariant: ['tabular-nums'],
   },

@@ -2,8 +2,8 @@ import { StyleSheet, type LayoutChangeEvent, type NativeScrollEvent, type Native
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import { useLabels } from '../hooks/useLabels';
-import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, type IconName } from '../constants/types';
-import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
+import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, SCROLL_EVENT_THROTTLE_MS, type IconName } from '../constants/types';
+import { ITEM_LIST_EDGE_GAP, ITEM_ROW_GAP } from '../constants/layout';
 import type { Item } from '../database/types';
 import { ICONS } from '../constants/icons';
 import EmptyState from './EmptyState';
@@ -56,7 +56,7 @@ export default function ItemList({
       ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      scrollEventThrottle={16}
+      scrollEventThrottle={SCROLL_EVENT_THROTTLE_MS}
       onScroll={onScroll}
       onLayout={onLayout}
       onContentSizeChange={onContentSizeChange}
@@ -82,7 +82,7 @@ export default function ItemList({
           itemEntering={null}
           itemExiting={null}
           sortEnabled={sortEnabled}
-          rowGap={8}
+          rowGap={ITEM_ROW_GAP}
           scrollableRef={scrollRef}
           autoScrollDirection="vertical"
           autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}

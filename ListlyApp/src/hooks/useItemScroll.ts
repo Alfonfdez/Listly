@@ -17,6 +17,14 @@ interface Options {
 
 /** A pending reveal that never finds its row (filtered item) is dropped. */
 const REVEAL_TIMEOUT_MS = 1000;
+/** Timer used where `requestAnimationFrame` is unavailable (node tests). */
+const FRAME_FALLBACK_MS = 16;
+/** A row counts as settled once its top moves less than this between frames. */
+const ROW_STABLE_TOLERANCE_PX = 0.5;
+/** Consecutive settled measurements before the reveal scrolls. */
+const ROW_STABLE_FRAMES = 2;
+/** Give up measuring after this many frames and scroll with the last value. */
+const MAX_MEASURE_ATTEMPTS = 20;
 
 type FrameHandle = number;
 
@@ -25,7 +33,7 @@ type FrameHandle = number;
 function requestFrame(callback: () => void): FrameHandle {
   return typeof requestAnimationFrame === 'function'
     ? requestAnimationFrame(callback)
-    : (setTimeout(callback, 16) as unknown as FrameHandle);
+    : (setTimeout(callback, FRAME_FALLBACK_MS) as unknown as FrameHandle);
 }
 
 function cancelFrame(handle: FrameHandle) {
@@ -96,8 +104,10 @@ export function useItemScroll({ scrollRef, keyboardOpen }: Options) {
         row.measure((_x, _y, _width, rowHeight, _pageX, rowPageY) => {
           inner.measure!((_ix, _iy, _iw, _ih, _innerPageX, innerPageY) => {
             const rowTop = rowPageY - innerPageY;
-            const nextStable = previousTop !== null && Math.abs(rowTop - previousTop) <= 0.5 ? stable + 1 : 0;
-            if (remaining > 0 && nextStable < 2) {
+            const nextStable = previousTop !== null && Math.abs(rowTop - previousTop) <= ROW_STABLE_TOLERANCE_PX
+              ? stable + 1
+              : 0;
+            if (remaining > 0 && nextStable < ROW_STABLE_FRAMES) {
               frameRef.current = requestFrame(() => {
                 frameRef.current = null;
                 step(rowTop, nextStable, remaining - 1);
@@ -108,7 +118,7 @@ export function useItemScroll({ scrollRef, keyboardOpen }: Options) {
           });
         });
       };
-      step(null, 0, 20);
+      step(null, 0, MAX_MEASURE_ATTEMPTS);
     });
   }, [clearTimer, scrollRef]);
 

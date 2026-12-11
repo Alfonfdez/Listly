@@ -8,6 +8,9 @@ interface Props {
   version: string;
 }
 
+/** Space kept between the version text and the bottom system bar. */
+const FOOTER_INSET_GAP = 12;
+
 /**
  * Version footer of the drawer.
  *
@@ -29,7 +32,7 @@ export default function DrawerFooter({ version }: Props) {
         {
           color: c.textSecondary,
           fontSize: fs(TYPE_SCALE.micro),
-          paddingBottom: insets.bottom + 12,
+          paddingBottom: insets.bottom + FOOTER_INSET_GAP,
         },
       ]}
     >

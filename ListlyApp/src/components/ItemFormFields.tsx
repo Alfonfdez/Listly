@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { RefObject } from 'react';
-import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
@@ -23,9 +22,9 @@ import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuant
 import ItemPhotosField from './ItemPhotosField';
 import EntityTimestamps from './EntityTimestamps';
 import CalculatorModal from './CalculatorModal';
+import CalculatorTrigger from './CalculatorTrigger';
 import FormField from './FormField';
 import CharCounter from './CharCounter';
-import { ICONS } from '../constants/icons';
 import { TYPE_SCALE } from '../constants/typography';
 
 // The web focus ring is painted outside the field; the scroller clips
@@ -91,15 +90,7 @@ export default function ItemFormFields({
       label={labels.item_amount_label}
       style={stacked ? undefined : styles.amountField}
       right={(
-        <TouchableOpacity
-          onPress={() => setCalculatorVisible(true)}
-          style={styles.calculatorButton}
-          accessibilityRole="button"
-          accessibilityLabel={labels.a11y_calculator}
-          hitSlop={12}
-        >
-          <Ionicons name={ICONS.calculator} size={16} color={c.primary} />
-        </TouchableOpacity>
+        <CalculatorTrigger variant="inline" onPress={() => setCalculatorVisible(true)} />
       )}
     >
       <ItemAmountField
@@ -274,12 +265,6 @@ const styles = StyleSheet.create({
     height: FIELD_HEIGHT,
     paddingVertical: 0,
     textAlignVertical: 'center',
-  },
-  calculatorButton: {
-    width: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   totalValueBox: {
     height: FIELD_HEIGHT,
