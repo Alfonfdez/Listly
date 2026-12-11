@@ -1813,3 +1813,9 @@ pm run test:all green.
 [2026-12-11] fix | ListlyApp/src/hooks/useItemStore.ts, ListlyApp/tests/hooks/useItemStore.test.ts, docs/harnesses.md, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
 - Make useItemStore.update/remove propagate itemRepo failures instead of swallowing them through runSafelyAsync, so a failed save or delete keeps the edit modal open with its draft and photos; background toggle/batch/reorder actions still log and continue.
 - Cover the rejected repo update/delete (refresh not called) and update spec 003, roadmap, harness and changelog (134 files / 1196 tests).
+
+[2026-12-11] fix | ListlyApp/src/utils/byteSize.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupService.ts, ListlyApp/tests/utils/byteSize.test.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/backupService.test.ts, docs/harnesses.md, spec/features/041-photo-backup/1-spec.md, spec/constitution/3-roadmap.md
+- Reject non-string picture entries as invalid format instead of letting isImportablePhotoUri throw a TypeError on hand-edited backups.
+- Measure the backup cap in UTF-8 bytes for both the pre-read estimate and the final/import checks; JS string length counted UTF-16 units and could let an accented backup exceed 100 MB.
+- Read the previous bytes of an existing photo file before an import overwrites it and restore them (deleting only newly created files) when the import fails.
+- Cover the malformed pictures, UTF-8 cap and overwrite rollback; spec 041, roadmap, harness and changelog updated (134 files / 1199 tests).

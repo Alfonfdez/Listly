@@ -4,6 +4,7 @@ import {
   base64DecodedBytes,
   base64EncodedBytes,
   estimateBackupBytes,
+  utf8ByteLength,
 } from '../../src/utils/byteSize';
 
 describe('byteSize', () => {
@@ -34,5 +35,12 @@ describe('byteSize', () => {
 
   it('handles an empty photo payload', () => {
     expect(estimateBackupBytes(100, [])).toBe(100 + BACKUP_JSON_OVERHEAD_BYTES);
+  });
+
+  it('measures strings in UTF-8 bytes rather than UTF-16 code units', () => {
+    expect(utf8ByteLength('abc')).toBe(3);
+    expect(utf8ByteLength('é')).toBe(2);
+    expect(utf8ByteLength('€')).toBe(3);
+    expect(utf8ByteLength('😀')).toBe(4);
   });
 });
