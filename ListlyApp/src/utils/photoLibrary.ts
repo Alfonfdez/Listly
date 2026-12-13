@@ -6,6 +6,7 @@ import {
   BACKUP_JSON_OVERHEAD_BYTES,
   base64DecodedBytes,
   estimateBackupBytes,
+  utf8ByteLength,
 } from './byteSize';
 
 export interface PhotoOwner {
@@ -111,6 +112,44 @@ function itemTotals(items: readonly PhotoItem[]): { bytes: number; photoCount: n
     }
   }
   return { bytes, photoCount };
+}
+
+/**
+ * Byte length of a string once JSON.stringify has quoted/escaped it, without
+ * allocating the escaped copy.
+ */
+function jsonEscapedByteLength(value: string): number {
+  let extra = 0;
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (char === '"' || char === '\\' || char === '\b' || char === '\f' || char === '\n' || char === '\r' || char === '\t') {
+      extra += 1;
+    } else if (code < 0x20) {
+      extra += 5; // \u00XX instead of one raw byte
+    }
+  }
+  return utf8ByteLength(value) + extra;
+}
+
+/**
+ * UTF-8 size of the backup JSON base. The item photo payloads are replaced by
+ * an empty placeholder while serializing the metadata, then their escaped
+ * lengths are added back, so a large base64 library is never copied into
+ * another string.
+ */
+export function estimateBackupBaseBytes<T extends { pictures: string | null }>(
+  items: readonly T[],
+  lists: readonly unknown[],
+): number {
+  const metadata = items.map(item => ({
+    ...item,
+    pictures: item.pictures ? '' : null,
+  }));
+  const payloadBytes = items.reduce(
+    (sum, item) => sum + (item.pictures ? jsonEscapedByteLength(item.pictures) : 0),
+    0,
+  );
+  return utf8ByteLength(JSON.stringify({ items: metadata, lists })) + payloadBytes;
 }
 
 /**

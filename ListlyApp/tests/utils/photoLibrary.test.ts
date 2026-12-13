@@ -3,6 +3,7 @@ import {
   backupPercent,
   buildPhotoLibrary,
   dataUriBytes,
+  estimateBackupBaseBytes,
   filterPhotoLibrary,
   groupPhotoGroupsByCollection,
   missingPhotoUris,
@@ -12,6 +13,7 @@ import {
   type PhotoGroup,
 } from '../../src/utils/photoLibrary';
 import type { Item, List } from '../../src/database/types';
+import { utf8ByteLength } from '../../src/utils/byteSize';
 
 const LISTS: Pick<List, 'id' | 'name' | 'color' | 'icon' | 'collection_id'>[] = [
   { id: 1, name: 'Groceries', color: '#22D3EE', icon: 'cart-outline', collection_id: null },
@@ -125,6 +127,15 @@ describe('photoLibrary', () => {
       baseBytes: 5000,
     });
     expect(web.summary.backupEstimate).toBe(4096 + 5000);
+  });
+
+  it('estimates the backup base without copying the photo payload', () => {
+    const pictures = JSON.stringify([`data:image/jpeg;base64,${'A'.repeat(1000)}`]);
+    const items = [item(1, 1, 'Milk', pictures, 0)];
+
+    expect(estimateBackupBaseBytes(items, LISTS)).toBe(
+      utf8ByteLength(JSON.stringify({ items, lists: LISTS })),
+    );
   });
 
   it('treats a foreign file URI as missing on web and sizes data URIs', () => {
