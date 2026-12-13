@@ -51,9 +51,12 @@ export function useListsSelection({
           for (const col of selectedCollectionItems) {
             await collectionRepo.setPinned(col.id, nextPinned);
           }
-          await refresh();
         } catch (error) {
           logError(scope, error);
+        } finally {
+          // A partial write (or a failure after some writes) must still reload
+          // so the grid does not keep stale stars/order.
+          await refresh();
         }
       })();
     },
