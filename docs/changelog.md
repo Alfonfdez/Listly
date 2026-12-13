@@ -1855,3 +1855,9 @@ pm run test:all green.
 - Remove the unused PhotoSectionHeader style prop and the dead ERROR_SCOPE.updateItem key.
 - Treat out-of-range timestamp times (24:00, 12:99, 12:00:99) as invalid so the metadata block stays hidden; cover them in the formatter test.
 - Spec 038, roadmap, harness and changelog updated (135 files / 1209 tests).
+
+[2026-12-13] test | ListlyApp/tests/utils/backupIO.web.test.ts, ListlyApp/tests/hooks/useItemEditing.test.ts, ListlyApp/tests/components/photos/PhotoSummaryCard.test.tsx, ListlyApp/tests/components/photos/PhotoOwnersSheet.test.tsx, docs/harnesses.md
+- Cover the web backup IO path: blob download/anchor/revoke, oversized picker rejection, file text read and focus-cancel.
+- Cover useItemEditing directly: successful save closes the editor while rejected save/delete keep it open and log.
+- Cover PhotoSummaryCard values/threshold colours and PhotoOwnersSheet owners/current highlight/navigation/close.
+- Test-only change; harness updated (139 files / 1223 tests).
