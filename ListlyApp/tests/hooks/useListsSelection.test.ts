@@ -93,6 +93,31 @@ describe('useListsSelection', () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it('refreshes after a partial pin failure', async () => {
+    const refresh = vi.fn(async () => true);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    setPinnedList
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('pin failed'));
+    const { result } = await renderHook(() =>
+      useListsSelection({
+        lists: [list(1, 0), list(2, 0)],
+        collections: [],
+        selectedIds: new Set([1, 2]),
+        selectedCollectionIds: new Set(),
+        refresh,
+      }));
+
+    await act(async () => {
+      result.current.handlePinPress();
+    });
+
+    expect(setPinnedList).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
   it('unpins the selection when all pinned', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>

@@ -1836,3 +1836,7 @@ pm run test:all green.
 [2026-12-12] fix | ListlyApp/src/constants/languages.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/tests/utils/formatters.test.ts, ListlyApp/tests/components/EntityTimestamps.test.tsx, docs/harnesses.md, spec/features/038-entity-metadata/1-spec.md, spec/constitution/3-roadmap.md
 - Keep German month nouns capitalised in metadata dates: formatDateTimeShort/formatDbTimestamp gained an optional keepMonthCase flag and EntityTimestamps passes it for the languages in KEEP_MONTH_CASE_LANGUAGES (German); every other locale keeps the lowercase output.
 - Cover the German formatter and EntityTimestamps cases; spec 038, roadmap, harness and changelog updated (135 files / 1206 tests).
+
+[2026-12-13] fix | ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/tests/hooks/useListsSelection.test.ts, docs/harnesses.md, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
+- Refresh the lists/collections after the pin loop in a finally block, so a failed or partially applied pin still reloads the grid instead of leaving stale stars/order; the error is logged as before.
+- Cover a partial pin failure (refresh once, both writes attempted) and update spec 021, roadmap, harness and changelog (135 files / 1207 tests).

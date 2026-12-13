@@ -20,7 +20,7 @@
 - On Home, Lists, Collections, and Collection detail, the select-mode `SelectionActionBar` shows a star action between Cancel and Delete (rendered only when `onPin` is provided). The bar's count and buttons wrap within the bar so no action (including the star) is clipped on narrow screens with long labels (en/es) or scaled text.
 - Pressing it pins every selected list and collection; if all selected items are already pinned it unpins them all instead (single toggle). Both are no-ops when nothing is selected (button disabled at 0 selected).
 - The label/icon flip with the action intent: "Pin" + `star` when at least one selected item is unpinned, "Unpin" + `star-outline` when everything selected is pinned (the icon depicts the result of pressing the button).
-- Runs under `ERROR_SCOPE.pinLists` / `ERROR_SCOPE.unpinLists` and refreshes after applying.
+- Runs under `ERROR_SCOPE.pinLists` / `ERROR_SCOPE.unpinLists` and refreshes after applying, even when a write fails, so the partial result is shown.
 
 ### 4. Star indicator
 - Pinned lists and collections render a filled `star` icon (theme token `c.star`, amber) inline after the name on both grid cards (`ListCard`, `CollectionCard`) and rows (`ListRow`, `CollectionRow`), also while in select mode so pinning/unpinning gives immediate visual feedback (the `SelectionCheck` badge sits in the corner, the star stays inline). Accessibility label `home_pinned`.
@@ -54,6 +54,7 @@
 - [x] Pinning a selection of lists/collections from the select-mode star action moves them to the top of their sections and shows an amber star on their cards/rows.
 - [x] Repeating the action on already-pinned items shows **Unpin** and restores their previous order.
 - [x] The pin action is inert (disabled) when nothing is selected.
+- [x] A failed pin write still refreshes the lists, so any applied pins are visible and the grid is not stale.
 - [x] Pinned items keep their star after reloading the app (persisted).
 - [x] Collections pin together with lists on Home and Collections; lists pin on Lists and Collection detail.
 - [x] Backup/restore preserves the pinned flags; backups made before pinning (schema 5) import with everything unpinned.
