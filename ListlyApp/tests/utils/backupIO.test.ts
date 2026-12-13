@@ -23,10 +23,19 @@ vi.mock('../../modules/listly-share/src/index', () => ({
   saveToDownloadsAsync: moduleMocks.saveToDownloadsAsync,
 }));
 
+const fileMocks = vi.hoisted(() => ({ exists: true, delete: vi.fn() }));
+
 vi.mock('../../src/utils/fileIo', () => ({
   File: class {
     uri = 'file:///document/listly-backup.json';
+    get exists(): boolean {
+      return fileMocks.exists;
+    }
     async write(): Promise<void> {}
+    delete(): void {
+      fileMocks.delete();
+      fileMocks.exists = false;
+    }
   },
   Paths: { document: { uri: 'file:///document/' } },
 }));
@@ -46,6 +55,8 @@ describe('backupIO (native)', () => {
     moduleMocks.shareFileAsync.mockResolvedValue(ShareResult.SAVED);
     moduleMocks.saveToDownloadsAsync.mockReset();
     moduleMocks.saveToDownloadsAsync.mockResolvedValue(true);
+    fileMocks.exists = true;
+    fileMocks.delete.mockClear();
   });
 
   it('reports saved without sharing when sharing is unavailable', async () => {
@@ -54,6 +65,7 @@ describe('backupIO (native)', () => {
 
     expect(await saveBackupFile('{}')).toBe(ShareResult.SAVED);
     expect(moduleMocks.shareFileAsync).not.toHaveBeenCalled();
+    expect(fileMocks.delete).toHaveBeenCalledTimes(1);
   });
 
   it('shares the written file and returns the share outcome', async () => {

@@ -1844,3 +1844,8 @@ pm run test:all green.
 [2026-12-13] refactor | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/tests/utils/photoLibrary.test.ts, docs/harnesses.md, spec/features/042-photos-library/1-spec.md, spec/constitution/3-roadmap.md
 - Estimate the backup JSON base without serializing the item photo payloads: serialize a metadata projection with empty picture placeholders, then add their escaped UTF-8 lengths separately, avoiding a second full copy of a large base64 library.
 - Pin the helper to the exact JSON byte length in the photoLibrary test; spec 042, roadmap, harness and changelog updated (135 files / 1208 tests).
+
+[2026-12-13] fix | ListlyApp/src/database/backupService.ts, ListlyApp/src/utils/backupIO.ts, ListlyApp/tests/database/backupService.test.ts, ListlyApp/tests/utils/backupIO.test.ts, docs/harnesses.md, spec/features/041-photo-backup/1-spec.md, spec/constitution/3-roadmap.md
+- Skip stored photos whose data URI would exceed MAX_PHOTO_URI_LENGTH during export (logged; import reports them as missing) so a legacy oversized file cannot make the backup unimportable.
+- Delete the temporary export file in the no-sharing branch too, not only after the share sheet.
+- Cover the oversized-photo skip and temp cleanup; spec 041, roadmap, harness and changelog updated (135 files / 1209 tests).
