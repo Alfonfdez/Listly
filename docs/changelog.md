@@ -1849,3 +1849,9 @@ pm run test:all green.
 - Skip stored photos whose data URI would exceed MAX_PHOTO_URI_LENGTH during export (logged; import reports them as missing) so a legacy oversized file cannot make the backup unimportable.
 - Delete the temporary export file in the no-sharing branch too, not only after the share sheet.
 - Cover the oversized-photo skip and temp cleanup; spec 041, roadmap, harness and changelog updated (135 files / 1209 tests).
+
+[2026-12-13] refactor | ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/utils/errors.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/tests/utils/formatters.test.ts, docs/harnesses.md, spec/features/038-entity-metadata/1-spec.md, spec/constitution/3-roadmap.md
+- Make the amount-focus handler pure: read amountBeforeFocus from the render amount and only clear the field when the parsed value is zero, instead of writing a ref inside setAmount.
+- Remove the unused PhotoSectionHeader style prop and the dead ERROR_SCOPE.updateItem key.
+- Treat out-of-range timestamp times (24:00, 12:99, 12:00:99) as invalid so the metadata block stays hidden; cover them in the formatter test.
+- Spec 038, roadmap, harness and changelog updated (135 files / 1209 tests).

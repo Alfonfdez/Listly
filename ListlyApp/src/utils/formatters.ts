@@ -33,18 +33,18 @@ export function parseDbDate(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value);
   if (!match) return null;
   const [, year, month, day, hours = '0', minutes = '0', seconds = '0'] = match;
-  const date = new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    Number(hours),
-    Number(minutes),
-    Number(seconds),
-  );
+  const y = Number(year);
+  const mo = Number(month);
+  const d = Number(day);
+  const h = Number(hours);
+  const min = Number(minutes);
+  const s = Number(seconds);
+  if (h > 23 || min > 59 || s > 59) return null;
+  const date = new Date(y, mo - 1, d, h, min, s);
   if (
-    date.getFullYear() !== Number(year)
-    || date.getMonth() !== Number(month) - 1
-    || date.getDate() !== Number(day)
+    date.getFullYear() !== y
+    || date.getMonth() !== mo - 1
+    || date.getDate() !== d
   ) {
     return null;
   }
