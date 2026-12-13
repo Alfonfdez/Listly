@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
@@ -24,7 +24,6 @@ interface Props {
   onPress: () => void;
   disabled?: boolean;
   showChevron?: boolean;
-  style?: StyleProp<ViewStyle>;
 }
 
 /** Header row shared by a photo collection and the lists nested inside it. */
@@ -39,7 +38,6 @@ function PhotoSectionHeader({
   onPress,
   disabled = false,
   showChevron = false,
-  style,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -57,7 +55,6 @@ function PhotoSectionHeader({
       style={[
         isCollection ? styles.collectionRow : styles.listRow,
         isCollection && { borderBottomColor: c.border },
-        style,
       ]}
     >
       <EntityIconBadge

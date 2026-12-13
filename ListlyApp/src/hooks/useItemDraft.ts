@@ -75,11 +75,9 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
 
   const onAmountFocus = useCallback(() => {
     amountTouched.current = false;
-    setAmount(current => {
-      amountBeforeFocus.current = current;
-      return parseAmountInput(current) === 0 ? '' : current;
-    });
-  }, []);
+    amountBeforeFocus.current = amount;
+    if (parseAmountInput(amount) === 0) setAmount('');
+  }, [amount]);
 
   const onAmountBlur = useCallback(() => {
     if (amountTouched.current) return;

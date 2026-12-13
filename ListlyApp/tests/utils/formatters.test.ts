@@ -55,8 +55,12 @@ describe('parseDbDate / formatDateTimeShort', () => {
 
   it('accepts a date-only value and rejects malformed or impossible dates', () => {
     expect(parseDbDate('2026-12-05')?.getHours()).toBe(0);
+    expect(parseDbDate('2026-01-01 23:59:59')).not.toBeNull();
     expect(parseDbDate('2026-13-05 10:00:00')).toBeNull();
     expect(parseDbDate('2026-02-30 10:00:00')).toBeNull();
+    expect(parseDbDate('2026-01-01 24:00:00')).toBeNull();
+    expect(parseDbDate('2026-01-01 12:99:00')).toBeNull();
+    expect(parseDbDate('2026-01-01 12:00:99')).toBeNull();
     expect(parseDbDate('not a date')).toBeNull();
   });
 

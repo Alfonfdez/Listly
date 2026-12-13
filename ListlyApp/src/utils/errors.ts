@@ -8,7 +8,6 @@ export const ERROR_SCOPE = {
   saveDatabase: 'save database',
   initDatabase: 'initialize database',
   addItem: 'add item',
-  updateItem: 'update item',
   toggleItem: 'toggle item',
   deleteItem: 'delete item',
   addPhoto: 'add photo',
