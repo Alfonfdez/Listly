@@ -15,7 +15,8 @@ tools to delete or clean them.
      (100 MB), amber at 80% and red at 95%; a 1% sliver keeps a small library
      visible. The estimate combines the item/list JSON base (UTF-8 bytes) with
      the embedded photo files; on web the base already contains the base64 data
-     URIs.
+     URIs. Only metadata is serialized for the estimate; photo payload lengths
+     are measured without copying them.
    - A missing-photos chip that filters the list, with a *Remove missing*
      action.
    - The size of photos that cannot be listed (locked-list payloads/orphans).

@@ -1840,3 +1840,7 @@ pm run test:all green.
 [2026-12-13] fix | ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/tests/hooks/useListsSelection.test.ts, docs/harnesses.md, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
 - Refresh the lists/collections after the pin loop in a finally block, so a failed or partially applied pin still reloads the grid instead of leaving stale stars/order; the error is logged as before.
 - Cover a partial pin failure (refresh once, both writes attempted) and update spec 021, roadmap, harness and changelog (135 files / 1207 tests).
+
+[2026-12-13] refactor | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/tests/utils/photoLibrary.test.ts, docs/harnesses.md, spec/features/042-photos-library/1-spec.md, spec/constitution/3-roadmap.md
+- Estimate the backup JSON base without serializing the item photo payloads: serialize a metadata projection with empty picture placeholders, then add their escaped UTF-8 lengths separately, avoiding a second full copy of a large base64 library.
+- Pin the helper to the exact JSON byte length in the photoLibrary test; spec 042, roadmap, harness and changelog updated (135 files / 1208 tests).

@@ -1024,7 +1024,7 @@ Spec: spec/features/041-photo-backup/.
 ## Photos library
 Status: done.
 
-- New drawer screen **Photos**: photos grouped by list and item with per-photo sizes, a summary card, the estimated embedded-backup size against the 100 MB cap, the unlinked (locked-list/orphan) size and a missing-photos filter/cleanup. The estimate includes the item/list JSON base (UTF-8) plus the embedded files; on web the base already holds the base64 data URIs. Library loads are sequenced so a stale response cannot replace a newer one.
+- New drawer screen **Photos**: photos grouped by list and item with per-photo sizes, a summary card, the estimated embedded-backup size against the 100 MB cap, the unlinked (locked-list/orphan) size and a missing-photos filter/cleanup. The estimate includes the item/list JSON base (UTF-8) plus the embedded files; on web the base already holds the base64 data URIs. Library loads are sequenced so a stale response cannot replace a newer one, and the base estimate serializes only the metadata (photo payloads are measured separately).
 - Collection and list section headers share `PhotoSectionHeader`; the card/section spacing and badge sizes live in `PHOTO_CARD_METRICS` (no visual change).
 - Tap a thumbnail for the fullscreen viewer, an item for its list detail; search by list/item; empty/no-results states.
 - Select mode with per-photo selection and **select all/deselect all** over the visible photos; deleting rewrites every referencing item's `pictures` in one transaction and removes app-owned files only after the commit. Missing references are dropped without touching files.

@@ -3,9 +3,8 @@ import { useApp } from '../context/AppContext';
 import { itemRepo, listRepo } from '../database';
 import { isWeb } from '../utils/platform';
 import { listStoredPhotoFiles } from '../utils/itemPhotos';
-import { utf8ByteLength } from '../utils/byteSize';
 import { logError, ERROR_SCOPE } from '../utils/errors';
-import { buildPhotoLibrary, type PhotoLibrary } from '../utils/photoLibrary';
+import { buildPhotoLibrary, estimateBackupBaseBytes, type PhotoLibrary } from '../utils/photoLibrary';
 
 interface PhotoLibraryState {
   library: PhotoLibrary | null;
@@ -28,7 +27,7 @@ export function usePhotoLibrary() {
         listRepo.list(),
       ]);
       if (seq !== loadSeq.current) return;
-      const baseBytes = utf8ByteLength(JSON.stringify({ items, lists }));
+      const baseBytes = estimateBackupBaseBytes(items, lists);
       const library = buildPhotoLibrary({
         items,
         lists,
