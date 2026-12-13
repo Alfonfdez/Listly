@@ -13,17 +13,23 @@ export async function saveBackupFile(json: string): Promise<ShareResultValue> {
   const file = new File(Paths.document, backupFileName());
   await file.write(json);
   if (!(await Sharing.isAvailableAsync())) {
+    discardExport(file);
     return ShareResult.SAVED;
   }
   try {
     return await shareFileAsync(file.uri, BACKUP_MIME, t().backup_dialog_title);
   } finally {
     // The share sheet has finished with the file; do not leave exports behind.
-    try {
-      if (file.exists) file.delete();
-    } catch {
-      // Best effort: a leftover export is harmless.
-    }
+    discardExport(file);
+  }
+}
+
+/** Best-effort cleanup of a temporary export file. */
+function discardExport(file: File): void {
+  try {
+    if (file.exists) file.delete();
+  } catch {
+    // A leftover export is harmless.
   }
 }
 

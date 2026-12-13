@@ -1014,7 +1014,7 @@ Status: done.
 
 - New photos are re-encoded as JPEG (q0.7) and downscaled to 1600 px on the longest side through `expo-image-manipulator` (native and web); the cache copy is removed and duplicate photos are still byte-copied.
 - `BACKUP_FORMAT_VERSION` 2 adds `data.photos` (app photo name -> base64 data URI). Format 1 still imports; export embeds every app photo file, including the ones referenced only by encrypted locked-list payloads.
-- `MAX_BACKUP_BYTES` 50 -> 100 MB; export estimates the embedded size before reading bytes and refuses an over-cap backup with a clear alert.
+- `MAX_BACKUP_BYTES` 50 -> 100 MB; export estimates the embedded size before reading bytes and refuses an over-cap backup with a clear alert. Stored photos whose data URI would exceed the per-photo import cap are skipped (and reported as missing on import), and the temporary export file is removed even without sharing.
 - Import writes the embedded bytes back into the document directory, rewrites the item URIs (or data URIs on web), keeps restored photos during the orphan cleanup and reports how many photos an older backup could not restore.
 - Import rejects non-string `pictures` entries cleanly, measures the backup cap in UTF-8 bytes, and restores a photo file it overwrote when the import fails.
 - Tests: format 1/2 validation, export embedding/cap, import rewrite/missing count/locked-list keep, resize/JPEG/cache, Data screen alerts. Gate: `npm run test:all` green (117 files / 1076 tests). Phone check: exported 11 lists / 74 items, imported a format-2 backup containing one real photo file, uninstalled/reinstalled, imported it again and the photo rendered in the viewer; the 3 legacy missing photos were reported by the partial-import alert.

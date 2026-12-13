@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initSqlJsOnce, resetMockDatabase } from './sqliteMock';
 import { MAX_BACKUP_BYTES } from '../../src/constants/types';
+import { MAX_PHOTO_URI_LENGTH } from '../../src/utils/photoUri';
 
 vi.mock('expo-sqlite', async () => {
   const mod = await import('./sqliteMock');
@@ -104,6 +105,19 @@ describe('importBackup photo cleanup', () => {
     const snapshot = JSON.parse(await exportBackup());
 
     expect(snapshot.data.photos).toEqual({ [PHOTO_NAME]: 'data:image/jpeg;base64,QUJD' });
+  });
+
+  it('skips a stored photo that cannot fit the import URI cap', async () => {
+    photoMocks.listStoredPhotoFiles.mockReturnValue([{ name: PHOTO_NAME, size: 12 }]);
+    photoMocks.readStoredPhotoBase64.mockResolvedValueOnce('A'.repeat(MAX_PHOTO_URI_LENGTH));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { exportBackup } = await import('../../src/database/backupService');
+
+    const snapshot = JSON.parse(await exportBackup());
+
+    expect(snapshot.data.photos[PHOTO_NAME]).toBeUndefined();
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 
   it('imports a content-addressed photo name', async () => {

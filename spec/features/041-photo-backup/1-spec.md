@@ -19,8 +19,11 @@ longer exist. Make a backup self-contained and keep newly added photos small.
      a base64 image data URI. Format 1 (no `photos`) still imports.
    - `data.photos` keys must be app photo names and values valid image data
      URIs within `MAX_PHOTO_URI_LENGTH`.
-   - Export embeds **every** app photo file in the document directory, so
-     photos referenced only inside encrypted locked-list payloads travel too.
+   - Export embeds **every** app photo file in the document directory that
+     fits the import URI cap, so photos referenced only inside encrypted
+     locked-list payloads travel too. A larger legacy file is skipped and
+     reported as missing on import; the rest of the backup still exports.
+   - The temporary export file is removed even when sharing is unavailable.
    - `MAX_BACKUP_BYTES` becomes 100 MB. Export estimates the embedded size
      before reading bytes and refuses a result above the cap
      (`BackupTooLargeError`), instead of creating an unusable file. Both the
@@ -52,6 +55,9 @@ longer exist. Make a backup self-contained and keep newly added photos small.
       the item references to the new document directory.
 - [x] A format-1 backup still imports, and the Data screen reports how many
       photos it could not restore.
+- [x] A stored photo too large for the embedded URI cap is skipped without
+      invalidating the backup, and the temporary export is cleaned up when
+      sharing is unavailable.
 - [x] Export refuses a backup that would exceed 100 MB with a clear alert.
 - [x] A malformed `pictures` array (for example `[null]`) is rejected as
       invalid format, the size cap counts UTF-8 bytes, and a failed import

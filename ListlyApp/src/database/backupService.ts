@@ -5,7 +5,7 @@ import { autoMergeDuplicatePhotos } from './photoDedupe';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import { BackupTooLargeError, ERROR_SCOPE, logError } from '../utils/errors';
 import { isWeb } from '../utils/platform';
-import { isPhotoFileName, JPEG_DATA_URI_PREFIX, parsePhotoFilePath, DATA_URI_PREFIX, dataUriPayload } from '../utils/photoUri';
+import { isPhotoFileName, JPEG_DATA_URI_PREFIX, MAX_PHOTO_URI_LENGTH, parsePhotoFilePath, DATA_URI_PREFIX, dataUriPayload } from '../utils/photoUri';
 import { estimateBackupBytes, utf8ByteLength } from '../utils/byteSize';
 import {
   appPhotoUri,
@@ -49,7 +49,14 @@ export async function exportBackup(): Promise<string> {
   for (const file of files) {
     try {
       const base64 = await readStoredPhotoBase64(file.name);
-      snapshot.data.photos[file.name] = `${JPEG_DATA_URI_PREFIX}${base64}`;
+      const dataUri = `${JPEG_DATA_URI_PREFIX}${base64}`;
+      if (dataUri.length > MAX_PHOTO_URI_LENGTH) {
+        // The backup format cannot carry this legacy file; omit it and let the
+        // importer report it through the existing missing-photos path.
+        logError(ERROR_SCOPE.embedPhoto, new Error(`Photo ${file.name} exceeds the embeddable size`));
+        continue;
+      }
+      snapshot.data.photos[file.name] = dataUri;
     } catch (error) {
       // A missing file must not block the whole export; import reports it.
       logError(ERROR_SCOPE.embedPhoto, error);
