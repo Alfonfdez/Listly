@@ -15,7 +15,8 @@ import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
 import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import { serializeItemPhotos } from '../utils/itemPhotos';
-import { decimalSeparator, formatMinor, type AmountFormatOptions } from '../utils/numeric';
+import type { AmountFormatOptions } from '../utils/numeric';
+import { useItemCalculator } from '../hooks/useItemCalculator';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import CalculatorModal from './CalculatorModal';
@@ -61,9 +62,13 @@ export default function AddItemBar({
   const format = amountFormat ?? globalFormat;
 
   const draft = useItemDraft({ existingNames, numeric, amountFormat: format.amountFormat });
+  const calculator = useItemCalculator({
+    amountMinor: draft.amountMinor,
+    amountFormat: format.amountFormat,
+    onAmountChange: draft.onAmountChange,
+  });
   const [noteExpanded, setNoteExpanded] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [calculatorVisible, setCalculatorVisible] = useState(false);
   // The ref blocks a second press landing in the same tick, before the state
   // update that disables the button has rendered.
   const addingRef = useRef(false);
@@ -118,7 +123,27 @@ export default function AddItemBar({
     }
   };
 
-  const calculatorButton = <CalculatorTrigger onPress={() => setCalculatorVisible(true)} />;
+  const calculatorButton = <CalculatorTrigger onPress={calculator.open} />;
+  const amountField = (
+    <ItemAmountField
+      value={draft.amountDisplay}
+      onChangeText={draft.onAmountChange}
+      onFocus={draft.onAmountFocus}
+      onBlur={draft.onAmountBlur}
+      style={[styles.input, styles.amountInput, fieldSurface(c)]}
+    />
+  );
+  const quantityField = <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />;
+  const lineTotal = (
+    <ItemLineTotal
+      amountMinor={draft.amountMinor}
+      quantity={draft.quantity}
+      fontSize={fs(TYPE_SCALE.control)}
+      currency={format.currency}
+      amountFormat={format.amountFormat}
+      style={styles.lineTotal}
+    />
+  );
 
   return (
     <View testID="add-item-bar" style={[styles.addRow, { backgroundColor: c.surface, borderTopColor: c.border }]}>
@@ -175,47 +200,21 @@ export default function AddItemBar({
         stacked ? (
           <View style={styles.numericStack}>
             <View style={styles.numericRow}>
-              <ItemAmountField
-                value={draft.amountDisplay}
-                onChangeText={draft.onAmountChange}
-                onFocus={draft.onAmountFocus}
-                onBlur={draft.onAmountBlur}
-                style={[styles.input, styles.amountInput, fieldSurface(c)]}
-              />
+              {amountField}
               {calculatorButton}
             </View>
             <View style={styles.numericRow}>
-              <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
+              {quantityField}
               <View style={styles.numericSpacer} />
-              <ItemLineTotal
-                amountMinor={draft.amountMinor}
-                quantity={draft.quantity}
-                fontSize={fs(TYPE_SCALE.control)}
-                currency={format.currency}
-                amountFormat={format.amountFormat}
-                style={styles.lineTotal}
-              />
+              {lineTotal}
             </View>
           </View>
         ) : (
           <View style={[styles.numericRow, styles.numericRowTop]}>
-            <ItemAmountField
-              value={draft.amountDisplay}
-              onChangeText={draft.onAmountChange}
-              onFocus={draft.onAmountFocus}
-              onBlur={draft.onAmountBlur}
-              style={[styles.input, styles.amountInput, fieldSurface(c)]}
-            />
+            {amountField}
             {calculatorButton}
-            <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />
-            <ItemLineTotal
-              amountMinor={draft.amountMinor}
-              quantity={draft.quantity}
-              fontSize={fs(TYPE_SCALE.control)}
-              currency={format.currency}
-              amountFormat={format.amountFormat}
-              style={styles.lineTotal}
-            />
+            {quantityField}
+            {lineTotal}
           </View>
         )
       ) : null}
@@ -252,16 +251,7 @@ export default function AddItemBar({
         </>
       ) : null}
 
-      <CalculatorModal
-        visible={calculatorVisible}
-        initialMinor={draft.amountMinor}
-        decimalSeparator={decimalSeparator(format.amountFormat)}
-        onAccept={minor => {
-          setCalculatorVisible(false);
-          draft.onAmountChange(formatMinor(minor));
-        }}
-        onCancel={() => setCalculatorVisible(false)}
-      />
+      <CalculatorModal {...calculator.modalProps} />
     </View>
   );
 }
