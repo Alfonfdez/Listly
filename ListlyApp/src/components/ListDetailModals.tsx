@@ -1,16 +1,9 @@
-import { useMemo } from 'react';
-import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
-import { vaultRepo } from '../database';
-import { logError, ERROR_SCOPE } from '../utils/errors';
-import { isWrongPassphrase } from '../utils/vaultCrypto';
 import { parseItemPhotos } from '../utils/itemPhotos';
-import { otherUnlockedLists } from '../utils/listFilters';
 import type { AmountFormatOptions } from '../utils/numeric';
-import type { Item, ListWithCounts } from '../database/types';
+import type { CollectionWithCounts, Item, ListWithCounts } from '../database/types';
 import type { ItemSortValue } from '../utils/itemSort';
 import type { Option } from './settings/SelectorInline';
-import type { useVaultSession } from '../hooks/useVaultSession';
 import InfoModal from './InfoModal';
 import ItemFormModal from './ItemFormModal';
 import ConfirmModal from './ConfirmModal';
@@ -92,13 +85,14 @@ interface MergeConfirmState {
 interface LockState {
   visible: boolean;
   onClose: () => void;
-  /** Called after a passphrase change so the screen can show its notice. */
-  onChanged: () => void;
-  session: ReturnType<typeof useVaultSession>;
+  onConfirm: (passphrase: string, currentPassphrase: string) => Promise<void>;
 }
 
 interface Props {
-  listId: number;
+  list: ListWithCounts;
+  collections: CollectionWithCounts[];
+  /** Other unlocked lists offered by the copy/merge pickers. */
+  unlockedLists: ListWithCounts[];
   numeric: boolean;
   locked: boolean;
   hasPhotos: boolean;
@@ -119,7 +113,9 @@ interface Props {
 
 /** Edit / confirmation / picker / lock modals used by the list detail screen. */
 export default function ListDetailModals({
-  listId,
+  list,
+  collections,
+  unlockedLists,
   numeric,
   locked,
   hasPhotos,
@@ -137,16 +133,7 @@ export default function ListDetailModals({
   lock,
   info,
 }: Props) {
-  const { lists, collections, refresh, lockedListIds } = useApp();
   const labels = useLabels();
-  const list = lists.find(candidate => candidate.id === listId);
-  const selectedCollectionId = list?.collection_id ?? null;
-  // A locked list must never be the target of a copy or a merge: its items
-  // may only exist encrypted (spec 027 §5).
-  const unlockedLists = useMemo(
-    () => otherUnlockedLists(lists, listId, lockedListIds),
-    [lists, listId, lockedListIds],
-  );
 
   return (
     <>
@@ -209,7 +196,7 @@ export default function ListDetailModals({
         title={labels.list_copy_to}
         icon={ICONS.copyToList}
         options={unlockedLists}
-        excludeListId={listId}
+        excludeListId={list.id}
         cancelLabel={labels.common_cancel}
         onSelect={copyPicker.onSelect}
         onClose={copyPicker.onClose}
@@ -219,7 +206,7 @@ export default function ListDetailModals({
         visible={movePicker.visible}
         title={labels.list_collection_picker_title}
         options={collections}
-        selectedId={selectedCollectionId}
+        selectedId={list.collection_id}
         standaloneLabel={labels.list_collection_none}
         cancelLabel={labels.common_cancel}
         onSelect={movePicker.onSelect}
@@ -246,7 +233,7 @@ export default function ListDetailModals({
         icon={ICONS.merge}
         iconTone="warning"
         options={unlockedLists}
-        excludeListId={listId}
+        excludeListId={list.id}
         cancelLabel={labels.common_cancel}
         emptyLabel={labels.list_merge_empty}
         onSelect={mergePicker.onSelect}
@@ -261,9 +248,9 @@ export default function ListDetailModals({
         message={
           mergeConfirm.target
             ? labels.list_merge_confirm_message(
-              list?.total ?? 0,
+              list.total,
               mergeConfirm.target.name,
-              list?.name ?? '',
+              list.name,
             )
             : undefined
         }
@@ -291,24 +278,7 @@ export default function ListDetailModals({
         hasPhotos={hasPhotos}
         mode={locked ? 'change' : 'lock'}
         onCancel={lock.onClose}
-        onConfirm={async (passphrase, currentPassphrase) => {
-          try {
-            if (locked) {
-              await lock.session.changePassphrase(currentPassphrase, passphrase);
-              lock.onClose();
-              lock.onChanged();
-              return;
-            }
-            await vaultRepo.lock(listId, passphrase, await vaultRepo.readPlainItems(listId));
-            lock.onClose();
-            await refresh();
-          } catch (error) {
-            if (!isWrongPassphrase(error)) {
-              logError(locked ? ERROR_SCOPE.changePassphrase : ERROR_SCOPE.lockList, error);
-            }
-            throw error;
-          }
-        }}
+        onConfirm={lock.onConfirm}
       />
 
       <InfoModal

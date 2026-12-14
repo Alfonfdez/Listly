@@ -1493,6 +1493,47 @@ describe('ListDetailScreen', () => {
     expect(await view.findByLabelText('Lock list')).toBeTruthy();
   });
 
+  it('locks a list with the entered passphrase, closes the modal and refreshes', async () => {
+    vaultRepositoryMock.readPlainItems.mockResolvedValueOnce([{ ...ITEMS[0], id: 10, list_id: 1 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    getAppStub().refresh.mockClear();
+
+    await user.press(view.getByLabelText('Lock list'));
+    await user.type(view.getByLabelText('Passphrase'), 'secret123');
+    await user.type(view.getByLabelText('Confirm passphrase'), 'secret123');
+    await user.press(view.getByLabelText('I understand this passphrase cannot be recovered'));
+    await user.press(view.getByLabelText('Lock'));
+
+    await waitFor(() => expect(vaultRepositoryMock.lock).toHaveBeenCalledWith(
+      1,
+      'secret123',
+      [expect.objectContaining({ id: 10 })],
+    ));
+    expect(vaultRepositoryMock.readPlainItems).toHaveBeenCalledWith(1);
+    await waitFor(() => expect(getAppStub().refresh).toHaveBeenCalled());
+  });
+
+  it('logs an unexpected lock failure and keeps the lock modal open', async () => {
+    vaultRepositoryMock.lock.mockRejectedValueOnce(new Error('boom'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('Lock list'));
+    await user.type(view.getByLabelText('Passphrase'), 'secret123');
+    await user.type(view.getByLabelText('Confirm passphrase'), 'secret123');
+    await user.press(view.getByLabelText('I understand this passphrase cannot be recovered'));
+    await user.press(view.getByLabelText('Lock'));
+
+    expect(await view.findByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(errorSpy.mock.calls.map(call => String(call[0])).some(line => line.includes('lock list'))).toBe(true);
+    expect(view.getByLabelText('Confirm passphrase')).toBeTruthy();
+    errorSpy.mockRestore();
+  });
+
   it('explains that locked lists need a development build when the vault is unavailable', async () => {
     vaultAvailability.available = false;
     const user = userEvent.setup();

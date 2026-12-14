@@ -1142,6 +1142,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List-detail lock actions in the vault hook
+Status: done.
+
+- `useListDetailVault` now owns `lockList` and `changePassphrase` (repository calls, wrong-passphrase suppression and unexpected error logging); `ListDetailScreen` builds one `submitLock` handler preserving the close/refresh/notice order.
+- `ListDetailModals` no longer imports `vaultRepo`, logging or vault session types; it receives `list`, `collections` and `unlockedLists` from the screen, which now derives `hasOtherLists` from the same memo.
+- Tests: added screen coverage for locking with the entered passphrase (`readPlainItems` -> lock -> close/refresh) and unexpected lock failure logging/modal; existing change-passphrase and picker tests remain green. Gate: `npm run test:all` green (140 files / 1231 tests). Phone: a temporary empty list locked, unlocked, had its passphrase changed and its lock removed successfully; the safety backup restored the original data and the app was closed.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

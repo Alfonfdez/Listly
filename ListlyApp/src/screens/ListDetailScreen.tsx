@@ -65,7 +65,7 @@ export default function ListDetailScreen() {
     [list, globalFormat],
   );
   const locked = lockedListIds.has(listId);
-  const { vault, vaultReady, unlock, removeLock } = useListDetailVault(listId, refresh);
+  const { vault, vaultReady, unlock, removeLock, lockList, changePassphrase } = useListDetailVault(listId, refresh);
   const {
     lockModalVisible,
     setLockModalVisible,
@@ -104,10 +104,11 @@ export default function ListDetailScreen() {
   const { reorder, toggle } = store;
   const items = store.items;
   const hasPhotos = useMemo(() => items.some(i => parseItemPhotos(i.pictures).length > 0), [items]);
-  const hasOtherLists = useMemo(
-    () => otherUnlockedLists(lists, listId, lockedListIds).length > 0,
+  const unlockedLists = useMemo(
+    () => otherUnlockedLists(lists, listId, lockedListIds),
     [lists, listId, lockedListIds],
   );
+  const hasOtherLists = unlockedLists.length > 0;
   const canMerge = !!list && !locked && (list.total ?? 0) > 0 && hasOtherLists;
 
   const {
@@ -244,6 +245,21 @@ export default function ListDetailScreen() {
     }
     requestReveal(item.id);
   }, [query, requestReveal]);
+
+  const submitLock = useCallback(
+    async (passphrase: string, currentPassphrase: string) => {
+      if (locked) {
+        await changePassphrase(currentPassphrase, passphrase);
+        setLockModalVisible(false);
+        markPassphraseChanged();
+        return;
+      }
+      await lockList(passphrase);
+      setLockModalVisible(false);
+      await refresh();
+    },
+    [locked, changePassphrase, lockList, setLockModalVisible, markPassphraseChanged, refresh],
+  );
 
   const renderItem = useCallback<SortableGridRenderItem<Item>>(
     ({ item }) => (
@@ -406,7 +422,9 @@ export default function ListDetailScreen() {
       </View>
 
       <ListDetailModals
-        listId={listId}
+        list={list}
+        collections={collections}
+        unlockedLists={unlockedLists}
         numeric={numeric}
         locked={locked}
         hasPhotos={hasPhotos}
@@ -482,8 +500,7 @@ export default function ListDetailScreen() {
         lock={{
           visible: lockModalVisible,
           onClose: () => setLockModalVisible(false),
-          onChanged: markPassphraseChanged,
-          session: vault,
+          onConfirm: submitLock,
         }}
         info={{ visible: vaultInfoVisible, onClose: () => setVaultInfoVisible(false) }}
       />
