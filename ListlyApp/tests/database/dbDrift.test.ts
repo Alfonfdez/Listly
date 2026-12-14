@@ -53,6 +53,45 @@ describe('db drift', () => {
     expect(Object.keys(itemSchema.shape)).toEqual(await columnNames(db, 'items'));
   });
 
+  it('item insert helper and backup columns cover every item column', async () => {
+    const { itemInsertValues } = await import('../../src/database/repositories/shared');
+    const { itemSchema } = await import('../../src/database/schemas');
+    const { ITEM_INSERT_COLUMNS } = await import('../../src/database/backup');
+    const expectedColumns = Object.keys(itemSchema.shape);
+
+    expect([...ITEM_INSERT_COLUMNS]).toEqual(expectedColumns);
+
+    const full = itemInsertValues({
+      id: 1,
+      listId: 1,
+      name: 'Item',
+      checked: 0,
+      note: null,
+      pictures: null,
+      position: 0,
+      amountMinor: null,
+      quantity: 0,
+      createdAt: '2020-01-01 00:00:00',
+      updatedAt: '2020-01-01 00:00:00',
+    });
+    expect(Object.keys(full).sort()).toEqual([...expectedColumns].sort());
+
+    const minimal = itemInsertValues({ listId: 2, name: 'Minimal', position: 3 });
+    expect(minimal).toMatchObject({
+      list_id: 2,
+      name: 'Minimal',
+      checked: 0,
+      note: null,
+      position: 3,
+      pictures: null,
+      amount_minor: null,
+      quantity: 0,
+    });
+    expect(minimal).not.toHaveProperty('id');
+    expect(minimal).not.toHaveProperty('created_at');
+    expect(minimal).not.toHaveProperty('updated_at');
+  });
+
   it('config goes through the db key map to snake_case keys', async () => {
     const { DB_KEY_MAP, toConfigRows } = await import('../../src/database/configDefaults');
     const { THEMES } = await import('../../src/constants/types');

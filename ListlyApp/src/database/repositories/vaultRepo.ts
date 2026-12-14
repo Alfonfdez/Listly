@@ -8,6 +8,7 @@ import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { parseItemPhotos } from '../../utils/itemPhotos';
 import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError, VAULT_ERROR, type SealedVault } from '../../utils/vaultCrypto';
+import { itemInsertValues } from './shared';
 
 const VAULT_NOT_FOUND = 'vault not found';
 const VAULT_PAYLOAD_INVALID = 'vault payload is not a list';
@@ -154,22 +155,22 @@ export const vaultRepo = {
       for (const item of unlocked) {
         await tx
           .insert(items)
-          .values({
+          .values(itemInsertValues({
             // Vault-only temp ids are negative and can repeat across vaults;
             // let SQLite assign a fresh positive id instead. Positive ids keep
             // their value, so a normal lock/unlock round-trip is stable.
-            ...(item.id > 0 ? { id: item.id } : {}),
-            list_id: listId,
+            id: item.id > 0 ? item.id : undefined,
+            listId,
             name: item.name,
             checked: item.checked,
             note: item.note,
-            position: item.position,
-            created_at: item.created_at,
-            updated_at: item.updated_at,
             pictures: item.pictures,
-            amount_minor: item.amount_minor,
+            position: item.position,
+            amountMinor: item.amount_minor,
             quantity: item.quantity,
-          })
+            createdAt: item.created_at,
+            updatedAt: item.updated_at,
+          }))
           .run();
       }
       await tx.delete(vaults).where(eq(vaults.list_id, listId)).run();

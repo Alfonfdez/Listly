@@ -31,6 +31,14 @@ const configRowSchema = z.object({
   value: z.string().max(MAX_CONFIG_VALUE_LENGTH),
 });
 
+/**
+ * Raw item insert columns/placeholders derived from the item schema order, which
+ * the drift test pins to the real table columns. Adding an item column to the
+ * schema updates the backup INSERT without hand-editing two lists.
+ */
+export const ITEM_INSERT_COLUMNS = Object.keys(itemSchema.shape) as (keyof Item)[];
+const ITEM_INSERT_SQL = `INSERT INTO items (${ITEM_INSERT_COLUMNS.join(', ')}) VALUES (${ITEM_INSERT_COLUMNS.map(() => '?').join(', ')})`;
+
 const backupPinnedSchema = z.union([z.literal(0), z.literal(1)]).default(0);
 // Imported rows must respect the same invariants as the UI: a bounded
 // single-line name, a real hex colour and the numeric ranges.
@@ -311,18 +319,8 @@ export async function applyBackup(db: DatabaseHandle, snapshot: BackupSnapshot):
 
     for (const item of snapshot.data.items) {
       await db.runAsync(
-        'INSERT INTO items (id, list_id, name, checked, note, position, created_at, updated_at, pictures, amount_minor, quantity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        item.id,
-        item.list_id,
-        item.name,
-        item.checked,
-        item.note,
-        item.position,
-        item.created_at,
-        item.updated_at,
-        item.pictures,
-        item.amount_minor,
-        item.quantity,
+        ITEM_INSERT_SQL,
+        ...ITEM_INSERT_COLUMNS.map(column => item[column]),
       );
     }
 

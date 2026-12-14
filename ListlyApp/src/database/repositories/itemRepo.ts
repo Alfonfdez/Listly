@@ -8,7 +8,7 @@ import { dbTimestamp } from '../../utils/formatters';
 import { deleteItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
-import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, deleteUnreferencedPhotos, writeDeletingPhotos } from './shared';
+import { countRows, nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, caseInsensitiveEquals, deleteUnreferencedPhotos, writeDeletingPhotos } from './shared';
 
 interface ItemPicturesRow {
   id: number;
@@ -114,22 +114,20 @@ export const itemRepo = {
     quantity?: number;
   }): Promise<Item> {
     return write(async db => {
-      const amountMinor = data.amount_minor ?? null;
-      const quantity = data.quantity ?? 0;
       const position = data.position
         ?? await nextPosition(db, items, items.position, eq(items.list_id, data.list_id));
       const rows = await db
         .insert(items)
-        .values({
-          list_id: data.list_id,
+        .values(itemInsertValues({
+          listId: data.list_id,
           name: data.name,
           checked: data.checked ?? 0,
-          note: data.note ?? null,
-          pictures: data.pictures ?? null,
+          note: data.note,
+          pictures: data.pictures,
           position,
-          amount_minor: amountMinor,
-          quantity,
-        })
+          amountMinor: data.amount_minor,
+          quantity: data.quantity,
+        }))
         .returning()
         .all();
       return requireCreatedRow(itemSchema, 'items', rows);
