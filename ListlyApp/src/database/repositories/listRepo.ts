@@ -1,5 +1,6 @@
 import { desc, eq, inArray, ne, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
+import type { DrizzleDb } from '../drizzle/engine';
 import { lists, items } from '../drizzle/schema';
 import type { List, ListWithCounts } from '../types';
 import { LIST_KINDS, type AmountFormat, type ListKind } from '../../constants/types';
@@ -21,6 +22,60 @@ export type NewList = Omit<
   amount_format?: AmountFormat | null;
 };
 
+interface ListInsert {
+  name: string;
+  color: string;
+  icon: string;
+  collectionId: number | null;
+  kind: ListKind;
+  currency: CurrencyId | null;
+  amountFormat: AmountFormat | null;
+}
+
+async function insertList(db: DrizzleDb, data: ListInsert): Promise<List> {
+  const position = await nextPosition(
+    db,
+    lists,
+    lists.position,
+    inCollection(lists.collection_id, data.collectionId),
+  );
+  const rows = await db
+    .insert(lists)
+    .values({
+      name: data.name,
+      color: data.color,
+      icon: data.icon,
+      collection_id: data.collectionId,
+      position,
+      kind: data.kind,
+      currency: data.currency,
+      amount_format: data.amountFormat,
+    })
+    .returning()
+    .all();
+  return requireCreatedRow(listSchema, 'lists', rows);
+}
+
+/** Renumbers a dropped order within each list container (collection or standalone). */
+async function applyListReorder(db: DrizzleDb, orderedIds: number[]): Promise<void> {
+  const rows = await db
+    .select({ id: lists.id, collection_id: lists.collection_id })
+    .from(lists)
+    .where(inArray(lists.id, orderedIds))
+    .all();
+  const positions = positionsPerContainer(
+    orderedIds,
+    new Map(rows.map(row => [row.id, row.collection_id])),
+  );
+  for (const id of orderedIds) {
+    await db
+      .update(lists)
+      .set({ position: positions.get(id) ?? 0 })
+      .where(eq(lists.id, id))
+      .run();
+  }
+}
+
 export const listRepo = {
   async list(): Promise<List[]> {
     return read(async db => {
@@ -37,30 +92,15 @@ export const listRepo = {
   },
 
   async create(data: NewList): Promise<List> {
-    return write(async db => {
-      const collectionId = data.collection_id ?? null;
-      const position = await nextPosition(
-        db,
-        lists,
-        lists.position,
-        inCollection(lists.collection_id, collectionId),
-      );
-      const rows = await db
-        .insert(lists)
-        .values({
-          name: data.name,
-          color: data.color,
-          icon: data.icon,
-          collection_id: collectionId,
-          position,
-          kind: data.kind ?? LIST_KINDS.standard,
-          currency: data.currency ?? null,
-          amount_format: data.amount_format ?? null,
-        })
-        .returning()
-        .all();
-      return requireCreatedRow(listSchema, 'lists', rows);
-    });
+    return write(db => insertList(db, {
+      name: data.name,
+      color: data.color,
+      icon: data.icon,
+      collectionId: data.collection_id ?? null,
+      kind: data.kind ?? LIST_KINDS.standard,
+      currency: data.currency ?? null,
+      amountFormat: data.amount_format ?? null,
+    }));
   },
 
   async duplicate(
@@ -68,36 +108,20 @@ export const listRepo = {
     data: { name: string; color: string; icon: string; collection_id?: number | null },
   ): Promise<List> {
     return await write(async db => {
-      const collectionId = data.collection_id ?? null;
       const source = await db
         .select({ kind: lists.kind, currency: lists.currency, amount_format: lists.amount_format })
         .from(lists)
         .where(eq(lists.id, id))
         .get();
-      const sourceKind = source?.kind ?? LIST_KINDS.standard;
-      const sourceCurrency = source?.currency ?? null;
-      const sourceAmountFormat = source?.amount_format ?? null;
-      const position = await nextPosition(
-        db,
-        lists,
-        lists.position,
-        inCollection(lists.collection_id, collectionId),
-      );
-      const rows = await db
-        .insert(lists)
-        .values({
-          name: data.name,
-          color: data.color,
-          icon: data.icon,
-          collection_id: collectionId,
-          position,
-          kind: sourceKind,
-          currency: sourceCurrency,
-          amount_format: sourceAmountFormat,
-        })
-        .returning()
-        .all();
-      const created = requireCreatedRow(listSchema, 'lists', rows);
+      const created = await insertList(db, {
+        name: data.name,
+        color: data.color,
+        icon: data.icon,
+        collectionId: data.collection_id ?? null,
+        kind: source?.kind ?? LIST_KINDS.standard,
+        currency: source?.currency ?? null,
+        amountFormat: source?.amount_format ?? null,
+      });
       await copyItemsInto(db, id, created.id);
       return created;
     });
@@ -105,24 +129,7 @@ export const listRepo = {
 
   async reorder(orderedIds: number[]): Promise<void> {
     if (orderedIds.length === 0) return;
-    await write(async db => {
-      const rows = await db
-        .select({ id: lists.id, collection_id: lists.collection_id })
-        .from(lists)
-        .where(inArray(lists.id, orderedIds))
-        .all();
-      const positions = positionsPerContainer(
-        orderedIds,
-        new Map(rows.map(row => [row.id, row.collection_id])),
-      );
-      for (const id of orderedIds) {
-        await db
-          .update(lists)
-          .set({ position: positions.get(id) ?? 0 })
-          .where(eq(lists.id, id))
-          .run();
-      }
-    });
+    await write(db => applyListReorder(db, orderedIds));
   },
 
   // Drag reorder with an optional pin change (spec 021 "A2"). Positions are
@@ -130,15 +137,6 @@ export const listRepo = {
   async reorderFromDrag(orderedIds: number[], draggedId: number, pin: boolean | null): Promise<void> {
     if (orderedIds.length === 0) return;
     await write(async db => {
-      const rows = await db
-        .select({ id: lists.id, collection_id: lists.collection_id })
-        .from(lists)
-        .where(inArray(lists.id, orderedIds))
-        .all();
-      const positions = positionsPerContainer(
-        orderedIds,
-        new Map(rows.map(row => [row.id, row.collection_id])),
-      );
       if (pin !== null) {
         await db
           .update(lists)
@@ -146,13 +144,7 @@ export const listRepo = {
           .where(eq(lists.id, draggedId))
           .run();
       }
-      for (const id of orderedIds) {
-        await db
-          .update(lists)
-          .set({ position: positions.get(id) ?? 0 })
-          .where(eq(lists.id, id))
-          .run();
-      }
+      await applyListReorder(db, orderedIds);
     });
   },
 

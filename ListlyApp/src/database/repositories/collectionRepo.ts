@@ -39,6 +39,26 @@ async function moveMembersToStandalone(db: DrizzleDb, collectionIds: number[]): 
   }
 }
 
+async function removeCollectionsWithMembers(db: DrizzleDb, ids: number[]): Promise<void> {
+  await moveMembersToStandalone(db, ids);
+  await db.delete(collections).where(inArray(collections.id, ids)).run();
+}
+
+async function deleteCollectionsCascade(
+  db: DrizzleDb,
+  ids: number[],
+): Promise<{ pictures: string | null }[]> {
+  const listIds = (
+    await db.select({ id: lists.id }).from(lists).where(inArray(lists.collection_id, ids)).all()
+  ).map(row => row.id);
+  const photos = await picturesOfLists(db, listIds);
+  if (listIds.length > 0) {
+    await db.delete(lists).where(inArray(lists.id, listIds)).run();
+  }
+  await db.delete(collections).where(inArray(collections.id, ids)).run();
+  return photos;
+}
+
 export const collectionRepo = {
   async list(): Promise<Collection[]> {
     return read(async db => {
@@ -107,47 +127,21 @@ export const collectionRepo = {
 
   async delete(id: number, mode: CollectionDeleteMode): Promise<void> {
     if (mode === COLLECTION_DELETE_MODES.move) {
-      await write(async db => {
-        await moveMembersToStandalone(db, [id]);
-        await db.delete(collections).where(eq(collections.id, id)).run();
-      });
+      await write(db => removeCollectionsWithMembers(db, [id]));
       return;
     }
 
-    await writeDeletingPhotos(async db => {
-      const listIds = (
-        await db.select({ id: lists.id }).from(lists).where(eq(lists.collection_id, id)).all()
-      ).map(r => r.id);
-      const photos = await picturesOfLists(db, listIds);
-      if (listIds.length > 0) {
-        await db.delete(lists).where(inArray(lists.id, listIds)).run();
-      }
-      await db.delete(collections).where(eq(collections.id, id)).run();
-      return photos;
-    });
+    await writeDeletingPhotos(db => deleteCollectionsCascade(db, [id]));
   },
 
   async deleteMany(ids: number[], mode: CollectionDeleteMode = COLLECTION_DELETE_MODES.cascade): Promise<void> {
     if (ids.length === 0) return;
     if (mode === COLLECTION_DELETE_MODES.move) {
-      await write(async tx => {
-        await moveMembersToStandalone(tx, ids);
-        await tx.delete(collections).where(inArray(collections.id, ids)).run();
-      });
+      await write(db => removeCollectionsWithMembers(db, ids));
       return;
     }
 
-    await writeDeletingPhotos(async db => {
-      const listIds = (
-        await db.select({ id: lists.id }).from(lists).where(inArray(lists.collection_id, ids)).all()
-      ).map(r => r.id);
-      const photos = await picturesOfLists(db, listIds);
-      if (listIds.length > 0) {
-        await db.delete(lists).where(inArray(lists.id, listIds)).run();
-      }
-      await db.delete(collections).where(inArray(collections.id, ids)).run();
-      return photos;
-    });
+    await writeDeletingPhotos(db => deleteCollectionsCascade(db, ids));
   },
 
   async withCounts(): Promise<CollectionWithCounts[]> {
