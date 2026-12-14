@@ -1169,6 +1169,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Data screen actions hook
+Status: done.
+
+- New `useDataActions` hook owns the export/import/delete-all/factory-reset workflows, busy state and the confirm/typed-confirm modal configs; the two typed-modal booleans collapse into one typed action and the nested confirm ternary becomes a switch.
+- `DataScreen` now only renders the data rows and the two modal wrappers, with no database, backup, Alert or platform imports.
+- Tests: existing 24 DataScreen tests cover all export/import/wipe/confirmation/error paths unchanged. Gate: `npm run test:all` green (142 files / 1236 tests). Phone: export saved to Downloads with failure-free feedback, the safety backup import restored the data, and the delete-all and factory-reset typed DELETE modals opened and were cancelled; the temp exported backup was removed, the safety backup stayed intact and the app was closed.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
