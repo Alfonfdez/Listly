@@ -5,15 +5,18 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import { type CurrencyId } from '../../constants/currencies';
 import { type AmountFormat } from '../../constants/types';
-import { LANGUAGES, type LanguageId } from '../../constants/languages';
 import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
 import SettingsPickerRow from '../../components/settings/SettingsPickerRow';
 import OptionPickerModal from '../../components/settings/OptionPickerModal';
 import { ICONS } from '../../constants/icons';
-import FlagIcon from '../../components/settings/FlagIcon';
 import { settingsStyles } from '../../components/settings/settingsStyles';
-import { buildCurrencyOptions, buildFormatOptions } from '../../components/settings/regionalOptions';
+import {
+  buildCurrencyOptions,
+  buildFormatOptions,
+  buildLanguageOptions,
+  selectedOptionLabel,
+} from '../../components/settings/regionalOptions';
 import type { Option } from '../../components/settings/SelectorInline';
 import { TYPE_SCALE } from '../../constants/typography';
 
@@ -25,26 +28,13 @@ export default function RegionalScreen() {
   const fs = useFontSize();
   const [picker, setPicker] = useState<Picker | null>(null);
 
-  const languageOptions: Option<LanguageId>[] = [
-    { label: labels.lang_en, value: LANGUAGES.en, icon: <FlagIcon code={LANGUAGES.en} /> },
-    { label: labels.lang_es, value: LANGUAGES.es, icon: <FlagIcon code={LANGUAGES.es} /> },
-    { label: labels.lang_ca, value: LANGUAGES.ca, icon: <FlagIcon code={LANGUAGES.ca} /> },
-    { label: labels.lang_gl, value: LANGUAGES.gl, icon: <FlagIcon code={LANGUAGES.gl} /> },
-    { label: labels.lang_eu, value: LANGUAGES.eu, icon: <FlagIcon code={LANGUAGES.eu} /> },
-    { label: labels.lang_fr, value: LANGUAGES.fr, icon: <FlagIcon code={LANGUAGES.fr} /> },
-    { label: labels.lang_de, value: LANGUAGES.de, icon: <FlagIcon code={LANGUAGES.de} /> },
-    { label: labels.lang_pt, value: LANGUAGES.pt, icon: <FlagIcon code={LANGUAGES.pt} /> },
-    { label: labels.lang_it, value: LANGUAGES.it, icon: <FlagIcon code={LANGUAGES.it} /> },
-  ];
+  const languageOptions = buildLanguageOptions(labels);
   const currencyOptions: Option<CurrencyId>[] = buildCurrencyOptions(labels, c.text, fs(TYPE_SCALE.subtitle));
   const formatOptions: Option<AmountFormat>[] = buildFormatOptions(labels);
 
-  const languageLabel =
-    languageOptions.find(option => option.value === config.language)?.label ?? config.language;
-  const currencyLabel =
-    currencyOptions.find(option => option.value === config.currency)?.label ?? labels.currency_none;
-  const formatLabel =
-    formatOptions.find(option => option.value === config.amountFormat)?.label ?? labels.sep_plain;
+  const languageLabel = selectedOptionLabel(languageOptions, config.language, config.language);
+  const currencyLabel = selectedOptionLabel(currencyOptions, config.currency, labels.currency_none);
+  const formatLabel = selectedOptionLabel(formatOptions, config.amountFormat, labels.sep_plain);
 
   return (
     <ScreenShell>

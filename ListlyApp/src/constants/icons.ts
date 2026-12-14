@@ -57,6 +57,8 @@ export const ICONS: {
   ellipseOutline: IconName;
   squareOutline: IconName;
   checkboxFilled: IconName;
+  radioSelected: IconName;
+  radioUnselected: IconName;
   home: IconName;
   settings: IconName;
   checkbox: IconName;
@@ -124,6 +126,8 @@ export const ICONS: {
   ellipseOutline: 'ellipse-outline',
   squareOutline: 'square-outline',
   checkboxFilled: 'checkbox',
+  radioSelected: 'radio-button-on',
+  radioUnselected: 'radio-button-off',
   home: 'home-outline',
   settings: 'settings-outline',
   checkbox: 'checkbox-outline',

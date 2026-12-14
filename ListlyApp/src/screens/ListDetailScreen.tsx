@@ -289,7 +289,7 @@ export default function ListDetailScreen() {
 
   const canMove = collections.length > 0 || list.collection_id !== null;
   const canCopyToList = !locked && items.length > 0 && hasOtherLists;
-  const feedbackNotice = moveNotice?.text
+  const feedbackNotice = moveNotice
     ?? (mergeNoticeVisible ? labels.list_merged(list.name) : undefined)
     ?? (passphraseChanged ? labels.vault_passphrase_changed : undefined);
 

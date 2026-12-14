@@ -1132,6 +1132,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared transient feedback hook
+Status: done.
+
+- `useTransientValue` now owns transient timers for clipboard copy feedback, list-detail move/passphrase notices, and the post-merge notice; showing again replaces the value and restarts the timer, while `clear`/unmount cancels it. `ListDetailScreen` reads the move notice string directly.
+- Remaining raw Ionicon literals moved into `ICONS`: `SelectSearchHeader` uses `ICONS.search`/`ICONS.closeFilled`, `SelectToggleButton` uses `ICONS.close`/`ICONS.checkbox`, and `OptionPickerModal` uses new `ICONS.radioSelected`/`ICONS.radioUnselected`.
+- `regionalOptions` gained `buildLanguageOptions` and `selectedOptionLabel`; `RegionalScreen` uses them for the language/currency/format rows.
+- Tests: new `useTransientValue` hook tests cover show/clear, timer reset on replacement, explicit clear and unmount cleanup. Gate: `npm run test:all` green (140 files / 1229 tests). Phone: copy-list feedback appeared and cleared; the Regional language picker showed all nine languages with flags and the configured selection.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
