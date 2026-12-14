@@ -1879,3 +1879,8 @@ pm run test:all green.
 - Add `useTransientValue` and migrate clipboard copy feedback, list-detail move/passphrase notices and the merge notice; show replaces the value and restarts the timer, clear/unmount cancels it.
 - Move remaining raw Ionicon literals into `ICONS` and add `buildLanguageOptions`/`selectedOptionLabel` helpers used by Regional settings; update roadmap and changelog.
 - Add hook tests for show/clear, replacement timer reset, explicit clear and unmount cleanup. Gate green (140 files / 1229 tests); phone check confirmed copy feedback and the Regional language picker (nine languages with flags/selection).
+
+[2026-12-14] refactor | ListlyApp/src/hooks/useListDetailVault.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/constitution/3-roadmap.md
+- Move lock and change-passphrase repository calls, wrong-passphrase suppression and unexpected error logging into `useListDetailVault`; `ListDetailScreen` builds a single `submitLock` handler preserving close/refresh/notice order.
+- Make `ListDetailModals` presentational for locking and pass `list`, `collections` and `unlockedLists` from the screen (one memo also derives `hasOtherLists`).
+- Add screen tests for successful lock submission and unexpected lock failure; update roadmap and changelog. Gate green (140 files / 1231 tests); phone check passed for lock, unlock, passphrase change and remove lock, then restored the safety backup.
