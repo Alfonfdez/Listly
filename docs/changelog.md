@@ -1869,3 +1869,8 @@ pm run test:all green.
 [2026-12-14] refactor | ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/tests/database/listRepo.test.ts, spec/constitution/3-roadmap.md
 - Extract shared list insert mapping (`listRepo.create`/`duplicate`), per-container reorder helper (`listRepo.reorder`/`reorderFromDrag`), and collection move/cascade delete helpers (`collectionRepo.delete`/`deleteMany`); behavior unchanged.
 - Add an empty-reorder no-op regression test; update roadmap and changelog. Gate green (139 files / 1224 tests); phone check passed for duplicate, drag reorder persistence, and cascade collection delete, then the safety backup was restored.
+
+[2026-12-14] refactor | ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/database/backup.ts, ListlyApp/tests/database/dbDrift.test.ts, spec/constitution/3-roadmap.md
+- Add `itemInsertValues` as the single Drizzle item insert mapping for `itemRepo.create`, `copyItemsInto` and `vaultRepo.removeLock`, preserving defaults and optional id/timestamps.
+- Derive `backup.applyBackup` item INSERT columns/placeholders from `itemSchema.shape` and map snapshot values by column; add a db drift test for full column coverage and minimal insert defaults.
+- Gate green (139 files / 1225 tests); phone smoke passed for create/duplicate/lock-remove-lock and safety-backup re-import, then restored the original data.

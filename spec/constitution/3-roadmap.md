@@ -1123,6 +1123,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared item insert mapping
+Status: done.
+
+- `itemInsertValues` in `database/repositories/shared.ts` is the single Drizzle item insert mapping for `itemRepo.create`, `copyItemsInto` and `vaultRepo.removeLock`; optional id/timestamps are omitted unless provided and nullable/flag/count fields get their defaults.
+- `backup.applyBackup` derives its raw item INSERT columns/placeholders from `itemSchema.shape` and maps snapshot values by column, so item column changes cannot silently drift from the backup SQL.
+- Tests: the drift test asserts the helper and backup columns cover every item column and that minimal inserts omit optional id/timestamps; repo, vault and backup suites cover behavior. Gate: `npm run test:all` green (139 files / 1225 tests). Phone: created a temporary list and item, duplicated the list, locked it and removed the lock (items restored), then re-imported the safety backup (backup raw-SQL item insert) to restore the original data and closed the app.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

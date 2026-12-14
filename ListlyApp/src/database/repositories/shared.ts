@@ -128,6 +128,41 @@ export async function referencedPhotoUris(db: DrizzleDb): Promise<Set<string>> {
   return referenced;
 }
 
+export interface ItemInsertInput {
+  /** Explicit id for restoring rows (positive ids only); omitted for new rows. */
+  id?: number;
+  listId: number;
+  name: string;
+  /** SQLite flag column (0 or 1); raw Drizzle row selections type it as number. */
+  checked?: number;
+  note?: string | null;
+  pictures?: string | null;
+  position: number;
+  amountMinor?: number | null;
+  quantity?: number;
+  /** Omit to let SQLite apply its default timestamp. */
+  createdAt?: string;
+  /** Omit to let SQLite apply its default timestamp. */
+  updatedAt?: string;
+}
+
+/** Single mapping for Drizzle item inserts; keeps new columns in one place. */
+export function itemInsertValues(data: ItemInsertInput): typeof items.$inferInsert {
+  return {
+    ...(data.id !== undefined ? { id: data.id } : {}),
+    list_id: data.listId,
+    name: data.name,
+    checked: data.checked ?? 0,
+    note: data.note ?? null,
+    position: data.position,
+    ...(data.createdAt !== undefined ? { created_at: data.createdAt } : {}),
+    ...(data.updatedAt !== undefined ? { updated_at: data.updatedAt } : {}),
+    pictures: data.pictures ?? null,
+    amount_minor: data.amountMinor ?? null,
+    quantity: data.quantity ?? 0,
+  };
+}
+
 /** Deletes the app-owned files that no item references any more. */
 export async function deleteUnreferencedPhotos(uris: string[]): Promise<number> {
   const candidates = uris.filter(isAppPhotoUri);
@@ -206,18 +241,18 @@ export async function copyItemsInto(
     const copiedPictures = await duplicateItemPictures(row.pictures);
     await db
       .insert(items)
-      .values({
-        list_id: targetListId,
+      .values(itemInsertValues({
+        listId: targetListId,
         name: row.name,
         checked: row.checked,
         note: row.note,
         pictures: copiedPictures,
         position,
-        created_at: stamp,
-        updated_at: stamp,
-        amount_minor: row.amount_minor,
+        amountMinor: row.amount_minor,
         quantity: row.quantity,
-      })
+        createdAt: stamp,
+        updatedAt: stamp,
+      }))
       .run();
     position += 1;
   }
