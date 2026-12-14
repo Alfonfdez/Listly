@@ -105,7 +105,7 @@ export default function OptionPickerModal<T extends string>({
             leading={
               <View style={pickerStyles.leading}>
                 <Ionicons
-                  name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                  name={isSelected ? ICONS.radioSelected : ICONS.radioUnselected}
                   size={ICON_SIZES.lg}
                   color={isSelected ? c.primary : c.textSecondary}
                 />

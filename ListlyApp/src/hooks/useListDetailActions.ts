@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { COPY_FEEDBACK_MS, ROUTES, type NavigationProp } from '../constants/types';
+import { useCallback, useState } from 'react';
+import { ROUTES, type NavigationProp } from '../constants/types';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import { listRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useLabels } from './useLabels';
+import { useTransientValue } from './useTransientValue';
 
 interface Args {
   list: ListWithCounts | undefined;
@@ -29,13 +30,12 @@ export function useListDetailActions({
 }: Args) {
   const labels = useLabels();
   const [lockModalVisible, setLockModalVisible] = useState(false);
-  const [passphraseChanged, setPassphraseChanged] = useState(false);
+  const { value: passphraseChanged, show: showPassphraseChanged } = useTransientValue<boolean>();
   const [vaultInfoVisible, setVaultInfoVisible] = useState(false);
   const [movePickerVisible, setMovePickerVisible] = useState(false);
   const [actionsMenuVisible, setActionsMenuVisible] = useState(false);
   const [deleteListVisible, setDeleteListVisible] = useState(false);
-  const [moveNotice, setMoveNotice] = useState<{ text: string; id: number } | null>(null);
-  const moveNoticeSeq = useRef(0);
+  const { value: moveNotice, show: showMoveNotice } = useTransientValue<string>();
 
   const openLock = useCallback(() => {
     if (vaultReady) setLockModalVisible(true);
@@ -66,30 +66,17 @@ export function useListDetailActions({
       if (collectionId === null) await listRepo.removeFromCollection(listId);
       else await listRepo.moveToCollection(listId, collectionId);
       await refresh();
-      moveNoticeSeq.current += 1;
-      setMoveNotice({ text: notice, id: moveNoticeSeq.current });
+      showMoveNotice(notice);
     } catch (error) {
       logError(ERROR_SCOPE.moveList, error);
     }
-  }, [list, collections, labels, listId, refresh]);
-
-  useEffect(() => {
-    if (!passphraseChanged) return;
-    const timer = setTimeout(() => setPassphraseChanged(false), COPY_FEEDBACK_MS);
-    return () => clearTimeout(timer);
-  }, [passphraseChanged]);
-
-  useEffect(() => {
-    if (!moveNotice) return;
-    const timer = setTimeout(() => setMoveNotice(null), COPY_FEEDBACK_MS);
-    return () => clearTimeout(timer);
-  }, [moveNotice]);
+  }, [list, collections, labels, listId, refresh, showMoveNotice]);
 
   return {
     lockModalVisible,
     setLockModalVisible,
-    passphraseChanged,
-    markPassphraseChanged: useCallback(() => setPassphraseChanged(true), []),
+    passphraseChanged: passphraseChanged === true,
+    markPassphraseChanged: useCallback(() => showPassphraseChanged(true), [showPassphraseChanged]),
     vaultInfoVisible,
     setVaultInfoVisible,
     movePickerVisible,

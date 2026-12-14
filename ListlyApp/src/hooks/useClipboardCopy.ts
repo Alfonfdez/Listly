@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { itemRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -6,7 +6,8 @@ import { buildListCopyText } from '../utils/copyList';
 import { resolveListAmountFormat } from '../utils/numeric';
 import { useLabels } from './useLabels';
 import { useAmountFormat } from './useAmountFormat';
-import { LIST_KINDS, COPY_FEEDBACK_MS, type CopyAction } from '../constants/types';
+import { useTransientValue } from './useTransientValue';
+import { LIST_KINDS, type CopyAction } from '../constants/types';
 import type { Item, ListWithCounts } from '../database/types';
 
 interface Options {
@@ -15,23 +16,22 @@ interface Options {
   refresh: () => Promise<boolean>;
 }
 
+interface CopyFeedback {
+  action: CopyAction;
+  targetName: string | null;
+}
+
 export function useClipboardCopy({ list, items, refresh }: Options) {
   const labels = useLabels();
   const globalFormat = useAmountFormat();
-  const [copiedAction, setCopiedAction] = useState<CopyAction | null>(null);
-  const [copiedToName, setCopiedToName] = useState<string | null>(null);
+  const { value: feedback, show: showFeedback } = useTransientValue<CopyFeedback>();
+  const copiedAction = feedback?.action ?? null;
+  const copiedToName = feedback?.targetName ?? null;
   const [copyPickerVisible, setCopyPickerVisible] = useState(false);
-  const copyTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const startFeedback = useCallback((action: CopyAction, targetName: string | null = null) => {
-    setCopiedAction(action);
-    setCopiedToName(targetName);
-    if (copyTimeout.current) clearTimeout(copyTimeout.current);
-    copyTimeout.current = setTimeout(() => {
-      setCopiedAction(null);
-      setCopiedToName(null);
-    }, COPY_FEEDBACK_MS);
-  }, []);
+    showFeedback({ action, targetName });
+  }, [showFeedback]);
 
   const copyList = useCallback(
     (withNotes: boolean) => {
@@ -64,12 +64,6 @@ export function useClipboardCopy({ list, items, refresh }: Options) {
     },
     [list, refresh, startFeedback],
   );
-
-  useEffect(() => {
-    return () => {
-      if (copyTimeout.current) clearTimeout(copyTimeout.current);
-    };
-  }, []);
 
   return {
     copiedAction,
