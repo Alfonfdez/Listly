@@ -1115,6 +1115,14 @@ Status: done.
 
 Spec: spec/features/011-item-pictures/, spec/features/044-photo-sharing/.
 
+## Shared repository write helpers
+Status: done.
+
+- `listRepo` now shares one list insert mapping for `create`/`duplicate` and one per-container reorder helper for `reorder`/`reorderFromDrag`; `collectionRepo` shares its move and cascade delete paths between `delete` and `deleteMany`. Behavior and SQL semantics are unchanged.
+- Tests: repo suites cover create/duplicate/reorder/drag-reorder/move and cascade photo cleanup; added an empty-reorder no-op regression test for `listRepo.reorder` / `reorderFromDrag`. Gate: `npm run test:all` green (139 files / 1224 tests). Phone: duplicated a list, drag-reordered it above the original (persisted), and cascade-deleted a temporary collection with its list; the safety backup was restored and the app closed.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

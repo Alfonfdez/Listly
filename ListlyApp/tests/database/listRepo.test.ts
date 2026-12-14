@@ -162,6 +162,18 @@ describe('listRepo.reorder positions', () => {
     expect((await b.lists.get(a1.id))?.position).toBe(1);
     expect((await b.lists.get(free.id))?.position).toBe(0);
   });
+
+  it('empty reorder calls are no-ops and do not change the pin', async () => {
+    const { a1, a2, free } = await seedTwoCollections(b);
+
+    await b.lists.reorder([]);
+    await b.lists.reorderFromDrag([], a1.id, true);
+
+    expect((await b.lists.get(a1.id))?.position).toBe(0);
+    expect((await b.lists.get(a1.id))?.pinned).toBe(0);
+    expect((await b.lists.get(a2.id))?.position).toBe(1);
+    expect((await b.lists.get(free.id))?.position).toBe(0);
+  });
 });
 
 describe('listRepo.removeFromCollection', () => {
