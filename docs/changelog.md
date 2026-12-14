@@ -1889,3 +1889,8 @@ pm run test:all green.
 - Extract `ListKindFields` for the shared kind selector + numeric currency/format fields in Create/Edit list (duplicate flow unchanged).
 - Add `listKindOverrides` helper for create/update payloads (numeric includes currency/amount_format, standard sends kind only) and reuse `selectedOptionLabel` in `NumericListFormatFields`.
 - Add a unit test for the payload helper; update roadmap and changelog. Gate green (141 files / 1233 tests); phone check passed for numeric list creation with overrides, hide/show on kind toggle and retained values, then restored the safety backup.
+
+[2026-12-14] refactor | ListlyApp/src/hooks/useItemCalculator.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/tests/hooks/useItemCalculator.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, spec/constitution/3-roadmap.md
+- Add `useItemCalculator` for calculator open/cancel/accept wiring and shared decimal separator; use it in `AddItemBar` and `ItemFormFields`.
+- Build the composer numeric field elements once for stacked and inline layouts, share `lineTotalSlotWidth` between `ItemLineTotal` and the modal Total field, and build the `ItemFormModal` seed once.
+- Add `useItemCalculator` hook tests and an `AddItemBar` stacked large-text check; update roadmap and changelog. Gate green (142 files / 1236 tests); phone check passed for calculator/quantity/line total in add and edit, non-zero focus, stacked large-text layout, then restored the safety backup.

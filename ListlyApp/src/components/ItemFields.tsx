@@ -166,6 +166,15 @@ export function ItemNoteField({
   );
 }
 
+/** Fixed width of the line-total slot for a formatted amount plus currency suffix. */
+export function lineTotalSlotWidth(
+  currency: CurrencyId | undefined,
+  fs: (size: number) => number,
+  fontScale: number,
+): number {
+  return (fs(LINE_TOTAL_SLOT_WIDTH) + fs(currencySuffixWidth(currency ?? CURRENCY_NONE))) * fontScale;
+}
+
 interface ItemLineTotalProps {
   amountMinor: number | null;
   quantity: number;
@@ -198,7 +207,7 @@ export function ItemLineTotal({
   const slotStyle: TextStyle | null = fixedSlot
     ? {
       // `fontScale` covers the OS text scaling applied to Text on Android.
-      width: (fs(LINE_TOTAL_SLOT_WIDTH) + fs(currencySuffixWidth(currency))) * fontScale,
+      width: lineTotalSlotWidth(currency, fs, fontScale),
       flexShrink: 0,
       textAlign: 'right',
       fontVariant: ['tabular-nums'],

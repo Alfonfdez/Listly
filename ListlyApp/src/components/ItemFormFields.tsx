@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { RefObject } from 'react';
 import { useConfig } from '../context/ConfigContext';
@@ -6,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useStackedNumericRow } from '../hooks/useStackedNumericRow';
 import type { useItemDraft } from '../hooks/useItemDraft';
+import { useItemCalculator } from '../hooks/useItemCalculator';
 import { fieldSurface } from './componentStyles';
 import {
   FIELD_HEIGHT,
@@ -13,12 +13,18 @@ import {
   ITEM_FIELD_VERTICAL_PADDING,
   EDIT_ITEM_NAME_LINES,
   EDIT_ITEM_NOTE_LINES,
-  LINE_TOTAL_SLOT_WIDTH,
 } from '../constants/layout';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, KEYBOARD_SETTLE_MS } from '../constants/types';
-import { currencySuffixWidth, getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
-import { decimalSeparator, formatMinor, type AmountFormatOptions } from '../utils/numeric';
-import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
+import { getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
+import type { AmountFormatOptions } from '../utils/numeric';
+import {
+  ItemAmountField,
+  ItemLineTotal,
+  ItemNameField,
+  ItemNoteField,
+  ItemQuantityField,
+  lineTotalSlotWidth,
+} from './ItemFields';
 import ItemPhotosField from './ItemPhotosField';
 import EntityTimestamps from './EntityTimestamps';
 import CalculatorModal from './CalculatorModal';
@@ -64,8 +70,11 @@ export default function ItemFormFields({
   const { fontScale } = useWindowDimensions();
   const labels = useLabels();
   const stacked = useStackedNumericRow();
-  const [calculatorVisible, setCalculatorVisible] = useState(false);
-  const separator = decimalSeparator(format.amountFormat);
+  const calculator = useItemCalculator({
+    amountMinor: draft.amountMinor,
+    amountFormat: format.amountFormat,
+    onAmountChange: draft.onAmountChange,
+  });
 
   const focusNote = () => {
     const y = Math.max(0, noteBlockY.current - 8);
@@ -90,7 +99,7 @@ export default function ItemFormFields({
       label={labels.item_amount_label}
       style={stacked ? undefined : styles.amountField}
       right={(
-        <CalculatorTrigger variant="inline" onPress={() => setCalculatorVisible(true)} />
+        <CalculatorTrigger variant="inline" onPress={calculator.open} />
       )}
     >
       <ItemAmountField
@@ -113,7 +122,7 @@ export default function ItemFormFields({
     <FormField
       label={totalLabel}
       style={{
-        width: (fs(LINE_TOTAL_SLOT_WIDTH) + fs(currencySuffixWidth(totalCurrency))) * fontScale,
+        width: lineTotalSlotWidth(totalCurrency, fs, fontScale),
         flexShrink: 0,
       }}
     >
@@ -214,16 +223,7 @@ export default function ItemFormFields({
         {createdAt ? <EntityTimestamps createdAt={createdAt} updatedAt={updatedAt} compact /> : null}
       </ScrollView>
 
-      <CalculatorModal
-        visible={calculatorVisible}
-        initialMinor={draft.amountMinor}
-        decimalSeparator={separator}
-        onAccept={minor => {
-          setCalculatorVisible(false);
-          draft.onAmountChange(formatMinor(minor));
-        }}
-        onCancel={() => setCalculatorVisible(false)}
-      />
+      <CalculatorModal {...calculator.modalProps} />
     </>
   );
 }

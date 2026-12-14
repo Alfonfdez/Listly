@@ -85,20 +85,15 @@ export default function ItemFormModal({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const initialRef = useRef<ItemDraftSeed>({
-    name: initialName,
-    note: initialNote,
-    photos: initialPhotos,
-    amountMinor: initialAmountMinor,
-    quantity: initialQuantity,
-  });
-  initialRef.current = {
+  const seed: ItemDraftSeed = {
     name: initialName,
     note: initialNote,
     photos: initialPhotos,
     amountMinor: initialAmountMinor,
     quantity: initialQuantity,
   };
+  const initialRef = useRef<ItemDraftSeed>(seed);
+  initialRef.current = seed;
 
   useEffect(() => {
     if (!visible) return;

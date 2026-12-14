@@ -86,6 +86,23 @@ describe('AddItemBar', () => {
     expect(view.getByLabelText('Amount').props.value).toBe('14,00');
   });
 
+  it('keeps the numeric fields and calculator usable in the stacked large-text layout', async () => {
+    setConfig({ textSize: 'large' });
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} numeric />);
+
+    expect(view.getByLabelText('Amount')).toBeTruthy();
+    expect(view.getByLabelText('Quantity')).toBeTruthy();
+    expect(view.getByLabelText('Open calculator')).toBeTruthy();
+
+    await user.press(view.getByLabelText('Open calculator'));
+    await user.press(view.getByLabelText('2'));
+    await user.press(view.getByLabelText('='));
+    await user.press(view.getByLabelText('Accept'));
+
+    expect(view.getByLabelText('Amount').props.value).toBe('2.00');
+  });
+
   it('uses a three-line note that starts at the top-left and compact photo tiles in the details area', async () => {
     const user = userEvent.setup();
     const view = await render(<AddItemBar {...baseProps} />);

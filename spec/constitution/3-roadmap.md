@@ -1160,6 +1160,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared item calculator and numeric fields
+Status: done.
+
+- New `useItemCalculator` hook owns calculator visibility, amount-format decimal separator and accept/cancel wiring for both `AddItemBar` and `ItemFormFields`.
+- `AddItemBar` builds its amount/quantity/line-total elements once for both stacked and inline layouts; `lineTotalSlotWidth` is shared by `ItemLineTotal` and the modal Total field; `ItemFormModal` builds its draft seed once.
+- Tests: new `useItemCalculator` hook tests plus an `AddItemBar` stacked large-text calculator check; existing item field/modal tests stay green. Gate: `npm run test:all` green (142 files / 1236 tests). Phone: added a numeric item via calculator (15,00 x 2 = 30,00 EUR), edited it to 24,00 x 2 = 48,00 EUR (calculator and non-zero focus retained), checked the stacked large-text layout, then restored the safety backup.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
