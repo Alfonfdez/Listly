@@ -165,7 +165,7 @@ export const it: Translations = {
   item_photos_gallery: 'Aggiungi dalla galleria',
   item_photos_remove: 'Rimuovi foto',
   item_photos_remove_confirm: 'Eliminare questa foto?',
-  item_photos_remove_message: 'La foto verrà eliminata definitivamente.',
+  item_photos_remove_message: 'La foto viene rimossa da questo elemento. Se nessun altro elemento la utilizza, il file verrà eliminato definitivamente.',
   item_photos_picker_unavailable: 'Selettore foto non disponibile',
   item_photos_picker_restart: 'Android ha interrotto il selettore al riavvio dell’app in background. Chiudi completamente Listly e riaprilo.',
   item_add_note_toggle: 'Mostra dettagli',

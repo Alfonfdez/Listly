@@ -165,7 +165,7 @@ export const eu: Translations = {
   item_photos_gallery: 'Gehitu galeriatik',
   item_photos_remove: 'Kendu argazkia',
   item_photos_remove_confirm: 'Ezabatu argazki hau?',
-  item_photos_remove_message: 'Argazkia behin betiko ezabatuko da.',
+  item_photos_remove_message: 'Argazkia elementu honetatik kenduko da. Beste elementu batek erabiltzen ez badu, fitxategia behin betiko ezabatuko da.',
   item_photos_picker_unavailable: 'Argazki-hautatzailea ez dago erabilgarri',
   item_photos_picker_restart: 'Androidek hautatzailea eten zuen aplikazioa atzeko planean berrabiarazi zutenean. Itxi Listly erabat eta ireki berriro.',
   item_add_note_toggle: 'Erakutsi xehetasunak',

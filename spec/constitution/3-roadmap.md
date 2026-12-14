@@ -1107,6 +1107,14 @@ Finly-style bulk selection across every list surface:
 
 - Spec: spec/features/045-selection-ux/.
 
+## Shared-photo removal confirmation
+Status: done.
+
+- Removing a photo from an item's form now shows accurate wording for shared files: it is removed from this item, and the file is permanently deleted only when no other item uses it. `item_photos_remove_message` was updated in all nine language packs through `scripts/i18n.mjs`.
+- Tests: `PhotoSection` asserts the new confirmation message while keeping the cancel/confirm behavior covered. Gate: `npm run test:all` green (139 files / 1223 tests). Phone: editing a Deuda item showed the new Spanish message; cancelling kept the photo reference untouched.
+
+Spec: spec/features/011-item-pictures/, spec/features/044-photo-sharing/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
