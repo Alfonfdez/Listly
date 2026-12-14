@@ -1894,3 +1894,8 @@ pm run test:all green.
 - Add `useItemCalculator` for calculator open/cancel/accept wiring and shared decimal separator; use it in `AddItemBar` and `ItemFormFields`.
 - Build the composer numeric field elements once for stacked and inline layouts, share `lineTotalSlotWidth` between `ItemLineTotal` and the modal Total field, and build the `ItemFormModal` seed once.
 - Add `useItemCalculator` hook tests and an `AddItemBar` stacked large-text check; update roadmap and changelog. Gate green (142 files / 1236 tests); phone check passed for calculator/quantity/line total in add and edit, non-zero focus, stacked large-text layout, then restored the safety backup.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useDataActions.ts, ListlyApp/src/screens/settings/DataScreen.tsx, spec/constitution/3-roadmap.md
+- Add `useDataActions` owning export/import/delete-all/factory-reset workflows, busy state and confirm/typed-confirm modal configs; collapse the typed-modal booleans and replace the confirm ternary with a switch.
+- Slim `DataScreen` to rows plus modal wrappers with no database/backup/Alert/platform imports.
+- Keep existing DataScreen tests green; update roadmap and changelog. Gate green (142 files / 1236 tests); phone check passed for export feedback, safety backup import, and cancelling delete-all/factory-reset typed modals, then removed the temp export and closed the app.
