@@ -1151,6 +1151,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared list kind fields
+Status: done.
+
+- New `ListKindFields` component owns the kind selector plus conditional numeric currency/format fields for Create/Edit list (still omitted in duplicate mode).
+- New `listKindOverrides` helper is shared by the create/update payloads: numeric sends kind + currency/amount_format (including nulls), standard sends only kind. `NumericListFormatFields` reuses `selectedOptionLabel` for its separator label.
+- Tests: new unit test for the payload helper; existing Create/Edit list screen tests cover field visibility and save payloads. Gate: `npm run test:all` green (141 files / 1233 tests). Phone: temporary numeric list created with Libra esterlina/Punto overrides; the edit screen showed them, switching to standard hid the fields and switching back to numeric retained them; the safety backup restored the original data and the app was closed.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

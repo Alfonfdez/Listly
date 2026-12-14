@@ -1884,3 +1884,8 @@ pm run test:all green.
 - Move lock and change-passphrase repository calls, wrong-passphrase suppression and unexpected error logging into `useListDetailVault`; `ListDetailScreen` builds a single `submitLock` handler preserving close/refresh/notice order.
 - Make `ListDetailModals` presentational for locking and pass `list`, `collections` and `unlockedLists` from the screen (one memo also derives `hasOtherLists`).
 - Add screen tests for successful lock submission and unexpected lock failure; update roadmap and changelog. Gate green (140 files / 1231 tests); phone check passed for lock, unlock, passphrase change and remove lock, then restored the safety backup.
+
+[2026-12-14] refactor | ListlyApp/src/components/ListKindFields.tsx, ListlyApp/src/utils/listKind.ts, ListlyApp/src/screens/CreateListScreen.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/utils/listKind.test.ts, spec/constitution/3-roadmap.md
+- Extract `ListKindFields` for the shared kind selector + numeric currency/format fields in Create/Edit list (duplicate flow unchanged).
+- Add `listKindOverrides` helper for create/update payloads (numeric includes currency/amount_format, standard sends kind only) and reuse `selectedOptionLabel` in `NumericListFormatFields`.
+- Add a unit test for the payload helper; update roadmap and changelog. Gate green (141 files / 1233 tests); phone check passed for numeric list creation with overrides, hide/show on kind toggle and retained values, then restored the safety backup.

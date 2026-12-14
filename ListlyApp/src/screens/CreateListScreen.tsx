@@ -8,11 +8,11 @@ import { LIST_KINDS, ROUTES, type AmountFormat, type IconName, type ListKind, ty
 import type { CurrencyId } from '../constants/currencies';
 import { listRepo } from '../database';
 import { makeListCopyName } from '../utils/copyList';
+import { listKindOverrides } from '../utils/listKind';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import ScreenShell from '../components/ScreenShell';
 import ListForm from '../components/ListForm';
-import KindSelectRow from '../components/KindSelectRow';
-import NumericListFormatFields from '../components/NumericListFormatFields';
+import ListKindFields from '../components/ListKindFields';
 
 export default function CreateListScreen() {
   const navigation = useNavigation<NavigationProp<'CreateList'>>();
@@ -61,8 +61,7 @@ export default function CreateListScreen() {
       icon,
       color,
       collection_id: collectionIdToUse ?? collectionId,
-      kind,
-      ...(kind === LIST_KINDS.numeric ? { currency, amount_format: amountFormat } : {}),
+      ...listKindOverrides(kind, currency, amountFormat),
     });
     await refresh();
     navigation.goBack();
@@ -78,17 +77,14 @@ export default function CreateListScreen() {
         initialCollectionId={sourceList ? sourceList.collection_id : collectionId}
         kindSlot={
           isDuplicate ? undefined : (
-            <>
-              <KindSelectRow kind={kind} onChange={setKind} />
-              {kind === LIST_KINDS.numeric ? (
-                <NumericListFormatFields
-                  currency={currency}
-                  amountFormat={amountFormat}
-                  onChangeCurrency={setCurrency}
-                  onChangeAmountFormat={setAmountFormat}
-                />
-              ) : null}
-            </>
+            <ListKindFields
+              kind={kind}
+              onChangeKind={setKind}
+              currency={currency}
+              amountFormat={amountFormat}
+              onChangeCurrency={setCurrency}
+              onChangeAmountFormat={setAmountFormat}
+            />
           )
         }
         onSubmit={create}

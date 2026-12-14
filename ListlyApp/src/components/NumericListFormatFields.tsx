@@ -11,7 +11,7 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
 import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
-import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
+import { buildCurrencyOptions, buildFormatOptions, selectedOptionLabel } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
 import { TYPE_SCALE } from '../constants/typography';
 
@@ -58,11 +58,9 @@ export default function NumericListFormatFields({
     : currencyLabel(currency);
 
   const separatorOptions: Option<AmountFormat>[] = buildFormatOptions(labels);
-  const separatorLabel = (value: AmountFormat) =>
-    separatorOptions.find(option => option.value === value)?.label ?? labels.sep_plain;
   const formatText = amountFormat === null
     ? labels.list_use_global(formatName(effectiveFormat))
-    : separatorLabel(amountFormat);
+    : selectedOptionLabel(separatorOptions, amountFormat, labels.sep_plain);
 
   const currencyOptions: Option<CurrencyChoice>[] = [
     { label: labels.list_use_global(currencyLabel(globalFormat.currency)), value: 'inherit' },
