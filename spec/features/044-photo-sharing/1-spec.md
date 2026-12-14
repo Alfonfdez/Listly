@@ -20,6 +20,9 @@ files automatically, and give the missing-photo actions a real, centred UI.
      independently. Select all covers the visible references.
    - Deleting removes only the selected references in one transaction; a file is
      deleted only when no item references it. The confirmation explains that.
+   - Removing a photo from the item form confirms with a message that says the
+     photo is removed from this item and the file is permanently deleted only if
+     no other item uses it.
    - *Remove missing* stays URI-level (broken references have no files).
 3. **Automatic duplicate cleanup (native)**
    - There is **no merge button**. After the database loads and after a backup

@@ -1861,3 +1861,7 @@ pm run test:all green.
 - Cover useItemEditing directly: successful save closes the editor while rejected save/delete keep it open and log.
 - Cover PhotoSummaryCard values/threshold colours and PhotoOwnersSheet owners/current highlight/navigation/close.
 - Test-only change; harness updated (139 files / 1223 tests).
+
+[2026-12-14] fix | ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/components/PhotoSection.test.tsx, spec/features/011-item-pictures/1-spec.md, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md
+- Update `item_photos_remove_message` in all nine language packs so the item-form removal confirmation says the photo is removed from that item and the file is permanently deleted only if no other item uses it.
+- Assert the new confirmation copy in the PhotoSection test; update specs 011/044 and the roadmap. Gate green (139 files / 1223 tests); phone check showed the new Spanish message on a Deuda item and cancelling left the reference untouched.

@@ -15,7 +15,7 @@
 ### 2. Add flow (ListDetailScreen inline add bar)
 - The existing chevron toggle that expands the note input now expands a "details" area: the note input plus an "Add photos" section beneath it.
 - In the inline add bar the details area is **compact**: photo tiles are **56×56** (18px remove badge, 20px image icon, tighter gaps), the "Photos" title is hidden, and the note input reserves **3 lines** by default (`ADD_ITEM_NOTE_LINES`), scrolling longer text inside the field. The edit modal keeps the regular 80×80 tiles, the "Photos" title and the 5-line note.
-- The photo section shows existing thumbnails with a remove button per photo (remove requires confirmation); a dashed "Add photo" box opens a source modal (Take photo — native only; Add from gallery).
+- The photo section shows existing thumbnails with a remove button per photo (remove requires confirmation; the message says the photo is removed from this item and the file is permanently deleted only if no other item uses it); a dashed "Add photo" box opens a source modal (Take photo — native only; Add from gallery).
 - The add box is hidden once 3 photos are attached.
 - Submitting the add bar serializes the chosen photos into the item; the photo state clears along with the name/note after creation.
 

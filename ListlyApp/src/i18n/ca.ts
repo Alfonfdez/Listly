@@ -165,7 +165,7 @@ export const ca: Translations = {
   item_photos_gallery: 'Afegeix des de la galeria',
   item_photos_remove: 'Treu la foto',
   item_photos_remove_confirm: 'Eliminar aquesta foto?',
-  item_photos_remove_message: "La foto s'eliminarà permanentment.",
+  item_photos_remove_message: 'La foto es treu d\'aquest element. Si cap altre element la fa servir, el fitxer s\'eliminarà permanentment.',
   item_photos_picker_unavailable: 'Selector de fotos no disponible',
   item_photos_picker_restart: 'Android va interrompre el selector en reiniciar l’app en segon pla. Tanca Listly del tot i torna-lo a obrir.',
   item_add_note_toggle: 'Mostra els detalls',

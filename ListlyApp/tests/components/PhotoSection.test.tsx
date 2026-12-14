@@ -78,6 +78,11 @@ describe('PhotoSection', () => {
     const view = await renderSection(['data:image/a']);
     fireEvent.press(view.getAllByLabelText('Remove photo')[0]);
     expect(await view.findByText('Delete this photo?')).toBeTruthy();
+    expect(
+      await view.findByText(
+        'The photo is removed from this item. If no other item uses it, the file will be permanently deleted.',
+      ),
+    ).toBeTruthy();
     expect(handlers.onRemovePhoto).not.toHaveBeenCalled();
 
     const removes = view.getAllByLabelText('Remove photo');
