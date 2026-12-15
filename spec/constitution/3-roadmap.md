@@ -1212,6 +1212,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shape, radius and shadow tokens
+Status: done.
+
+- Added `SMALL_BORDER_RADIUS`, flag corner/stripe tokens, and FAB/modal shadow/elevation tokens; replaced hardcoded radii, circle sizes and shadow values in the flag icons, pickers, chooser/delete modals, vault badge, item edit button, FAB and modal shell.
+- Values are unchanged; no layout or visual differences.
+- Tests: existing component/screen style tests cover the rendered values. Gate: `npm run test:all` green (143 files / 1238 tests). Phone: checked the Home FAB shadow, Add chooser modal shadow/icon circles and Regional language flags, then closed the app.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

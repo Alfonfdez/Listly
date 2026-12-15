@@ -4,7 +4,9 @@ import { flagColors } from '../../constants/flagColors';
 import {
   BASQUE_BAND_RATIO,
   FLAG_ASPECT_RATIO,
+  FLAG_CORNER_RADIUS,
   GALICIAN_BAND_RATIO,
+  SENYERA_STRIPE_HEIGHT,
 } from '../../constants/flagGeometry';
 import { LANGUAGES, type LanguageId } from '../../constants/languages';
 
@@ -17,13 +19,13 @@ interface Props {
 // SVG (on native and web alike), mirroring Finly's Regional screen.
 function SenyeraFlag({ size }: { size: number }) {
   return (
-    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: 2, overflow: 'hidden' }}>
+    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: FLAG_CORNER_RADIUS, overflow: 'hidden' }}>
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: SENYERA_STRIPE_HEIGHT, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: SENYERA_STRIPE_HEIGHT, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: SENYERA_STRIPE_HEIGHT, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
     </View>
   );

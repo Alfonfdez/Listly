@@ -5,7 +5,9 @@ import { flagColors } from '../../constants/flagColors';
 import {
   BASQUE_BAND_RATIO,
   FLAG_ASPECT_RATIO,
+  FLAG_CORNER_RADIUS,
   GALICIAN_BAND_RATIO,
+  SENYERA_STRIPE_HEIGHT,
   UK_CROSS_RATIO,
   UK_DIAGONAL_RATIO,
   UK_DIAGONAL_STROKE_MULTIPLIER,
@@ -42,7 +44,7 @@ function UKFlag({ size }: { size: number }) {
 function SpainFlag({ size }: { size: number }) {
   const h = size * FLAG_ASPECT_RATIO;
   return (
-    <View style={{ width: size, height: h, borderRadius: 2, overflow: 'hidden' }}>
+    <View style={{ width: size, height: h, borderRadius: FLAG_CORNER_RADIUS, overflow: 'hidden' }}>
       <View style={{ flex: 1, backgroundColor: flagColors.spainRed }} />
       <View style={{ flex: 2, backgroundColor: flagColors.spainYellow }} />
       <View style={{ flex: 1, backgroundColor: flagColors.spainRed }} />
@@ -52,13 +54,13 @@ function SpainFlag({ size }: { size: number }) {
 
 function SenyeraFlag({ size }: { size: number }) {
   return (
-    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: 2, overflow: 'hidden' }}>
+    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: FLAG_CORNER_RADIUS, overflow: 'hidden' }}>
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: SENYERA_STRIPE_HEIGHT, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: SENYERA_STRIPE_HEIGHT, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
-      <View style={{ height: 1, backgroundColor: flagColors.senyeraRed }} />
+      <View style={{ height: SENYERA_STRIPE_HEIGHT, backgroundColor: flagColors.senyeraRed }} />
       <View style={{ flex: 1, backgroundColor: flagColors.senyeraYellow }} />
     </View>
   );
@@ -92,7 +94,7 @@ function BasqueFlag({ size }: { size: number }) {
 
 function VerticalTricolor({ size, colors }: { size: number; colors: string[] }) {
   return (
-    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: 2, overflow: 'hidden', flexDirection: 'row' }}>
+    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: FLAG_CORNER_RADIUS, overflow: 'hidden', flexDirection: 'row' }}>
       {colors.map((color, i) => (
         <View key={i} style={{ flex: 1, backgroundColor: color }} />
       ))}
@@ -102,7 +104,7 @@ function VerticalTricolor({ size, colors }: { size: number; colors: string[] }) 
 
 function HorizontalTricolor({ size, colors }: { size: number; colors: string[] }) {
   return (
-    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: 2, overflow: 'hidden' }}>
+    <View style={{ width: size, height: size * FLAG_ASPECT_RATIO, borderRadius: FLAG_CORNER_RADIUS, overflow: 'hidden' }}>
       {colors.map((color, i) => (
         <View key={i} style={{ flex: 1, backgroundColor: color }} />
       ))}

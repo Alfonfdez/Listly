@@ -1923,3 +1923,8 @@ pm run test:all green.
 - Derive `BACKUP_INSERT_COLUMNS` for collections, lists, items, vaults and config from their row schemas and build one parameterized INSERT per table; map snapshot values by column with legacy undefined to null.
 - Extend the db drift test to verify every backup column list matches its schema keys and real migrated table columns.
 - Keep backup/upgrade tests green; update roadmap and changelog. Gate green (143 files / 1238 tests); phone check re-imported the safety backup and restored data.
+
+[2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/Fab.tsx, ListlyApp/src/components/ModalShell.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/constants/flagGeometry.ts, ListlyApp/src/components/settings/FlagIcon.tsx, ListlyApp/src/components/settings/FlagIcon.web.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/ItemRow.tsx, spec/constitution/3-roadmap.md
+- Add `SMALL_BORDER_RADIUS`, flag corner/stripe tokens and FAB/modal shadow/elevation tokens; replace paired size/radius magic numbers and shadow literals across flags, pickers, modals, vault badge, item edit button, FAB and modal shell.
+- Keep all rendered values identical; update roadmap and changelog.
+- Keep existing style tests green. Gate green (143 files / 1238 tests); phone check confirmed the Home FAB, Add chooser modal and Regional flags.

@@ -9,6 +9,8 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import FieldError from './FieldError';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
+const BADGE_SIZE = 72;
+
 interface Props {
   onUnlock: (passphrase: string) => Promise<void>;
   onRemoveLock: (passphrase: string) => Promise<void>;
@@ -102,9 +104,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   badge: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: BADGE_SIZE,
+    height: BADGE_SIZE,
+    borderRadius: BADGE_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
