@@ -1452,6 +1452,15 @@ Status: done.
 
 Spec: feat 021 star indicator and acceptance criteria updated.
 
+## Tile badge cleanup
+
+Status: done.
+
+- Deduplicated badge-cluster props in EntityTile, reused `effectiveTextScale` for the progress-slot width, unexported `TilePin` and removed the unused name-row gap; added an app text-size scaling test.
+- Tests: EntityTile suite; gate `npm run test:all` green (157 files / 1296 tests). Phone: opened Home grid and Lists rows on the release build, then closed the app.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

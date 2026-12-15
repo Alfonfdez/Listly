@@ -3,6 +3,7 @@ import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from '
 import { TILE_META_ROW_GAP, TILE_PROGRESS_SLOT_WIDTH } from '../constants/layout';
 import { TRANSPARENT } from '../constants/themes';
 import { withAlpha } from '../utils/color';
+import { effectiveTextScale } from '../utils/formatters';
 import SelectionCheckbox from './SelectionCheckbox';
 import {
   TileShell,
@@ -74,7 +75,7 @@ export default function EntityTile({
   pinZoneHint = false,
   moveActions,
 }: Props) {
-  const { activeColors: c } = useConfig();
+  const { config, activeColors: c } = useConfig();
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
   const labels = useLabels();
@@ -83,11 +84,17 @@ export default function EntityTile({
   const isCollection = entity.kind === ENTITY_KINDS.collection;
   const showCollection = entity.kind === ENTITY_KINDS.list;
   const numeric = entity.listKind === LIST_KINDS.numeric;
-  const rowProgressFont = fs(TYPE_SCALE.label);
-  const progressFont = isCard ? fs(TYPE_SCALE.caption) : rowProgressFont;
+  const progressFont = isCard ? fs(TYPE_SCALE.caption) : fs(TYPE_SCALE.label);
   const progressSlotWidth = Math.ceil(
-    TILE_PROGRESS_SLOT_WIDTH * (rowProgressFont / TYPE_SCALE.label) * fontScale,
+    TILE_PROGRESS_SLOT_WIDTH * effectiveTextScale(config.textSize, fontScale),
   );
+  const badgeClusterProps = {
+    kind: entity.kind,
+    numeric,
+    pinned: entity.pinned,
+    selectMode,
+    selected,
+  };
   const progress = (
     <TileProgress
       completed={entity.completed}
@@ -127,11 +134,7 @@ export default function EntityTile({
       {isCard ? (
         <>
           <TileBadgeCluster
-            kind={entity.kind}
-            numeric={numeric}
-            pinned={entity.pinned}
-            selectMode={selectMode}
-            selected={selected}
+            {...badgeClusterProps}
             selectionChip
             style={tileStyles.cardBadgeCluster}
           />
@@ -160,11 +163,7 @@ export default function EntityTile({
           </View>
           <View testID="tile-meta" style={styles.metaColumn}>
             <TileBadgeCluster
-              kind={entity.kind}
-              numeric={numeric}
-              pinned={entity.pinned}
-              selectMode={selectMode}
-              selected={selected}
+              {...badgeClusterProps}
               starSize={ROW_STAR_SIZE}
             />
             <View

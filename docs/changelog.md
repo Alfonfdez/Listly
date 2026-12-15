@@ -2041,3 +2041,7 @@ pm run test:all green.
 [2026-12-15] fix | ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/EntityTile.test.tsx, docs/harnesses.md, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
 - Unify grid and list tile metadata corners: fixed top-right badge cluster (star + numeric + type slots, card selection chip in the type slot) and bottom-right tabular progress count; reserve empty slots.
 - Update EntityTile tests, pin spec and roadmap for the unified layout; harness baseline 157 files / 1295 tests. Gate green; phone verified grid cards and Lists rows alignment on the release build, then closed the app.
+
+[2026-12-15] refactor | ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/EntityTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Deduplicate badge-cluster props in EntityTile, use effectiveTextScale for the progress-slot width, unexport TilePin and drop the unused name-row gap; add an app text-size scaling test.
+- Update roadmap, changelog and harness baseline (157 files / 1296 tests). Gate green; phone smoke checked Home grid and Lists rows on the release build, then closed the app.

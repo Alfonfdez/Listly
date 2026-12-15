@@ -100,7 +100,7 @@ interface TilePinProps {
 }
 
 /** Fixed-width pin slot; the empty slot keeps columns aligned when unpinned. */
-export function TilePin({ pinned, size = 14, style }: TilePinProps) {
+function TilePin({ pinned, size = 14, style }: TilePinProps) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
 
@@ -286,7 +286,6 @@ export const tileStyles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
     alignSelf: 'stretch',
   },
   pinSlot: {
