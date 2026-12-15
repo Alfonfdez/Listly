@@ -70,6 +70,8 @@ const StackHeaderLeft = memo(function StackHeaderLeft() {
 type DrawerScreenName = typeof ROUTES.Home | typeof ROUTES.Lists | typeof ROUTES.Collections | typeof ROUTES.Photos | typeof ROUTES.Settings;
 
 const DRAWER_ROUTE = 'Main' as const;
+const DRAWER_WIDTH = 260;
+const DRAWER_LOGO_SIZE = 36;
 
 type DrawerItemDef =
   | { label: string; icon: IconName; screen: DrawerScreenName }
@@ -199,7 +201,7 @@ function AppDrawer() {
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
-        drawerStyle: { backgroundColor: c.surface, width: 260 },
+        drawerStyle: { backgroundColor: c.surface, width: DRAWER_WIDTH },
         drawerLabelStyle: { color: c.text, fontSize: fs(TYPE_SCALE.subtitle) },
         drawerActiveTintColor: c.primary,
         drawerInactiveTintColor: c.textSecondary,
@@ -233,8 +235,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   drawerLogo: {
-    width: 36,
-    height: 36,
+    width: DRAWER_LOGO_SIZE,
+    height: DRAWER_LOGO_SIZE,
     borderRadius: SMALL_BORDER_RADIUS,
   },
   drawerTitle: {

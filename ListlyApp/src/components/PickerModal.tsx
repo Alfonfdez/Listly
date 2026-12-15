@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, t
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_PADDING, MODAL_SIZES, PRESSED_OPACITY, SMALL_BORDER_RADIUS } from './componentStyles';
+import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_FOOTER_GAP, MODAL_FOOTER_TOP_MARGIN, MODAL_PADDING, MODAL_SIZES, PRESSED_OPACITY, SMALL_BORDER_RADIUS } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader, { type ModalTone } from './ModalHeader';
 import { ICONS } from '../constants/icons';
@@ -156,8 +156,8 @@ export const pickerStyles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 16,
+    gap: MODAL_FOOTER_GAP,
+    marginTop: MODAL_FOOTER_TOP_MARGIN,
   },
 });
 

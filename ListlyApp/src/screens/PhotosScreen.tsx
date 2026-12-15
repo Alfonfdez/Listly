@@ -43,6 +43,7 @@ interface ViewerState {
 }
 
 const photoCardKey = (card: PhotoCard) => card.key;
+const EMPTY_MIN_HEIGHT = 260;
 
 export default function PhotosScreen() {
   const navigation = useNavigation<NavigationProp<'Photos'>>();
@@ -319,6 +320,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     flex: 1,
-    minHeight: 260,
+    minHeight: EMPTY_MIN_HEIGHT,
   },
 });

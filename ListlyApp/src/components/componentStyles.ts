@@ -49,9 +49,16 @@ export const FAB_SHADOW_OPACITY = 0.3;
 export const FAB_SHADOW_RADIUS = 4;
 export const FAB_WEB_SHADOW = `0 3px 6px ${FAB_SHADOW_COLOR}`;
 
+export const SURFACE_PADDING = 16;
+export const SURFACE_BOTTOM_PADDING = 32;
+export const MODAL_FOOTER_GAP = 12;
+export const MODAL_FOOTER_TOP_MARGIN = 16;
+export const BUTTON_PADDING_VERTICAL = 12;
+
 export const ICON_BUTTON_PADDING = 6;
 export const PRESSED_OPACITY = 0.7;
 export const DISABLED_OPACITY = 0.5;
+export const SUBTLE_PRESSED_OPACITY = 0.6;
 
 export const HIT_SLOP = 8;
 export const HIT_SLOP_SMALL = 4;

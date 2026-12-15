@@ -2,7 +2,16 @@ import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS, DANGER_BUTTON_SIZE, MIN_TAP_TARGET, DISABLED_OPACITY, fieldSurface } from './componentStyles';
+import {
+  BUTTON_BORDER_RADIUS,
+  BUTTON_PADDING_VERTICAL,
+  DANGER_BUTTON_SIZE,
+  DISABLED_OPACITY,
+  MIN_TAP_TARGET,
+  MODAL_FOOTER_GAP,
+  MODAL_FOOTER_TOP_MARGIN,
+  fieldSurface,
+} from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
@@ -133,8 +142,8 @@ export default function ModalFooter({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 16,
+    gap: MODAL_FOOTER_GAP,
+    marginTop: MODAL_FOOTER_TOP_MARGIN,
   },
   // An inline destructive trigger is pinned to the left edge and sized to its
   // content; Cancel and the primary action stay together on the right.
@@ -144,7 +153,7 @@ const styles = StyleSheet.create({
   actionsGroup: {
     flex: 1,
     flexDirection: 'row',
-    gap: 12,
+    gap: MODAL_FOOTER_GAP,
   },
   dangerButton: {
     width: DANGER_BUTTON_SIZE,
@@ -155,11 +164,11 @@ const styles = StyleSheet.create({
   },
   borderTop: {
     borderTopWidth: 1,
-    paddingTop: 16,
+    paddingTop: MODAL_FOOTER_TOP_MARGIN,
     marginTop: 0,
   },
   buttonBase: {
-    paddingVertical: 12,
+    paddingVertical: BUTTON_PADDING_VERTICAL,
     borderRadius: BUTTON_BORDER_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',

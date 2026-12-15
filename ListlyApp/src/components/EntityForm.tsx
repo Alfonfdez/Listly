@@ -16,7 +16,7 @@ import ColorPickerModal from './ColorPickerModal';
 import FormField from './FormField';
 import IconGrid from './IconGrid';
 import EntityTimestamps from './EntityTimestamps';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, DISABLED_OPACITY, fieldBorderColor } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, DISABLED_OPACITY, PRESSED_OPACITY, SURFACE_BOTTOM_PADDING, SURFACE_PADDING, fieldBorderColor } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 type StringTranslationKey = {
@@ -271,8 +271,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   container: {
-    padding: 16,
-    paddingBottom: 32,
+    padding: SURFACE_PADDING,
+    paddingBottom: SURFACE_BOTTOM_PADDING,
   },
   field: {
     marginTop: 16,
@@ -283,14 +283,14 @@ const styles = StyleSheet.create({
   createButton: {
     marginTop: 16,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: 12,
+    paddingVertical: BUTTON_PADDING_VERTICAL,
     alignItems: 'center',
   },
   deleteButton: {
     marginTop: 28,
     borderRadius: BUTTON_BORDER_RADIUS,
     borderWidth: 1,
-    paddingVertical: 12,
+    paddingVertical: BUTTON_PADDING_VERTICAL,
     alignItems: 'center',
   },
   deleteButtonText: {
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     borderRadius: BUTTON_BORDER_RADIUS,
     borderWidth: 1,
-    paddingVertical: 12,
+    paddingVertical: BUTTON_PADDING_VERTICAL,
     alignItems: 'center',
   },
   secondaryButtonText: {

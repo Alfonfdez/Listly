@@ -1928,3 +1928,8 @@ pm run test:all green.
 - Add `SMALL_BORDER_RADIUS`, flag corner/stripe tokens and FAB/modal shadow/elevation tokens; replace paired size/radius magic numbers and shadow literals across flags, pickers, modals, vault badge, item edit button, FAB and modal shell.
 - Keep all rendered values identical; update roadmap and changelog.
 - Keep existing style tests green. Gate green (143 files / 1238 tests); phone check confirmed the Home FAB, Add chooser modal and Regional flags.
+
+[2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/components/settings/settingsStyles.ts, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/ColorPickerModal.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemRow.tsx, spec/constitution/3-roadmap.md
+- Add shared surface, modal-footer, button-padding and subtle-pressed tokens in `componentStyles.ts` and reuse them across settings/form chrome, modal footers, error boundary and the add chooser.
+- Name the remaining small layout literals in the drawer width/logo, photos empty state, color-picker preview, note focus margin, item note preview lines and text-confirm modal field.
+- Keep all rendered values identical; update roadmap and changelog. Gate green (143 files / 1238 tests); phone check confirmed Home, Settings, Add chooser/modal footer and color picker.
