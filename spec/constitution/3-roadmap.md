@@ -1515,6 +1515,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists selection actions hook
+
+Status: done.
+
+- Extracted selected-collection state, select-all coordination, delete-path branching and collection/list deletion workflow into `useListsSelectionActions`; `ListsScreenBase` keeps data/search/select-mode hooks plus `ListsView` and modal wiring, with deletion order and error scopes preserved.
+- Tests: new `useListsSelectionActions.test.ts` with 6 hook cases; existing HomeSelectionFlow, Collections, Lists and CollectionDetail suites stay integration gates. Gate: `npm run test:all` green (164 files / 1321 tests), harness baseline updated. Phone: on the release build selected a list and cancelled its delete confirm, then selected a collection and cancelled the collection/list chooser, exited select mode and closed the app with data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
