@@ -20,6 +20,10 @@ chip on cards, instead of a small circle drawn over the icon.
      photos") and is hidden when nothing is visible.
    - Tapping again (or selecting everything manually) switches the label to
      **Deselect all** and clears the selection.
+   - At an effective text scale above 1.5 the select-all row stacks the label
+     above the count, with the label allowed to wrap to two lines, so long
+     localized labels such as Seleccionar todo remain fully readable; normal
+     scales keep the label left and count right on one line.
 2. **Row indicator**
    - In select mode, rows (list-layout tiles, item rows, the select-all row)
      show a **leading checkbox glyph**: outline when unselected, filled primary
@@ -56,6 +60,8 @@ chip on cards, instead of a small circle drawn over the icon.
       Collections, Collection detail and List detail (Photos already had one).
 - [x] One tap selects/deselects every visible entity; the count shows the
       visible total; the row hides when nothing is visible.
+- [x] At maximum app + OS text scale, the select-all row stacks its label above
+      the count so both remain fully readable.
 - [x] Rows and grid cards use the standard checkbox (leading glyph / corner
       chip) and a selected tile takes the theme-primary border; photos show a
       checkbox chip on every tile; no circle is drawn over an icon or photo.

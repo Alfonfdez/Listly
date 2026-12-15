@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
+import { useStackedLayout } from '../hooks/useStackedLayout';
 import { ICONS } from '../constants/icons';
 import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
 import { withAlpha } from '../utils/color';
@@ -55,6 +56,7 @@ export default function BatchToolbar({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
+  const stacked = useStackedLayout();
 
   const bulkActions: BulkAction[] = [
     {
@@ -88,7 +90,7 @@ export default function BatchToolbar({
 
   return (
     <View testID="list-batch-area" style={styles.area}>
-      <View style={styles.row}>
+      <View style={[styles.row, stacked && styles.rowStacked]}>
         <TouchableOpacity
           testID="sort-chip"
           onPress={onOpenSort}
@@ -121,7 +123,12 @@ export default function BatchToolbar({
               key={action.key}
               onPress={action.onPress}
               disabled={action.disabled}
-              style={[styles.button, styles.bulkButton, { borderColor: c.border }]}
+              style={[
+                styles.button,
+                styles.bulkButton,
+                stacked && styles.bulkButtonStacked,
+                { borderColor: c.border },
+              ]}
               accessibilityRole="button"
               accessibilityLabel={action.accessibilityLabel}
             >
@@ -154,6 +161,9 @@ const styles = StyleSheet.create({
     flexWrap: 'nowrap',
     gap: 6,
   },
+  rowStacked: {
+    flexWrap: 'wrap',
+  },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -171,6 +181,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
     minWidth: 0,
+  },
+  bulkButtonStacked: {
+    flexBasis: '42%',
+    flexGrow: 1,
   },
   label: {
     fontWeight: FONT_WEIGHT.semibold,

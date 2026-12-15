@@ -1298,6 +1298,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Large-text batch toolbar and select-all labels
+
+Status: done.
+
+- `BatchToolbar` wraps its bulk pills into two lines with a wider basis above effective text scale 1.5 so Todo/Nada/Limpiar stay on one line; normal scale keeps one non-wrapping row.
+- `SelectAllRow` stacks the label above the count at high effective scale (label up to 2 lines), keeping the label and count readable; normal scale keeps the single-line row.
+- Tests: new BatchToolbar component test and SelectAllRow high-scale layout test. Gate: `npm run test:all` green (147 files / 1262 tests). Phone: checked Spanish list batch toolbar, select/deselect-all row at Large + OS 2.0, and the normal single-row toolbar at Large + OS 1.0; restored Medium + OS 1.0 and closed the app.
+
+Spec: spec/features/020-complete-all-and-clear-completed/, spec/features/045-selection-ux/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
