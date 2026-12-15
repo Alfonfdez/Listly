@@ -67,6 +67,26 @@ export const PRESSED_OPACITY = 0.7;
 export const DISABLED_OPACITY = 0.5;
 export const SUBTLE_PRESSED_OPACITY = 0.6;
 
+/** Full-width column used when large text or narrow width stacks controls. */
+export const STACKED_COLUMN = {
+  flexDirection: 'column',
+  alignItems: 'stretch',
+} as const;
+
+/** A fixed-basis control that fills the row once stacked. */
+export const STACKED_CONTROL = {
+  flex: 0,
+  alignSelf: 'stretch',
+} as const;
+
+/** Shared row chrome for modal option buttons. */
+export const MODAL_OPTION_ROW = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 12,
+  padding: 12,
+} as const;
+
 export const HIT_SLOP = 8;
 export const HIT_SLOP_SMALL = 4;
 /** Extra hit area around a small inline icon button (form label triggers). */

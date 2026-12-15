@@ -6,7 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts } from '../database/types';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, SMALL_BORDER_RADIUS, fieldSurface } from './componentStyles';
+import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_OPACITY, SMALL_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
@@ -152,10 +152,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
+    ...MODAL_OPTION_ROW,
     borderRadius: CARD_BORDER_RADIUS,
     borderWidth: 1,
   },

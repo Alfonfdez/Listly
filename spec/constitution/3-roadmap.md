@@ -1425,6 +1425,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared stacked and option row style tokens
+
+Status: done.
+
+- Added `STACKED_COLUMN`, `STACKED_CONTROL` and `MODAL_OPTION_ROW` tokens in `componentStyles` and reused them in ModalFooter, SelectionActionBar, SelectAllRow, SelectorInline, AddChooserModal, CollectionDeleteModal and PhotoSection.
+- Values are unchanged. Tests: existing component/screen suites cover the affected UI. Gate: `npm run test:all` green (157 files / 1288 tests). Phone: opened Appearance, the add chooser, select mode and the collection-delete modal on the release build, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

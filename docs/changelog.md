@@ -2025,3 +2025,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/components/LoadingIndicator.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/listDetailStyles.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/LoadingIndicator.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the centered large loading spinner into LoadingIndicator and reuse it in ListsView, ListDetailScreen and PhotosScreen; remove the duplicate loading styles and unused config colors.
 - Add tests/components/LoadingIndicator.test.tsx; update roadmap, changelog and harness baseline (157 files / 1288 tests). Gate green; phone smoke opened Lists, list detail and Photos on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/PhotoSection.tsx, spec/constitution/3-roadmap.md
+- Add STACKED_COLUMN, STACKED_CONTROL and MODAL_OPTION_ROW tokens and reuse them across stacked footers/selectors and modal option rows.
+- Keep rendered values unchanged; update roadmap and changelog. Gate green (157 files / 1288 tests); phone smoke checked Appearance, add chooser, select mode and collection-delete modal on the release build.

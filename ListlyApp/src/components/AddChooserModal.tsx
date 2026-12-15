@@ -6,7 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import { CARD_BORDER_RADIUS, SUBTLE_PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import { CARD_BORDER_RADIUS, MODAL_OPTION_ROW, SUBTLE_PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
@@ -64,10 +64,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
+    ...MODAL_OPTION_ROW,
     borderRadius: CARD_BORDER_RADIUS,
     borderWidth: 1,
   },
