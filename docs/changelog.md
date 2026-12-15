@@ -1973,3 +1973,7 @@ pm run test:all green.
 - Wrap BatchToolbar bulk pills into two lines with a wider basis above effective text scale 1.5 so Todo/Nada/Limpiar stay readable; keep the normal single row unchanged.
 - Stack SelectAllRow label above the count at high effective scale with a 2-line label allowance; keep the normal single-line layout unchanged.
 - Add BatchToolbar and SelectAllRow layout tests; update specs, roadmap and harness baseline. Gate green (147 files / 1262 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] refactor | ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/hooks/useDataActions.ts, spec/constitution/3-roadmap.md
+- Add BACKUP_ERROR map and derive BackupValidationCode; replace raw validation error codes in backup.ts, backupService.ts and useDataActions comparisons.
+- Keep existing wire code strings unchanged; update roadmap and changelog. Gate green (147 files / 1262 tests); phone smoke opened Settings > Data on the release build, then restored Medium + OS 1.0.

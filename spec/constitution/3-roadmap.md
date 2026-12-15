@@ -1308,6 +1308,15 @@ Status: done.
 
 Spec: spec/features/020-complete-all-and-clear-completed/, spec/features/045-selection-ux/.
 
+## Typed backup error codes
+
+Status: done.
+
+- Added `BACKUP_ERROR` (`invalidJson`, `invalidFormat`, `newerVersion`, `tooLarge`) and derived `BackupValidationCode` from it; replaced the raw `BackupValidationError` codes and `useDataActions` comparisons, keeping the existing wire values.
+- Tests: existing backup/backupService/DataScreen suites pin the same code strings. Gate: `npm run test:all` green (147 files / 1262 tests). Phone: launched the release build and opened Settings → Data; restored Medium + OS 1.0 and closed the app.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

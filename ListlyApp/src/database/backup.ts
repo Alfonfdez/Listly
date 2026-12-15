@@ -160,7 +160,14 @@ const snapshotSchema = z.object({
 
 export type BackupSnapshot = z.infer<typeof snapshotSchema>;
 
-type BackupValidationCode = 'invalid_json' | 'invalid_format' | 'newer_version' | 'too_large';
+/** Stable error codes carried by `BackupValidationError.code`. */
+export const BACKUP_ERROR = {
+  invalidJson: 'invalid_json',
+  invalidFormat: 'invalid_format',
+  newerVersion: 'newer_version',
+  tooLarge: 'too_large',
+} as const;
+export type BackupValidationCode = (typeof BACKUP_ERROR)[keyof typeof BACKUP_ERROR];
 
 export class BackupValidationError extends Error {
   readonly code: BackupValidationCode;
@@ -183,7 +190,7 @@ export const BACKUP_LIMITS: BackupLimits = {
 };
 
 function failImport(message: string): never {
-  throw new BackupValidationError('invalid_format', message);
+  throw new BackupValidationError(BACKUP_ERROR.invalidFormat, message);
 }
 
 function firstDuplicateId(rows: { id: number }[]): number | null {
@@ -212,7 +219,7 @@ export function assertImportableBackup(
 
   const rows = collections.length + lists.length + items.length + vaults.length + config.length;
   if (rows > limits.maxRows) {
-    throw new BackupValidationError('too_large', `Backup has more than ${limits.maxRows} rows`);
+    throw new BackupValidationError(BACKUP_ERROR.tooLarge, `Backup has more than ${limits.maxRows} rows`);
   }
 
   const duplicateCollection = firstDuplicateId(collections);
@@ -258,17 +265,17 @@ export function parseBackup(json: string, limits: BackupLimits = BACKUP_LIMITS):
   // have allocated the whole thing in memory. The cap is in bytes; JS string
   // length counts UTF-16 code units.
   if (utf8ByteLength(json) > limits.maxBytes) {
-    throw new BackupValidationError('too_large', `Backup is larger than ${limits.maxBytes} bytes`);
+    throw new BackupValidationError(BACKUP_ERROR.tooLarge, `Backup is larger than ${limits.maxBytes} bytes`);
   }
   let raw: unknown;
   try {
     raw = JSON.parse(json);
   } catch {
-    throw new BackupValidationError('invalid_json', 'Not valid JSON');
+    throw new BackupValidationError(BACKUP_ERROR.invalidJson, 'Not valid JSON');
   }
   const result = snapshotSchema.safeParse(raw);
   if (!result.success) {
-    throw new BackupValidationError('invalid_format', 'Snapshot does not match the backup format');
+    throw new BackupValidationError(BACKUP_ERROR.invalidFormat, 'Snapshot does not match the backup format');
   }
   assertImportableBackup(result.data, limits);
   return result.data;
