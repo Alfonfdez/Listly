@@ -56,10 +56,10 @@ describe('db drift', () => {
   it('item insert helper and backup columns cover every item column', async () => {
     const { itemInsertValues } = await import('../../src/database/repositories/shared');
     const { itemSchema } = await import('../../src/database/schemas');
-    const { ITEM_INSERT_COLUMNS } = await import('../../src/database/backup');
+    const { BACKUP_INSERT_COLUMNS } = await import('../../src/database/backup');
     const expectedColumns = Object.keys(itemSchema.shape);
 
-    expect([...ITEM_INSERT_COLUMNS]).toEqual(expectedColumns);
+    expect([...BACKUP_INSERT_COLUMNS.items]).toEqual(expectedColumns);
 
     const full = itemInsertValues({
       id: 1,
@@ -90,6 +90,25 @@ describe('db drift', () => {
     expect(minimal).not.toHaveProperty('id');
     expect(minimal).not.toHaveProperty('created_at');
     expect(minimal).not.toHaveProperty('updated_at');
+  });
+
+  it('backup insert columns match every table schema and real column order', async () => {
+    const db = await getHandle();
+    await db.execAsync('PRAGMA foreign_keys = ON;');
+    const { migrateDatabase } = await import('../../src/database/migrations');
+    await migrateDatabase(db);
+    const { BACKUP_INSERT_COLUMNS } = await import('../../src/database/backup');
+    const { collectionSchema, itemSchema, listSchema, vaultSchema } = await import('../../src/database/schemas');
+
+    expect([...BACKUP_INSERT_COLUMNS.collections]).toEqual(Object.keys(collectionSchema.shape));
+    expect([...BACKUP_INSERT_COLUMNS.lists]).toEqual(Object.keys(listSchema.shape));
+    expect([...BACKUP_INSERT_COLUMNS.items]).toEqual(Object.keys(itemSchema.shape));
+    expect([...BACKUP_INSERT_COLUMNS.vaults]).toEqual(Object.keys(vaultSchema.shape));
+    expect([...BACKUP_INSERT_COLUMNS.config]).toEqual(['key', 'value']);
+
+    for (const table of ['collections', 'lists', 'items', 'vaults', 'config'] as const) {
+      expect([...BACKUP_INSERT_COLUMNS[table]]).toEqual(await columnNames(db, table));
+    }
   });
 
   it('config goes through the db key map to snake_case keys', async () => {

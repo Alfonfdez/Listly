@@ -1204,6 +1204,14 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Schema-derived backup insert columns
+Status: done.
+
+- `BACKUP_INSERT_COLUMNS` now derives column lists from the collection/list/item/vault/config row schemas; `applyBackup` builds one placeholder SQL per table and maps values by column (including legacy undefined -> null), replacing the remaining handwritten INSERT statements.
+- Tests: `dbDrift` now verifies every backup column list matches both its schema keys and the real migrated table order, alongside existing backup/upgrade round-trip tests. Gate: `npm run test:all` green (143 files / 1238 tests). Phone: re-imported the safety backup on the local release build and confirmed the import completion dialog/data restore; the app was closed.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { collectionSchema, itemSchema, listSchema, vaultSchema } from './schemas';
-import type { Collection, DatabaseHandle, Item, List, Vault } from './types';
+import type { Collection, DatabaseBindValue, DatabaseHandle, Item, List, Vault } from './types';
 import { runExclusive } from './transaction';
 import { clearTables } from './wipe';
 import { DB_KEY_MAP } from './configDefaults';
@@ -33,12 +33,36 @@ const configRowSchema = z.object({
 });
 
 /**
- * Raw item insert columns/placeholders derived from the item schema order, which
- * the drift test pins to the real table columns. Adding an item column to the
- * schema updates the backup INSERT without hand-editing two lists.
+ * Raw insert columns/placeholders derived from each schema order, which the
+ * drift test pins to the real table columns. Adding a column to a schema
+ * updates its backup INSERT without hand-editing the SQL column list.
  */
-export const ITEM_INSERT_COLUMNS = Object.keys(itemSchema.shape) as (keyof Item)[];
-const ITEM_INSERT_SQL = `INSERT INTO items (${ITEM_INSERT_COLUMNS.join(', ')}) VALUES (${ITEM_INSERT_COLUMNS.map(() => '?').join(', ')})`;
+export const BACKUP_INSERT_COLUMNS = {
+  collections: Object.keys(collectionSchema.shape) as (keyof Collection)[],
+  lists: Object.keys(listSchema.shape) as (keyof List)[],
+  items: Object.keys(itemSchema.shape) as (keyof Item)[],
+  vaults: Object.keys(vaultSchema.shape) as (keyof Vault)[],
+  config: Object.keys(configRowSchema.shape) as (keyof ConfigRow)[],
+} as const;
+
+function insertSql(table: string, columns: readonly string[]): string {
+  return `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`;
+}
+
+const BACKUP_INSERT_SQL = {
+  collections: insertSql('collections', BACKUP_INSERT_COLUMNS.collections),
+  lists: insertSql('lists', BACKUP_INSERT_COLUMNS.lists),
+  items: insertSql('items', BACKUP_INSERT_COLUMNS.items),
+  vaults: insertSql('vaults', BACKUP_INSERT_COLUMNS.vaults),
+  config: insertSql('config', BACKUP_INSERT_COLUMNS.config),
+} as const;
+
+function backupValues<T extends object>(
+  row: T,
+  columns: readonly (keyof T)[],
+): DatabaseBindValue[] {
+  return columns.map(column => (row[column] ?? null) as DatabaseBindValue);
+}
 
 const backupPinnedSchema = z.union([z.literal(0), z.literal(1)]).default(0);
 // Imported rows must respect the same invariants as the UI: a bounded
@@ -284,59 +308,37 @@ export async function applyBackup(db: DatabaseHandle, snapshot: BackupSnapshot):
 
     for (const collection of snapshot.data.collections ?? []) {
       await db.runAsync(
-        'INSERT INTO collections (id, name, color, icon, created_at, updated_at, position, pinned) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        collection.id,
-        collection.name,
-        collection.color,
-        collection.icon,
-        collection.created_at,
-        collection.updated_at ?? null,
-        collection.position,
-        collection.pinned,
+        BACKUP_INSERT_SQL.collections,
+        ...backupValues(collection, BACKUP_INSERT_COLUMNS.collections),
       );
     }
 
     for (const list of snapshot.data.lists) {
       await db.runAsync(
-        'INSERT INTO lists (id, name, color, icon, created_at, updated_at, position, pinned, kind, collection_id, currency, amount_format) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        list.id,
-        list.name,
-        list.color,
-        list.icon,
-        list.created_at,
-        list.updated_at ?? null,
-        list.position,
-        list.pinned,
-        list.kind,
-        list.collection_id,
-        list.currency,
-        list.amount_format,
+        BACKUP_INSERT_SQL.lists,
+        ...backupValues(list, BACKUP_INSERT_COLUMNS.lists),
       );
     }
 
     for (const item of snapshot.data.items) {
       await db.runAsync(
-        ITEM_INSERT_SQL,
-        ...ITEM_INSERT_COLUMNS.map(column => item[column]),
+        BACKUP_INSERT_SQL.items,
+        ...backupValues(item, BACKUP_INSERT_COLUMNS.items),
       );
     }
 
     for (const row of snapshot.data.vaults ?? []) {
       await db.runAsync(
-        'INSERT INTO vaults (list_id, salt, kdf_iterations, kdf_digest, kdf_version, verifier, payload, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        row.list_id,
-        row.salt,
-        row.kdf_iterations,
-        row.kdf_digest,
-        row.kdf_version,
-        row.verifier,
-        row.payload,
-        row.updated_at,
+        BACKUP_INSERT_SQL.vaults,
+        ...backupValues(row, BACKUP_INSERT_COLUMNS.vaults),
       );
     }
 
     for (const row of snapshot.data.config) {
-      await db.runAsync('INSERT INTO config (key, value) VALUES (?, ?)', row.key, row.value);
+      await db.runAsync(
+        BACKUP_INSERT_SQL.config,
+        ...backupValues(row, BACKUP_INSERT_COLUMNS.config),
+      );
     }
   });
 }
