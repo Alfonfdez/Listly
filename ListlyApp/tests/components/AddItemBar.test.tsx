@@ -7,10 +7,12 @@ import AddItemBar from '../../src/components/AddItemBar';
 import { itemRepo } from '../../src/database';
 import type { Item } from '../../src/database/types';
 import { CURRENCY_NONE, currencySuffixWidth } from '../../src/constants/currencies';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, AMOUNT_FORMATS } from '../../src/constants/types';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, AMOUNT_FORMATS, TEXT_SIZES } from '../../src/constants/types';
+import { scaleFontSize } from '../../src/utils/formatters';
 import {
   ADD_ITEM_NOTE_LINES,
   ADD_ITEM_NOTE_VERTICAL_PADDING,
+  FIELD_HEIGHT,
   ITEM_FIELD_LINE_HEIGHT,
   LINE_TOTAL_SLOT_WIDTH,
   PHOTO_METRICS,
@@ -101,6 +103,29 @@ describe('AddItemBar', () => {
     await user.press(view.getByLabelText('Accept'));
 
     expect(view.getByLabelText('Amount').props.value).toBe('2.00');
+  });
+
+  it('keeps single-line composer controls at the shared field height at normal scale', async () => {
+    const view = await render(<AddItemBar {...baseProps} numeric />);
+
+    expect(flattenStyle(view.getByLabelText('Add an item...').props.style).height).toBe(FIELD_HEIGHT);
+    expect(flattenStyle(view.getByLabelText('Toggle details').props.style).height).toBe(FIELD_HEIGHT);
+    expect(flattenStyle(view.getByLabelText('Add').props.style).height).toBe(FIELD_HEIGHT);
+    expect(flattenStyle(view.getByLabelText('Amount').props.style).height).toBe(FIELD_HEIGHT);
+    expect(flattenStyle(view.getByLabelText('Quantity').props.style).height).toBe(FIELD_HEIGHT - 8);
+  });
+
+  it('lets the stacked line total wrap inside the bar and align right', async () => {
+    setConfig({ textSize: 'large' });
+    const view = await render(<AddItemBar {...baseProps} numeric />);
+    const total = flattenStyle(view.getByLabelText(/^Total: /).props.style);
+
+    expect(total.maxWidth).toBe('100%');
+    expect(total.marginLeft).toBe('auto');
+    expect(total.width).toBe(
+      scaleFontSize(LINE_TOTAL_SLOT_WIDTH, TEXT_SIZES.large)
+      + scaleFontSize(currencySuffixWidth(CURRENCY_NONE), TEXT_SIZES.large),
+    );
   });
 
   it('uses a three-line note that starts at the top-left and compact photo tiles in the details area', async () => {

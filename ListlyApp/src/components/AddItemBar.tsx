@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { itemRepo } from '../database';
 import type { Item } from '../database/types';
@@ -25,6 +25,7 @@ import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface }
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import CalculatorTrigger from './CalculatorTrigger';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { scaledControlHeight } from '../utils/formatters';
 
 interface Props {
   listId: number;
@@ -54,8 +55,10 @@ export default function AddItemBar({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
+  const { fontScale } = useWindowDimensions();
   const labels = useLabels();
   const flags = useItemDisplayFlags(numeric);
+  const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
   const stacked = useStackedNumericRow();
   const showPhotos = flags.showPhotos && photosAllowed;
   const globalFormat = useAmountFormat();
@@ -130,7 +133,7 @@ export default function AddItemBar({
       onChangeText={draft.onAmountChange}
       onFocus={draft.onAmountFocus}
       onBlur={draft.onAmountBlur}
-      style={[styles.input, styles.amountInput, fieldSurface(c)]}
+      style={[styles.input, styles.amountInput, fieldSurface(c), { height: controlHeight }]}
     />
   );
   const quantityField = <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />;
@@ -141,7 +144,7 @@ export default function AddItemBar({
       fontSize={fs(TYPE_SCALE.control)}
       currency={format.currency}
       amountFormat={format.amountFormat}
-      style={styles.lineTotal}
+      style={[styles.lineTotal, stacked && styles.stackedLineTotal]}
     />
   );
 
@@ -161,13 +164,13 @@ export default function AddItemBar({
             onSubmitEditing={() => void submit()}
             showCounter={false}
             accessibilityHint={nameAtMax ? labels.item_max_length_reached : undefined}
-            style={[styles.input, fieldSurface(c, draft.error !== null)]}
+            style={[styles.input, fieldSurface(c, draft.error !== null), { height: controlHeight }]}
           />
         </View>
         {canAddDetails ? (
           <TouchableOpacity
             onPress={() => setNoteExpanded(prev => !prev)}
-            style={[styles.noteToggle, fieldSurface(c)]}
+            style={[styles.noteToggle, fieldSurface(c), { height: controlHeight }]}
             accessibilityRole="button"
             accessibilityLabel={labels.item_add_note_toggle}
           >
@@ -182,7 +185,7 @@ export default function AddItemBar({
         <Pressable
           style={({ pressed }) => [
             styles.addButton,
-            { backgroundColor: c.primary },
+            { backgroundColor: c.primary, height: controlHeight },
             pressed && styles.pressed,
             adding && styles.disabled,
           ]}
@@ -203,7 +206,7 @@ export default function AddItemBar({
               {amountField}
               {calculatorButton}
             </View>
-            <View style={styles.numericRow}>
+            <View style={[styles.numericRow, styles.numericWrapRow]}>
               {quantityField}
               <View style={styles.numericSpacer} />
               {lineTotal}
@@ -273,7 +276,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   input: {
-    height: FIELD_HEIGHT,
     textAlignVertical: 'center',
   },
   // The shared input centers text for the single-line fields; the multiline note
@@ -285,6 +287,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  numericWrapRow: {
+    flexWrap: 'wrap',
+    rowGap: 8,
   },
   numericRowTop: {
     marginTop: 4,
@@ -303,9 +309,12 @@ const styles = StyleSheet.create({
   },
   lineTotal: {
     fontWeight: FONT_WEIGHT.bold,
+    maxWidth: '100%',
+  },
+  stackedLineTotal: {
+    marginLeft: 'auto',
   },
   noteToggle: {
-    height: FIELD_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
@@ -316,7 +325,6 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '180deg' }],
   },
   addButton: {
-    height: FIELD_HEIGHT,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

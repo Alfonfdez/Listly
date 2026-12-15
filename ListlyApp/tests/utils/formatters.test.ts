@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dbTimestamp, formatDateForDB, scaleFontSize, backupFileName, parseDbDate, formatDateTimeShort, formatDbTimestamp } from '../../src/utils/formatters';
+import { dbTimestamp, formatDateForDB, scaleFontSize, scaledControlHeight, backupFileName, parseDbDate, formatDateTimeShort, formatDbTimestamp } from '../../src/utils/formatters';
 import { TEXT_SIZES } from '../../src/constants/types';
 
 describe('scaleFontSize', () => {
@@ -18,6 +18,23 @@ describe('scaleFontSize', () => {
     expect(scaleFontSize(16, TEXT_SIZES.large)).toBe(18);
     expect(scaleFontSize(17, TEXT_SIZES.large)).toBe(20);
     expect(scaleFontSize(14, TEXT_SIZES.large)).toBe(16);
+  });
+});
+
+describe('scaledControlHeight', () => {
+  it('keeps the minimum height at default and app-large scales', () => {
+    expect(scaledControlHeight(15, 1, 40)).toBe(40);
+    expect(scaledControlHeight(17, 1, 40)).toBe(40);
+  });
+
+  it('grows with the OS font scale so single-line text never clips', () => {
+    expect(scaledControlHeight(17, 2, 40)).toBe(55);
+    expect(scaledControlHeight(15, 2, 40)).toBe(50);
+  });
+
+  it('falls back to the app-only size for invalid OS font scales', () => {
+    expect(scaledControlHeight(15, 0, 40)).toBe(40);
+    expect(scaledControlHeight(15, Number.NaN, 40)).toBe(40);
   });
 });
 

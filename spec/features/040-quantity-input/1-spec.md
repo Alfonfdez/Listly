@@ -34,6 +34,9 @@ fits the compact numeric row at Large text with the calculator icon present.
    - At 375 px, with Large app text and the largest OS font scale, `9999` stays
      fully visible with the caret and the Amount / Quantity / Total controls stay
      aligned.
+   - The stepper row height scales with the same single-line control height as
+     the composer input, so the value and step buttons stay aligned with the
+     Amount field at large OS font scales.
 
 ## Acceptance criteria
 
