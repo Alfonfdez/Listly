@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { itemRepo } from '../database';
 import type { Item } from '../database/types';
-import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
@@ -12,9 +10,9 @@ import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { useNumericLayout } from '../hooks/useNumericLayout';
 import { useResolvedAmountFormat } from '../hooks/useResolvedAmountFormat';
 import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
+import { useAddItemSubmit, type AddItemSubmitOverride } from '../hooks/useAddItemSubmit';
 import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
-import { serializeItemPhotos } from '../utils/itemPhotos';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { useItemCalculator } from '../hooks/useItemCalculator';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
@@ -35,13 +33,7 @@ interface Props {
   /** Resolved per-list display format; falls back to the global config. */
   amountFormat?: Required<AmountFormatOptions>;
   onAdded: (item: Item | null) => void | Promise<void>;
-  onSubmitOverride?: (data: {
-    name: string;
-    note: string | null;
-    pictures: string | null;
-    amount_minor: number | null;
-    quantity: number;
-  }) => Promise<Item | null>;
+  onSubmitOverride?: AddItemSubmitOverride;
 }
 
 export default function AddItemBar({
@@ -70,10 +62,14 @@ export default function AddItemBar({
     onAmountChange: draft.onAmountChange,
   });
   const [noteExpanded, setNoteExpanded] = useState(false);
-  const [adding, setAdding] = useState(false);
-  // The ref blocks a second press landing in the same tick, before the state
-  // update that disables the button has rendered.
-  const addingRef = useRef(false);
+  const { adding, submit } = useAddItemSubmit({
+    listId,
+    draft,
+    photosAllowed,
+    onAdded,
+    onSubmitOverride,
+    onSubmitted: () => setNoteExpanded(false),
+  });
   const canAddDetails = flags.showNotes || showPhotos;
   const noteLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
@@ -89,41 +85,6 @@ export default function AddItemBar({
   useEffect(() => {
     if (!canAddDetails) setNoteExpanded(false);
   }, [canAddDetails]);
-
-  const submit = async () => {
-    // The draft is only cleared after the insert resolves, so a second tap (or
-    // Enter) while it runs would add the same item twice.
-    if (addingRef.current) return;
-    if (draft.validate()) return;
-    const payload = draft.buildPayload();
-    addingRef.current = true;
-    setAdding(true);
-    try {
-      try {
-        const data = {
-          name: payload.name,
-          note: payload.note,
-          pictures: photosAllowed ? serializeItemPhotos(payload.photos) : null,
-          amount_minor: payload.amountMinor,
-          quantity: payload.quantity,
-        };
-        const created = onSubmitOverride
-          ? await onSubmitOverride(data)
-          : await itemRepo.create({ list_id: listId, checked: 0, ...data });
-        await draft.finalizePhotos();
-        draft.reset();
-        setNoteExpanded(false);
-        // Only a written row can be scrolled to; a failed insert keeps the
-        // draft and must not move the list.
-        await onAdded(created);
-      } catch (err) {
-        logError(ERROR_SCOPE.addItem, err);
-      }
-    } finally {
-      addingRef.current = false;
-      setAdding(false);
-    }
-  };
 
   const calculatorButton = <CalculatorTrigger onPress={calculator.open} />;
   const amountField = (
