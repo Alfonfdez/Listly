@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
-import { useAmountFormat } from '../hooks/useAmountFormat';
+import { useResolvedAmountFormat } from '../hooks/useResolvedAmountFormat';
 import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY, HIT_SLOP, HIT_SLOP_SMALL } from './componentStyles';
 import type { Item } from '../database/types';
 import { MAX_ITEM_PICTURES } from '../constants/types';
@@ -44,8 +44,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
   const numericLayout = useNumericLayout();
   const wideNumeric = numericLayout === 'wide';
   const flags = useItemDisplayFlags(numeric);
-  const globalFormat = useAmountFormat();
-  const format = amountFormat ?? globalFormat;
+  const format = useResolvedAmountFormat(amountFormat);
   const isDone = isOn(item.checked);
   const photos = parseItemPhotos(item.pictures);
   const showNote = flags.showNotes && Boolean(item.note);
