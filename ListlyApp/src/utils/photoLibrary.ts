@@ -1,4 +1,4 @@
-import type { Collection, Item, List } from '../database/types';
+import type { Item, List } from '../database/types';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import { parseItemPhotos, type StoredPhotoFile } from './itemPhotos';
 import { dataUriPayload, parsePhotoFilePath } from './photoUri';
@@ -6,7 +6,6 @@ import {
   BACKUP_JSON_OVERHEAD_BYTES,
   base64DecodedBytes,
   estimateBackupBytes,
-  utf8ByteLength,
 } from './byteSize';
 
 export interface PhotoOwner {
@@ -99,7 +98,7 @@ function photoEntry(
  * Distinct files behind these items: a shared URI counts once, a missing file
  * weighs 0 bytes and is not counted as a photo.
  */
-function itemTotals(items: readonly PhotoItem[]): { bytes: number; photoCount: number } {
+export function itemTotals(items: readonly PhotoItem[]): { bytes: number; photoCount: number } {
   const seen = new Set<string>();
   let bytes = 0;
   let photoCount = 0;
@@ -112,44 +111,6 @@ function itemTotals(items: readonly PhotoItem[]): { bytes: number; photoCount: n
     }
   }
   return { bytes, photoCount };
-}
-
-/**
- * Byte length of a string once JSON.stringify has quoted/escaped it, without
- * allocating the escaped copy.
- */
-function jsonEscapedByteLength(value: string): number {
-  let extra = 0;
-  for (const char of value) {
-    const code = char.codePointAt(0) ?? 0;
-    if (char === '"' || char === '\\' || char === '\b' || char === '\f' || char === '\n' || char === '\r' || char === '\t') {
-      extra += 1;
-    } else if (code < 0x20) {
-      extra += 5; // \u00XX instead of one raw byte
-    }
-  }
-  return utf8ByteLength(value) + extra;
-}
-
-/**
- * UTF-8 size of the backup JSON base. The item photo payloads are replaced by
- * an empty placeholder while serializing the metadata, then their escaped
- * lengths are added back, so a large base64 library is never copied into
- * another string.
- */
-export function estimateBackupBaseBytes<T extends { pictures: string | null }>(
-  items: readonly T[],
-  lists: readonly unknown[],
-): number {
-  const metadata = items.map(item => ({
-    ...item,
-    pictures: item.pictures ? '' : null,
-  }));
-  const payloadBytes = items.reduce(
-    (sum, item) => sum + (item.pictures ? jsonEscapedByteLength(item.pictures) : 0),
-    0,
-  );
-  return utf8ByteLength(JSON.stringify({ items: metadata, lists })) + payloadBytes;
 }
 
 /**
@@ -314,87 +275,6 @@ export function filterPhotoLibrary(
       photoCount: totals.photoCount,
     }];
   });
-}
-
-export interface PhotoCollectionGroup {
-  id: number;
-  name: string;
-  color: string;
-  icon: string;
-  lists: PhotoGroup[];
-  /** Distinct files behind its lists: a shared URI counts once. */
-  bytes: number;
-  /** Distinct visible photos behind its lists. */
-  photoCount: number;
-}
-
-export interface PhotoCollectionBands {
-  collections: PhotoCollectionGroup[];
-  standalone: PhotoGroup[];
-}
-
-/** One renderable card: a collection with its lists, or the standalone lists. */
-export interface PhotoCard {
-  key: string;
-  collection: PhotoCollectionGroup | null;
-  lists: PhotoGroup[];
-}
-
-const COLLECTION_CARD_KEY = 'collection-';
-const STANDALONE_CARD_KEY = 'standalone';
-
-/** Turns the collection bands into the list of cards the screen renders. */
-export function photoCards(bands: PhotoCollectionBands): PhotoCard[] {
-  const cards: PhotoCard[] = bands.collections.map(band => ({
-    key: `${COLLECTION_CARD_KEY}${band.id}`,
-    collection: band,
-    lists: band.lists,
-  }));
-  if (bands.standalone.length > 0) {
-    cards.push({ key: STANDALONE_CARD_KEY, collection: null, lists: bands.standalone });
-  }
-  return cards;
-}
-
-/**
- * Lifts the flat list groups into their collections, preserving the list order
- * inside each band and the collection order. Lists without a collection (or a
- * deleted one) stay in `standalone`.
- */
-export function groupPhotoGroupsByCollection(
-  groups: readonly PhotoGroup[],
-  collections: readonly Pick<Collection, 'id' | 'name' | 'color' | 'icon'>[],
-): PhotoCollectionBands {
-  const byId = new Map(collections.map(collection => [collection.id, collection]));
-  const listsByCollection = new Map<number, PhotoGroup[]>();
-  const standalone: PhotoGroup[] = [];
-
-  for (const group of groups) {
-    if (group.collectionId !== null && byId.has(group.collectionId)) {
-      const lists = listsByCollection.get(group.collectionId);
-      if (lists) lists.push(group);
-      else listsByCollection.set(group.collectionId, [group]);
-    } else {
-      standalone.push(group);
-    }
-  }
-
-  const bands = collections.flatMap(collection => {
-    const lists = listsByCollection.get(collection.id);
-    if (!lists || lists.length === 0) return [];
-    const totals = itemTotals(lists.flatMap(list => list.items));
-    return [{
-      id: collection.id,
-      name: collection.name,
-      color: collection.color,
-      icon: collection.icon,
-      lists,
-      bytes: totals.bytes,
-      photoCount: totals.photoCount,
-    }];
-  });
-
-  return { collections: bands, standalone };
 }
 
 /** Backup bar percentage (0-100), clamped for display. */

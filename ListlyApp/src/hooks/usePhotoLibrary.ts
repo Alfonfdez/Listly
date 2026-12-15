@@ -4,7 +4,8 @@ import { itemRepo, listRepo } from '../database';
 import { isWeb } from '../utils/platform';
 import { listStoredPhotoFiles } from '../utils/itemPhotos';
 import { logError, ERROR_SCOPE } from '../utils/errors';
-import { buildPhotoLibrary, estimateBackupBaseBytes, type PhotoLibrary } from '../utils/photoLibrary';
+import { buildPhotoLibrary, type PhotoLibrary } from '../utils/photoLibrary';
+import { estimateBackupBaseBytes } from '../utils/byteSize';
 
 interface PhotoLibraryState {
   library: PhotoLibrary | null;
