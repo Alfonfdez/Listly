@@ -1434,6 +1434,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared opacity and text weight style fragments
+
+Status: done.
+
+- Added `PRESSED_STYLE`, `DISABLED_STYLE` and `SUBTLE_PRESSED_STYLE` in `componentStyles` and `textWeightStyles` in `textStyles`; replaced the duplicated single-property opacity and fontWeight styles across components and navigation.
+- Values are unchanged. Tests: existing component/screen suites cover the affected UI. Gate: `npm run test:all` green (157 files / 1288 tests). Phone: checked Appearance, the Data delete confirmation and Lists select mode on the release build, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

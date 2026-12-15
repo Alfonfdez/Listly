@@ -14,7 +14,8 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS } from '../constants/icons';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 interface Props {
   visible: boolean;
@@ -165,7 +166,7 @@ export default function ItemFormModal({
 
       {confirmDelete ? (
         <View style={styles.confirmBlock}>
-          <Text style={[styles.confirmTitle, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
+          <Text style={[textWeightStyles.bold, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
             {labels.item_confirm_delete}
           </Text>
           <ModalFooter
@@ -205,8 +206,5 @@ const styles = StyleSheet.create({
   confirmBlock: {
     marginTop: 12,
     gap: 12,
-  },
-  confirmTitle: {
-    fontWeight: FONT_WEIGHT.bold,
   },
 });

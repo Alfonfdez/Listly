@@ -12,8 +12,9 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_OPACITY } from './componentStyles';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_STYLE } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 interface Props {
   photos: string[];
@@ -54,7 +55,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
       {!compact && (
         <Text
           style={[
-            styles.title,
+            textWeightStyles.semibold,
             { color: c.text, fontSize: fs(metrics.titleFontSize), marginBottom: metrics.titleMarginBottom },
           ]}
         >
@@ -98,7 +99,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
               styles.photoButton,
               styles.addButton,
               { width: metrics.size, height: metrics.size, backgroundColor: tileBackground, borderColor: c.border },
-              pressed && styles.pressed,
+              pressed && PRESSED_STYLE,
             ]}
             onPress={() => setSourceModalVisible(true)}
             accessibilityRole="button"
@@ -121,25 +122,25 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         />
         {isNative && (
           <Pressable
-            style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && PRESSED_STYLE]}
             onPress={() => handleSourceOption(onTakePhoto)}
             accessibilityRole="button"
             accessibilityLabel={labels.item_photos_take}
           >
             <Ionicons name={ICONS.camera} size={ICON_SIZES.xl} color={c.primary} />
-            <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
+            <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
               {labels.item_photos_take}
             </Text>
           </Pressable>
         )}
         <Pressable
-          style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && PRESSED_STYLE]}
           onPress={() => handleSourceOption(onPickFromGallery)}
           accessibilityRole="button"
           accessibilityLabel={labels.item_photos_gallery}
         >
           <Ionicons name={ICONS.images} size={ICON_SIZES.xl} color={c.primary} />
-          <Text style={[styles.modalOptionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
+          <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
             {labels.item_photos_gallery}
           </Text>
         </Pressable>
@@ -161,9 +162,6 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
   photoRow: {
     flexDirection: 'row',
   },
@@ -198,11 +196,5 @@ const styles = StyleSheet.create({
     ...MODAL_OPTION_ROW,
     borderRadius: BUTTON_BORDER_RADIUS,
     marginBottom: 8,
-  },
-  modalOptionText: {
-    fontWeight: FONT_WEIGHT.medium,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
   },
 });

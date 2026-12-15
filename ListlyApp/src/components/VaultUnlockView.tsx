@@ -4,10 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, FIELD_BOX, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, FIELD_BOX, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import FieldError from './FieldError';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 const BADGE_SIZE = 72;
 
@@ -43,7 +44,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
       <View style={[styles.badge, { backgroundColor: c.surface }]}>
         <Ionicons name={ICONS.lockFilled} size={ICON_SIZES.hero} color={c.primary} />
       </View>
-      <Text style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}>{labels.list_unlock_title}</Text>
+      <Text style={[textWeightStyles.bold, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}>{labels.list_unlock_title}</Text>
       <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>{labels.list_unlock_hint}</Text>
       <TextInput
         style={[
@@ -64,10 +65,10 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         accessibilityLabel={labels.vault_passphrase_label}
       />
       {wrongPassphrase ? (
-        <FieldError message={labels.vault_wrong_passphrase} style={styles.error} />
+        <FieldError message={labels.vault_wrong_passphrase} style={textWeightStyles.semibold} />
       ) : null}
       <TouchableOpacity
-        style={[styles.button, { backgroundColor: c.primary }, !canSubmit && styles.disabled]}
+        style={[styles.button, { backgroundColor: c.primary }, !canSubmit && DISABLED_STYLE]}
         onPress={() => void run(onUnlock)}
         disabled={!canSubmit}
         accessibilityRole="button"
@@ -75,12 +76,12 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         accessibilityState={{ disabled: !canSubmit }}
       >
         <Ionicons name={ICONS.unlock} size={ICON_SIZES.sm} color={c.background} />
-        <Text style={[styles.buttonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
+        <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {labels.list_unlock_action}
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        style={[styles.removeLink, !canSubmit && styles.disabled]}
+        style={[styles.removeLink, !canSubmit && DISABLED_STYLE]}
         onPress={() => void run(onRemoveLock)}
         disabled={!canSubmit}
         accessibilityRole="button"
@@ -88,7 +89,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         accessibilityState={{ disabled: !canSubmit }}
       >
         <Ionicons name={ICONS.removeLock} size={ICON_SIZES.xs} color={c.textSecondary} />
-        <Text style={[styles.removeText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
+        <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
           {labels.list_remove_lock}
         </Text>
       </TouchableOpacity>
@@ -110,9 +111,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: {
-    fontWeight: FONT_WEIGHT.bold,
-  },
   hint: {
     textAlign: 'center',
     fontWeight: FONT_WEIGHT.medium,
@@ -121,12 +119,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     ...FIELD_BOX,
     marginTop: 4,
-  },
-  error: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
   },
   button: {
     flexDirection: 'row',
@@ -138,17 +130,11 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     marginTop: 4,
   },
-  buttonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
   removeLink: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     marginTop: 4,
     opacity: PRESSED_OPACITY,
-  },
-  removeText: {
-    fontWeight: FONT_WEIGHT.medium,
   },
 });

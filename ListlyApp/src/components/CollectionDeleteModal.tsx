@@ -6,13 +6,14 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts } from '../database/types';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_OPACITY, SMALL_BORDER_RADIUS, fieldSurface } from './componentStyles';
+import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_STYLE, SMALL_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import EntityIconBadge from './EntityIconBadge';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 interface Props {
   visible: boolean;
@@ -106,13 +107,13 @@ export default function CollectionDeleteModal({
             style={({ pressed }) => [
               styles.option,
               fieldSurface(c),
-              pressed && styles.pressed,
+              pressed && PRESSED_STYLE,
             ]}
           >
             <View style={[styles.optionIcon, fieldSurface(c)]}>
               <Ionicons name={option.icon} size={ICON_SIZES.xs} color={option.color} />
             </View>
-            <Text style={[styles.optionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{option.label}</Text>
+            <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{option.label}</Text>
           </Pressable>
         ))}
       </View>
@@ -156,9 +157,6 @@ const styles = StyleSheet.create({
     borderRadius: CARD_BORDER_RADIUS,
     borderWidth: 1,
   },
-  optionText: {
-    fontWeight: FONT_WEIGHT.medium,
-  },
   optionIcon: {
     width: OPTION_ICON_SIZE,
     height: OPTION_ICON_SIZE,
@@ -166,8 +164,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
   },
 });

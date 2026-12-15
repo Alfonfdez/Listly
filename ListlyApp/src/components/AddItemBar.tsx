@@ -19,11 +19,12 @@ import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuant
 import ItemPhotosField from './ItemPhotosField';
 import CalculatorModal from './CalculatorModal';
 import FieldError from './FieldError';
-import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, PRESSED_STYLE, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import CalculatorTrigger from './CalculatorTrigger';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { scaledControlHeight } from '../utils/formatters';
+import { textWeightStyles } from './textStyles';
 
 interface Props {
   listId: number;
@@ -146,8 +147,8 @@ export default function AddItemBar({
           style={({ pressed }) => [
             styles.addButton,
             { backgroundColor: c.primary, height: controlHeight },
-            pressed && styles.pressed,
-            adding && styles.disabled,
+            pressed && PRESSED_STYLE,
+            adding && DISABLED_STYLE,
           ]}
           onPress={() => void submit()}
           disabled={adding}
@@ -156,7 +157,7 @@ export default function AddItemBar({
           accessibilityState={{ disabled: adding }}
         >
           <Ionicons name={ICONS.plus} size={ICON_SIZES.md} color={c.background} />
-          <Text style={[styles.addButtonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
+          <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
         </Pressable>
       </View>
       {numeric ? (
@@ -292,16 +293,7 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: 14,
   },
-  addButtonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
   errorText: {
     paddingHorizontal: 4,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
   },
 });

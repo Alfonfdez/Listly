@@ -5,6 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { FIELD_BOX, PRESSED_OPACITY } from '../componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { textWeightStyles } from '../textStyles';
 
 interface Props {
   label: string;
@@ -18,7 +19,7 @@ export default function SettingsPickerRow({ label, value, onPress }: Props) {
 
   return (
     <View style={styles.wrapper}>
-      <Text style={[styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>
+      <Text style={[textWeightStyles.semibold, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>
       <TouchableOpacity
         style={[styles.trigger, { borderColor: c.border }]}
         onPress={onPress}
@@ -36,9 +37,6 @@ export default function SettingsPickerRow({ label, value, onPress }: Props) {
 const styles = StyleSheet.create({
   wrapper: {
     gap: 6,
-  },
-  label: {
-    fontWeight: FONT_WEIGHT.semibold,
   },
   trigger: {
     flexDirection: 'row',

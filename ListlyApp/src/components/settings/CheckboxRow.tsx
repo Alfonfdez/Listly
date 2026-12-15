@@ -3,8 +3,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { PRESSED_OPACITY } from '../componentStyles';
-import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
+import { TYPE_SCALE } from '../../constants/typography';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { textWeightStyles } from '../textStyles';
 
 interface Props {
   checked: boolean;
@@ -30,7 +31,7 @@ export default function CheckboxRow({ checked, onToggle, label }: Props) {
         size={ICON_SIZES.lg}
         color={checked ? c.primary : c.textSecondary}
       />
-      <Text style={[styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>
+      <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -41,8 +42,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     paddingVertical: 6,
-  },
-  label: {
-    fontWeight: FONT_WEIGHT.medium,
   },
 });

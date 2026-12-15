@@ -7,7 +7,7 @@ import {
   BUTTON_BORDER_RADIUS,
   BUTTON_PADDING_VERTICAL,
   DANGER_BUTTON_SIZE,
-  DISABLED_OPACITY,
+  DISABLED_STYLE,
   MIN_TAP_TARGET,
   MODAL_FOOTER_GAP,
   MODAL_FOOTER_TOP_MARGIN,
@@ -80,7 +80,7 @@ export default function ModalFooter({
     </TouchableOpacity>
   ) : cancelLabel && onCancel ? (
     <TouchableOpacity
-      style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, fieldSurface(c), cancelDisabled && styles.disabled]}
+      style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, fieldSurface(c), cancelDisabled && DISABLED_STYLE]}
       onPress={onCancel}
       disabled={cancelDisabled}
       accessibilityRole="button"
@@ -124,7 +124,7 @@ export default function ModalFooter({
             styles.dangerButton,
             stacked && styles.dangerButtonStacked,
             { borderColor: c.red },
-            dangerAction.disabled && styles.disabled,
+            dangerAction.disabled && DISABLED_STYLE,
           ]}
           onPress={dangerAction.onPress}
           disabled={dangerAction.disabled}
@@ -211,8 +211,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
   },
 });

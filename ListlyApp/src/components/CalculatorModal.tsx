@@ -6,13 +6,14 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { CALC_KEYS } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { MODAL_MAX_HEIGHT, MODAL_SIZES, BUTTON_BORDER_RADIUS, MIN_TAP_TARGET, PRESSED_OPACITY, DISABLED_OPACITY, fieldSurface } from './componentStyles';
+import { MODAL_MAX_HEIGHT, MODAL_SIZES, BUTTON_BORDER_RADIUS, MIN_TAP_TARGET, PRESSED_OPACITY, DISABLED_STYLE, fieldSurface } from './componentStyles';
 import { WHITE } from '../constants/themes';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
 import { amountToExpression, currentOperand, evaluate, isCalcOperator, resultToMinor, toDisplayExpression } from '../utils/calculator';
+import { textWeightStyles } from './textStyles';
 
 interface Props {
   visible: boolean;
@@ -147,7 +148,7 @@ export default function CalculatorModal({
           styles.button,
           fieldSurface(c),
           { backgroundColor: buttonBackground(key) },
-          disabled && styles.disabled,
+          disabled && DISABLED_STYLE,
         ]}
         onPress={() => handleButton(key)}
         disabled={disabled}
@@ -158,7 +159,7 @@ export default function CalculatorModal({
         {isBackspace ? (
           <Ionicons name={ICONS.backspace} size={ICON_SIZES.lg} color={c.text} accessible={false} />
         ) : (
-          <Text style={[styles.buttonText, { color: buttonColor(key), fontSize: fs(TYPE_SCALE.heading) }]}>
+          <Text style={[textWeightStyles.semibold, { color: buttonColor(key), fontSize: fs(TYPE_SCALE.heading) }]}>
             {label}
           </Text>
         )}
@@ -244,11 +245,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-  },
-  buttonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
   },
 });

@@ -10,6 +10,7 @@ import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TINT, BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS } from '../componentStyles';
 import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { PHOTO_TEST_IDS } from './testIds';
+import { textWeightStyles } from '../textStyles';
 
 interface Props {
   missingCount: number;
@@ -38,10 +39,10 @@ function MissingPhotosCard({ missingCount, missingOnly, onToggleFilter, onRemove
       <View style={styles.missingHeader}>
         <Ionicons name={ICONS.warning} size={ICON_SIZES.lg} color={c.warning} />
         <View style={styles.missingHeadingText}>
-          <Text style={[styles.missingTitle, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
+          <Text style={[textWeightStyles.bold, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
             {labels.photos_missing_count(missingCount)}
           </Text>
-          <Text style={[styles.missingMessage, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+          <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
             {labels.photos_missing_message}
           </Text>
         </View>
@@ -103,12 +104,6 @@ const styles = StyleSheet.create({
   missingHeadingText: {
     flex: 1,
     gap: PHOTO_CARD_METRICS.missing.textGap,
-  },
-  missingTitle: {
-    fontWeight: FONT_WEIGHT.bold,
-  },
-  missingMessage: {
-    fontWeight: FONT_WEIGHT.medium,
   },
   missingActions: {
     flexDirection: 'row',

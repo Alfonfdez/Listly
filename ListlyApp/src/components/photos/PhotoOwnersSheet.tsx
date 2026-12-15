@@ -5,10 +5,11 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import type { PhotoEntry } from '../../utils/photoLibrary';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
-import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
+import { TYPE_SCALE } from '../../constants/typography';
 import { BUTTON_BORDER_RADIUS, FIELD_BOX, MODAL_MAX_HEIGHT } from '../componentStyles';
 import ModalHeader from '../ModalHeader';
 import ModalShell from '../ModalShell';
+import { textWeightStyles } from '../textStyles';
 
 export interface PhotoOwnersTarget {
   photo: PhotoEntry;
@@ -52,13 +53,13 @@ export default function PhotoOwnersSheet({ ownersFor, onClose, onOpenList }: Pro
             <View style={styles.ownerText}>
               <Text
                 numberOfLines={1}
-                style={[styles.ownerItem, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
+                style={[textWeightStyles.semibold, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
               >
                 {owner.itemName}
               </Text>
               <Text
                 numberOfLines={1}
-                style={[styles.ownerListName, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
+                style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
               >
                 {owner.listName}
               </Text>
@@ -73,7 +74,7 @@ export default function PhotoOwnersSheet({ ownersFor, onClose, onOpenList }: Pro
         accessibilityRole="button"
         accessibilityLabel={labels.common_close}
       >
-        <Text style={[styles.ownerCloseText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>
+        <Text style={[textWeightStyles.semibold, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>
           {labels.common_close}
         </Text>
       </TouchableOpacity>
@@ -98,20 +99,11 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 1,
   },
-  ownerItem: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  ownerListName: {
-    fontWeight: FONT_WEIGHT.medium,
-  },
   ownerClose: {
     marginTop: 14,
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingVertical: 10,
-  },
-  ownerCloseText: {
-    fontWeight: FONT_WEIGHT.semibold,
   },
 });

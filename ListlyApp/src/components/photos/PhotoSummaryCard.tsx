@@ -17,6 +17,7 @@ import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TRACK, ALPHA_TRACK_BORDER, CARD_BORDER_RADIUS } from '../componentStyles';
 import ProgressBar from '../ProgressBar';
 import { PHOTO_TEST_IDS } from './testIds';
+import { textWeightStyles } from '../textStyles';
 
 interface Props {
   summary?: PhotoSummary;
@@ -47,7 +48,7 @@ function PhotoSummaryCard({ summary }: Props) {
         <Text style={[styles.summaryTitle, { color: c.text, fontSize: fs(TYPE_SCALE.subtitle) }]}>
           {labels.photos_count(photoCount)}
         </Text>
-        <Text style={[styles.summarySize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
+        <Text style={[textWeightStyles.semibold, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
           {formatBytes(summary?.bytes ?? 0)}
         </Text>
       </View>
@@ -91,9 +92,6 @@ const styles = StyleSheet.create({
   summaryTitle: {
     fontWeight: FONT_WEIGHT.bold,
     flexShrink: 1,
-  },
-  summarySize: {
-    fontWeight: FONT_WEIGHT.semibold,
   },
   bar: {
     marginTop: PHOTO_CARD_METRICS.summary.barTop,
