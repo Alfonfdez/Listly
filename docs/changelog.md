@@ -1943,3 +1943,8 @@ pm run test:all green.
 - Add `scaledControlHeight` (scaled text + OS font scale, never below `FIELD_HEIGHT`) and use it for the add-bar inputs, details toggle, Add button and `QuantityStepper` row/value height so placeholders/text no longer clip vertically.
 - Let the stacked numeric add-bar Total wrap onto its own right-aligned line inside the composer padding when Quantity + Total no longer fit.
 - Update specs/harness baseline/roadmap; gate green (144 files / 1245 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] fix | ListlyApp/src/utils/formatters.ts, ListlyApp/src/hooks/useStackedNumericRow.ts, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/utils/formatters.test.ts, ListlyApp/tests/hooks/useStackedNumericRow.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, ListlyApp/tests/components/ItemRow.test.tsx, ListlyApp/tests/helpers/dimensions.ts, docs/harnesses.md, spec/features/026-numeric-lists/1-spec.md, spec/features/040-quantity-input/1-spec.md, spec/constitution/3-roadmap.md
+- Add effectiveTextScale and numericLayoutFor/useNumericLayout with a wide mode above effective scale 1.5 (app text scale x OS font scale).
+- At wide scale give the edit modal Total its own full-width right-aligned row and stack numeric item-row detail above the right-aligned Total, keeping Large + OS 1.0 unchanged.
+- Add tests for effective scale, layout thresholds and wide modal/item layouts; update specs, harness baseline, roadmap and changelog. Gate green (144 files / 1251 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.

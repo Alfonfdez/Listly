@@ -4,6 +4,7 @@ import { render, fireEvent , userEvent } from '@testing-library/react-native';
 
 import ItemRow from '../../src/components/ItemRow';
 import { resetStub, setConfig } from '../helpers/configStub';
+import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import { ALPHA_SUBTLE } from '../../src/components/componentStyles';
 import { darkColors } from '../../src/constants/themes';
 import { withAlpha } from '../../src/utils/color';
@@ -31,6 +32,26 @@ const defaults = { selectMode: false, selected: false };
 describe('ItemRow', () => {
   beforeEach(() => {
     resetStub();
+  });
+
+  it('stacks the numeric detail above the total at very large OS scale', async () => {
+    setConfig({ textSize: 'large' });
+    setFontScale(1.4);
+    const item = makeItem({ amount_minor: 1200, quantity: 2 });
+    const view = await render(
+      <ItemRow item={item} {...defaults} numeric onToggle={() => {}} onEdit={() => {}} />,
+    );
+    try {
+      const detail = view.getByText('12.00 × 2');
+      expect(detail.props.numberOfLines).toBe(2);
+      expect(flattenStyle(detail.props.style).alignSelf).toBe('stretch');
+      const stack = flattenStyle(detail.parent?.props.style);
+      expect(stack.flexDirection).toBeUndefined();
+      expect(stack.alignItems).toBe('flex-end');
+    } finally {
+      view.unmount();
+      resetFontScale();
+    }
   });
 
   it('renders the item name and an unchecked checkbox', async () => {

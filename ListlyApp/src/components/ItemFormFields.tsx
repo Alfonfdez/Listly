@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { useStackedNumericRow } from '../hooks/useStackedNumericRow';
+import { useNumericLayout } from '../hooks/useStackedNumericRow';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { useItemCalculator } from '../hooks/useItemCalculator';
 import { fieldSurface } from './componentStyles';
@@ -70,7 +70,9 @@ export default function ItemFormFields({
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
   const labels = useLabels();
-  const stacked = useStackedNumericRow();
+  const numericLayout = useNumericLayout();
+  const stacked = numericLayout !== 'inline';
+  const wideTotal = numericLayout === 'wide';
   const calculator = useItemCalculator({
     amountMinor: draft.amountMinor,
     amountFormat: format.amountFormat,
@@ -122,10 +124,12 @@ export default function ItemFormFields({
   const totalField = (
     <FormField
       label={totalLabel}
-      style={{
-        width: lineTotalSlotWidth(totalCurrency, fs, fontScale),
-        flexShrink: 0,
-      }}
+      style={wideTotal
+        ? styles.totalFieldWide
+        : {
+          width: lineTotalSlotWidth(totalCurrency, fs, fontScale),
+          flexShrink: 0,
+        }}
     >
       <View style={styles.totalValueBox}>
         <ItemLineTotal
@@ -170,7 +174,13 @@ export default function ItemFormFields({
         </FormField>
 
         {numeric ? (
-          stacked ? (
+          wideTotal ? (
+            <View style={styles.numericStack}>
+              {amountField}
+              {quantityField}
+              {totalField}
+            </View>
+          ) : stacked ? (
             <View style={styles.numericStack}>
               {amountField}
               <View style={styles.numericRow}>
@@ -266,6 +276,9 @@ const styles = StyleSheet.create({
     height: FIELD_HEIGHT,
     paddingVertical: 0,
     textAlignVertical: 'center',
+  },
+  totalFieldWide: {
+    alignSelf: 'stretch',
   },
   totalValueBox: {
     height: FIELD_HEIGHT,
