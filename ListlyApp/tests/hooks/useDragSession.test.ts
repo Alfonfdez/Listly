@@ -3,9 +3,9 @@ import { renderHook, act } from '@testing-library/react-native';
 import {
   dragSessionReducer,
   initialDragSession,
-  useDragSession,
   type DragSessionState,
-} from '../../src/hooks/useDragSession';
+} from '../../src/hooks/dragSessionReducer';
+import { useDragSession } from '../../src/hooks/useDragSession';
 
 const { reorder, reorderFromDrag, moveToCollection, removeFromCollection } = vi.hoisted(() => ({
   reorder: vi.fn(async () => {}),

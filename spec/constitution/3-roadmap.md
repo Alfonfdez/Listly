@@ -1371,6 +1371,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Pure drag session reducer
+
+Status: done.
+
+- Moved the drag session types, initial state and `dragSessionReducer` into `dragSessionReducer.ts`; `useDragSession` now owns only the reducer mirror, persistence/refresh side effects and handlers.
+- Tests: existing `useDragSession` reducer and hook tests updated to import the pure module. Gate: `npm run test:all` green (152 files / 1274 tests). Phone: opened Lists and a list detail on the release build, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
