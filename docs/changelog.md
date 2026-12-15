@@ -1989,3 +1989,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/components/ModalMessage.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/components/ModalMessage.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add ModalMessage component with secondary/danger tones and body/label sizes; reuse it in ConfirmModal, InfoModal and LockListModal.
 - Add tests/components/ModalMessage.test.tsx; update roadmap, changelog and harness baseline (149 files / 1269 tests). Gate green; phone smoke checked lock and delete-confirm modals on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useFormatBytes.ts, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/tests/hooks/useFormatBytes.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add useFormatBytes hook bound to the configured decimal separator and reuse it in PhotoItemCard, PhotoSummaryCard and PhotoSectionHeader; reuse FIELD_BOX in PhotoOwnersSheet rows.
+- Add tests/hooks/useFormatBytes.test.ts; update roadmap, changelog and harness baseline (150 files / 1271 tests). Gate green; phone smoke checked Photos summary and section sizes on the release build.

@@ -3,8 +3,7 @@ import { View, StyleSheet, Text } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
-import { useAmountFormat } from '../../hooks/useAmountFormat';
-import { formatBytes } from '../../utils/formatBytes';
+import { useFormatBytes } from '../../hooks/useFormatBytes';
 import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { backupPercent, type PhotoSummary } from '../../utils/photoLibrary';
 import { ensureContrast, withAlpha } from '../../utils/color';
@@ -28,8 +27,7 @@ function PhotoSummaryCard({ summary }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
-  const { amountFormat } = useAmountFormat();
-  const sizeText = (bytes: number) => formatBytes(bytes, amountFormat);
+  const formatBytes = useFormatBytes();
 
   const photoCount = summary?.photoCount ?? 0;
   const percent = backupPercent(summary?.backupEstimate ?? 0);
@@ -50,7 +48,7 @@ function PhotoSummaryCard({ summary }: Props) {
           {labels.photos_count(photoCount)}
         </Text>
         <Text style={[styles.summarySize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
-          {sizeText(summary?.bytes ?? 0)}
+          {formatBytes(summary?.bytes ?? 0)}
         </Text>
       </View>
 
@@ -65,12 +63,12 @@ function PhotoSummaryCard({ summary }: Props) {
         />
       </View>
       <Text style={[styles.caption, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-        {labels.photos_backup_estimate(sizeText(summary?.backupEstimate ?? 0), sizeText(MAX_BACKUP_BYTES))}
+        {labels.photos_backup_estimate(formatBytes(summary?.backupEstimate ?? 0), formatBytes(MAX_BACKUP_BYTES))}
       </Text>
 
       {summary && summary.unlinkedBytes > 0 ? (
         <Text style={[styles.unlinked, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-          {labels.photos_unlinked(sizeText(summary.unlinkedBytes))}
+          {labels.photos_unlinked(formatBytes(summary.unlinkedBytes))}
         </Text>
       ) : null}
     </View>

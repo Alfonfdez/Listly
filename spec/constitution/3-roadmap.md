@@ -1344,6 +1344,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo byte formatter hook
+
+Status: done.
+
+- Added `useFormatBytes` and used it in PhotoItemCard, PhotoSummaryCard and PhotoSectionHeader; PhotoOwnersSheet rows reuse `FIELD_BOX`.
+- Tests: new `tests/hooks/useFormatBytes.test.ts`; existing photo suites cover output. Gate: `npm run test:all` green (150 files / 1271 tests). Phone: checked Photos summary and section sizes on the release build (0 photos on device, so item cards/owners sheet are test-covered), then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

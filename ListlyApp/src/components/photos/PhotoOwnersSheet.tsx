@@ -6,7 +6,7 @@ import { useLabels } from '../../hooks/useLabels';
 import type { PhotoEntry } from '../../utils/photoLibrary';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
-import { BUTTON_BORDER_RADIUS, MODAL_MAX_HEIGHT } from '../componentStyles';
+import { BUTTON_BORDER_RADIUS, FIELD_BOX, MODAL_MAX_HEIGHT } from '../componentStyles';
 import ModalHeader from '../ModalHeader';
 import ModalShell from '../ModalShell';
 
@@ -92,10 +92,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    ...FIELD_BOX,
   },
   ownerText: {
     flex: 1,

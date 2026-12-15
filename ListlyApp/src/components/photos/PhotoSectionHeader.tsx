@@ -4,8 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
-import { useAmountFormat } from '../../hooks/useAmountFormat';
-import { formatBytes } from '../../utils/formatBytes';
+import { useFormatBytes } from '../../hooks/useFormatBytes';
 import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
@@ -42,7 +41,7 @@ function PhotoSectionHeader({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
-  const { amountFormat } = useAmountFormat();
+  const formatBytes = useFormatBytes();
   const isCollection = variant === 'collection';
 
   return (
@@ -82,7 +81,7 @@ function PhotoSectionHeader({
           {name}
         </Text>
         <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-          {labels.photos_section_count(photoCount, formatBytes(bytes, amountFormat))}
+          {labels.photos_section_count(photoCount, formatBytes(bytes))}
         </Text>
       </View>
       {showChevron ? (

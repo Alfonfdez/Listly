@@ -4,8 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
-import { useAmountFormat } from '../../hooks/useAmountFormat';
-import { formatBytes } from '../../utils/formatBytes';
+import { useFormatBytes } from '../../hooks/useFormatBytes';
 import { contrastInk } from '../../utils/color';
 import { photoRefKey, type PhotoEntry, type PhotoItem } from '../../utils/photoLibrary';
 import { PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
@@ -38,8 +37,7 @@ function PhotoItemCard({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
-  const { amountFormat } = useAmountFormat();
-  const sizeText = (bytes: number) => formatBytes(bytes, amountFormat);
+  const formatBytes = useFormatBytes();
 
   return (
     <View
@@ -62,7 +60,7 @@ function PhotoItemCard({
         <Text style={[styles.itemMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
           {labels.photos_section_count(
             item.photos.filter(photo => !photo.missing).length,
-            sizeText(item.bytes),
+            formatBytes(item.bytes),
           )}
         </Text>
       </Pressable>
@@ -97,7 +95,7 @@ function PhotoItemCard({
                 accessibilityLabel={
                   photo.missing
                     ? labels.photos_missing_photo
-                    : [labels.photos_photo_label(sizeText(photo.bytes)), sharedCaption]
+                    : [labels.photos_photo_label(formatBytes(photo.bytes)), sharedCaption]
                       .filter(Boolean)
                       .join(', ')
                 }
@@ -128,7 +126,7 @@ function PhotoItemCard({
                 numberOfLines={PHOTO_LIBRARY_METRICS.sizeLines}
                 style={[styles.photoSize, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}
               >
-                {photo.missing ? labels.photos_missing_photo : sizeText(photo.bytes)}
+                {photo.missing ? labels.photos_missing_photo : formatBytes(photo.bytes)}
               </Text>
               {sharedCaption ? (
                 <TouchableOpacity
