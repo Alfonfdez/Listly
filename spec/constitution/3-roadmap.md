@@ -1506,6 +1506,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Backup format module
+
+Status: done.
+
+- Moved backup snapshot schemas, limits, validation errors, reference checks and parse/serialize into `backupFormat.ts`; `backup.ts` keeps insert-column derivation plus build/apply persistence and re-exports the format API. Updated direct internal/test imports and kept `backupPhotos`/callers on the format module.
+- Tests: split pure format coverage into `backupFormat.test.ts` with shared `tests/helpers/backupFixture.ts`; `backup.test.ts` keeps service, reset and import-guard coverage. Gate: `npm run test:all` green (163 files / 1315 tests), harness baseline updated. Phone: exported the current backup, re-imported it through the Data screen, verified Home counts and English settings unchanged, deleted the temp export and closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

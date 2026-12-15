@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { en } from '../../src/i18n/en';
 import { CONFIRM_ACTIONS, DESTRUCTIVE_CONFIRMATION } from '../../src/constants/types';
 import { BackupFileTooLargeError, BackupTooLargeError } from '../../src/utils/errors';
-import { BACKUP_ERROR, BackupValidationError } from '../../src/database/backup';
+import { BACKUP_ERROR, BackupValidationError } from '../../src/database/backupFormat';
 import {
   deleteAllConfirmConfig,
   deleteAllFailureAlert,
