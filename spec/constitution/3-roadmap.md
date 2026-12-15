@@ -1470,6 +1470,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo screen view and delete hooks
+
+Status: done.
+
+- Extracted Photos screen derivation into `usePhotoLibraryView` (summary/counts, filtered cards and selectable refs plus library-wide missing URIs) and its confirmation/delete/cleanup workflow into `usePhotoDeleteFlow`; `PhotosScreen` now only wires hooks, selection, navigation, viewer and markup.
+- Tests: new `usePhotoLibraryView` and `usePhotoDeleteFlow` hook suites; existing `PhotosScreen` suites remain the integration gate. Gate: `npm run test:all` green (159 files / 1304 tests), harness baseline updated. Phone: on the release build verified summary/cards and select/delete cancel with a temp gallery-photo item, then missing filter and Remove missing cancel from a backup with missing references; restored the safety backup, removed temp files and closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

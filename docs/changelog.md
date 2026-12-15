@@ -2049,3 +2049,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/database/backupPhotos.ts, ListlyApp/src/database/backupService.ts, spec/constitution/3-roadmap.md
 - Extract backup photo embedding, import staging, rollback and orphan cleanup into `backupPhotos.ts`, leaving `backupService.ts` as export/import orchestration.
 - Keep existing backup suites as coverage; gate green (157 files / 1296 tests). Phone smoke exported a gallery-photo item and verified the embedded payload, deleted/re-imported to restore it, then restored the safety backup and removed temp files.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/usePhotoLibraryView.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/usePhotoLibraryView.test.ts, ListlyApp/tests/hooks/usePhotoDeleteFlow.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract Photos library derivation into usePhotoLibraryView and confirmation/delete/cleanup workflow into usePhotoDeleteFlow; PhotosScreen keeps selection, navigation, viewer and markup wiring.
+- Add hook suites with 8 tests and update harness baseline (159 files / 1304 tests); existing PhotosScreen suites remain the integration gate. Phone smoke verified photo/missing cards, delete and missing-cancel confirmations, then restored the safety backup and removed temp files.
