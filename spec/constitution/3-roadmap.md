@@ -1416,6 +1416,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared loading indicator
+
+Status: done.
+
+- Added `LoadingIndicator` for the centered large primary spinner and reused it in the ListsView, ListDetailScreen and PhotosScreen loading branches; removed the duplicate per-screen loading styles.
+- Tests: new `tests/components/LoadingIndicator.test.tsx`; existing screen suites cover loading states. Gate: `npm run test:all` green (157 files / 1288 tests). Phone: opened Lists, a list detail and Photos on the release build, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

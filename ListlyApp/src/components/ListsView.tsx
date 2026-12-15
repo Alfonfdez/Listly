@@ -1,8 +1,7 @@
 import { useCallback, useMemo, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
-import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 import { useListsViewData } from '../hooks/useListsViewData';
 import { useListsSelection } from '../hooks/useListsSelection';
@@ -13,6 +12,7 @@ import SearchBar from './SearchBar';
 import SelectAllRow from './SelectAllRow';
 import ListsSections from './ListsSections';
 import ListsActions from './ListsActions';
+import LoadingIndicator from './LoadingIndicator';
 import { SCREEN_PADDING } from './componentStyles';
 
 export type { ListViewMode };
@@ -81,7 +81,6 @@ export default function ListsView({
     loading,
     refresh,
   } = useApp();
-  const { activeColors: c } = useConfig();
   const labels = useLabels();
 
   useFocusEffect(
@@ -144,11 +143,7 @@ export default function ListsView({
     && everyInSet(selectedCollectionIds, selectableCollectionIds);
 
   if (loading) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color={c.primary} />
-      </View>
-    );
+    return <LoadingIndicator />;
   }
 
   return (
@@ -219,10 +214,5 @@ const styles = StyleSheet.create({
   },
   selectAllWrap: {
     marginHorizontal: -SCREEN_PADDING,
-  },
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

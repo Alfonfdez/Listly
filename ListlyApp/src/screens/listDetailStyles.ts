@@ -5,11 +5,6 @@ export const listDetailStyles = StyleSheet.create({
   body: {
     flex: 1,
   },
-  itemsLoading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   headerSurface: {
     paddingHorizontal: 12,
     paddingTop: 10,
