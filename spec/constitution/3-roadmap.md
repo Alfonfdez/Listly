@@ -1479,6 +1479,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item photo repository
+
+Status: done.
+
+- Moved explicit photo-reference operations (`deletePhotosIfUnreferenced`, `removePhotoRefs`, `replacePhotoUris`, `removePhotos`) and the transactional picture-rewrite helper from `itemRepo` into `itemPhotoRepo`; item CRUD, copy/merge and deletion photo cleanup stay in `itemRepo`, with callers and mocks updated.
+- Tests: 13 photo-reference tests moved to `itemPhotoRepo.test.ts`; existing backup, dedupe, hook and screen suites guard callers. Gate: `npm run test:all` green (160 files / 1304 tests), harness baseline updated. Phone: on the release build removed a temp item photo on Save (unreferenced-file cleanup), re-added a photo and deleted its reference from Photos confirmation, restored the safety backup, removed temp files and closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

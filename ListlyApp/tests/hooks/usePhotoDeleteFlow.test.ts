@@ -10,7 +10,7 @@ const repoMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../src/database', () => ({
-  itemRepo: {
+  itemPhotoRepo: {
     removePhotos: repoMocks.removePhotos,
     removePhotoRefs: repoMocks.removePhotoRefs,
   },

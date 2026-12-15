@@ -34,7 +34,7 @@ const itemRepoMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../src/database', () => ({
-  itemRepo: { deletePhotosIfUnreferenced: itemRepoMocks.deletePhotosIfUnreferenced },
+  itemPhotoRepo: { deletePhotosIfUnreferenced: itemRepoMocks.deletePhotosIfUnreferenced },
 }));
 
 const SAVED = 'file:///docs/item_photo_1700000000000_1.jpg';

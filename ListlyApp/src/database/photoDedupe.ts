@@ -1,6 +1,6 @@
 import { ERROR_SCOPE, logError } from '../utils/errors';
 import { preparePhotoMerge, scanPhotoDuplicates } from '../utils/photoMerge';
-import { itemRepo } from './repositories/itemRepo';
+import { itemPhotoRepo } from './repositories/itemPhotoRepo';
 
 export interface PhotoDedupeResult {
   files: number;
@@ -21,7 +21,7 @@ export async function autoMergeDuplicatePhotos(): Promise<PhotoDedupeResult> {
     if (groups.length === 0) return { files: 0, freedBytes: 0 };
     const prepared = await preparePhotoMerge(groups);
     if (prepared.mapping.size === 0) return { files: 0, freedBytes: 0 };
-    await itemRepo.replacePhotoUris(prepared.mapping);
+    await itemPhotoRepo.replacePhotoUris(prepared.mapping);
     return { files: prepared.files, freedBytes: prepared.freedBytes };
   } catch (error) {
     logError(ERROR_SCOPE.duplicatePhotos, error);
