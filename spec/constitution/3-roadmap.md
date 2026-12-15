@@ -1524,6 +1524,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Crypto encoding utilities
+
+Status: done.
+
+- Moved base64, UTF-8, lowercase-hex and Web Crypto digest-name helpers from `vaultCryptoCore.ts` into `encoding.ts`; the core and web/native vault platform adapters import directly, while sealing, verification and key derivation stay in the core.
+- Tests: encoding round-trips moved to `encoding.test.ts` with hex/digest-name cases; `vaultCrypto`, native-availability and photo-hashing suites guard callers. Gate: `npm run test:all` green (165 files / 1323 tests), harness baseline updated. Phone: locked and unlocked an empty list with a passphrase on the release build (native seal/unseal encoding path), then restored the safety backup, deleted the temp export, confirmed the list was normal/unlocked and closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

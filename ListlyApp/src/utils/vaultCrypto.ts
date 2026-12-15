@@ -1,14 +1,16 @@
 import type { VaultPlatformCrypto } from './vaultCryptoCore';
 import {
   bindVaultCrypto,
-  bytesToBase64,
-  base64ToBytes,
-  utf8Encode,
-  bytesToHex,
-  webCryptoHashName,
   AES_IV_BYTES,
   AES_TAG_BYTES,
 } from './vaultCryptoCore';
+import {
+  base64ToBytes,
+  bytesToBase64,
+  bytesToHex,
+  utf8Encode,
+  webCryptoHashName,
+} from './encoding';
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const copy = new Uint8Array(bytes.length);

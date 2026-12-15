@@ -2073,3 +2073,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/tests/hooks/useListsSelectionActions.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract collection selection, select-all coordination, delete-path branching and collection/list deletion workflow into useListsSelectionActions; ListsScreenBase keeps data/search/select-mode hooks and modal wiring.
 - Add useListsSelectionActions hook tests (6 cases) and update harness baseline (164 files / 1321 tests). Phone smoke verified list delete confirm cancel and collection chooser cancel from Home select mode.
+
+[2026-12-15] refactor | ListlyApp/src/utils/encoding.ts, ListlyApp/src/utils/vaultCryptoCore.ts, ListlyApp/src/utils/vaultCrypto.ts, ListlyApp/src/utils/vaultCrypto.native.ts, ListlyApp/tests/utils/encoding.test.ts, ListlyApp/tests/utils/vaultCrypto.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move base64, UTF-8, hex and Web Crypto digest-name helpers into encoding.ts; vault crypto core and web/native adapters import them directly while seal/verify/key derivation stay in the core.
+- Split encoding round-trip tests into encoding.test.ts with hex/digest-name cases and update harness baseline (165 files / 1323 tests). Phone smoke locked and unlocked a list with a passphrase, then restored the safety backup and removed the temp export.
