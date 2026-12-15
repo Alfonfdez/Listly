@@ -12,7 +12,7 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_OPACITY } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
@@ -195,12 +195,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   modalOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
+    ...MODAL_OPTION_ROW,
     borderRadius: BUTTON_BORDER_RADIUS,
     marginBottom: 8,
-    gap: 12,
   },
   modalOptionText: {
     fontWeight: FONT_WEIGHT.medium,

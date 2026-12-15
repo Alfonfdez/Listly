@@ -11,6 +11,8 @@ import {
   MIN_TAP_TARGET,
   MODAL_FOOTER_GAP,
   MODAL_FOOTER_TOP_MARGIN,
+  STACKED_COLUMN,
+  STACKED_CONTROL,
   fieldSurface,
 } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
@@ -160,8 +162,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   rowStacked: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
+    ...STACKED_COLUMN,
   },
   actionsGroup: {
     flex: 1,
@@ -169,9 +170,8 @@ const styles = StyleSheet.create({
     gap: MODAL_FOOTER_GAP,
   },
   actionsGroupStacked: {
+    ...STACKED_COLUMN,
     flex: 0,
-    flexDirection: 'column',
-    alignItems: 'stretch',
   },
   dangerButton: {
     width: DANGER_BUTTON_SIZE,
@@ -200,8 +200,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   buttonStacked: {
-    flex: 0,
-    alignSelf: 'stretch',
+    ...STACKED_CONTROL,
   },
   buttonText: {
     fontWeight: FONT_WEIGHT.semibold,

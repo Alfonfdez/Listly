@@ -3,7 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useStackedLayout } from '../hooks/useStackedLayout';
 import SelectionCheckbox from './SelectionCheckbox';
-import { GRID_GAP } from './componentStyles';
+import { GRID_GAP, STACKED_CONTROL } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ROW_PADDING_VERTICAL = 10;
@@ -82,8 +82,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.semibold,
   },
   labelStacked: {
-    flex: 0,
-    alignSelf: 'stretch',
+    ...STACKED_CONTROL,
   },
   count: {
     fontWeight: FONT_WEIGHT.medium,

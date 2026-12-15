@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useStackedLayout } from '../hooks/useStackedLayout';
-import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, STACKED_COLUMN } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
@@ -196,8 +196,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   actionsStacked: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
+    ...STACKED_COLUMN,
   },
   buttonFill: {
     flex: 1,

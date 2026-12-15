@@ -4,7 +4,13 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useStackedLayout } from '../../hooks/useStackedLayout';
 import { withAlpha } from '../../utils/color';
-import { ALPHA_SELECTED, BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
+import {
+  ALPHA_SELECTED,
+  BUTTON_BORDER_RADIUS,
+  PRESSED_OPACITY,
+  STACKED_COLUMN,
+  STACKED_CONTROL,
+} from '../componentStyles';
 import { TRANSPARENT } from '../../constants/themes';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 
@@ -66,8 +72,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   rowStacked: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
+    ...STACKED_COLUMN,
   },
   option: {
     flex: 1,
@@ -81,8 +86,7 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   optionStacked: {
-    flex: 0,
-    alignSelf: 'stretch',
+    ...STACKED_CONTROL,
   },
   label: {
     fontWeight: FONT_WEIGHT.semibold,
