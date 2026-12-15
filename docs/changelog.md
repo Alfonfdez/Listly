@@ -1913,3 +1913,8 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/constants/typography.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/hooks/useStackedNumericRow.ts, spec/constitution/3-roadmap.md
 - Move all text-size multipliers into `TEXT_SIZE_SCALE` in `constants/typography.ts`; `formatters.ts` reads the map directly and `useStackedNumericRow.ts` derives the large threshold from it.
 - Update the roadmap wording accordingly.
+
+[2026-12-15] refactor | ListlyApp/src/database/constants.ts, ListlyApp/src/database/database.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/database/wipe.ts, ListlyApp/src/database/backup.ts, spec/constitution/3-roadmap.md
+- Add `FOREIGN_KEYS_SQL` and reuse it in native init and the web engine.
+- Extract `clearTables(database, { keepConfig })` shared by `wipeRows` and `backup.applyBackup`, preserving delete order and transactions.
+- Keep wipe/backup/sqliteWeb tests green; update roadmap and changelog. Gate green (143 files / 1237 tests); phone check re-imported the safety backup and restored data.

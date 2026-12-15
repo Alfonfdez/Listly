@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { collectionSchema, itemSchema, listSchema, vaultSchema } from './schemas';
 import type { Collection, DatabaseHandle, Item, List, Vault } from './types';
 import { runExclusive } from './transaction';
+import { clearTables } from './wipe';
 import { DB_KEY_MAP } from './configDefaults';
 import { AMOUNT_FORMATS, LIST_KINDS, MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_BACKUP_ROWS, MAX_COLLECTION_NAME_LENGTH, MAX_CONFIG_VALUE_LENGTH, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_ITEM_PICTURES, MAX_LIST_NAME_LENGTH } from '../constants/types';
 import { CURRENCY_IDS } from '../constants/currencies';
@@ -279,11 +280,7 @@ export async function applyBackup(db: DatabaseHandle, snapshot: BackupSnapshot):
   await runExclusive(db, async () => {
     // Defence in depth: refuse an inconsistent snapshot before deleting anything.
     assertImportableBackup(snapshot);
-    await db.runAsync('DELETE FROM items');
-    await db.runAsync('DELETE FROM lists');
-    await db.runAsync('DELETE FROM collections');
-    await db.runAsync('DELETE FROM vaults');
-    await db.runAsync('DELETE FROM config');
+    await clearTables(db, { keepConfig: false });
 
     for (const collection of snapshot.data.collections ?? []) {
       await db.runAsync(

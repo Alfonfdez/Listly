@@ -1,7 +1,7 @@
 import initSqlJs from 'sql.js';
 import type { Database, SqlJsStatic } from 'sql.js';
 import type { DatabaseBindValue, DatabaseHandle, DatabaseRunResult } from './types';
-import { DB_STORE_NAME } from './constants';
+import { DB_STORE_NAME, FOREIGN_KEYS_SQL } from './constants';
 
 export const DB_FILE_KEY = DB_STORE_NAME;
 
@@ -55,7 +55,7 @@ export class SqlJsDatabase implements DatabaseHandle {
   constructor(db: Database, storage: DatabaseStorage | null = null) {
     this.db = db;
     this.storage = storage;
-    this.db.exec('PRAGMA foreign_keys = ON;');
+    this.db.exec(FOREIGN_KEYS_SQL);
   }
 
   async execAsync(source: string): Promise<void> {
@@ -176,7 +176,7 @@ export class SqlJsDatabase implements DatabaseHandle {
         const bytes = this.db.export();
         // `export()` reopens the connection, so the pragma has to be set again
         // before the next statement runs.
-        this.db.exec('PRAGMA foreign_keys = ON;');
+        this.db.exec(FOREIGN_KEYS_SQL);
         await this.storage.set(bytes);
         return;
       } catch (error) {
