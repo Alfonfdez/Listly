@@ -15,7 +15,7 @@ import {
   EDIT_ITEM_NOTE_LINES,
 } from '../constants/layout';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, KEYBOARD_SETTLE_MS } from '../constants/types';
-import { getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
+import { CURRENCY_NONE, getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
 import type { AmountFormatOptions } from '../utils/numeric';
 import {
   ItemAmountField,
@@ -84,7 +84,7 @@ export default function ItemFormFields({
   // The modal row has room for 1-2 character symbols inline; a 3-letter code
   // moves to the Total label so the Amount input keeps a usable width.
   const totalHasCode = usesCurrencyCode(format.currency);
-  const totalCurrency = totalHasCode ? 'none' : format.currency;
+  const totalCurrency = totalHasCode ? CURRENCY_NONE : format.currency;
   const totalLabel = totalHasCode
     ? `${labels.item_line_total_label} (${getCurrencySymbol(format.currency)})`
     : labels.item_line_total_label;

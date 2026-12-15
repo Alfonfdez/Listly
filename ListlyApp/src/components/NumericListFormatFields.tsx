@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
-import { CURRENCY_OPTIONS, type CurrencyId } from '../constants/currencies';
+import { CURRENCY_NONE_LABEL_KEY, CURRENCY_OPTIONS, type CurrencyId } from '../constants/currencies';
 import { AMOUNT_FORMATS, type AmountFormat } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
@@ -15,8 +15,10 @@ import { buildCurrencyOptions, buildFormatOptions, selectedOptionLabel } from '.
 import type { Option } from './settings/SelectorInline';
 import { TYPE_SCALE } from '../constants/typography';
 
-type CurrencyChoice = 'inherit' | CurrencyId;
-type FormatChoice = 'inherit' | AmountFormat;
+const FORMAT_INHERIT = 'inherit' as const;
+
+type CurrencyChoice = typeof FORMAT_INHERIT | CurrencyId;
+type FormatChoice = typeof FORMAT_INHERIT | AmountFormat;
 
 interface Props {
   currency: CurrencyId | null;
@@ -38,7 +40,7 @@ export default function NumericListFormatFields({
   const [picker, setPicker] = useState<'currency' | 'format' | null>(null);
 
   const currencyLabel = (value: CurrencyId) =>
-    labels[CURRENCY_OPTIONS.find(option => option.id === value)?.labelKey ?? 'currency_none'];
+    labels[CURRENCY_OPTIONS.find(option => option.id === value)?.labelKey ?? CURRENCY_NONE_LABEL_KEY];
   // Bare names for "Use global (…)" so the parentheses don't nest.
   const formatName = (value: AmountFormat) => {
     switch (value) {
@@ -63,11 +65,11 @@ export default function NumericListFormatFields({
     : selectedOptionLabel(separatorOptions, amountFormat, labels.sep_plain);
 
   const currencyOptions: Option<CurrencyChoice>[] = [
-    { label: labels.list_use_global(currencyLabel(globalFormat.currency)), value: 'inherit' },
+    { label: labels.list_use_global(currencyLabel(globalFormat.currency)), value: FORMAT_INHERIT },
     ...buildCurrencyOptions(labels, c.text, fs(TYPE_SCALE.subtitle)),
   ];
   const formatOptions: Option<FormatChoice>[] = [
-    { label: labels.list_use_global(formatName(globalFormat.amountFormat)), value: 'inherit' },
+    { label: labels.list_use_global(formatName(globalFormat.amountFormat)), value: FORMAT_INHERIT },
     ...separatorOptions,
   ];
 
@@ -93,10 +95,10 @@ export default function NumericListFormatFields({
         title={labels.settings_currency}
         icon={ICONS.cash}
         options={currencyOptions}
-        selected={currency ?? 'inherit'}
+        selected={currency ?? FORMAT_INHERIT}
         cancelLabel={labels.common_cancel}
         confirmLabel={labels.common_select}
-        onSelect={value => onChangeCurrency(value === 'inherit' ? null : value)}
+        onSelect={value => onChangeCurrency(value === FORMAT_INHERIT ? null : value)}
         onClose={() => setPicker(null)}
         searchable
       />
@@ -105,10 +107,10 @@ export default function NumericListFormatFields({
         title={labels.settings_decimal_sep}
         icon={ICONS.numeric}
         options={formatOptions}
-        selected={amountFormat ?? 'inherit'}
+        selected={amountFormat ?? FORMAT_INHERIT}
         cancelLabel={labels.common_cancel}
         confirmLabel={labels.common_select}
-        onSelect={value => onChangeAmountFormat(value === 'inherit' ? null : value)}
+        onSelect={value => onChangeAmountFormat(value === FORMAT_INHERIT ? null : value)}
         onClose={() => setPicker(null)}
       />
     </View>

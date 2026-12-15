@@ -1,4 +1,5 @@
 export const CURRENCY_NONE = 'none';
+export const CURRENCY_NONE_LABEL_KEY = 'currency_none' as const;
 
 export const CURRENCY_IDS = [
   'none',
@@ -78,7 +79,7 @@ export interface CurrencyOption {
 }
 
 export const CURRENCY_OPTIONS: CurrencyOption[] = [
-  { id: 'none', symbol: '', code: '', labelKey: 'currency_none' },
+  { id: CURRENCY_NONE, symbol: '', code: '', labelKey: CURRENCY_NONE_LABEL_KEY },
   { id: 'currency_euro', symbol: '€', code: 'EUR', labelKey: 'currency_euro' },
   { id: 'currency_usd', symbol: '$', code: 'USD', labelKey: 'currency_usd' },
   { id: 'currency_gbp', symbol: '£', code: 'GBP', labelKey: 'currency_gbp' },

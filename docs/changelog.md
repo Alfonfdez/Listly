@@ -1899,3 +1899,8 @@ pm run test:all green.
 - Add `useDataActions` owning export/import/delete-all/factory-reset workflows, busy state and confirm/typed-confirm modal configs; collapse the typed-modal booleans and replace the confirm ternary with a switch.
 - Slim `DataScreen` to rows plus modal wrappers with no database/backup/Alert/platform imports.
 - Keep existing DataScreen tests green; update roadmap and changelog. Gate green (142 files / 1236 tests); phone check passed for export feedback, safety backup import, and cancelling delete-all/factory-reset typed modals, then removed the temp export and closed the app.
+
+[2026-12-15] refactor | ListlyApp/src/constants/currencies.ts, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, spec/constitution/3-roadmap.md
+- Add `CURRENCY_NONE_LABEL_KEY` and use `CURRENCY_NONE`/it in the currency table; replace the raw `'none'` total-currency fallback in `ItemFormFields`.
+- Replace the repeated `'inherit'` literals in `NumericListFormatFields` with one `FORMAT_INHERIT` sentinel constant and use its fallback label key.
+- Keep existing Create/Edit list and ItemFormModal tests green; update roadmap and changelog. Gate green (142 files / 1236 tests); phone check confirmed the numeric Create List inherited options/picker and an item edit Total row.
