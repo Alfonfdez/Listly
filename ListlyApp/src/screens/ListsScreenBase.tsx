@@ -1,7 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { collectionRepo, listRepo } from '../database';
-import { logError, ERROR_SCOPE, type ErrorScope } from '../utils/errors';
+import { listRepo } from '../database';
 import type { Config } from '../database/types';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
@@ -9,8 +7,8 @@ import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { useLabels } from '../hooks/useLabels';
-import { toggleInSet, everyInSet } from '../utils/set';
-import { LIST_VIEW_MODES, LIST_LAYOUTS, COLLECTION_DELETE_MODES, type ListViewMode, type CollectionDeleteMode } from '../constants/types';
+import { useListsSelectionActions } from '../hooks/useListsSelectionActions';
+import { LIST_VIEW_MODES, LIST_LAYOUTS, COLLECTION_DELETE_MODES, type ListViewMode } from '../constants/types';
 import ListsView from '../components/ListsView';
 import ScreenShell from '../components/ScreenShell';
 import CollectionDeleteModal from '../components/CollectionDeleteModal';
@@ -35,9 +33,6 @@ export default function ListsScreenBase({
   const { config } = useConfig();
   const labels = useLabels();
   const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
-  const [selectedCollectionIds, setSelectedCollectionIds] = useState<ReadonlySet<number>>(new Set());
-  const [collectionDeleteVisible, setCollectionDeleteVisible] = useState(false);
-  const [combinedDeleteVisible, setCombinedDeleteVisible] = useState(false);
 
   const {
     selectMode,
@@ -55,81 +50,31 @@ export default function ListsScreenBase({
     afterDelete: refresh,
   });
 
-  const resetSelectionExtras = useCallback(() => {
-    setSelectedCollectionIds(new Set());
-    setCollectionDeleteVisible(false);
-    setCombinedDeleteVisible(false);
-  }, []);
-
-  const handleToggleSelectMode = useCallback(() => {
-    resetSelectionExtras();
-    toggleSelectMode();
-  }, [resetSelectionExtras, toggleSelectMode]);
-
-  const handleExitSelectMode = useCallback(() => {
-    resetSelectionExtras();
-    exitSelectMode();
-  }, [resetSelectionExtras, exitSelectMode]);
-
-  const selectedCollections = useMemo(
-    () => collections.filter(col => selectedCollectionIds.has(col.id)),
-    [collections, selectedCollectionIds],
-  );
-
-  const selectedCollectionsHaveLists = useMemo(
-    () => selectedCollections.some(col => (listsByCollectionId.get(col.id)?.length ?? 0) > 0),
-    [selectedCollections, listsByCollectionId],
-  );
-
-  const handleDeletePress = useCallback(() => {
-    if (selectedCollectionIds.size > 0) {
-      if (selectedCollectionsHaveLists) {
-        setCollectionDeleteVisible(true);
-      } else {
-        setCombinedDeleteVisible(true);
-      }
-    } else {
-      openDeleteConfirm();
-    }
-  }, [selectedCollectionIds.size, selectedCollectionsHaveLists, openDeleteConfirm]);
-
-  const toggleCollection = useCallback((id: number) => {
-    setSelectedCollectionIds(prev => toggleInSet(prev, id));
-  }, []);
-
-  const handleToggleSelectAll = useCallback(
-    (listIds: readonly number[], collectionIds: readonly number[]) => {
-      const hasSelection = listIds.length > 0 || collectionIds.length > 0;
-      const clear = hasSelection
-        && everyInSet(selectedIds, listIds)
-        && everyInSet(selectedCollectionIds, collectionIds);
-      setSelection(clear ? [] : listIds);
-      setSelectedCollectionIds(clear ? new Set() : new Set(collectionIds));
-    },
-    [selectedIds, selectedCollectionIds, setSelection],
-  );
-
-  const runCollectionDelete = useCallback(
-    async (deleteMode: CollectionDeleteMode, closeModal: () => void, scope: ErrorScope) => {
-      const ids = [...selectedCollectionIds];
-      const listIds = [...selectedIds];
-      closeModal();
-      try {
-        await collectionRepo.deleteMany(ids, deleteMode);
-        if (listIds.length > 0) {
-          await listRepo.deleteMany(listIds);
-        }
-        setSelectedCollectionIds(new Set());
-        await refresh();
-        exitSelectMode();
-      } catch (error) {
-        logError(scope, error);
-        setSelectedCollectionIds(new Set());
-        exitSelectMode();
-      }
-    },
-    [selectedCollectionIds, selectedIds, refresh, exitSelectMode],
-  );
+  const {
+    selectedCollectionIds,
+    collectionDeleteVisible,
+    combinedDeleteVisible,
+    selectedCollections,
+    selectedCount,
+    toggleCollection,
+    handleToggleSelectMode,
+    handleExitSelectMode,
+    handleDeletePress,
+    handleToggleSelectAll,
+    confirmCollectionDelete,
+    confirmCombinedDelete,
+    closeCollectionDelete,
+    closeCombinedDelete,
+  } = useListsSelectionActions({
+    collections,
+    listsByCollectionId,
+    selectedIds,
+    toggleSelectMode,
+    setSelection,
+    exitSelectMode,
+    openDeleteConfirm,
+    refresh,
+  });
 
   const hasData =
     mode === LIST_VIEW_MODES.collections
@@ -146,8 +91,6 @@ export default function ListsScreenBase({
     showSelect: hasData,
     onToggleSelect: handleToggleSelectMode,
   });
-
-  const selectedCount = selectedIds.size + selectedCollectionIds.size;
 
   return (
     <ScreenShell>
@@ -177,9 +120,9 @@ export default function ListsScreenBase({
         visible={collectionDeleteVisible}
         collections={selectedCollections}
         standaloneListCount={selectedIds.size}
-        onMove={() => void runCollectionDelete(COLLECTION_DELETE_MODES.move, () => setCollectionDeleteVisible(false), ERROR_SCOPE.deleteSelectedCollections)}
-        onDelete={() => void runCollectionDelete(COLLECTION_DELETE_MODES.cascade, () => setCollectionDeleteVisible(false), ERROR_SCOPE.deleteSelectedCollections)}
-        onCancel={() => setCollectionDeleteVisible(false)}
+        onMove={() => void confirmCollectionDelete(COLLECTION_DELETE_MODES.move)}
+        onDelete={() => void confirmCollectionDelete(COLLECTION_DELETE_MODES.cascade)}
+        onCancel={closeCollectionDelete}
       />
 
       <ConfirmModal
@@ -188,8 +131,8 @@ export default function ListsScreenBase({
         message={selectedIds.size > 0 ? labels.collection_delete_combined_message : labels.collection_delete_empty_many_message}
         cancelLabel={labels.common_cancel}
         confirmLabel={labels.select_delete}
-        onCancel={() => setCombinedDeleteVisible(false)}
-        onConfirm={() => void runCollectionDelete(COLLECTION_DELETE_MODES.cascade, () => setCombinedDeleteVisible(false), ERROR_SCOPE.deleteSelection)}
+        onCancel={closeCombinedDelete}
+        onConfirm={() => void confirmCombinedDelete()}
         destructive
       />
     </ScreenShell>
