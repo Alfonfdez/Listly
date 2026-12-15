@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, FIELD_BOX, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import FieldError from './FieldError';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
@@ -119,10 +119,7 @@ const styles = StyleSheet.create({
   },
   input: {
     alignSelf: 'stretch',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    ...FIELD_BOX,
     marginTop: 4,
   },
   error: {

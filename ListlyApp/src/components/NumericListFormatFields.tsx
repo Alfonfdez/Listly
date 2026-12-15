@@ -8,7 +8,7 @@ import { useAmountFormat } from '../hooks/useAmountFormat';
 import { CURRENCY_NONE_LABEL_KEY, CURRENCY_OPTIONS, type CurrencyId } from '../constants/currencies';
 import { AMOUNT_FORMATS, type AmountFormat } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
+import { FIELD_BOX, PRESSED_OPACITY } from './componentStyles';
 import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { buildCurrencyOptions, buildFormatOptions, selectedOptionLabel } from './settings/regionalOptions';
@@ -160,10 +160,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    ...FIELD_BOX,
   },
   triggerText: {
     flex: 1,

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS, fieldSurface } from '../componentStyles';
+import { FIELD_BOX, fieldSurface } from '../componentStyles';
 import ConfirmModal from '../ConfirmModal';
 import { ICONS } from '../../constants/icons';
 import type { IconName } from '../../constants/types';
@@ -103,9 +103,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   input: {
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    ...FIELD_BOX,
   },
 });

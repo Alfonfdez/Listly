@@ -54,6 +54,13 @@ export const SURFACE_BOTTOM_PADDING = 32;
 export const MODAL_FOOTER_GAP = 12;
 export const MODAL_FOOTER_TOP_MARGIN = 16;
 export const BUTTON_PADDING_VERTICAL = 12;
+/** Shared box chrome for single-line inputs and picker triggers. */
+export const FIELD_BOX = {
+  borderWidth: 1,
+  borderRadius: BUTTON_BORDER_RADIUS,
+  paddingHorizontal: 12,
+  paddingVertical: 10,
+} as const;
 
 export const ICON_BUTTON_PADDING = 6;
 export const PRESSED_OPACITY = 0.7;

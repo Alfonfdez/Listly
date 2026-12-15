@@ -1317,6 +1317,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared form-field box tokens
+
+Status: done.
+
+- Added `FIELD_BOX` (border 1, `BUTTON_BORDER_RADIUS`, padding 12/10) in `componentStyles` and spread it into the inputs/triggers of confirm, lock and vault modals, Settings/Numeric picker rows and EntityForm; named `QuantityStepper`'s value vertical inset.
+- Values are unchanged. Tests: existing form/component/screen suites cover the fields. Gate: `npm run test:all` green (147 files / 1262 tests). Phone: checked Regional picker triggers and the Create list name field on the release build, then closed the app.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
