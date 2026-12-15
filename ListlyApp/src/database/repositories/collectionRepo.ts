@@ -8,7 +8,8 @@ import { toFlag } from '../../utils/flags';
 import { dbTimestamp } from '../../utils/formatters';
 import { pickDefined } from '../../utils/pickDefined';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
-import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, caseInsensitiveEquals, inCollection, writeDeletingPhotos } from './shared';
+import { countRows, countsSelection, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, caseInsensitiveEquals, inCollection } from './shared';
+import { picturesOfLists, writeDeletingPhotos } from './photoReferences';
 import type { DrizzleDb } from '../drizzle/engine';
 
 type NewCollection = Omit<Collection, 'id' | 'created_at' | 'updated_at' | 'position' | 'pinned'>;

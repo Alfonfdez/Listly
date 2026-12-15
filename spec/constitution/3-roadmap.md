@@ -1533,6 +1533,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo reference helpers
+
+Status: done.
+
+- Moved item-photo reference and cleanup helpers (`referencedPhotoUris`, `deleteUnreferencedPhotos`, `writeDeletingPhotos`, `picturesOfLists`, `duplicateItemPictures`) from `shared.ts` into `photoReferences.ts`; `shared.ts` keeps generic repository helpers and all repo callers import the photo module directly, preserving transaction and post-commit file cleanup behavior.
+- Tests: existing `itemRepo`, `itemPhotoRepo`, `listRepo`, `collectionRepo` and backup suites cover the moved helpers; gate `npm run test:all` green (165 files / 1323 tests), baseline unchanged. Phone: exported a safety backup, removed a temp gallery photo on Save, re-added a photo and deleted the temp list, restored the safety backup, removed temp files and closed the app with original data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

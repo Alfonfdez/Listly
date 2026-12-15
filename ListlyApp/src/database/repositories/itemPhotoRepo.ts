@@ -3,7 +3,7 @@ import { write } from '../access';
 import { items } from '../drizzle/schema';
 import { dbTimestamp } from '../../utils/formatters';
 import { deleteItemPhotos, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
-import { deleteUnreferencedPhotos } from './shared';
+import { deleteUnreferencedPhotos } from './photoReferences';
 
 interface ItemPicturesRow {
   id: number;
