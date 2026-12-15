@@ -23,7 +23,7 @@
 - Runs under `ERROR_SCOPE.pinLists` / `ERROR_SCOPE.unpinLists` and refreshes after applying, even when a write fails, so the partial result is shown.
 
 ### 4. Star indicator
-- Pinned lists and collections render a filled `star` icon (theme token `c.star`, amber) inline after the name on both grid cards (`ListCard`, `CollectionCard`) and rows (`ListRow`, `CollectionRow`), also while in select mode so pinning/unpinning gives immediate visual feedback (the `SelectionCheck` badge sits in the corner, the star stays inline). Accessibility label `home_pinned`.
+- Pinned lists and collections render a filled `star` icon (theme token `c.star`, amber) in the first slot of a fixed top-right badge cluster (`star` + numeric badge + type badge) used identically on grid cards and list rows. The numeric and type slots are always reserved (empty for standard lists/collections and in select mode); cards show the selection chip in the type slot in select mode, while rows keep their leading checkbox. The progress count sits bottom-right in both views (fixed-width tabular-numeral slot on rows, stretched right-aligned line on cards). Titles fill the remaining width and wrap to max 2 lines so stars, counts and badges never shift with title length, count digits or entity type. Accessibility label `home_pinned`.
 
 ### 5. Immediate reflow + cross-boundary pin toggle on drag (A2)
 - Pinning/unpinning reorders the items (pinned first) **without leaving select mode**; the grid/list must **re-measure and re-layout immediately** so the reordered cards never overlap or keep stale slots. The sortable grids are keyed on the **ordered** item ids (not the sorted set), so an order-only change remounts them; the key is **frozen during an active drag** so an in-flight reorder does not force a mid-gesture remount.
@@ -53,6 +53,7 @@
 
 - [x] Pinning a selection of lists/collections from the select-mode star action moves them to the top of their sections and shows an amber star on their cards/rows.
 - [x] Repeating the action on already-pinned items shows **Unpin** and restores their previous order.
+- [x] Grid cards and list rows share the same corners: fixed top-right badge cluster (`star`, numeric, type) and bottom-right progress count, staying aligned across lists and collections regardless of title length, count digits, entity type or select mode.
 - [x] The pin action is inert (disabled) when nothing is selected.
 - [x] A failed pin write still refreshes the lists, so any applied pins are visible and the grid is not stale.
 - [x] Pinned items keep their star after reloading the app (persisted).

@@ -41,6 +41,16 @@ export const ITEM_ROW_GAP = 8;
 // suffix width comes from `currencySuffixWidth()` in constants/currencies.
 export const LINE_TOTAL_SLOT_WIDTH = 86;
 
+// List-row metadata: the pin slot and progress slot form the top line, the
+// numeric/type badge slots the bottom line. The progress slot is sized for a
+// four-digit completed/total pair at the base label size; callers scale it with
+// the app and OS font scales so counts and icons never move their neighbours.
+export const TILE_PIN_SLOT_WIDTH = 18;
+export const TILE_PROGRESS_SLOT_WIDTH = 60;
+export const TILE_BADGE_SLOT_SIZE = 22;
+export const TILE_META_GAP = 4;
+export const TILE_META_ROW_GAP = 2;
+
 // Photo section tiles: the edit modal uses the regular size, the inline add
 // bar uses the compact one so the details area stays light.
 export const PHOTO_METRICS = {
