@@ -11,6 +11,7 @@ import { FIELD_BOX, fieldBorderColor, MODAL_PADDING, MODAL_SIZES } from './compo
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
+import ModalMessage from './ModalMessage';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import FormField from './FormField';
 import FieldError from './FieldError';
@@ -110,14 +111,13 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
         title={mode === VAULT_MODES.change ? labels.list_change_passphrase_title : labels.list_lock_title}
       />
       {blockedByPhotos ? (
-        <Text style={[styles.message, { color: c.red, fontSize: fs(TYPE_SCALE.body) }]}>
-          {labels.vault_photos_not_allowed}
-        </Text>
+        <ModalMessage message={labels.vault_photos_not_allowed} tone="danger" />
       ) : (
         <>
-          <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
-            {mode === VAULT_MODES.change ? labels.list_change_passphrase_title : labels.list_lock_message}
-          </Text>
+          <ModalMessage
+            message={mode === VAULT_MODES.change ? labels.list_change_passphrase_title : labels.list_lock_message}
+            size="label"
+          />
           {mode === VAULT_MODES.change ? (
             <FormField label={labels.vault_current_passphrase_label} style={styles.field}>
               <TextInput
@@ -183,11 +183,6 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
 }
 
 const styles = StyleSheet.create({
-  message: {
-    fontWeight: FONT_WEIGHT.medium,
-    textAlign: 'center',
-    marginTop: 8,
-  },
   field: {
     marginTop: 12,
   },

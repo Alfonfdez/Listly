@@ -1335,6 +1335,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared modal message component
+
+Status: done.
+
+- Added `ModalMessage` (secondary/danger tone, body/label size) and replaced the duplicated message markup and style in ConfirmModal, InfoModal and LockListModal.
+- Tests: new `tests/components/ModalMessage.test.tsx`; existing modal/screen suites cover the call sites. Gate: `npm run test:all` green (149 files / 1269 tests). Phone: checked the lock list modal and delete-confirm modal on the release build, then cancelled and closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
