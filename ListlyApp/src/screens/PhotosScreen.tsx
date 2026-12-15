@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useConfig } from '../context/ConfigContext';
 import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
+import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { usePhotoLibrary } from '../hooks/usePhotoLibrary';
 import { usePhotoSelection } from '../hooks/usePhotoSelection';
@@ -62,8 +63,7 @@ export default function PhotosScreen() {
     exitSelectMode,
   } = usePhotoSelection();
 
-  const [searchActive, setSearchActive] = useState(false);
-  const [query, setQuery] = useState('');
+  const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
   const [missingOnly, setMissingOnly] = useState(false);
   const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [confirm, setConfirm] = useState<PhotoConfirm | null>(null);
@@ -100,16 +100,11 @@ export default function PhotosScreen() {
     if (selectMode) reconcileSelection(visibleKeys);
   }, [selectMode, visibleKeys, reconcileSelection]);
 
-  const closeSearch = useCallback(() => {
-    setQuery('');
-    setSearchActive(false);
-  }, []);
-
   useSelectSearchHeader({
     navigation,
     searchActive,
     onSearchClose: closeSearch,
-    onSearchToggle: useCallback(() => setSearchActive(true), []),
+    onSearchToggle: openSearch,
     selectMode,
     visible: photoCount > 0,
     showSelect: photoCount > 0,

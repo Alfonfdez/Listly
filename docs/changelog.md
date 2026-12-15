@@ -1981,3 +1981,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/QuantityStepper.tsx, spec/constitution/3-roadmap.md
 - Add shared FIELD_BOX tokens and reuse them in ConfirmWithTextModal, LockListModal, VaultUnlockView, SettingsPickerRow, NumericListFormatFields and EntityForm; name QuantityStepper's value vertical inset.
 - Keep rendered values unchanged; update roadmap and changelog. Gate green (147 files / 1262 tests); phone smoke checked Regional picker triggers and the Create list name field.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useScreenSearch.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/useScreenSearch.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add useScreenSearch hook and replace duplicated search state/callbacks in CollectionDetail, ListsScreenBase, ListDetail and Photos screens.
+- Add tests/hooks/useScreenSearch.test.ts; update roadmap, changelog and harness baseline (148 files / 1266 tests). Gate green; phone smoke checked Home and List detail search open/filter/close on the release build.
