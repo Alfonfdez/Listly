@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
@@ -6,9 +6,9 @@ import { useLabels } from '../../hooks/useLabels';
 import { TEXT_SIZES, THEMES, type IconName, type TextSize, type Theme } from '../../constants/types';
 import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
+import SettingsScrollView from '../../components/settings/SettingsScrollView';
 import SelectorInline, { type Option } from '../../components/settings/SelectorInline';
-import { settingsStyles } from '../../components/settings/settingsStyles';
-import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 
 const SIZE_PREVIEW_LARGE_FONT_SIZE = 19;
@@ -42,7 +42,7 @@ export default function AppearanceScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView style={settingsStyles.container} contentContainerStyle={settingsStyles.content}>
+      <SettingsScrollView>
         <SettingsSection title={labels.settings_theme}>
           <SelectorInline
             options={themeOptions}
@@ -58,7 +58,7 @@ export default function AppearanceScreen() {
             onSelect={textSize => void updateConfig({ textSize })}
           />
         </SettingsSection>
-      </ScrollView>
+      </SettingsScrollView>
     </ScreenShell>
   );
 }

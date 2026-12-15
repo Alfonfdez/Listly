@@ -1,10 +1,11 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import { LIST_LAYOUTS, type ListLayout } from '../../constants/types';
 import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
+import SettingsScrollView from '../../components/settings/SettingsScrollView';
 import SettingsSelectRow from '../../components/settings/SettingsSelectRow';
 import CheckboxRow from '../../components/settings/CheckboxRow';
 import { settingsStyles } from '../../components/settings/settingsStyles';
@@ -85,7 +86,7 @@ export default function PersonalizationScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView style={settingsStyles.container} contentContainerStyle={settingsStyles.content}>
+      <SettingsScrollView>
         <SettingsSection title={labels.settings_home_screen}>
           <SettingsSelectRow
             label={labels.collection_section_title}
@@ -152,7 +153,7 @@ export default function PersonalizationScreen() {
             { display: labels.settings_item_display, edit: labels.settings_edit_item },
           )}
         </SettingsSection>
-      </ScrollView>
+      </SettingsScrollView>
     </ScreenShell>
   );
 }

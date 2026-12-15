@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
@@ -7,10 +7,10 @@ import { type CurrencyId } from '../../constants/currencies';
 import { type AmountFormat } from '../../constants/types';
 import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
+import SettingsScrollView from '../../components/settings/SettingsScrollView';
 import SettingsPickerRow from '../../components/settings/SettingsPickerRow';
 import OptionPickerModal from '../../components/settings/OptionPickerModal';
 import { ICONS } from '../../constants/icons';
-import { settingsStyles } from '../../components/settings/settingsStyles';
 import {
   buildCurrencyOptions,
   buildFormatOptions,
@@ -38,7 +38,7 @@ export default function RegionalScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView style={settingsStyles.container} contentContainerStyle={settingsStyles.content}>
+      <SettingsScrollView>
         <SettingsSection title={labels.settings_language}>
           <SettingsPickerRow
             label={labels.settings_language}
@@ -61,7 +61,7 @@ export default function RegionalScreen() {
             />
           </View>
         </SettingsSection>
-      </ScrollView>
+      </SettingsScrollView>
 
       <OptionPickerModal
         visible={picker === 'language'}

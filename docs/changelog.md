@@ -1997,3 +1997,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/useResolvedAmountFormat.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/hooks/useResolvedAmountFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add useResolvedAmountFormat hook for per-list override with global fallback and reuse it in AddItemBar, ItemFormModal and ItemRow.
 - Add tests/hooks/useResolvedAmountFormat.test.ts; update roadmap, changelog and harness baseline (151 files / 1273 tests). Gate green; phone smoke checked numeric list total and edit modal formatting on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/settings/SettingsScrollView.tsx, ListlyApp/src/screens/SettingsScreen.tsx, ListlyApp/src/screens/settings/AppearanceScreen.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/src/screens/settings/PersonalizationScreen.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/tests/components/settings/SettingsScrollView.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add SettingsScrollView shared container and replace the repeated ScrollView wrapper across SettingsScreen and the Appearance, Regional, Personalization and Data screens.
+- Add tests/components/settings/SettingsScrollView.test.tsx; update roadmap, changelog and harness baseline (152 files / 1274 tests). Gate green; phone smoke opened Settings and its four sub-screens on the release build.
