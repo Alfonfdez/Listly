@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, View, type ScrollView } from 'react-native';
 import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
@@ -39,6 +39,7 @@ import { useBatchItemActions } from '../hooks/useBatchItemActions';
 import { useListDetailActions } from '../hooks/useListDetailActions';
 import { useListDetailVault } from '../hooks/useListDetailVault';
 import { useListDetailProgress } from '../hooks/useListDetailProgress';
+import { useListDetailItems } from '../hooks/useListDetailItems';
 import { useItemStore } from '../hooks/useItemStore';
 import { useItemScroll } from '../hooks/useItemScroll';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
@@ -87,20 +88,12 @@ export default function ListDetailScreen() {
     moveListTo,
   } = useListDetailActions({ list, listId, collections, refresh, navigation, vaultReady });
 
-  const repoItems = useMemo(() => itemsByListId.get(listId) ?? [], [itemsByListId, listId]);
-  // Items are loaded per list on demand; `dataVersion` re-fetches after any
-  // mutation/refresh so the open list stays current without loading every list.
-  const [loadedListId, setLoadedListId] = useState<number | null>(
-    itemsByListId.has(listId) ? listId : null,
-  );
-  const itemsReady = loadedListId === listId || itemsByListId.has(listId);
-  useEffect(() => {
-    let active = true;
-    void ensureListItems(listId).finally(() => {
-      if (active) setLoadedListId(listId);
-    });
-    return () => { active = false; };
-  }, [ensureListItems, listId, dataVersion]);
+  const { repoItems, itemsReady } = useListDetailItems({
+    listId,
+    itemsByListId,
+    ensureListItems,
+    dataVersion,
+  });
   const store = useItemStore({ listId, repoItems, refresh, vault });
   const { reorder, toggle } = store;
   const items = store.items;

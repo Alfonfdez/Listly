@@ -1407,6 +1407,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail items hook
+
+Status: done.
+
+- Added `useListDetailItems` for cached rows, readiness and the versioned fetch effect; `ListDetailScreen` now delegates item loading to it.
+- Tests: new `tests/hooks/useListDetailItems.test.ts`; existing ListDetailScreen suite covers UI and modals. Gate: `npm run test:all` green (156 files / 1287 tests). Phone: opened a list detail and returned from it on the release build, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
