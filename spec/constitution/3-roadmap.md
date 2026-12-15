@@ -1260,6 +1260,15 @@ Status: done.
 
 Spec: spec/features/026-numeric-lists/, spec/features/040-quantity-input/, spec/features/003-list-detail-screen/.
 
+## Stacked selection action bar at large text scales
+
+Status: done.
+
+- Added `selectionBarUsesStackedActions` using `effectiveTextScale` (threshold 1.5); when the bar is compact above that scale, the action group switches to a vertical full-width stack so Delete / Pin / Cancel labels stay on one line. Natural and compact row layouts below the threshold are unchanged.
+- Tests: helper threshold cases plus a component test for column layout, button order and stretched full-width buttons. Gate: `npm run test:all` green (144 files / 1253 tests). Phone: checked Home and List detail select mode at Listly Large + OS 2.0 and Home select mode at Listly Large + OS 1.0; restored Medium + OS 1.0 and closed the app.
+
+Spec: spec/features/010-bulk-select-delete/, spec/features/021-pin-favorites/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -1,9 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, fireEvent, within } from '@testing-library/react-native';
+import { flattenStyle } from '../helpers/style';
+import { resetStub, setConfig } from '../helpers/configStub';
+import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import SelectionActionBar, {
   initialCompactSelectionBar,
   selectionBarNeedsCompact,
+  selectionBarUsesStackedActions,
 } from '../../src/components/SelectionActionBar';
+import { TEXT_SIZES } from '../../src/constants/types';
 
 function renderBar(overrides: Partial<React.ComponentProps<typeof SelectionActionBar>> = {}) {
   return render(
@@ -106,5 +111,43 @@ describe('selection bar fit', () => {
 
   it('ignores the row until it has been measured', () => {
     expect(selectionBarNeedsCompact(0, [100, 100])).toBe(false);
+  });
+
+  it('stacks actions only above the large effective-scale threshold', () => {
+    expect(selectionBarUsesStackedActions(TEXT_SIZES.medium, 1)).toBe(false);
+    expect(selectionBarUsesStackedActions(TEXT_SIZES.large, 1)).toBe(false);
+    expect(selectionBarUsesStackedActions(TEXT_SIZES.large, 1.3)).toBe(false);
+    expect(selectionBarUsesStackedActions(TEXT_SIZES.large, 1.4)).toBe(true);
+    expect(selectionBarUsesStackedActions(TEXT_SIZES.medium, 1.6)).toBe(true);
+  });
+
+  it('stacks compact actions vertically at very large effective scale', async () => {
+    setConfig({ textSize: 'large' });
+    setFontScale(1.4);
+    const view = await renderBar({
+      onPin: vi.fn(),
+      pinLabel: 'Pin',
+      pinIcon: 'star',
+      pinAccessibilityLabel: 'Pin selection',
+    });
+    try {
+      const actions = view.getByTestId('selection-actions');
+      expect(flattenStyle(actions.props.style).flexDirection).toBe('column');
+      const buttons = within(actions).getAllByRole('button');
+      expect(buttons.map(button => button.props.accessibilityLabel)).toEqual([
+        'Delete',
+        'Pin selection',
+        'Cancel',
+      ]);
+      for (const button of buttons) {
+        const style = flattenStyle(button.props.style);
+        expect(style.alignSelf).toBe('stretch');
+        expect(style.flex).toBeUndefined();
+      }
+    } finally {
+      view.unmount();
+      resetFontScale();
+      resetStub();
+    }
   });
 });

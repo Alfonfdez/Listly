@@ -17,7 +17,7 @@
 - `moveToCollection` / `removeFromCollection` leave `pinned` untouched (a pinned member or standalone list keeps its star).
 
 ### 3. Pin action (select-mode action bar)
-- On Home, Lists, Collections, and Collection detail, the select-mode `SelectionActionBar` shows a star action between Cancel and Delete (rendered only when `onPin` is provided). The bar's count and buttons wrap within the bar so no action (including the star) is clipped on narrow screens with long labels (en/es) or scaled text.
+- On Home, Lists, Collections, and Collection detail, the select-mode `SelectionActionBar` shows a star action between Cancel and Delete (rendered only when `onPin` is provided). The bar's count and buttons wrap within the bar so no action (including the star) is clipped on narrow screens with long labels (en/es) or scaled text; above an effective text scale of 1.5 the compact buttons stack vertically full-width so their labels stay on one line.
 - Pressing it pins every selected list and collection; if all selected items are already pinned it unpins them all instead (single toggle). Both are no-ops when nothing is selected (button disabled at 0 selected).
 - The label/icon flip with the action intent: "Pin" + `star` when at least one selected item is unpinned, "Unpin" + `star-outline` when everything selected is pinned (the icon depicts the result of pressing the button).
 - Runs under `ERROR_SCOPE.pinLists` / `ERROR_SCOPE.unpinLists` and refreshes after applying, even when a write fails, so the partial result is shown.

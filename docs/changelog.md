@@ -1948,3 +1948,8 @@ pm run test:all green.
 - Add effectiveTextScale and numericLayoutFor/useNumericLayout with a wide mode above effective scale 1.5 (app text scale x OS font scale).
 - At wide scale give the edit modal Total its own full-width right-aligned row and stack numeric item-row detail above the right-aligned Total, keeping Large + OS 1.0 unchanged.
 - Add tests for effective scale, layout thresholds and wide modal/item layouts; update specs, harness baseline, roadmap and changelog. Gate green (144 files / 1251 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] fix | ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/components/SelectionActionBar.test.tsx, docs/harnesses.md, spec/features/010-bulk-select-delete/1-spec.md, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
+- Add selectionBarUsesStackedActions using effectiveTextScale (threshold 1.5) and stack compact selection actions vertically full-width at very large effective scale so labels stay on one line.
+- Keep natural and moderate compact action-bar layouts unchanged; add threshold/component tests and update specs, harness baseline, roadmap and changelog.
+- Gate green (144 files / 1253 tests); phone check passed at Large + OS 2.0 (Home and List detail) and Large + OS 1.0, then restored Medium/1.0.
