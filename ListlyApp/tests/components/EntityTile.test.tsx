@@ -2,7 +2,7 @@ import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, userEvent } from '@testing-library/react-native';
 import { type ComponentProps } from 'react';
-import { resetStub } from '../helpers/configStub';
+import { resetStub, setConfig } from '../helpers/configStub';
 import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import EntityTile, { type TileEntity } from '../../src/components/EntityTile';
 import { contrastInk, withAlpha } from '../../src/utils/color';
@@ -12,6 +12,7 @@ import {
   TILE_PIN_SLOT_WIDTH,
   TILE_PROGRESS_SLOT_WIDTH,
 } from '../../src/constants/layout';
+import { TEXT_SIZE_SCALE } from '../../src/constants/typography';
 
 const LIST: TileEntity = {
   id: 1,
@@ -390,5 +391,13 @@ describe('EntityTile', () => {
 
     expect(flattenStyle(view.getByTestId('tile-progress-slot').props.style).width)
       .toBe(TILE_PROGRESS_SLOT_WIDTH * 2);
+  });
+
+  it('scales the progress slot with the app text size', async () => {
+    setConfig({ textSize: 'large' });
+    const view = await renderTile(LIST, { layout: 'row' });
+
+    expect(flattenStyle(view.getByTestId('tile-progress-slot').props.style).width)
+      .toBe(Math.ceil(TILE_PROGRESS_SLOT_WIDTH * TEXT_SIZE_SCALE.large));
   });
 });
