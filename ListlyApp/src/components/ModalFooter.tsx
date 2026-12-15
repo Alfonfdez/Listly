@@ -1,7 +1,8 @@
-import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { useStackedLayout } from '../hooks/useStackedLayout';
 import {
   BUTTON_BORDER_RADIUS,
   BUTTON_PADDING_VERTICAL,
@@ -14,7 +15,6 @@ import {
 } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-import { usesStackedLayout } from '../utils/formatters';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
@@ -59,10 +59,9 @@ export default function ModalFooter({
   borderTop = false,
   destructive = false,
 }: Props) {
-  const { config, activeColors: c } = useConfig();
+  const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const { fontScale } = useWindowDimensions();
-  const stacked = usesStackedLayout(config.textSize, fontScale);
+  const stacked = useStackedLayout();
 
   const confirmBg = confirmDisabled ? c.surface : destructive ? c.red : c.primary;
   const confirmFg = confirmDisabled ? c.textSecondary : c.background;

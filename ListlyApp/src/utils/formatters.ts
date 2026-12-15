@@ -17,9 +17,14 @@ export function effectiveTextScale(textSize: TextSize, fontScale: number): numbe
   return TEXT_SIZE_SCALE[textSize] * normalizedFontScale(fontScale);
 }
 
+/** Whether an already-computed effective text scale should stack controls full-width. */
+export function isStackedTextScale(scale: number): boolean {
+  return scale > STACKED_LAYOUT_FONT_SCALE;
+}
+
 /** Whether controls should stack full-width above the large effective-scale threshold. */
 export function usesStackedLayout(textSize: TextSize, fontScale: number): boolean {
-  return effectiveTextScale(textSize, fontScale) > STACKED_LAYOUT_FONT_SCALE;
+  return isStackedTextScale(effectiveTextScale(textSize, fontScale));
 }
 
 /**

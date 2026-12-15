@@ -1289,6 +1289,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared stacked-layout hook
+
+Status: done.
+
+- Added `hooks/useStackedLayout.ts` and reused it in `SelectorInline`, `ModalFooter` and `SelectionActionBar`; added `isStackedTextScale` so `numericLayoutFor` reuses its computed effective scale.
+- Behavior unchanged. Tests: new hook tests plus the existing component/selector/footer/formatter suites. Gate: `npm run test:all` green (146 files / 1259 tests). Phone: spot-checked Appearance, Sort picker footer and numeric edit Total at Large + OS 2.0, then restored Medium + OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

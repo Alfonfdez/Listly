@@ -3,11 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions, type Lay
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { useStackedLayout } from '../hooks/useStackedLayout';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { usesStackedLayout } from '../utils/formatters';
 
 const ACTION_GAP = 8;
 const NARROW_WIDTH = 360;
@@ -62,9 +62,10 @@ export default function SelectionActionBar({
   pinIcon = ICONS.star,
   pinAccessibilityLabel,
 }: Props) {
-  const { config, activeColors: c } = useConfig();
+  const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const { width, fontScale } = useWindowDimensions();
+  const stackedLayout = useStackedLayout();
   const disabled = selectedCount === 0;
   const buttonCount = onPin ? 3 : 2;
 
@@ -94,7 +95,7 @@ export default function SelectionActionBar({
     checkFit();
   };
 
-  const stacked = compact && usesStackedLayout(config.textSize, fontScale);
+  const stacked = compact && stackedLayout;
   const buttonStyles = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
   const firstSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : styles.safeStart;
   const secondSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
