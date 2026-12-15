@@ -9,6 +9,7 @@ import { isAndroidPlatform } from '../utils/platform';
 import { logError, ERROR_SCOPE, BackupFileTooLargeError, BackupTooLargeError } from '../utils/errors';
 import { clearDataKeepSettings, resetDatabase } from '../database/database';
 import { BackupValidationError, exportBackup, importBackup } from '../database/backupService';
+import { BACKUP_ERROR } from '../database/backup';
 import { pickBackupFile, saveBackupFile, saveBackupToDownloads } from '../utils/backupIO';
 
 type TypedAction = typeof CONFIRM_ACTIONS.deleteAll | typeof CONFIRM_ACTIONS.reset;
@@ -38,7 +39,7 @@ interface TypedConfirmConfig {
 
 function isTooLarge(error: unknown): boolean {
   return error instanceof BackupFileTooLargeError
-    || (error instanceof BackupValidationError && error.code === 'too_large');
+    || (error instanceof BackupValidationError && error.code === BACKUP_ERROR.tooLarge);
 }
 
 /**
@@ -142,7 +143,7 @@ export function useDataActions() {
         Alert.alert(labels.settings_import_too_large_title, labels.settings_import_too_large_message);
       } else if (error instanceof BackupValidationError) {
         const [title, message] =
-          error.code === 'newer_version'
+          error.code === BACKUP_ERROR.newerVersion
             ? [labels.settings_import_newer_title, labels.settings_import_newer_message]
             : [labels.settings_import_invalid_title, labels.settings_import_invalid_message];
         Alert.alert(title, message);

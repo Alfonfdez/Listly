@@ -1,4 +1,4 @@
-import { buildBackup, applyBackup, parseBackup, serializeBackup, BackupValidationError, type BackupSnapshot } from './backup';
+import { buildBackup, applyBackup, parseBackup, serializeBackup, BACKUP_ERROR, BackupValidationError, type BackupSnapshot } from './backup';
 import { initDatabase, SCHEMA_VERSION } from './database';
 import { collectAllPhotoUris } from './wipe';
 import { autoMergeDuplicatePhotos } from './photoDedupe';
@@ -73,7 +73,7 @@ export async function exportBackup(): Promise<string> {
 export async function importBackup(json: string): Promise<ImportBackupResult> {
   const snapshot = parseBackup(json);
   if (snapshot.schema > SCHEMA_VERSION) {
-    throw new BackupValidationError('newer_version', 'Backup comes from a newer app version');
+    throw new BackupValidationError(BACKUP_ERROR.newerVersion, 'Backup comes from a newer app version');
   }
   const db = await initDatabase();
   // The previous rows are replaced, so their photo files only become orphans
