@@ -1279,6 +1279,16 @@ Status: done.
 
 Spec: spec/features/007-home-and-nav-polish/, spec/features/015-settings-sections/, spec/features/022-item-sorting/, spec/features/003-list-detail-screen/, spec/constitution/4-design-system.md.
 
+## Shared large-text layout threshold and numeric layout hook
+
+Status: done.
+
+- Centralized the stacked-layout effective-scale 1.5 threshold in `STACKED_LAYOUT_FONT_SCALE` (`constants/typography.ts`) and `usesStackedLayout` (`utils/formatters.ts`); reused it in `SelectionActionBar`, `SelectorInline`, `ModalFooter` and `numericLayoutFor`, removing four duplicate constants.
+- Renamed `hooks/useStackedNumericRow.ts` to `hooks/useNumericLayout.ts`, removed the compatibility alias and updated `AddItemBar`, `ItemFormFields`, `ItemRow` and tests; behavior unchanged.
+- Tests: threshold moved to `formatters` and hook tests renamed/merged. Gate: `npm run test:all` green (145 files / 1256 tests). Phone: spot-checked Appearance, Sort picker footer and numeric edit Total at Large + OS 2.0 and restored Medium + OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

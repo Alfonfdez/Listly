@@ -1,5 +1,5 @@
 import type { TextSize } from '../constants/types';
-import { TEXT_SIZE_SCALE } from '../constants/typography';
+import { STACKED_LAYOUT_FONT_SCALE, TEXT_SIZE_SCALE } from '../constants/typography';
 
 export function scaleFontSize(size: number, textSize: TextSize): number {
   return Math.round(size * TEXT_SIZE_SCALE[textSize]);
@@ -15,6 +15,11 @@ function normalizedFontScale(fontScale: number): number {
 /** Effective text scale: app text-size multiplier times the OS font scale. */
 export function effectiveTextScale(textSize: TextSize, fontScale: number): number {
   return TEXT_SIZE_SCALE[textSize] * normalizedFontScale(fontScale);
+}
+
+/** Whether controls should stack full-width above the large effective-scale threshold. */
+export function usesStackedLayout(textSize: TextSize, fontScale: number): boolean {
+  return effectiveTextScale(textSize, fontScale) > STACKED_LAYOUT_FONT_SCALE;
 }
 
 /**

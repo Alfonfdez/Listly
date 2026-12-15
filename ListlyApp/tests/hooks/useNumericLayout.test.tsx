@@ -1,30 +1,24 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderHook } from '@testing-library/react-native';
-import { numericLayoutFor, useNumericLayout, useStackedNumericRow } from '../../src/hooks/useStackedNumericRow';
+import { numericLayoutFor, useNumericLayout } from '../../src/hooks/useNumericLayout';
 import { TEXT_SIZES } from '../../src/constants/types';
 import { resetStub, setConfig } from '../helpers/configStub';
 
-describe('useStackedNumericRow', () => {
+describe('useNumericLayout', () => {
   beforeEach(() => resetStub());
 
   it('keeps the compact row at the default medium text', async () => {
-    const { result } = await renderHook(() => useStackedNumericRow());
-    expect(result.current).toBe(false);
+    const { result } = await renderHook(() => useNumericLayout());
+    expect(result.current).toBe('inline');
   });
 
   it('keeps the compact row at small text', async () => {
     setConfig({ textSize: 'small' });
-    const { result } = await renderHook(() => useStackedNumericRow());
-    expect(result.current).toBe(false);
+    const { result } = await renderHook(() => useNumericLayout());
+    expect(result.current).toBe('inline');
   });
 
   it('stacks the Amount and Quantity rows at large text', async () => {
-    setConfig({ textSize: 'large' });
-    const { result } = await renderHook(() => useStackedNumericRow());
-    expect(result.current).toBe(true);
-  });
-
-  it('exposes the layout mode from the hook', async () => {
     setConfig({ textSize: 'large' });
     const { result } = await renderHook(() => useNumericLayout());
     expect(result.current).toBe('stacked');

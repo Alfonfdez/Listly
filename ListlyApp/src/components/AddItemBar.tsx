@@ -9,7 +9,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemDraft } from '../hooks/useItemDraft';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
-import { useStackedNumericRow } from '../hooks/useStackedNumericRow';
+import { useNumericLayout } from '../hooks/useNumericLayout';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
 import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
@@ -59,7 +59,7 @@ export default function AddItemBar({
   const labels = useLabels();
   const flags = useItemDisplayFlags(numeric);
   const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
-  const stacked = useStackedNumericRow();
+  const stacked = useNumericLayout() !== 'inline';
   const showPhotos = flags.showPhotos && photosAllowed;
   const globalFormat = useAmountFormat();
   const format = amountFormat ?? globalFormat;

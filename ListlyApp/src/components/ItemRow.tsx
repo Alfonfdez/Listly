@@ -20,7 +20,7 @@ import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import { ItemLineTotal } from './ItemFields';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-import { useNumericLayout } from '../hooks/useStackedNumericRow';
+import { useNumericLayout } from '../hooks/useNumericLayout';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
 const EDIT_BUTTON_SIZE = 30;
