@@ -1,15 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
+import { useEntityForm, type EntityFormData, type StringTranslationKey } from '../hooks/useEntityForm';
 import { LIST_ICONS } from '../constants/listIcons';
 import { FORM_INPUT_HEIGHT } from '../constants/layout';
-import { DEBOUNCE_MS, type IconName } from '../constants/types';
-import { logError, ERROR_SCOPE } from '../utils/errors';
-import { toSingleLine } from '../utils/text';
-import type { Translations } from '../i18n/en';
-import { useColorSelection } from '../hooks/useColorSelection';
+import type { IconName } from '../constants/types';
 import CharCounter from './CharCounter';
 import ColorGrid from './ColorGrid';
 import ColorPickerModal from './ColorPickerModal';
@@ -19,10 +16,6 @@ import EntityTimestamps from './EntityTimestamps';
 import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, DISABLED_STYLE, FIELD_BOX, PRESSED_STYLE, SURFACE_BOTTOM_PADDING, SURFACE_PADDING, fieldBorderColor } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
-
-type StringTranslationKey = {
-  [K in keyof Translations]: Translations[K] extends string ? K : never;
-}[keyof Translations];
 
 export interface SecondaryAction {
   key: string;
@@ -52,7 +45,7 @@ interface Props<TError extends StringTranslationKey> {
   /** Record metadata rendered above the form actions (edit screens only). */
   createdAt?: string;
   updatedAt?: string | null;
-  onSubmit: (data: { name: string; icon: IconName; color: string }) => Promise<void>;
+  onSubmit: (data: EntityFormData) => Promise<void>;
 }
 
 export default function EntityForm<TError extends StringTranslationKey>({
@@ -81,63 +74,17 @@ export default function EntityForm<TError extends StringTranslationKey>({
   const fs = useFontSize();
   const labels = useLabels();
 
-  const [name, setName] = useState(() => toSingleLine(initialName));
-  const [icon, setIcon] = useState<IconName>(initialIcon);
-  const [pickerVisible, setPickerVisible] = useState(false);
-  const { selectedColor, customColor, handleColorSelect } = useColorSelection(initialColor);
-  const iconColor = selectedColor ?? initialColor;
-  // The debounced duplicate check is keyed to the name it ran for, so a result
-  // for an older value can never be painted against the current one.
-  const [duplicateCheck, setDuplicateCheck] = useState<{ name: string; exists: boolean } | null>(null);
-  const [touched, setTouched] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-
-  const trimmed = name.trim();
-  // Required/max validation is derived during render instead of being stored
-  // from an effect: otherwise the first keystroke paints the previous value's
-  // error (an empty field's "required" hint) for a frame.
-  const baseError = validate(trimmed, false, maxNameLength);
-  const duplicate = duplicateCheck !== null && duplicateCheck.name === trimmed && duplicateCheck.exists;
-  const error = baseError ?? (duplicate ? duplicateError : null);
-
-  useEffect(() => {
-    if (trimmed.length === 0 || trimmed.length > maxNameLength) return;
-    let active = true;
-    const handle = setTimeout(() => {
-      void existsByName(trimmed, excludeId).then(exists => {
-        if (!active) return;
-        setDuplicateCheck({ name: trimmed, exists });
-      });
-    }, DEBOUNCE_MS);
-    return () => {
-      active = false;
-      clearTimeout(handle);
-    };
-  }, [trimmed, excludeId, existsByName, maxNameLength]);
-
-  const canSubmit = error === null && trimmed.length > 0 && !submitting;
-  // A freshly opened form must never greet the user in red: the border and the
-  // hint only appear once the field has been changed or blurred.
-  const showError = touched && error !== null;
-
-  const submit = async () => {
-    if (submitting) return;
-    if (error !== null || trimmed.length === 0) return;
-    setSubmitting(true);
-    try {
-      const exists = await existsByName(trimmed, excludeId);
-      if (exists) {
-        setDuplicateCheck({ name: trimmed, exists: true });
-        setTouched(true);
-        return;
-      }
-      await onSubmit({ name: trimmed, icon: icon ?? initialIcon, color: selectedColor ?? initialColor });
-    } catch (failure) {
-      logError(ERROR_SCOPE.saveEntity, failure);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const form = useEntityForm({
+    initialName,
+    initialIcon,
+    initialColor,
+    maxNameLength,
+    excludeId,
+    validate,
+    duplicateError,
+    existsByName,
+    onSubmit,
+  });
 
   const inputStyle = {
     // Single-line: a fixed height stops pasted multi-line text from growing it.
@@ -157,21 +104,18 @@ export default function EntityForm<TError extends StringTranslationKey>({
     >
       <FormField
         label={nameLabel}
-        right={<CharCounter current={name.length} max={maxNameLength} />}
-        error={showError && error ? labels[error] : null}
+        right={<CharCounter current={form.name.length} max={maxNameLength} />}
+        error={form.showError && form.error ? labels[form.error] : null}
         style={styles.field}
       >
         <TextInput
-          value={name}
-          onChangeText={text => {
-            setTouched(true);
-            setName(toSingleLine(text));
-          }}
-          onBlur={() => setTouched(true)}
+          value={form.name}
+          onChangeText={form.handleNameChange}
+          onBlur={form.handleNameBlur}
           maxLength={maxNameLength}
           placeholder={nameLabel}
           placeholderTextColor={c.textSecondary}
-          style={[inputStyle, { borderColor: fieldBorderColor(c, showError) }]}
+          style={[inputStyle, { borderColor: fieldBorderColor(c, form.showError) }]}
           accessibilityLabel={nameLabel}
         />
       </FormField>
@@ -179,22 +123,27 @@ export default function EntityForm<TError extends StringTranslationKey>({
       {kindSlot ? <View style={styles.field}>{kindSlot}</View> : null}
 
       <FormField label={iconLabel} style={styles.field}>
-        <IconGrid options={LIST_ICONS} selected={icon} color={iconColor} onSelect={setIcon} />
+        <IconGrid
+          options={LIST_ICONS}
+          selected={form.icon}
+          color={form.iconColor}
+          onSelect={form.handleIconSelect}
+        />
       </FormField>
 
       <FormField label={colorLabel} style={styles.field}>
         <ColorGrid
-          selectedColor={selectedColor}
-          customColor={customColor}
-          onSelect={handleColorSelect}
-          onOpenPicker={() => setPickerVisible(true)}
+          selectedColor={form.selectedColor}
+          customColor={form.customColor}
+          onSelect={form.handleColorSelect}
+          onOpenPicker={form.openPicker}
         />
       </FormField>
       <ColorPickerModal
-        visible={pickerVisible}
-        selectedColor={selectedColor}
-        onSelect={handleColorSelect}
-        onClose={() => setPickerVisible(false)}
+        visible={form.pickerVisible}
+        selectedColor={form.selectedColor}
+        onSelect={form.handleColorSelect}
+        onClose={form.closePicker}
       />
 
       {fieldSlot ? <View style={styles.field}>{fieldSlot}</View> : null}
@@ -247,14 +196,14 @@ export default function EntityForm<TError extends StringTranslationKey>({
         style={({ pressed }) => [
           styles.createButton,
           { backgroundColor: c.primary },
-          (!canSubmit || pressed) && PRESSED_STYLE,
-          !canSubmit && DISABLED_STYLE,
+          (!form.canSubmit || pressed) && PRESSED_STYLE,
+          !form.canSubmit && DISABLED_STYLE,
         ]}
-        disabled={!canSubmit}
-        onPress={() => void submit()}
+        disabled={!form.canSubmit}
+        onPress={() => void form.submit()}
         accessibilityRole="button"
         accessibilityLabel={submitLabel}
-        accessibilityState={{ disabled: !canSubmit }}
+        accessibilityState={{ disabled: !form.canSubmit }}
       >
         <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {submitLabel}
