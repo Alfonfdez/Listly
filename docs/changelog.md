@@ -1918,3 +1918,8 @@ pm run test:all green.
 - Add `FOREIGN_KEYS_SQL` and reuse it in native init and the web engine.
 - Extract `clearTables(database, { keepConfig })` shared by `wipeRows` and `backup.applyBackup`, preserving delete order and transactions.
 - Keep wipe/backup/sqliteWeb tests green; update roadmap and changelog. Gate green (143 files / 1237 tests); phone check re-imported the safety backup and restored data.
+
+[2026-12-15] refactor | ListlyApp/src/database/backup.ts, ListlyApp/tests/database/dbDrift.test.ts, spec/constitution/3-roadmap.md
+- Derive `BACKUP_INSERT_COLUMNS` for collections, lists, items, vaults and config from their row schemas and build one parameterized INSERT per table; map snapshot values by column with legacy undefined to null.
+- Extend the db drift test to verify every backup column list matches its schema keys and real migrated table columns.
+- Keep backup/upgrade tests green; update roadmap and changelog. Gate green (143 files / 1238 tests); phone check re-imported the safety backup and restored data.
