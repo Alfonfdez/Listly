@@ -58,7 +58,7 @@ export default function SelectionActionBar({
   cancelAccessibilityLabel,
   onPin,
   pinLabel,
-  pinIcon = 'star',
+  pinIcon = ICONS.star,
   pinAccessibilityLabel,
 }: Props) {
   const { activeColors: c } = useConfig();

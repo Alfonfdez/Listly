@@ -5,7 +5,6 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts } from '../database/types';
-import type { IconName } from '../constants/types';
 import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, SMALL_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import ModalShell from './ModalShell';
@@ -46,13 +45,13 @@ export default function CollectionDeleteModal({
   const options = useMemo(
     () => [
       {
-        icon: 'move-outline' as IconName,
+        icon: ICONS.move,
         label: labels.collection_delete_move,
         color: c.primary,
         action: onMove,
       },
       {
-        icon: 'trash-outline' as IconName,
+        icon: ICONS.delete,
         label: labels.collection_delete_also,
         color: c.red,
         action: onDelete,
