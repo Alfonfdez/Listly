@@ -1,4 +1,5 @@
-import { buildBackup, applyBackup, parseBackup, serializeBackup, BACKUP_ERROR, BackupValidationError } from './backup';
+import { applyBackup, buildBackup } from './backup';
+import { BACKUP_ERROR, BackupValidationError, parseBackup, serializeBackup } from './backupFormat';
 import { initDatabase, SCHEMA_VERSION } from './database';
 import { collectAllPhotoUris } from './wipe';
 import { autoMergeDuplicatePhotos } from './photoDedupe';

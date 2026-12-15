@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { parseBackup } from '../../src/database/backup';
+import { parseBackup } from '../../src/database/backupFormat';
 import { DB_KEY_MAP } from '../../src/database/configDefaults';
 import { SCREENS, SET } from '../../scripts/screenshots/manifest.mjs';
 

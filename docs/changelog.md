@@ -2065,3 +2065,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/useCalculatorInput.ts, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/hooks/useCalculatorInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract calculator expression editing, visibility seeding, evaluation and error state into useCalculatorInput; CalculatorModal keeps display formatting, keypad styling and modal chrome.
 - Add useCalculatorInput hook tests (5 cases) and update harness baseline (162 files / 1315 tests). Phone smoke verified add-bar calculator input/equals/clear/cancel and edit modal seeded amount.
+
+[2026-12-15] refactor | ListlyApp/src/database/backupFormat.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupPhotos.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/hooks/dataActionFeedback.ts, ListlyApp/tests/database/backupFormat.test.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/helpers/backupFixture.ts, ListlyApp/tests/hooks/dataActionFeedback.test.ts, ListlyApp/tests/tooling/screenshots.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move backup snapshot schemas, limits, errors, reference validation and parse/serialize into backupFormat; backup keeps insert columns plus build/apply and re-exports the format API.
+- Split pure format tests into backupFormat.test.ts with a shared backup fixture and keep service/reset/guard tests in backup.test.ts; update harness baseline (163 files / 1315 tests). Phone smoke exported and re-imported the current backup unchanged.

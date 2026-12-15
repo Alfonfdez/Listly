@@ -2,7 +2,7 @@ import { Alert, type AlertButton } from 'react-native';
 import type { Translations } from '../i18n/en';
 import { CONFIRM_ACTIONS, DESTRUCTIVE_CONFIRMATION } from '../constants/types';
 import { BackupFileTooLargeError, BackupTooLargeError } from '../utils/errors';
-import { BACKUP_ERROR, BackupValidationError } from '../database/backup';
+import { BACKUP_ERROR, BackupValidationError } from '../database/backupFormat';
 
 export type TypedAction = typeof CONFIRM_ACTIONS.deleteAll | typeof CONFIRM_ACTIONS.reset;
 

@@ -1,4 +1,4 @@
-import type { BackupSnapshot } from './backup';
+import type { BackupSnapshot } from './backupFormat';
 import { ERROR_SCOPE, logError } from '../utils/errors';
 import {
   appPhotoUri,
