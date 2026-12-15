@@ -2001,3 +2001,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/components/settings/SettingsScrollView.tsx, ListlyApp/src/screens/SettingsScreen.tsx, ListlyApp/src/screens/settings/AppearanceScreen.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/src/screens/settings/PersonalizationScreen.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/tests/components/settings/SettingsScrollView.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add SettingsScrollView shared container and replace the repeated ScrollView wrapper across SettingsScreen and the Appearance, Regional, Personalization and Data screens.
 - Add tests/components/settings/SettingsScrollView.test.tsx; update roadmap, changelog and harness baseline (152 files / 1274 tests). Gate green; phone smoke opened Settings and its four sub-screens on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/dragSessionReducer.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/hooks/useDragSession.test.ts, spec/constitution/3-roadmap.md
+- Move drag session state types, initial state and reducer into dragSessionReducer.ts so useDragSession only owns persistence, refresh side effects and handlers.
+- Update useDragSession test imports; update roadmap and changelog. Gate green (152 files / 1274 tests); phone smoke opened Lists and a list detail on the release build.
