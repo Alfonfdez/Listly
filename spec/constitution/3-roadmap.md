@@ -1178,6 +1178,14 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Sentinel string constants
+Status: done.
+
+- `ItemFormFields` uses `CURRENCY_NONE` for the code-in-total fallback; `currencies.ts` owns `CURRENCY_NONE_LABEL_KEY` and the none entry; `NumericListFormatFields` uses one `FORMAT_INHERIT` sentinel constant for both inherited currency/format options.
+- Tests: existing Create/Edit list and ItemFormModal tests cover inherited options and 3-letter code totals. Gate: `npm run test:all` green (142 files / 1236 tests). Phone: the Create List numeric form showed `Usar global (...)` and the picker's `Usar global (Euro)` option (then cancelled); a Deuda item edit showed its Total row.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
