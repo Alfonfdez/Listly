@@ -2017,3 +2017,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/dataActionFeedback.ts, ListlyApp/src/hooks/useBackupExport.ts, ListlyApp/src/hooks/useDataResetActions.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/tests/hooks/dataActionFeedback.test.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split useDataActions into pure dataActionFeedback builders, useBackupExport and useDataResetActions while keeping the DataScreen API and all alerts/confirmations unchanged.
 - Add tests/hooks/dataActionFeedback.test.ts and update DataScreen validation-error mocks; update roadmap, changelog and harness baseline (155 files / 1284 tests). Gate green; phone smoke cancelled both destructive confirmations on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useListDetailItems.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailItems.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract list-detail item cache/readiness and versioned fetch effect into useListDetailItems; remove the inline state and effect from ListDetailScreen.
+- Add tests/hooks/useListDetailItems.test.ts; update roadmap, changelog and harness baseline (156 files / 1287 tests). Gate green; phone smoke opened a list detail and returned on the release build.
