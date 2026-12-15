@@ -11,7 +11,7 @@ import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import EntityIconBadge from './EntityIconBadge';
 import ProgressBar, { PROGRESS_BAR_HEIGHT } from './ProgressBar';
 import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   icon: IconName;
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   metaRow: {
     flexDirection: 'row',
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   counterText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   valueBarSlot: {
     minHeight: VALUE_BAR_SLOT_HEIGHT,

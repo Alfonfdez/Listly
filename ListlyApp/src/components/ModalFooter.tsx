@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DANGER_BUTTON_SIZE, MIN_TAP_TARGET, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   buttonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
     textAlign: 'center',
   },
   confirmContent: {

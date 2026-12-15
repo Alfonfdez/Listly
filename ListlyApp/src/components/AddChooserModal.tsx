@@ -9,7 +9,7 @@ import ModalHeader from './ModalHeader';
 import { CARD_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     flex: 1,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   pressed: {
     opacity: 0.6,

@@ -20,7 +20,7 @@ import { isOn } from '../utils/flags';
 import SortablePressable from './SortablePressable';
 import EntityIconBadge from './EntityIconBadge';
 import type { Flag } from '../utils/flags';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 // Tile names wrap to two lines; the row always reserves two lines of height so
 // cards and list rows stay the same height whether a name is 1 or 2 lines.
@@ -216,7 +216,7 @@ export const tileStyles = StyleSheet.create({
     position: 'relative',
   },
   name: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
     flexShrink: 1,
   },
   nameRow: {
@@ -241,7 +241,7 @@ export const tileStyles = StyleSheet.create({
     maxWidth: '100%',
   },
   collectionName: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
     flexShrink: 1,
   },
   lockBadge: {
@@ -256,6 +256,6 @@ export const tileStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   progress: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
 });

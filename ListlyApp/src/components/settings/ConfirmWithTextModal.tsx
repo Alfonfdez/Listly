@@ -7,7 +7,7 @@ import ConfirmModal from '../ConfirmModal';
 import { ICONS } from '../../constants/icons';
 import type { IconName } from '../../constants/types';
 import type { ModalTone } from '../ModalHeader';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   hint: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
     textAlign: 'center',
   },
   input: {

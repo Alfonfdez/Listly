@@ -7,7 +7,7 @@ import { withAlpha } from '../utils/color';
 import { TRANSPARENT } from '../constants/themes';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { ALPHA_TINT, ALPHA_SUBTLE, FAB_SIZE, FAB_BOTTOM_OFFSET } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   active: boolean;
@@ -73,6 +73,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   removeTargetText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
 });

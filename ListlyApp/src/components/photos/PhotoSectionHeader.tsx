@@ -8,7 +8,7 @@ import { useAmountFormat } from '../../hooks/useAmountFormat';
 import { formatBytes } from '../../utils/formatBytes';
 import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import EntityIconBadge from '../EntityIconBadge';
 
 type Variant = 'collection' | 'list';
@@ -75,7 +75,7 @@ function PhotoSectionHeader({
             {
               color: c.text,
               fontSize: fs(isCollection ? TYPE_SCALE.control : TYPE_SCALE.body),
-              fontWeight: isCollection ? '700' : '600',
+              fontWeight: isCollection ? FONT_WEIGHT.bold : FONT_WEIGHT.semibold,
             },
           ]}
         >
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   sectionMeta: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
 });
 

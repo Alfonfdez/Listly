@@ -13,7 +13,7 @@ import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import EntityIconBadge from './EntityIconBadge';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   rowName: {
     flex: 1,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   optionStack: {
     gap: 10,
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   optionText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   optionIcon: {
     width: 28,

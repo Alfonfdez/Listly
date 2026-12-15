@@ -31,7 +31,7 @@ import CalculatorModal from './CalculatorModal';
 import CalculatorTrigger from './CalculatorTrigger';
 import FormField from './FormField';
 import CharCounter from './CharCounter';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 // The web focus ring is painted outside the field; the scroller clips
 // horizontally, so it needs this much room on each side.
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   },
   totalValue: {
     width: '100%',
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   photoSection: {
     marginTop: 0,

@@ -8,7 +8,7 @@ import { CALC_KEYS } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { MODAL_MAX_HEIGHT, MODAL_SIZES, BUTTON_BORDER_RADIUS, MIN_TAP_TARGET, PRESSED_OPACITY, DISABLED_OPACITY, fieldSurface } from './componentStyles';
 import { WHITE } from '../constants/themes';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   result: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'right',
   },
   keypad: {
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   buttonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   disabled: {
     opacity: DISABLED_OPACITY,

@@ -8,6 +8,7 @@ import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
 import { withAlpha } from '../utils/color';
 import { SORT_DIRECTIONS, type SortDirection } from '../utils/itemSort';
 import type { IconName } from '../constants/types';
+import { FONT_WEIGHT } from '../constants/typography';
 
 const SORT_ICON_SIZE = 16;
 const SORT_DIRECTION_ICON_SIZE = 14;
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   label: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
     flexShrink: 1,
   },
 });

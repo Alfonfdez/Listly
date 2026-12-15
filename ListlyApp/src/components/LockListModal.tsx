@@ -14,7 +14,7 @@ import ModalHeader from './ModalHeader';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import FormField from './FormField';
 import FieldError from './FieldError';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -184,7 +184,7 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
 
 const styles = StyleSheet.create({
   message: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
     textAlign: 'center',
     marginTop: 8,
   },
@@ -205,11 +205,11 @@ const styles = StyleSheet.create({
   },
   checkText: {
     flex: 1,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   error: {
     marginTop: 8,
     textAlign: 'center',
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
 });

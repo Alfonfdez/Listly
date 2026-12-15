@@ -6,7 +6,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import ScreenShell from './ScreenShell';
 import { BUTTON_BORDER_RADIUS, EMPTY_ICON_SIZE, PRESSED_OPACITY } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS } from '../constants/icons';
 
 function ErrorFallback({ onRetry }: { onRetry: () => void }) {
@@ -76,11 +76,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
   },
   message: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
     textAlign: 'center',
   },
   button: {
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   buttonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   pressed: {
     opacity: PRESSED_OPACITY,

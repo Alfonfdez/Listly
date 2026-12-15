@@ -5,7 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import type { PhotoCard, PhotoEntry, PhotoItem } from '../../utils/photoLibrary';
 import { PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import PhotoItemCard from './PhotoItemCard';
 import PhotoSectionHeader from './PhotoSectionHeader';
 import { PHOTO_TEST_IDS } from './testIds';
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: PHOTO_CARD_METRICS.page.gutter,
     paddingTop: PHOTO_CARD_METRICS.header.standaloneTop,
     paddingBottom: 0,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
     textTransform: 'uppercase',
     letterSpacing: PHOTO_CARD_METRICS.header.standaloneLetterSpacing,
   },

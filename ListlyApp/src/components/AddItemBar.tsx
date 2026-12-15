@@ -24,7 +24,7 @@ import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import CalculatorTrigger from './CalculatorTrigger';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   listId: number;
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   lineTotal: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   noteToggle: {
     height: FIELD_HEIGHT,
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   addButtonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   errorText: {
     paddingHorizontal: 4,

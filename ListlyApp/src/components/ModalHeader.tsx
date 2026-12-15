@@ -6,7 +6,7 @@ import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 export type ModalTone = 'primary' | 'accent' | 'warning' | 'danger' | 'neutral';
 
@@ -91,11 +91,11 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
   },
   subtitle: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
     textAlign: 'center',
     marginTop: 2,
     paddingHorizontal: 8,

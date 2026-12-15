@@ -19,7 +19,9 @@ import SelectionCheckbox from './SelectionCheckbox';
 import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import { ItemLineTotal } from './ItemFields';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+
+const ITEM_NAME_LINE_HEIGHT = 20;
 
 interface Props {
   item: Item;
@@ -79,7 +81,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
               {
                 color: isDone ? c.textSecondary : c.text,
                 fontSize: fs(TYPE_SCALE.subtitle),
-                lineHeight: fs(20),
+                lineHeight: fs(ITEM_NAME_LINE_HEIGHT),
               },
             ]}
             numberOfLines={2}
@@ -192,7 +194,7 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   notePreview: {
     marginTop: 4,
@@ -206,10 +208,10 @@ const styles = StyleSheet.create({
   },
   numericDetail: {
     flexShrink: 1,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   numericTotal: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   editButton: {
     width: 30,

@@ -17,7 +17,7 @@ import FormField from './FormField';
 import IconGrid from './IconGrid';
 import EntityTimestamps from './EntityTimestamps';
 import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY, DISABLED_OPACITY, fieldBorderColor } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 type StringTranslationKey = {
   [K in keyof Translations]: Translations[K] extends string ? K : never;
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   deleteButtonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   secondaryButton: {
     borderRadius: BUTTON_BORDER_RADIUS,
@@ -303,10 +303,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   secondaryButtonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   createButtonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   pressed: {
     opacity: PRESSED_OPACITY,

@@ -8,7 +8,7 @@ import { BUTTON_BORDER_RADIUS, HIT_SLOP, fieldSurface } from './componentStyles'
 import { MAX_QUANTITY } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FIELD_HEIGHT } from '../constants/layout';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   value: number;
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   },
   value: {
     textAlign: 'center',
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
     paddingHorizontal: 0,
     paddingVertical: 0,
     height: STEPPER_METRICS.valueHeight,

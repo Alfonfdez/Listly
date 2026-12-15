@@ -1,7 +1,7 @@
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   /** The validation message; nothing renders when null/empty. */
@@ -33,6 +33,6 @@ export default function FieldError({ message, style }: Props) {
 
 const styles = StyleSheet.create({
   text: {
-    fontWeight: '400',
+    fontWeight: FONT_WEIGHT.regular,
   },
 });

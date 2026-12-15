@@ -8,7 +8,7 @@ import ModalShell from './ModalShell';
 import ModalHeader, { type ModalTone } from './ModalHeader';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface PickerModalProps {
   visible: boolean;
@@ -129,13 +129,13 @@ export const pickerStyles = StyleSheet.create({
     borderRadius: 8,
   },
   label: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   text: {
     flex: 1,
   },
   description: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
     marginTop: 2,
   },
   iconBadge: {
