@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
+import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { listRepo } from '../database';
@@ -28,8 +29,7 @@ export default function CollectionDetailScreen() {
   const collection = useMemo(() => collections.find(col => col.id === collectionId), [collections, collectionId]);
   const listsInCollection = useMemo(() => listsByCollectionId.get(collectionId) ?? [], [listsByCollectionId, collectionId]);
 
-  const [searchActive, setSearchActive] = useState(false);
-  const [query, setQuery] = useState('');
+  const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
 
   const {
     selectMode,
@@ -52,8 +52,8 @@ export default function CollectionDetailScreen() {
   useSelectSearchHeader({
     navigation,
     searchActive,
-    onSearchClose: useCallback(() => { setQuery(''); setSearchActive(false); }, []),
-    onSearchToggle: useCallback(() => setSearchActive(true), []),
+    onSearchClose: closeSearch,
+    onSearchToggle: openSearch,
     selectMode,
     visible: hasLists,
     showSelect: hasLists,
@@ -90,7 +90,7 @@ export default function CollectionDetailScreen() {
         searchActive={searchActive && !selectMode}
         query={query}
         onQueryChange={setQuery}
-        onSearchClose={() => { setQuery(''); setSearchActive(false); }}
+        onSearchClose={closeSearch}
         selectMode={selectMode}
         selectedIds={selectedIds}
         selectedCollectionIds={EMPTY_SELECTION}

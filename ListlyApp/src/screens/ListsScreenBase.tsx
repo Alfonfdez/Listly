@@ -5,6 +5,7 @@ import { logError, ERROR_SCOPE, type ErrorScope } from '../utils/errors';
 import type { Config } from '../database/types';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
+import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { useLabels } from '../hooks/useLabels';
@@ -33,8 +34,7 @@ export default function ListsScreenBase({
   const { lists, collections, listsByCollectionId, refresh } = useApp();
   const { config } = useConfig();
   const labels = useLabels();
-  const [searchActive, setSearchActive] = useState(false);
-  const [query, setQuery] = useState('');
+  const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
   const [selectedCollectionIds, setSelectedCollectionIds] = useState<ReadonlySet<number>>(new Set());
   const [collectionDeleteVisible, setCollectionDeleteVisible] = useState(false);
   const [combinedDeleteVisible, setCombinedDeleteVisible] = useState(false);
@@ -139,8 +139,8 @@ export default function ListsScreenBase({
   useSelectSearchHeader({
     navigation,
     searchActive,
-    onSearchClose: useCallback(() => { setQuery(''); setSearchActive(false); }, []),
-    onSearchToggle: useCallback(() => setSearchActive(true), []),
+    onSearchClose: closeSearch,
+    onSearchToggle: openSearch,
     selectMode,
     visible: hasData,
     showSelect: hasData,
@@ -158,7 +158,7 @@ export default function ListsScreenBase({
         searchActive={searchActive && !selectMode}
         query={query}
         onQueryChange={setQuery}
-        onSearchClose={() => { setQuery(''); setSearchActive(false); }}
+        onSearchClose={closeSearch}
         selectMode={selectMode}
         selectedIds={selectedIds}
         selectedCollectionIds={selectedCollectionIds}

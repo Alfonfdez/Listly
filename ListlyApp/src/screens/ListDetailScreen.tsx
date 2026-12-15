@@ -7,6 +7,7 @@ import { LIST_KINDS, MERGE_NOTICE, ROUTES, type IconName, type NavigationProp, t
 import type { Item, ListWithCounts } from '../database/types';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
+import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useDragOrder } from '../hooks/useDragOrder';
 import { useLabels } from '../hooks/useLabels';
@@ -138,8 +139,7 @@ export default function ListDetailScreen() {
     ),
   });
 
-  const [searchActive, setSearchActive] = useState(false);
-  const [query, setQuery] = useState('');
+  const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
 
   const {
     selectMode,
@@ -161,8 +161,8 @@ export default function ListDetailScreen() {
   useSelectSearchHeader({
     navigation,
     searchActive,
-    onSearchClose: useCallback(() => { setQuery(''); setSearchActive(false); }, []),
-    onSearchToggle: useCallback(() => setSearchActive(true), []),
+    onSearchClose: closeSearch,
+    onSearchToggle: openSearch,
     selectMode,
     visible: items.length > 0,
     showSelect: items.length > 0,
@@ -240,11 +240,10 @@ export default function ListDetailScreen() {
     // A search that hides the item you just wrote is worse than losing the
     // filter: clear it so the new row can actually be shown.
     if (query.trim() !== '' && searchHidesItem(query, item)) {
-      setQuery('');
-      setSearchActive(false);
+      closeSearch();
     }
     requestReveal(item.id);
-  }, [query, requestReveal]);
+  }, [query, closeSearch, requestReveal]);
 
   const submitLock = useCallback(
     async (passphrase: string, currentPassphrase: string) => {
@@ -342,7 +341,7 @@ export default function ListDetailScreen() {
               placeholder={labels.item_search_placeholder}
               value={query}
               onChangeText={setQuery}
-              onClose={() => { setQuery(''); setSearchActive(false); }}
+              onClose={closeSearch}
               autoFocus
             />
           </View>

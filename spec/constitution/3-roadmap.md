@@ -1326,6 +1326,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Screen search hook
+
+Status: done.
+
+- Added `useScreenSearch` (query, active flag, open/close) and replaced the duplicated local state/callbacks in CollectionDetail, ListsScreenBase, ListDetail and Photos screens.
+- Tests: new `tests/hooks/useScreenSearch.test.ts`; existing screen suites cover the search UI. Gate: `npm run test:all` green (148 files / 1266 tests). Phone: checked Home and List detail search filter/close on the release build; Photos shows 0 photos so its header search is hidden; closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
