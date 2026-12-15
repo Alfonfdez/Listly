@@ -90,10 +90,13 @@ export default function ConfirmWithTextModal({
   );
 }
 
+const FIELD_TOP_MARGIN = 12;
+const FIELD_GAP = 8;
+
 const styles = StyleSheet.create({
   field: {
-    marginTop: 12,
-    gap: 8,
+    marginTop: FIELD_TOP_MARGIN,
+    gap: FIELD_GAP,
   },
   hint: {
     fontWeight: FONT_WEIGHT.medium,

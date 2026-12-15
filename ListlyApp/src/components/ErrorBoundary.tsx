@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import ScreenShell from './ScreenShell';
-import { BUTTON_BORDER_RADIUS, EMPTY_ICON_SIZE, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, EMPTY_ICON_SIZE, PRESSED_OPACITY } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS } from '../constants/icons';
 
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 8,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: 12,
+    paddingVertical: BUTTON_PADDING_VERTICAL,
     paddingHorizontal: 24,
   },
   buttonText: {

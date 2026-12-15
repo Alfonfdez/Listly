@@ -74,6 +74,7 @@ export default function ColorPickerModal({ visible, selectedColor, onSelect, onC
   );
 }
 
+const COLOR_PREVIEW_HEIGHT = 200;
 const SLIDER_HEIGHT = 30;
 
 const styles = StyleSheet.create({
@@ -90,7 +91,7 @@ const styles = StyleSheet.create({
   },
   panel: {
     width: '100%',
-    height: 200,
+    height: COLOR_PREVIEW_HEIGHT,
     borderRadius: CARD_BORDER_RADIUS,
     marginBottom: 12,
   },

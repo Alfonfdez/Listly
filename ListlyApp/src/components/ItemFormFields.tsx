@@ -36,6 +36,7 @@ import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 // The web focus ring is painted outside the field; the scroller clips
 // horizontally, so it needs this much room on each side.
 const FOCUS_RING_ROOM = 4;
+const NOTE_FOCUS_MARGIN = 8;
 
 interface Props {
   draft: ReturnType<typeof useItemDraft>;
@@ -77,7 +78,7 @@ export default function ItemFormFields({
   });
 
   const focusNote = () => {
-    const y = Math.max(0, noteBlockY.current - 8);
+    const y = Math.max(0, noteBlockY.current - NOTE_FOCUS_MARGIN);
     setTimeout(() => fieldsRef.current?.scrollTo({ y, animated: true }), KEYBOARD_SETTLE_MS);
   };
 

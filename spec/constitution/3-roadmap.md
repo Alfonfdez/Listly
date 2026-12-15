@@ -1221,6 +1221,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Chrome spacing and layout tokens
+Status: done.
+
+- Added shared surface padding, modal footer spacing, button padding and subtle pressed-opacity tokens in `componentStyles.ts`; reused them in settings/form chrome, modal footers, error boundary and the add chooser.
+- Named remaining small layout literals in the drawer, photos empty state, color picker preview, note focus scroll offset, item note preview line count and text-confirm modal field.
+- Values are unchanged; no layout or visual differences.
+- Tests: existing component/screen style tests cover the rendered values. Gate: `npm run test:all` green (143 files / 1238 tests). Phone: checked Home, Settings, the Add chooser/modal footer and the color picker, then closed the app.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

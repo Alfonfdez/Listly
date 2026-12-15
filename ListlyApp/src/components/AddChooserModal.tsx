@@ -6,7 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import { CARD_BORDER_RADIUS, fieldSurface } from './componentStyles';
+import { CARD_BORDER_RADIUS, SUBTLE_PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
@@ -83,6 +83,6 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.medium,
   },
   pressed: {
-    opacity: 0.6,
+    opacity: SUBTLE_PRESSED_OPACITY,
   },
 });

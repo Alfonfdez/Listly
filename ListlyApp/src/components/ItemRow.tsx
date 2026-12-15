@@ -23,6 +23,7 @@ import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
 const EDIT_BUTTON_SIZE = 30;
+const NOTE_PREVIEW_LINES = 3;
 
 interface Props {
   item: Item;
@@ -130,7 +131,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
           >
             <Text
               style={[styles.notePreview, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label), lineHeight: fs(TYPE_SCALE.heading) }]}
-              numberOfLines={3}
+              numberOfLines={NOTE_PREVIEW_LINES}
               ellipsizeMode="tail"
             >
               {item.note}
