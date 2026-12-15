@@ -63,7 +63,7 @@
 
 - **Multilingual**: new i18n keys (en/es) for select-mode labels, confirmation prompts, action-bar text.
 - **Theme/text size**: selection highlights use `c.primary` (tint) or `c.border` (overlay); action bar uses `c.surface`/`c.text`/`c.red` tokens; destructive actions (delete buttons and delete-confirm buttons) use a solid `c.red` background with white text; all text through `fs()`.
-- **Responsive layout**: the `SelectionActionBar` count and buttons wrap within the bar (the button group drops to a second line, right-aligned) so no action is ever clipped on narrow screens (375px) with long labels (en/es) or scaled text.
+- **Responsive layout**: the `SelectionActionBar` count and buttons wrap within the bar (the button group drops to a second line, right-aligned) so no action is ever clipped on narrow screens (375px) with long labels (en/es) or scaled text. Above an effective text scale of 1.5, the compact equal-width buttons stack vertically full-width so labels such as Cancel/Cancelar never break mid-word.
 - **Button order**: in the action bar the destructive *Delete* comes first (leftmost, extra gap after it), then any contextual action (*Pin*, feature 021), then the safe *Cancel* last (rightmost/outermost); this keeps the destructive away from the most reachable edge and restores the "delete … cancel" order.
 - **Tests**: `listRepo` and `itemRepo` contract tests for `deleteMany`; `ListsView`, `SelectSearchHeader`/`SelectToggleButton`, screen tests for the header toggles, select-mode toggle, bulk delete flow, `filterItemsByQuery` unit tests, and header search toggle.
 - **Verification**: web loop at 375px — select mode entry/exit, bulk delete lists, bulk delete items, header search toggle persistence across navigation.
@@ -85,6 +85,7 @@
 - [x] Bulk-delete confirmation for items works the same way.
 - [x] All new UI respects theme tokens and `fs()` scaling.
 - [x] The selection action bar wraps its buttons instead of clipping the last one on narrow screens (375px) with long labels (es) and scaled text.
+- [x] At maximum app + OS text scale, compact action buttons stack vertically full-width and keep Delete/Pin/Cancel labels on one line.
 - [x] The action bar orders buttons Delete → Pin (when present) → Cancel, with the destructive separated from the safe actions.
 - [x] All new visible text is in en and es.
 - [x] All tests pass (repo contract tests, component tests, typecheck, lint).

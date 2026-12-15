@@ -4,13 +4,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY } from './componentStyles';
-import type { IconName } from '../constants/types';
+import type { IconName, TextSize } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import { effectiveTextScale } from '../utils/formatters';
 
 const ACTION_GAP = 8;
 const NARROW_WIDTH = 360;
 const LARGE_TEXT_SCALE = 1.2;
+export const STACKED_SELECTION_ACTION_FONT_SCALE = 1.5;
 
 /** Seeds the compact layout before the first layout pass (narrow screen or large text). */
 export function initialCompactSelectionBar(width: number, fontScale: number): boolean {
@@ -30,6 +32,11 @@ export function selectionBarNeedsCompact(
   const needed = buttonWidths.reduce((sum, width) => sum + width, 0)
     + gap * Math.max(0, buttonWidths.length - 1);
   return needed > rowWidth;
+}
+
+/** Above this effective scale compact equal-width buttons can break labels mid-word. */
+export function selectionBarUsesStackedActions(textSize: TextSize, fontScale: number): boolean {
+  return effectiveTextScale(textSize, fontScale) > STACKED_SELECTION_ACTION_FONT_SCALE;
 }
 
 interface Props {
@@ -61,7 +68,7 @@ export default function SelectionActionBar({
   pinIcon = ICONS.star,
   pinAccessibilityLabel,
 }: Props) {
-  const { activeColors: c } = useConfig();
+  const { config, activeColors: c } = useConfig();
   const fs = useFontSize();
   const { width, fontScale } = useWindowDimensions();
   const disabled = selectedCount === 0;
@@ -93,9 +100,10 @@ export default function SelectionActionBar({
     checkFit();
   };
 
-  const buttonStyles = compact ? styles.buttonFill : null;
-  const firstSafe = compact ? styles.buttonFill : styles.safeStart;
-  const secondSafe = compact ? styles.buttonFill : null;
+  const stacked = compact && selectionBarUsesStackedActions(config.textSize, fontScale);
+  const buttonStyles = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
+  const firstSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : styles.safeStart;
+  const secondSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
 
   return (
     <View style={[styles.bar, { backgroundColor: c.surface, borderTopColor: c.border }]}>
@@ -108,7 +116,7 @@ export default function SelectionActionBar({
       </Text>
       <View
         testID="selection-actions"
-        style={styles.actions}
+        style={[styles.actions, stacked && styles.actionsStacked]}
         onLayout={event => {
           rowWidth.current = event.nativeEvent.layout.width;
           checkFit();
@@ -192,8 +200,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
+  actionsStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   buttonFill: {
     flex: 1,
+  },
+  buttonStacked: {
+    alignSelf: 'stretch',
   },
   safeStart: {
     marginLeft: 'auto',
