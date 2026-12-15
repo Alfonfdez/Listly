@@ -1461,6 +1461,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Backup photo staging
+
+Status: done.
+
+- Moved backup photo embedding, import staging/rewriting, overwrite rollback and orphan cleanup from `backupService.ts` into `backupPhotos.ts`; the service keeps parse/version checks, size caps and export/import orchestration and passes its single stored-file scan to the embedder.
+- Tests: existing `backupService` and `backup` suites cover embedding, URI cap, content-addressed names, failed-import rollback, missing references, locked-list photos and orphan cleanup. Gate: `npm run test:all` green (157 files / 1296 tests). Phone: exported a temp gallery-photo item and verified the embedded payload, deleted and re-imported it to restore the photo, restored the safety backup, removed temp files and closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

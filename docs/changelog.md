@@ -2045,3 +2045,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/EntityTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Deduplicate badge-cluster props in EntityTile, use effectiveTextScale for the progress-slot width, unexport TilePin and drop the unused name-row gap; add an app text-size scaling test.
 - Update roadmap, changelog and harness baseline (157 files / 1296 tests). Gate green; phone smoke checked Home grid and Lists rows on the release build, then closed the app.
+
+[2026-12-15] refactor | ListlyApp/src/database/backupPhotos.ts, ListlyApp/src/database/backupService.ts, spec/constitution/3-roadmap.md
+- Extract backup photo embedding, import staging, rollback and orphan cleanup into `backupPhotos.ts`, leaving `backupService.ts` as export/import orchestration.
+- Keep existing backup suites as coverage; gate green (157 files / 1296 tests). Phone smoke exported a gallery-photo item and verified the embedded payload, deleted/re-imported to restore it, then restored the safety backup and removed temp files.
