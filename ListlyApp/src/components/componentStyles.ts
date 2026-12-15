@@ -3,6 +3,7 @@ import type { ColorPalette } from '../constants/themes';
 export const CARD_BORDER_RADIUS = 12;
 export const BUTTON_BORDER_RADIUS = 10;
 export const MODAL_BORDER_RADIUS = 16;
+export const SMALL_BORDER_RADIUS = 8;
 
 /** Modal card widths, shared by every dialog. */
 export const MODAL_SIZES = {
@@ -40,6 +41,13 @@ export const OVERLAY_BG = 'rgba(0,0,0,0.6)';
 export const VIEWER_BG = 'rgba(0,0,0,0.95)';
 export const MODAL_SHADOW_COLOR = 'rgba(0,0,0,0.5)';
 export const FAB_SHADOW_COLOR = 'rgba(0,0,0,0.3)';
+export const MODAL_ELEVATION = 10;
+export const MODAL_WEB_SHADOW = `0 8px 32px ${MODAL_SHADOW_COLOR}`;
+export const FAB_ELEVATION = 6;
+export const FAB_SHADOW_OFFSET = { width: 0, height: 3 } as const;
+export const FAB_SHADOW_OPACITY = 0.3;
+export const FAB_SHADOW_RADIUS = 4;
+export const FAB_WEB_SHADOW = `0 3px 6px ${FAB_SHADOW_COLOR}`;
 
 export const ICON_BUTTON_PADDING = 6;
 export const PRESSED_OPACITY = 0.7;

@@ -7,7 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts } from '../database/types';
 import type { IconName } from '../constants/types';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, SMALL_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
@@ -28,6 +28,7 @@ interface Props {
 const LIST_VISIBLE_ROWS = 4;
 const LIST_ROW_HEIGHT = 40;
 const LIST_ROW_GAP = 8;
+const OPTION_ICON_SIZE = 28;
 const LIST_MAX_HEIGHT = LIST_VISIBLE_ROWS * LIST_ROW_HEIGHT + (LIST_VISIBLE_ROWS - 1) * LIST_ROW_GAP;
 
 export default function CollectionDeleteModal({
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: SMALL_BORDER_RADIUS,
   },
   rowName: {
     flex: 1,
@@ -163,9 +164,9 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.medium,
   },
   optionIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: OPTION_ICON_SIZE,
+    height: OPTION_ICON_SIZE,
+    borderRadius: OPTION_ICON_SIZE / 2,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

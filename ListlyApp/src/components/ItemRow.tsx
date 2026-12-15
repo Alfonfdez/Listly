@@ -22,6 +22,7 @@ import { ItemLineTotal } from './ItemFields';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
+const EDIT_BUTTON_SIZE = 30;
 
 interface Props {
   item: Item;
@@ -214,9 +215,9 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
   },
   editButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: EDIT_BUTTON_SIZE,
+    height: EDIT_BUTTON_SIZE,
+    borderRadius: EDIT_BUTTON_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -35,6 +35,7 @@ import PersonalizationScreen from '../screens/settings/PersonalizationScreen';
 import DataScreen from '../screens/settings/DataScreen';
 import DrawerMenuButton from '../components/DrawerMenuButton';
 import DrawerFooter from '../components/DrawerFooter';
+import { SMALL_BORDER_RADIUS } from '../components/componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -234,7 +235,7 @@ const styles = StyleSheet.create({
   drawerLogo: {
     width: 36,
     height: 36,
-    borderRadius: 8,
+    borderRadius: SMALL_BORDER_RADIUS,
   },
   drawerTitle: {
     fontWeight: FONT_WEIGHT.bold,

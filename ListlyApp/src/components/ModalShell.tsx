@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConfig } from '../context/ConfigContext';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { isAndroid, isWeb } from '../utils/platform';
-import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_MAX_HEIGHT, MODAL_OVERLAY_PADDING, MODAL_PADDING, MODAL_SIZES, MODAL_SHADOW_COLOR } from './componentStyles';
+import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_ELEVATION, MODAL_MAX_HEIGHT, MODAL_OVERLAY_PADDING, MODAL_PADDING, MODAL_SIZES, MODAL_WEB_SHADOW } from './componentStyles';
 
 interface Props {
   visible: boolean;
@@ -51,8 +51,8 @@ export default function ModalShell({
     Math.max(0, availableHeight - overlayPadding * 2),
   );
   const shadowStyle = isWeb
-    ? { boxShadow: `0 8px 32px ${MODAL_SHADOW_COLOR}` }
-    : { elevation: 10 };
+    ? { boxShadow: MODAL_WEB_SHADOW }
+    : { elevation: MODAL_ELEVATION };
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

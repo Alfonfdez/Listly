@@ -11,6 +11,8 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
+const OPTION_ICON_SIZE = 36;
+
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -70,9 +72,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: OPTION_ICON_SIZE,
+    height: OPTION_ICON_SIZE,
+    borderRadius: OPTION_ICON_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

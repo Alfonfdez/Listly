@@ -7,6 +7,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useResetOnOpen } from '../../hooks/useResetOnOpen';
 import { PickerModal, PickerRow, pickerStyles } from '../PickerModal';
 import ModalFooter from '../ModalFooter';
+import { BUTTON_BORDER_RADIUS } from '../componentStyles';
 import type { Option } from './SelectorInline';
 import type { IconName } from '../../constants/types';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: 10,
     paddingVertical: 8,
     marginBottom: 8,

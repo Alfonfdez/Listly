@@ -4,7 +4,15 @@ import { useConfig } from '../context/ConfigContext';
 import { BLACK } from '../constants/themes';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { isWeb } from '../utils/platform';
-import { FAB_SIZE, FAB_SHADOW_COLOR, FAB_BOTTOM_OFFSET } from './componentStyles';
+import {
+  FAB_BOTTOM_OFFSET,
+  FAB_ELEVATION,
+  FAB_SHADOW_OFFSET,
+  FAB_SHADOW_OPACITY,
+  FAB_SHADOW_RADIUS,
+  FAB_SIZE,
+  FAB_WEB_SHADOW,
+} from './componentStyles';
 
 interface Props {
   onPress: () => void;
@@ -39,13 +47,13 @@ const styles = StyleSheet.create({
 });
 
 const fabShadowNative = {
-  elevation: 6,
+  elevation: FAB_ELEVATION,
   shadowColor: BLACK,
-  shadowOffset: { width: 0, height: 3 },
-  shadowOpacity: 0.3,
-  shadowRadius: 4,
+  shadowOffset: FAB_SHADOW_OFFSET,
+  shadowOpacity: FAB_SHADOW_OPACITY,
+  shadowRadius: FAB_SHADOW_RADIUS,
 };
 
 const fabShadowWeb = {
-  boxShadow: `0 3px 6px ${FAB_SHADOW_COLOR}`,
+  boxShadow: FAB_WEB_SHADOW,
 };
