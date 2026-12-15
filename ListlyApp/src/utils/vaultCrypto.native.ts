@@ -2,15 +2,12 @@ import type * as QuickCryptoModule from 'react-native-quick-crypto';
 import type { VaultPlatformCrypto } from './vaultCryptoCore';
 import {
   bindVaultCrypto,
-  bytesToBase64,
-  base64ToBytes,
-  utf8Encode,
-  bytesToHex,
   VaultCryptoError,
   VAULT_ERROR,
   AES_IV_BYTES,
   AES_TAG_BYTES,
 } from './vaultCryptoCore';
+import { base64ToBytes, bytesToBase64, bytesToHex, utf8Encode } from './encoding';
 
 declare const require: (id: string) => unknown;
 
