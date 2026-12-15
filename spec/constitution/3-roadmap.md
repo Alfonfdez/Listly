@@ -1488,6 +1488,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity form state hook
+
+Status: done.
+
+- Extracted name/icon/color state, debounced duplicate validation, touched-error visibility and submit lifecycle into `useEntityForm`; `EntityForm` keeps layout/accessibility, and `ListForm`/`CollectionForm` APIs stay unchanged.
+- Tests: new `useEntityForm.test.ts` with 6 hook cases; existing Create/Edit List and Collection suites stay the integration gate. Gate: `npm run test:all` green (161 files / 1310 tests), harness baseline updated. Phone: on the release build typed an existing list name and saw the debounced duplicate hint clear on edit, cleared/blurred to the required hint, selected an icon and color, opened/cancelled the custom color picker, then closed without saving and with data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
