@@ -20,7 +20,7 @@ vi.mock('../../src/context/AppContext', () => ({
 const repoMocks = vi.hoisted(() => ({ removePhotos: vi.fn(), removePhotoRefs: vi.fn() }));
 
 vi.mock('../../src/database', () => ({
-  itemRepo: {
+  itemPhotoRepo: {
     removePhotos: repoMocks.removePhotos,
     removePhotoRefs: repoMocks.removePhotoRefs,
   },

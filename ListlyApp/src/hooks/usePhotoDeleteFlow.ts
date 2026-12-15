@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { itemRepo } from '../database';
+import { itemPhotoRepo } from '../database';
 import { ERROR_SCOPE, logError } from '../utils/errors';
 import { PHOTO_CONFIRM, type PhotoConfirm } from '../constants/types';
 import type { PhotoRef } from '../utils/photoLibrary';
@@ -55,9 +55,9 @@ export function usePhotoDeleteFlow({
     setBusy(true);
     try {
       if (confirm === PHOTO_CONFIRM.delete) {
-        await itemRepo.removePhotoRefs(refs);
+        await itemPhotoRepo.removePhotoRefs(refs);
       } else {
-        await itemRepo.removePhotos(uris);
+        await itemPhotoRepo.removePhotos(uris);
       }
       setConfirm(null);
       resetMissingFilter();

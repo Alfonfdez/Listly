@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { itemRepo } from '../database';
+import { itemPhotoRepo } from '../database';
 import { PHOTO_QUALITY } from '../constants/types';
 import { deleteItemPhotos, savePickedPhoto } from '../utils/itemPhotos';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -99,7 +99,7 @@ export function useItemPhotos(initialPhotos: string[] = []) {
     createdRef.current.clear();
     baselineRef.current = new Set(photosRef.current);
     if (uris.length > 0) {
-      await itemRepo.deletePhotosIfUnreferenced(uris);
+      await itemPhotoRepo.deletePhotosIfUnreferenced(uris);
     }
   }, []);
 

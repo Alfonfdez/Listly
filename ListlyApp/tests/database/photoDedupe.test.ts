@@ -13,8 +13,8 @@ vi.mock('../../src/utils/photoMerge', () => ({
   preparePhotoMerge: mocks.prepare,
 }));
 
-vi.mock('../../src/database/repositories/itemRepo', () => ({
-  itemRepo: { replacePhotoUris: mocks.replace },
+vi.mock('../../src/database/repositories/itemPhotoRepo', () => ({
+  itemPhotoRepo: { replacePhotoUris: mocks.replace },
 }));
 
 describe('autoMergeDuplicatePhotos', () => {
