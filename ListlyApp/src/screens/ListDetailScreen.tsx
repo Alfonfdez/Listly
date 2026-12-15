@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { ActivityIndicator, View, type ScrollView } from 'react-native';
+import { View, type ScrollView } from 'react-native';
 import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
 import { CommonActions, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -25,6 +25,7 @@ import SearchBar from '../components/SearchBar';
 import ItemRow from '../components/ItemRow';
 import ItemList from '../components/ItemList';
 import ListDetailModals from '../components/ListDetailModals';
+import LoadingIndicator from '../components/LoadingIndicator';
 import ListDetailLockGate from '../components/ListDetailLockGate';
 import AddItemBar from '../components/AddItemBar';
 import SelectionActionBar from '../components/SelectionActionBar';
@@ -288,9 +289,7 @@ export default function ListDetailScreen() {
   if (!itemsReady) {
     return (
       <ScreenShell>
-        <View style={listDetailStyles.itemsLoading}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <LoadingIndicator />
       </ScreenShell>
     );
   }

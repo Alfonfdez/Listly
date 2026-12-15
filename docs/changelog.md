@@ -2021,3 +2021,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/useListDetailItems.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailItems.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract list-detail item cache/readiness and versioned fetch effect into useListDetailItems; remove the inline state and effect from ListDetailScreen.
 - Add tests/hooks/useListDetailItems.test.ts; update roadmap, changelog and harness baseline (156 files / 1287 tests). Gate green; phone smoke opened a list detail and returned on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/LoadingIndicator.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/listDetailStyles.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/LoadingIndicator.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the centered large loading spinner into LoadingIndicator and reuse it in ListsView, ListDetailScreen and PhotosScreen; remove the duplicate loading styles and unused config colors.
+- Add tests/components/LoadingIndicator.test.tsx; update roadmap, changelog and harness baseline (157 files / 1288 tests). Gate green; phone smoke opened Lists, list detail and Photos on the release build.

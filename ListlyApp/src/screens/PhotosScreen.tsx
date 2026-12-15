@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useConfig } from '../context/ConfigContext';
 import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
 import { useScreenSearch } from '../hooks/useScreenSearch';
@@ -28,6 +27,7 @@ import { PHOTO_CONFIRM, ROUTES, type NavigationProp, type PhotoConfirm } from '.
 import { PHOTO_CARD_METRICS } from '../constants/layout';
 import { ICONS } from '../constants/icons';
 import ScreenShell from '../components/ScreenShell';
+import LoadingIndicator from '../components/LoadingIndicator';
 import SearchBar from '../components/SearchBar';
 import SelectAllRow from '../components/SelectAllRow';
 import SelectionActionBar from '../components/SelectionActionBar';
@@ -50,7 +50,6 @@ const EMPTY_MIN_HEIGHT = 260;
 
 export default function PhotosScreen() {
   const navigation = useNavigation<NavigationProp<'Photos'>>();
-  const { activeColors: c } = useConfig();
   const labels = useLabels();
   const { collections, clearListItemsCache, refresh } = useApp();
   const { library, loading, error, reload } = usePhotoLibrary();
@@ -193,9 +192,7 @@ export default function PhotosScreen() {
   if (loading && !library) {
     return (
       <ScreenShell>
-        <View style={styles.loading}>
-          <ActivityIndicator size="large" color={c.primary} />
-        </View>
+        <LoadingIndicator />
       </ScreenShell>
     );
   }
@@ -303,11 +300,6 @@ export default function PhotosScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   listContent: {
     paddingBottom: PHOTO_CARD_METRICS.page.listBottom,
   },
