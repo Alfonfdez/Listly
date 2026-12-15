@@ -1398,6 +1398,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Split data action workflows
+
+Status: done.
+
+- Added `dataActionFeedback` pure alert/confirm builders, `useBackupExport` for export/share/Downloads and `useDataResetActions` for delete-all/factory-reset; slimmed `useDataActions` to import/confirmation state and the unchanged public API.
+- Tests: new `tests/hooks/dataActionFeedback.test.ts`; existing DataScreen suite covers the full workflows. Gate: `npm run test:all` green (155 files / 1284 tests). Phone: opened Settings > Data and cancelled both delete-all and factory-reset confirmations on the release build, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

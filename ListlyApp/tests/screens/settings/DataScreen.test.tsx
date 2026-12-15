@@ -5,30 +5,23 @@ import type { ReactNode } from 'react';
 import DataScreen from '../../../src/screens/settings/DataScreen';
 import { BackupFileTooLargeError, BackupTooLargeError } from '../../../src/utils/errors';
 import { ShareResult } from '../../../src/constants/shareResult';
+import { BackupValidationError } from '../../../src/database/backup';
 import { buildAppMock, getAppStub, resetAppStub } from '../../helpers/appStub';
 import { getConfigStub, resetStub } from '../../helpers/configStub';
 
-const backupMocks = vi.hoisted(() => {
-  class BackupValidationError extends Error {
-    readonly code: string;
-    constructor(code: string, message: string) {
-      super(message);
-      this.name = 'BackupValidationError';
-      this.code = code;
-    }
-  }
+const backupMocks = vi.hoisted(() => ({
+  exportBackup: vi.fn(),
+  importBackup: vi.fn(),
+}));
+
+vi.mock('../../../src/database/backupService', async () => {
+  const { BackupValidationError } = await import('../../../src/database/backup');
   return {
     BackupValidationError,
-    exportBackup: vi.fn(),
-    importBackup: vi.fn(),
+    exportBackup: backupMocks.exportBackup,
+    importBackup: backupMocks.importBackup,
   };
 });
-
-vi.mock('../../../src/database/backupService', () => ({
-  BackupValidationError: backupMocks.BackupValidationError,
-  exportBackup: backupMocks.exportBackup,
-  importBackup: backupMocks.importBackup,
-}));
 
 const dbMocks = vi.hoisted(() => ({
   clearDataKeepSettings: vi.fn(),
@@ -245,7 +238,7 @@ describe('DataScreen', () => {
   it('reports a backup that is too large to import', async () => {
     ioMocks.pickBackupFile.mockResolvedValue('{"app":"Listly"}');
     backupMocks.importBackup.mockRejectedValue(
-      new backupMocks.BackupValidationError('too_large', 'big'),
+      new BackupValidationError('too_large', 'big'),
     );
     const user = userEvent.setup();
     const view = await render(<DataScreen />);
@@ -278,7 +271,7 @@ describe('DataScreen', () => {
   it('reports an invalid backup file', async () => {
     ioMocks.pickBackupFile.mockResolvedValue('{"app":"Other"}');
     backupMocks.importBackup.mockRejectedValue(
-      new backupMocks.BackupValidationError('invalid_format', 'bad'),
+      new BackupValidationError('invalid_format', 'bad'),
     );
     const user = userEvent.setup();
     const view = await render(<DataScreen />);
@@ -294,7 +287,7 @@ describe('DataScreen', () => {
   it('reports a backup from a newer version', async () => {
     ioMocks.pickBackupFile.mockResolvedValue('{"schema":999}');
     backupMocks.importBackup.mockRejectedValue(
-      new backupMocks.BackupValidationError('newer_version', 'newer'),
+      new BackupValidationError('newer_version', 'newer'),
     );
     const user = userEvent.setup();
     const view = await render(<DataScreen />);

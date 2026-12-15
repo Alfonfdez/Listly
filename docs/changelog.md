@@ -2013,3 +2013,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/useAddItemSubmit.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemSubmit.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the add-composer submit flow into useAddItemSubmit (validation, photo serialization, repo/override insert, duplicate-press guard, photo finalize/reset and error logging) and simplify AddItemBar to UI.
 - Add tests/hooks/useAddItemSubmit.test.ts; update roadmap, changelog and harness baseline (154 files / 1278 tests). Gate green; phone smoke typed into the add composer on a list detail and closed the app without changing data.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/dataActionFeedback.ts, ListlyApp/src/hooks/useBackupExport.ts, ListlyApp/src/hooks/useDataResetActions.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/tests/hooks/dataActionFeedback.test.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split useDataActions into pure dataActionFeedback builders, useBackupExport and useDataResetActions while keeping the DataScreen API and all alerts/confirmations unchanged.
+- Add tests/hooks/dataActionFeedback.test.ts and update DataScreen validation-error mocks; update roadmap, changelog and harness baseline (155 files / 1284 tests). Gate green; phone smoke cancelled both destructive confirmations on the release build.
