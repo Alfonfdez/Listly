@@ -2009,3 +2009,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/utils/byteSize.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoBands.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/byteSize.test.ts, ListlyApp/tests/utils/photoBands.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Move estimateBackupBaseBytes into byteSize.ts and collection bands/cards into photoBands.ts; update photo library, hook and screen imports.
 - Move base-size and band/card tests into byteSize.test.ts and new photoBands.test.ts; update roadmap, changelog and harness baseline (153 files / 1274 tests). Gate green; phone smoke verified Photos summary and section sizes on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useAddItemSubmit.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemSubmit.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the add-composer submit flow into useAddItemSubmit (validation, photo serialization, repo/override insert, duplicate-press guard, photo finalize/reset and error logging) and simplify AddItemBar to UI.
+- Add tests/hooks/useAddItemSubmit.test.ts; update roadmap, changelog and harness baseline (154 files / 1278 tests). Gate green; phone smoke typed into the add composer on a list detail and closed the app without changing data.

@@ -1389,6 +1389,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item submit hook
+
+Status: done.
+
+- Added `useAddItemSubmit` owning validation, photo serialization, repo/override insert, duplicate-press guard, finalize/reset and error logging; `AddItemBar` now delegates submission and keeps the composer UI.
+- Tests: new `tests/hooks/useAddItemSubmit.test.ts`; existing `AddItemBar.test.tsx` covers UI. Gate: `npm run test:all` green (154 files / 1278 tests). Phone: opened a list detail on the release build and typed into the add composer without submitting, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
