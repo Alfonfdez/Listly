@@ -5,6 +5,21 @@ export function scaleFontSize(size: number, textSize: TextSize): number {
   return Math.round(size * TEXT_SIZE_SCALE[textSize]);
 }
 
+const CONTROL_LINE_HEIGHT_RATIO = 1.25;
+const CONTROL_VERTICAL_PADDING = 12;
+
+/**
+ * Minimum height for a single-line control whose text is scaled by both the
+ * app text size and the OS font scale. Never shrinks below `minHeight`.
+ */
+export function scaledControlHeight(fontSize: number, fontScale: number, minHeight: number): number {
+  const scale = Number.isFinite(fontScale) && fontScale > 0 ? fontScale : 1;
+  return Math.max(
+    minHeight,
+    Math.ceil(fontSize * scale * CONTROL_LINE_HEIGHT_RATIO) + CONTROL_VERTICAL_PADDING,
+  );
+}
+
 export function formatDateForDB(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

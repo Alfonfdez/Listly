@@ -9,6 +9,7 @@ import { MAX_QUANTITY } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FIELD_HEIGHT } from '../constants/layout';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { scaledControlHeight } from '../utils/formatters';
 
 interface Props {
   value: number;
@@ -43,6 +44,8 @@ export default function QuantityStepper({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
+  const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
+  const valueHeight = Math.max(STEPPER_METRICS.valueHeight, controlHeight - 8);
   const inputRef = useRef<TextInput>(null);
   const focused = useRef(false);
   // `text` allows the field to be empty while typing; it normalises on blur.
@@ -71,7 +74,7 @@ export default function QuantityStepper({
   };
 
   return (
-    <View style={[styles.row, compact && styles.rowCompact, fieldSurface(c)]}>
+    <View style={[styles.row, compact && styles.rowCompact, fieldSurface(c), { height: controlHeight }]}>
       <TouchableOpacity
         onPress={() => apply(value - 1)}
         disabled={value <= 0}
@@ -105,6 +108,7 @@ export default function QuantityStepper({
             color: c.text,
             fontSize: fs(TYPE_SCALE.control),
             width: fs(STEPPER_METRICS.valueWidth) * fontScale,
+            height: valueHeight,
           },
         ]}
       />
@@ -129,7 +133,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingHorizontal: STEPPER_METRICS.rowPadding,
-    height: FIELD_HEIGHT,
   },
   rowCompact: {
     paddingHorizontal: STEPPER_METRICS.compactRowPadding,
@@ -148,7 +151,6 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.semibold,
     paddingHorizontal: 0,
     paddingVertical: 0,
-    height: STEPPER_METRICS.valueHeight,
     textAlignVertical: 'center',
     fontVariant: ['tabular-nums'],
   },

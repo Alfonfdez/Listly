@@ -1938,3 +1938,8 @@ pm run test:all green.
 - Add ICONS.move and themeDark/themeLight/themeSystem; replace the remaining raw icon names in CollectionDeleteModal, SelectionActionBar's default pin icon and AppearanceScreen.
 - Add a tooling guard rejecting raw icon glyph literals in JSX/icon fields, allowing only icons.ts and listIcons.ts; update the harness baseline, roadmap and changelog.
 - Gate green (144 files / 1240 tests); phone check confirmed Appearance theme icons, selection action bar icons and collection-delete chooser icons.
+
+[2026-12-15] fix | ListlyApp/src/utils/formatters.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/utils/formatters.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, docs/harnesses.md, spec/features/003-list-detail-screen/1-spec.md, spec/features/026-numeric-lists/1-spec.md, spec/features/040-quantity-input/1-spec.md, spec/constitution/3-roadmap.md
+- Add `scaledControlHeight` (scaled text + OS font scale, never below `FIELD_HEIGHT`) and use it for the add-bar inputs, details toggle, Add button and `QuantityStepper` row/value height so placeholders/text no longer clip vertically.
+- Let the stacked numeric add-bar Total wrap onto its own right-aligned line inside the composer padding when Quantity + Total no longer fit.
+- Update specs/harness baseline/roadmap; gate green (144 files / 1245 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.

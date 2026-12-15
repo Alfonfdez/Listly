@@ -41,6 +41,7 @@
 - The details area stays compact: the note is a 3-line field whose text starts at the **top-left** (8px inset, top vertical alignment) so typing begins on line 1, the amount row sits 8px below the name row, and the compact photo tiles are 48px with a 6px gap and no extra bottom margin.
 - The composer hides the name/note character counters to save height. At `MAX_ITEM_NAME_LENGTH` / `MAX_ITEM_NOTE_LENGTH` the fields stop accepting input and expose a screen-reader hint plus a one-time announcement; the border keeps its normal color because the value is still valid and the item can be added. The edit modal keeps its visible counters.
 - Inline input at the bottom of the screen (placeholder `item_add_placeholder`, submit via "Add" button or keyboard return). Item names are single-line: pasted line breaks/tabs collapse to spaces (`toSingleLine`), so the composer height never changes.
+- Single-line composer controls (name, amount, details toggle, Add, quantity stepper) derive their height from the scaled control text and OS font scale (never below 40px), so placeholders and typed text stay vertically readable. At maximum OS scaling the stacked numeric Total moves to its own right-aligned line inside the composer instead of overflowing the bar.
 - New items are appended at the end: `position = max(existing positions) + 1`, `checked = 0`, note `null`. The position is computed by `itemRepo.create` inside the write when the caller omits it.
 - The insert is awaited before the composer clears, so a second tap on "Add" (or a second keyboard return) while it runs is ignored instead of inserting the same item twice.
 - A newly inserted row appears immediately at full size: the sortable grid disables the library's scale-in/out item animation, so expanding the note/photo details and closing the keyboard or picker can never leave the new row stuck at half scale.
@@ -93,6 +94,7 @@
 - [x] A second tap on Add while the insert is running is ignored, so the item is never created twice.
 - [x] The add composer has a surface background + top border, with its fields/tiles on the screen background.
 - [x] The note field starts typing at the top-left, and the composer's details rows fit above the keyboard (actions row and batch toolbar hide while it is open).
+- [x] At maximum app + OS text scale, the composer placeholder/text is not clipped vertically and the numeric Total stays inside the bar padding.
 - [x] The composer hides the char counters; at the maximum length the field keeps its normal border (the value is still valid) and screen readers get a hint, without adding a visible row.
 - [x] The copy confirmation shows under the actions in a reserved slot, so neither the buttons nor the list move.
 - [x] The sort chip is filled (surface, primary tint when active) and the three bulk actions stay transparent outline pills.

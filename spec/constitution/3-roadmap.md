@@ -1240,6 +1240,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Large-text add composer controls
+
+Status: done.
+
+- Added `scaledControlHeight` (scaled control text + OS font scale, never below `FIELD_HEIGHT`) and applied it to the add-bar name/amount inputs, details toggle, Add button and `QuantityStepper` row/value height, so placeholders and typed text no longer clip at maximum text scale.
+- The stacked numeric add bar now wraps its fixed-slot Total onto its own right-aligned line inside the composer padding when Quantity + Total no longer fit (`flexWrap`, `maxWidth: '100%'`, auto left margin).
+- Tests: `formatters` covers the height thresholds and invalid font scales; `AddItemBar` covers the default control heights, stacked total wrap styles and existing numeric behavior. Gate: `npm run test:all` green (144 files / 1245 tests). Phone: checked the numeric list add bar at Listly Large + Android font scale 2.0 and at Listly Large + OS 1.0, with details expanded; restored Medium text size and OS font scale 1.0.
+
+Spec: spec/features/003-list-detail-screen/, spec/features/026-numeric-lists/, spec/features/040-quantity-input/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
