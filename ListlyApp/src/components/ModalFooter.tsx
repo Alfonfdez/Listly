@@ -14,7 +14,7 @@ import {
 } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-import { effectiveTextScale } from '../utils/formatters';
+import { usesStackedLayout } from '../utils/formatters';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
@@ -45,8 +45,6 @@ interface Props {
   destructive?: boolean;
 }
 
-export const STACKED_MODAL_FOOTER_FONT_SCALE = 1.5;
-
 export default function ModalFooter({
   closeLabel,
   onClose,
@@ -64,7 +62,7 @@ export default function ModalFooter({
   const { config, activeColors: c } = useConfig();
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
-  const stacked = effectiveTextScale(config.textSize, fontScale) > STACKED_MODAL_FOOTER_FONT_SCALE;
+  const stacked = usesStackedLayout(config.textSize, fontScale);
 
   const confirmBg = confirmDisabled ? c.surface : destructive ? c.red : c.primary;
   const confirmFg = confirmDisabled ? c.textSecondary : c.background;

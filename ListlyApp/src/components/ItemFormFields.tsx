@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { useNumericLayout } from '../hooks/useStackedNumericRow';
+import { useNumericLayout } from '../hooks/useNumericLayout';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { useItemCalculator } from '../hooks/useItemCalculator';
 import { fieldSurface } from './componentStyles';

@@ -6,9 +6,7 @@ import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import SelectionActionBar, {
   initialCompactSelectionBar,
   selectionBarNeedsCompact,
-  selectionBarUsesStackedActions,
 } from '../../src/components/SelectionActionBar';
-import { TEXT_SIZES } from '../../src/constants/types';
 
 function renderBar(overrides: Partial<React.ComponentProps<typeof SelectionActionBar>> = {}) {
   return render(
@@ -111,14 +109,6 @@ describe('selection bar fit', () => {
 
   it('ignores the row until it has been measured', () => {
     expect(selectionBarNeedsCompact(0, [100, 100])).toBe(false);
-  });
-
-  it('stacks actions only above the large effective-scale threshold', () => {
-    expect(selectionBarUsesStackedActions(TEXT_SIZES.medium, 1)).toBe(false);
-    expect(selectionBarUsesStackedActions(TEXT_SIZES.large, 1)).toBe(false);
-    expect(selectionBarUsesStackedActions(TEXT_SIZES.large, 1.3)).toBe(false);
-    expect(selectionBarUsesStackedActions(TEXT_SIZES.large, 1.4)).toBe(true);
-    expect(selectionBarUsesStackedActions(TEXT_SIZES.medium, 1.6)).toBe(true);
   });
 
   it('stacks compact actions vertically at very large effective scale', async () => {

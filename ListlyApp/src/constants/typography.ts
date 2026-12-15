@@ -40,3 +40,6 @@ export const TEXT_SIZE_SCALE: Record<TextSize, number> = {
   [TEXT_SIZES.medium]: 1.0,
   [TEXT_SIZES.large]: 1.15,
 };
+
+/** Effective scale (app text × OS font scale) above which controls stack full-width. */
+export const STACKED_LAYOUT_FONT_SCALE = 1.5;

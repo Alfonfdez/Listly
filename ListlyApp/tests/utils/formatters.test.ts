@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dbTimestamp, effectiveTextScale, formatDateForDB, scaleFontSize, scaledControlHeight, backupFileName, parseDbDate, formatDateTimeShort, formatDbTimestamp } from '../../src/utils/formatters';
+import { dbTimestamp, effectiveTextScale, formatDateForDB, scaleFontSize, scaledControlHeight, usesStackedLayout, backupFileName, parseDbDate, formatDateTimeShort, formatDbTimestamp } from '../../src/utils/formatters';
 import { TEXT_SIZES } from '../../src/constants/types';
 
 describe('scaleFontSize', () => {
@@ -31,6 +31,16 @@ describe('effectiveTextScale', () => {
   it('falls back to OS scale 1 for invalid font scales', () => {
     expect(effectiveTextScale(TEXT_SIZES.large, 0)).toBeCloseTo(1.15);
     expect(effectiveTextScale(TEXT_SIZES.medium, Number.NaN)).toBe(1);
+  });
+});
+
+describe('usesStackedLayout', () => {
+  it('switches full-width stacking only above effective scale 1.5', () => {
+    expect(usesStackedLayout(TEXT_SIZES.medium, 1)).toBe(false);
+    expect(usesStackedLayout(TEXT_SIZES.large, 1)).toBe(false);
+    expect(usesStackedLayout(TEXT_SIZES.large, 1.3)).toBe(false);
+    expect(usesStackedLayout(TEXT_SIZES.large, 1.4)).toBe(true);
+    expect(usesStackedLayout(TEXT_SIZES.medium, 1.6)).toBe(true);
   });
 });
 
