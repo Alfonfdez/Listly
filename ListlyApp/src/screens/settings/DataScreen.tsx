@@ -1,4 +1,3 @@
-import { ScrollView } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useLabels } from '../../hooks/useLabels';
 import { useDataActions } from '../../hooks/useDataActions';
@@ -7,8 +6,8 @@ import ScreenShell from '../../components/ScreenShell';
 import ConfirmModal from '../../components/ConfirmModal';
 import ConfirmWithTextModal from '../../components/settings/ConfirmWithTextModal';
 import SettingsSection from '../../components/settings/SettingsSection';
+import SettingsScrollView from '../../components/settings/SettingsScrollView';
 import SettingsRow from '../../components/settings/SettingsRow';
-import { settingsStyles } from '../../components/settings/settingsStyles';
 import { ICONS } from '../../constants/icons';
 
 export default function DataScreen() {
@@ -18,7 +17,7 @@ export default function DataScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView style={settingsStyles.container} contentContainerStyle={settingsStyles.content}>
+      <SettingsScrollView>
         <SettingsSection title={labels.settings_data} card={false}>
           <SettingsRow
             label={labels.settings_export_data}
@@ -49,7 +48,7 @@ export default function DataScreen() {
             onPress={() => openConfirm(CONFIRM_ACTIONS.reset)}
           />
         </SettingsSection>
-      </ScrollView>
+      </SettingsScrollView>
 
       {confirm ? <ConfirmModal visible {...confirm} /> : null}
       {typedConfirm ? <ConfirmWithTextModal visible {...typedConfirm} /> : null}

@@ -1,11 +1,10 @@
-import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useLabels } from '../hooks/useLabels';
 import { ROUTES, type NavigationProp } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import ScreenShell from '../components/ScreenShell';
 import SettingsRow from '../components/settings/SettingsRow';
-import { settingsStyles } from '../components/settings/settingsStyles';
+import SettingsScrollView from '../components/settings/SettingsScrollView';
 
 export default function SettingsScreen() {
   const navigation = useNavigation<NavigationProp<'Settings'>>();
@@ -13,7 +12,7 @@ export default function SettingsScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView style={settingsStyles.container} contentContainerStyle={settingsStyles.content}>
+      <SettingsScrollView>
         <SettingsRow
           label={labels.settings_appearance}
           icon={ICONS.appearance}
@@ -34,7 +33,7 @@ export default function SettingsScreen() {
           icon={ICONS.data}
           onPress={() => navigation.navigate(ROUTES.SettingsData)}
         />
-      </ScrollView>
+      </SettingsScrollView>
     </ScreenShell>
   );
 }

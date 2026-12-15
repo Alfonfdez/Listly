@@ -1362,6 +1362,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared settings scroll container
+
+Status: done.
+
+- Added `SettingsScrollView` and replaced the duplicated padded ScrollView wrapper in SettingsScreen and the Appearance, Regional, Personalization and Data settings screens.
+- Tests: new `tests/components/settings/SettingsScrollView.test.tsx`; existing settings screen suites cover navigation and content. Gate: `npm run test:all` green (152 files / 1274 tests). Phone: opened Settings and its four sub-screens on the release build, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
