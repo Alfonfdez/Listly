@@ -1542,6 +1542,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form session hook
+
+Status: done.
+
+- Extracted edit-item modal draft seeding, visible reset, save/cancel lifecycle, photo finalize/discard and delete-confirm state into `useItemFormModal`; `ItemFormModal` keeps modal layout, fields, footer and props unchanged.
+- Tests: new `useItemFormModal.test.ts` with 6 hook cases; existing ItemFormModal, useItemDraft, useItemPhotos and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (166 files / 1329 tests), harness baseline updated. Phone: opened a numeric-list item edit modal, changed name/note and cancelled, reopened with original values, opened/cancelled delete confirmation and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
