@@ -1933,3 +1933,8 @@ pm run test:all green.
 - Add shared surface, modal-footer, button-padding and subtle-pressed tokens in `componentStyles.ts` and reuse them across settings/form chrome, modal footers, error boundary and the add chooser.
 - Name the remaining small layout literals in the drawer width/logo, photos empty state, color-picker preview, note focus margin, item note preview lines and text-confirm modal field.
 - Keep all rendered values identical; update roadmap and changelog. Gate green (143 files / 1238 tests); phone check confirmed Home, Settings, Add chooser/modal footer and color picker.
+
+[2026-12-15] refactor | ListlyApp/src/constants/icons.ts, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/screens/settings/AppearanceScreen.tsx, ListlyApp/tests/tooling/icons.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add ICONS.move and themeDark/themeLight/themeSystem; replace the remaining raw icon names in CollectionDeleteModal, SelectionActionBar's default pin icon and AppearanceScreen.
+- Add a tooling guard rejecting raw icon glyph literals in JSX/icon fields, allowing only icons.ts and listIcons.ts; update the harness baseline, roadmap and changelog.
+- Gate green (144 files / 1240 tests); phone check confirmed Appearance theme icons, selection action bar icons and collection-delete chooser icons.

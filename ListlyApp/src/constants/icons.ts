@@ -69,6 +69,10 @@ export const ICONS: {
   completeAll: IconName;
   uncompleteAll: IconName;
   clearCompleted: IconName;
+  move: IconName;
+  themeDark: IconName;
+  themeLight: IconName;
+  themeSystem: IconName;
 } = {
   collection: 'albums-outline',
   list: 'list-outline',
@@ -138,6 +142,10 @@ export const ICONS: {
   completeAll: 'checkmark-done-outline',
   uncompleteAll: 'square-outline',
   clearCompleted: 'close-circle-outline',
+  move: 'move-outline',
+  themeDark: 'moon',
+  themeLight: 'sunny',
+  themeSystem: 'phone-portrait-outline',
 };
 
 /**

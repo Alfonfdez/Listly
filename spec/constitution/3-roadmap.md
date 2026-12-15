@@ -1231,6 +1231,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Remaining raw icon literals and guard
+Status: done.
+
+- Added `ICONS.move` and the three theme glyphs; replaced the last raw icon names in the collection-delete chooser, selection action bar default and Appearance theme options. Removed the now-unused `IconName` casts/import.
+- Added `tests/tooling/icons.test.ts` to reject raw icon glyph literals in JSX and icon fields, allowing only `constants/icons.ts` and `constants/listIcons.ts`; updated the harness baseline.
+- Tests: existing component/screen tests cover the same glyphs. Gate: `npm run test:all` green (144 files / 1240 tests). Phone: checked Appearance theme icons, Home select-mode pin/delete icons and the collection-delete chooser icons, then cancelled and closed the app.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
