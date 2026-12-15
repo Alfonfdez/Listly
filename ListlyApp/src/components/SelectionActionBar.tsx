@@ -5,7 +5,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY } from './componentStyles';
 import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 
 const ACTION_GAP = 8;
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   count: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   actions: {
     flexDirection: 'row',
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     marginLeft: 'auto',
   },
   buttonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   disabled: {
     opacity: DISABLED_OPACITY,

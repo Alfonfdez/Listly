@@ -5,6 +5,9 @@ import { AMOUNT_FORMATS, type AmountFormat } from '../../constants/types';
 import type { Translations } from '../../i18n/en';
 import FlagIcon from './FlagIcon';
 import type { Option } from './SelectorInline';
+import { FONT_WEIGHT } from '../../constants/typography';
+
+const CURRENCY_SYMBOL_LINE_HEIGHT = 20;
 
 /**
  * Currency options with the symbol (or ISO code for CHF/AED/SAR) as the leading
@@ -55,7 +58,7 @@ export function selectedOptionLabel<T extends string>(
 
 const styles = StyleSheet.create({
   symbol: {
-    fontWeight: '600',
-    lineHeight: 20,
+    fontWeight: FONT_WEIGHT.semibold,
+    lineHeight: CURRENCY_SYMBOL_LINE_HEIGHT,
   },
 });

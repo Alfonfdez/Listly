@@ -7,7 +7,7 @@ import ModalHeader, { type ModalTone } from './ModalHeader';
 import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -47,7 +47,7 @@ export default function InfoModal({
 
 const styles = StyleSheet.create({
   message: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
     textAlign: 'center',
     marginTop: 8,
   },

@@ -7,7 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import FieldError from './FieldError';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   onUnlock: (passphrase: string) => Promise<void>;
@@ -109,11 +109,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   hint: {
     textAlign: 'center',
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   input: {
     alignSelf: 'stretch',
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   error: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   disabled: {
     opacity: DISABLED_OPACITY,
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   buttonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   removeLink: {
     flexDirection: 'row',
@@ -150,6 +150,6 @@ const styles = StyleSheet.create({
     opacity: PRESSED_OPACITY,
   },
   removeText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
 });

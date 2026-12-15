@@ -1,3 +1,5 @@
+import { TEXT_SIZES, type TextSize } from './types';
+
 /**
  * Shared type scale. Every value is the raw size that `useFontSize()` then
  * scales with the user's text-size setting; components should pick a role
@@ -16,6 +18,25 @@ export const TYPE_SCALE = {
   control: 15,
   /** Prominent row text and options. */
   subtitle: 16,
+  /** Stack header titles. */
+  headerTitle: 17,
   /** Modal/header titles. */
   heading: 18,
+  /** Drawer app title. */
+  drawerTitle: 24,
 } as const;
+
+/** Shared font-weight roles for all text styles. */
+export const FONT_WEIGHT = {
+  regular: '400',
+  medium: '500',
+  semibold: '600',
+  bold: '700',
+} as const;
+
+/** Font-size multipliers for each configured text size. */
+export const TEXT_SIZE_SCALE: Record<TextSize, number> = {
+  [TEXT_SIZES.small]: 0.85,
+  [TEXT_SIZES.medium]: 1.0,
+  [TEXT_SIZES.large]: 1.15,
+};

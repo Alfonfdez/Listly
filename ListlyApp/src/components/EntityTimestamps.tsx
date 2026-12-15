@@ -6,7 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import { formatDbTimestamp } from '../utils/formatters';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { KEEP_MONTH_CASE_LANGUAGES } from '../constants/languages';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   createdAt: string;
@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
   },
   text: {
     flexShrink: 1,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
 });

@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { isNative } from '../utils/platform';
 import { MODAL_BORDER_RADIUS } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   message: string | null;
@@ -51,6 +51,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   text: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
 });

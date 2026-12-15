@@ -1,11 +1,10 @@
 import { StyleSheet, Text } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { FONT_WEIGHT } from '../constants/typography';
 
 const COUNTER_FONT_SIZE = 11;
 const COUNTER_MARGIN_TOP = 2;
-const COUNTER_FONT_WEIGHT = '500';
-const AT_MAX_FONT_WEIGHT = '700';
 
 interface Props {
   current: number;
@@ -29,7 +28,7 @@ export default function CharCounter({ current, max, fontSize = COUNTER_FONT_SIZE
         styles.counter,
         {
           color: atMax ? c.red : c.textSecondary,
-          fontWeight: atMax ? AT_MAX_FONT_WEIGHT : COUNTER_FONT_WEIGHT,
+          fontWeight: atMax ? FONT_WEIGHT.bold : FONT_WEIGHT.medium,
           fontSize: fs(fontSize),
         },
       ]}

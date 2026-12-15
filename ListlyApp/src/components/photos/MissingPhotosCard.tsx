@@ -6,7 +6,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import { withAlpha } from '../../utils/color';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TINT, BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS } from '../componentStyles';
 import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { PHOTO_TEST_IDS } from './testIds';
@@ -105,10 +105,10 @@ const styles = StyleSheet.create({
     gap: PHOTO_CARD_METRICS.missing.textGap,
   },
   missingTitle: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   missingMessage: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   missingActions: {
     flexDirection: 'row',
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     paddingVertical: PHOTO_CARD_METRICS.missing.buttonPaddingVertical,
   },
   missingButtonText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
     textAlign: 'center',
   },
 });

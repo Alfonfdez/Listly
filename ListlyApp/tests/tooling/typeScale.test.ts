@@ -7,7 +7,7 @@ import path from 'node:path';
 // the source; one-off sizes outside the map are still allowed.
 const APP_ROOT = process.env.LISTLY_APP_ROOT ?? process.cwd();
 const SRC_DIR = path.join(APP_ROOT, 'src');
-const MAPPED_LITERAL = /\bfs\((11|12|13|14|15|16|18)\)/;
+const MAPPED_LITERAL = /\bfs\((11|12|13|14|15|16|17|18|24)\)/;
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];

@@ -1,13 +1,8 @@
-import { TEXT_SIZES, type TextSize } from '../constants/types';
-
-const FACTORS: Record<TextSize, number> = {
-  [TEXT_SIZES.small]: 0.85,
-  [TEXT_SIZES.medium]: 1.0,
-  [TEXT_SIZES.large]: 1.15,
-};
+import type { TextSize } from '../constants/types';
+import { TEXT_SIZE_SCALE } from '../constants/typography';
 
 export function scaleFontSize(size: number, textSize: TextSize): number {
-  return Math.round(size * FACTORS[textSize]);
+  return Math.round(size * TEXT_SIZE_SCALE[textSize]);
 }
 
 export function formatDateForDB(date: Date): string {

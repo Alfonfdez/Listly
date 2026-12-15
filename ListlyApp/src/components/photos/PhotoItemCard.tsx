@@ -10,7 +10,7 @@ import { contrastInk } from '../../utils/color';
 import { photoRefKey, type PhotoEntry, type PhotoItem } from '../../utils/photoLibrary';
 import { PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { CARD_BORDER_RADIUS } from '../componentStyles';
 import SelectionChip from '../SelectionChip';
 import { PHOTO_TEST_IDS } from './testIds';
@@ -170,12 +170,12 @@ const styles = StyleSheet.create({
   },
   itemName: {
     flex: 1,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   itemMeta: {
     flexShrink: 1,
     textAlign: 'right',
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   photoRow: {
     flexDirection: 'row',
@@ -219,15 +219,15 @@ const styles = StyleSheet.create({
     pointerEvents: 'none',
   },
   sharedText: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   photoSize: {
     textAlign: 'center',
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   photoShared: {
     textAlign: 'center',
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   sharedCaption: {
     width: '100%',

@@ -14,7 +14,7 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS } from '../constants/icons';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -208,6 +208,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   confirmTitle: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
 });

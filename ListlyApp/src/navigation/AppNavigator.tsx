@@ -35,7 +35,7 @@ import PersonalizationScreen from '../screens/settings/PersonalizationScreen';
 import DataScreen from '../screens/settings/DataScreen';
 import DrawerMenuButton from '../components/DrawerMenuButton';
 import DrawerFooter from '../components/DrawerFooter';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
@@ -56,7 +56,7 @@ const HeaderTitle = memo(function HeaderTitle({ icon, title }: { icon?: IconName
   return (
     <View style={styles.headerTitleRow}>
       {icon ? <Ionicons name={icon} size={ICON_SIZES.md} color={c.text} /> : null}
-      <Text style={[styles.headerTitleText, { color: c.text, fontSize: fs(17) }]}>{title}</Text>
+      <Text style={[styles.headerTitleText, { color: c.text, fontSize: fs(TYPE_SCALE.headerTitle) }]}>{title}</Text>
     </View>
   );
 });
@@ -109,7 +109,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <DrawerContentScrollView {...props} style={{ backgroundColor: c.surface }}>
         <View style={[styles.drawerHeader, { borderBottomColor: c.border }]}>
           <Image source={require('../../assets/icon.png')} style={styles.drawerLogo} />
-          <Text style={[styles.drawerTitle, { color: c.primary, fontSize: fs(24) }]}>
+          <Text style={[styles.drawerTitle, { color: c.primary, fontSize: fs(TYPE_SCALE.drawerTitle) }]}>
             {labels.app_name}
           </Text>
         </View>
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   drawerTitle: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   separator: {
     height: 1,
@@ -250,6 +250,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   headerTitleText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
 });

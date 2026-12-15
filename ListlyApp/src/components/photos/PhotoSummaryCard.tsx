@@ -14,7 +14,7 @@ import {
   BACKUP_WARN_PERCENT,
   MAX_BACKUP_BYTES,
 } from '../../constants/types';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TRACK, ALPHA_TRACK_BORDER, CARD_BORDER_RADIUS } from '../componentStyles';
 import ProgressBar from '../ProgressBar';
 import { PHOTO_TEST_IDS } from './testIds';
@@ -91,11 +91,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   summaryTitle: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
     flexShrink: 1,
   },
   summarySize: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   bar: {
     marginTop: PHOTO_CARD_METRICS.summary.barTop,

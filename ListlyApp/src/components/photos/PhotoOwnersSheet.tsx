@@ -5,7 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import type { PhotoEntry } from '../../utils/photoLibrary';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { BUTTON_BORDER_RADIUS, MODAL_MAX_HEIGHT } from '../componentStyles';
 import ModalHeader from '../ModalHeader';
 import ModalShell from '../ModalShell';
@@ -102,10 +102,10 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   ownerItem: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   ownerListName: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   ownerClose: {
     marginTop: 14,
@@ -115,6 +115,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   ownerCloseText: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
 });

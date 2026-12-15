@@ -3,7 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import SelectionCheckbox from './SelectionCheckbox';
 import { GRID_GAP } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ROW_PADDING_VERTICAL = 10;
 const ROW_PADDING_HORIZONTAL = 16;
@@ -64,9 +64,9 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   count: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
 });

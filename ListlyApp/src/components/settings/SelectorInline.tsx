@@ -5,7 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { withAlpha } from '../../utils/color';
 import { ALPHA_SELECTED, BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
 import { TRANSPARENT } from '../../constants/themes';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 
 export interface Option<T extends string = string> {
   label: string;
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
   },
   label: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   iconWrap: {
     height: 20,

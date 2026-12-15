@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { PRESSED_OPACITY } from '../componentStyles';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 
 interface Props {
@@ -43,6 +43,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   label: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
 });

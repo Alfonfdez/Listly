@@ -8,8 +8,11 @@ import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
 import SelectorInline, { type Option } from '../../components/settings/SelectorInline';
 import { settingsStyles } from '../../components/settings/settingsStyles';
-import { TYPE_SCALE } from '../../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ICON_SIZES } from '../../constants/icons';
+
+const SIZE_PREVIEW_LARGE_FONT_SIZE = 19;
+const SIZE_PREVIEW_LINE_HEIGHT = 20;
 
 export default function AppearanceScreen() {
   const { config, activeColors: c, updateConfig } = useConfig();
@@ -34,7 +37,7 @@ export default function AppearanceScreen() {
   const sizeOptions: Option<TextSize>[] = [
     { label: labels.size_small, value: TEXT_SIZES.small, icon: sizeIcon(fs(TYPE_SCALE.micro)) },
     { label: labels.size_medium, value: TEXT_SIZES.medium, icon: sizeIcon(fs(TYPE_SCALE.control)) },
-    { label: labels.size_large, value: TEXT_SIZES.large, icon: sizeIcon(fs(19)) },
+    { label: labels.size_large, value: TEXT_SIZES.large, icon: sizeIcon(fs(SIZE_PREVIEW_LARGE_FONT_SIZE)) },
   ];
 
   return (
@@ -62,7 +65,7 @@ export default function AppearanceScreen() {
 
 const styles = StyleSheet.create({
   sizeIcon: {
-    fontWeight: '700',
-    lineHeight: 20,
+    fontWeight: FONT_WEIGHT.bold,
+    lineHeight: SIZE_PREVIEW_LINE_HEIGHT,
   },
 });

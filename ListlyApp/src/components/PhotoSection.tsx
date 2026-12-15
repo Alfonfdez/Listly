@@ -13,7 +13,7 @@ import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_OPACITY } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   photos: string[];
@@ -162,7 +162,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
 
 const styles = StyleSheet.create({
   title: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
   photoRow: {
     flexDirection: 'row',
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   modalOptionText: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   pressed: {
     opacity: PRESSED_OPACITY,

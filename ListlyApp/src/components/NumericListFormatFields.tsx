@@ -13,7 +13,7 @@ import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { buildCurrencyOptions, buildFormatOptions, selectedOptionLabel } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const FORMAT_INHERIT = 'inherit' as const;
 
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   triggerText: {
     flex: 1,
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
   pressed: {
     opacity: PRESSED_OPACITY,

@@ -7,7 +7,7 @@ import { ICONS } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import { COPY_ACTIONS, type CopyAction, type IconName } from '../constants/types';
 import { HIT_SLOP } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ACTION_ICON_SIZE = 20;
 const ACTION_GAP = 8;
@@ -145,6 +145,6 @@ const styles = StyleSheet.create({
   },
   feedback: {
     flexShrink: 1,
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
   },
 });

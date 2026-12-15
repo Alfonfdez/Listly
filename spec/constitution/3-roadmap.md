@@ -1186,6 +1186,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Named font weight and typography tokens
+Status: done.
+
+- Added `FONT_WEIGHT` roles, `TEXT_SIZE_SCALE` (all text-size multipliers), and `TYPE_SCALE.headerTitle`/`drawerTitle`; replaced all raw numeric `fontWeight` literals in `src` and named remaining loose line-height/preview size values without changing rendered values.
+- Added a tooling guard rejecting raw numeric `fontWeight` literals and extended the type-scale guard to the new header/drawer roles; shared the full `TEXT_SIZE_SCALE` map between formatters and the stacked numeric row threshold.
+- Tests: new `fontWeight` tooling test; existing CharCounter, formatter, stacked-row and type-scale tests green. Gate: `npm run test:all` green (143 files / 1237 tests). Phone: Home, list detail and Appearance rendered normally with unchanged weights/sizes; the app was closed.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
