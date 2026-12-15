@@ -1993,3 +1993,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/useFormatBytes.ts, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/tests/hooks/useFormatBytes.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add useFormatBytes hook bound to the configured decimal separator and reuse it in PhotoItemCard, PhotoSummaryCard and PhotoSectionHeader; reuse FIELD_BOX in PhotoOwnersSheet rows.
 - Add tests/hooks/useFormatBytes.test.ts; update roadmap, changelog and harness baseline (150 files / 1271 tests). Gate green; phone smoke checked Photos summary and section sizes on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useResolvedAmountFormat.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/hooks/useResolvedAmountFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add useResolvedAmountFormat hook for per-list override with global fallback and reuse it in AddItemBar, ItemFormModal and ItemRow.
+- Add tests/hooks/useResolvedAmountFormat.test.ts; update roadmap, changelog and harness baseline (151 files / 1273 tests). Gate green; phone smoke checked numeric list total and edit modal formatting on the release build.

@@ -10,7 +10,7 @@ import { useLabels } from '../hooks/useLabels';
 import { useItemDraft } from '../hooks/useItemDraft';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { useNumericLayout } from '../hooks/useNumericLayout';
-import { useAmountFormat } from '../hooks/useAmountFormat';
+import { useResolvedAmountFormat } from '../hooks/useResolvedAmountFormat';
 import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
 import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
@@ -61,8 +61,7 @@ export default function AddItemBar({
   const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
   const stacked = useNumericLayout() !== 'inline';
   const showPhotos = flags.showPhotos && photosAllowed;
-  const globalFormat = useAmountFormat();
-  const format = amountFormat ?? globalFormat;
+  const format = useResolvedAmountFormat(amountFormat);
 
   const draft = useItemDraft({ existingNames, numeric, amountFormat: format.amountFormat });
   const calculator = useItemCalculator({

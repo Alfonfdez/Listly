@@ -7,7 +7,7 @@ import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { MODAL_MAX_HEIGHT, MODAL_OVERLAY_PADDING, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import { useItemDraft, type ItemDraftSeed } from '../hooks/useItemDraft';
 import { logError, ERROR_SCOPE } from '../utils/errors';
-import { useAmountFormat } from '../hooks/useAmountFormat';
+import { useResolvedAmountFormat } from '../hooks/useResolvedAmountFormat';
 import type { AmountFormatOptions } from '../utils/numeric';
 import ItemFormFields from './ItemFormFields';
 import ModalShell from './ModalShell';
@@ -68,8 +68,7 @@ export default function ItemFormModal({
   const labels = useLabels();
   const flags = useItemDisplayFlags(numeric);
   const showPhotos = flags.editShowPhotos && photosAllowed;
-  const globalFormat = useAmountFormat();
-  const format = amountFormat ?? globalFormat;
+  const format = useResolvedAmountFormat(amountFormat);
   // The modal scrolls its fields; focusing the note lifts it into view once the
   // keyboard has finished resizing the layout.
   const fieldsRef = useRef<ScrollView>(null);

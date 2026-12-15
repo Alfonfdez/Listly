@@ -1353,6 +1353,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Resolved amount format hook
+
+Status: done.
+
+- Added `useResolvedAmountFormat` and replaced the duplicated global fallback in AddItemBar, ItemFormModal and ItemRow.
+- Tests: new `tests/hooks/useResolvedAmountFormat.test.ts`; existing add-bar/form/row suites cover formatting. Gate: `npm run test:all` green (151 files / 1273 tests). Phone: checked a row total and the edit modal amount on a numeric list on the release build, cancelled the modal and closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
