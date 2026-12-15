@@ -10,7 +10,8 @@ import { pickDefined } from '../../utils/pickDefined';
 import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, picturesOfLists, requireCreatedRow, caseInsensitiveEquals, inCollection, writeDeletingPhotos } from './shared';
+import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, inCollection } from './shared';
+import { picturesOfLists, writeDeletingPhotos } from './photoReferences';
 
 export type NewList = Omit<
   List,

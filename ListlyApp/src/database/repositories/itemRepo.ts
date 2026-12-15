@@ -7,7 +7,8 @@ import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
-import { countRows, nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, caseInsensitiveEquals, writeDeletingPhotos } from './shared';
+import { countRows, nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, caseInsensitiveEquals } from './shared';
+import { writeDeletingPhotos } from './photoReferences';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
