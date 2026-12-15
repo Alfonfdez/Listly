@@ -100,14 +100,14 @@ export function PickerRow({
             pickerStyles.label,
             { color: destructive ? c.red : selected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.control) },
           ]}
-          numberOfLines={1}
+          numberOfLines={2}
         >
           {label}
         </Text>
         {description ? (
           <Text
             style={[pickerStyles.description, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
-            numberOfLines={2}
+            numberOfLines={4}
           >
             {description}
           </Text>

@@ -23,6 +23,7 @@
 - Sections Theme and Text size, each an inline selector (`SelectorInline`), persisted through `updateConfig`.
 - Theme options carry an icon and are ordered Dark, Light, System; Text size options carry an "A" glyph sized to each step (Small/Medium/Large).
 - Every inline selector button is height-normalized, so the Theme and Text size rows are the same height (a fixed icon slot + a fixed glyph line-height keep the "A" from inflating its button).
+- Above an effective text scale of 1.5 the inline selector options stack vertically full-width, so labels such as System/Medium never truncate or split mid-word.
 
 ### 4. Regional screen
 - A `LANGUAGE` section header sits above the language row (uppercase via `settingsStyles.sectionTitle`), and the picker row itself renders the label `Language` (first letter only, not uppercased).
@@ -73,7 +74,7 @@
 
 - [x] Settings opens as a hub of Appearance, Regional, Personalization and Data, and each row opens its screen.
 - [x] Appearance shows icons next to the Theme options (Dark, Light, System) and an "A" glyph next to each Text size, and both selectors persist.
-- [x] Every inline selector button shares the same height across the Theme and Text size rows.
+- [x] Every inline selector button shares the same height across the Theme and Text size rows; at maximum app + OS text scale they stack full-width with readable labels.
 - [x] Regional shows an uppercase `LANGUAGE` header above the `Language` label, and the language trigger is a bordered dropdown; the picker shows flags + native names and applies on Select / discards on Cancel.
 - [x] Home and Lists layouts are stored and applied separately (defaults Grid for Home, List for Lists).
 - [x] Personalization nests Item display / Edit item under Lists screen with "Optional fields" checkboxes; the Lists-screen Layout, Item display and Edit item groups are three separate background cards with no divider lines, and the group titles match the Layout label size/style; Item display affects only the list-detail rows and Edit item only the edit-item modal.

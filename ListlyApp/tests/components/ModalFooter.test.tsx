@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, userEvent, within } from '@testing-library/react-native';
 import { flattenStyle } from '../helpers/style';
-import { resetStub } from '../helpers/configStub';
+import { resetStub, setConfig } from '../helpers/configStub';
+import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import ModalFooter from '../../src/components/ModalFooter';
 import { darkColors } from '../../src/constants/themes';
 
 describe('ModalFooter', () => {
   beforeEach(() => {
     resetStub();
+    resetFontScale();
   });
 
   it('renders a single neutral close button', async () => {
@@ -63,5 +65,57 @@ describe('ModalFooter', () => {
     expect(view.queryByTestId('modal-footer-actions')).toBeNull();
     expect(flattenStyle(view.getByLabelText('Cancel').props.style).flex).toBe(1);
     expect(flattenStyle(view.getByLabelText('Delete').props.style).flex).toBe(1);
+  });
+
+  it('stacks full-width buttons at very large effective scale', async () => {
+    setConfig({ textSize: 'large' });
+    setFontScale(1.4);
+    const view = await render(
+      <ModalFooter
+        cancelLabel="Cancelar"
+        onCancel={() => undefined}
+        confirmLabel="Seleccionar"
+        onConfirm={() => undefined}
+      />,
+    );
+    try {
+      for (const label of ['Cancelar', 'Seleccionar']) {
+        const style = flattenStyle(view.getByLabelText(label).props.style);
+        expect(style.flex).toBe(0);
+        expect(style.alignSelf).toBe('stretch');
+      }
+      const row = view.getByLabelText('Cancelar').parent;
+      expect(flattenStyle(row?.props.style).flexDirection).toBe('column');
+    } finally {
+      view.unmount();
+      resetFontScale();
+      resetStub();
+    }
+  });
+
+  it('stacks the danger trigger and action group at very large effective scale', async () => {
+    setConfig({ textSize: 'large' });
+    setFontScale(1.4);
+    const view = await render(
+      <ModalFooter
+        dangerAction={{ label: 'Delete item', onPress: () => undefined }}
+        cancelLabel="Cancelar"
+        onCancel={() => undefined}
+        confirmLabel="Guardar"
+        onConfirm={() => undefined}
+      />,
+    );
+    try {
+      const row = view.getByLabelText('Cancelar').parent?.parent;
+      expect(flattenStyle(row?.props.style).flexDirection).toBe('column');
+      expect(flattenStyle(view.getByLabelText('Delete item').props.style).width).toBe('100%');
+      const actions = view.getByTestId('modal-footer-actions');
+      expect(flattenStyle(actions.props.style).flexDirection).toBe('column');
+      expect(flattenStyle(actions.props.style).flex).toBe(0);
+    } finally {
+      view.unmount();
+      resetFontScale();
+      resetStub();
+    }
   });
 });

@@ -1,4 +1,4 @@
-import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -14,6 +14,7 @@ import {
 } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { effectiveTextScale } from '../utils/formatters';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
@@ -44,6 +45,8 @@ interface Props {
   destructive?: boolean;
 }
 
+export const STACKED_MODAL_FOOTER_FONT_SCALE = 1.5;
+
 export default function ModalFooter({
   closeLabel,
   onClose,
@@ -58,8 +61,10 @@ export default function ModalFooter({
   borderTop = false,
   destructive = false,
 }: Props) {
-  const { activeColors: c } = useConfig();
+  const { config, activeColors: c } = useConfig();
   const fs = useFontSize();
+  const { fontScale } = useWindowDimensions();
+  const stacked = effectiveTextScale(config.textSize, fontScale) > STACKED_MODAL_FOOTER_FONT_SCALE;
 
   const confirmBg = confirmDisabled ? c.surface : destructive ? c.red : c.primary;
   const confirmFg = confirmDisabled ? c.textSecondary : c.background;
@@ -67,7 +72,7 @@ export default function ModalFooter({
 
   const secondary = closeLabel ? (
     <TouchableOpacity
-      style={[styles.buttonBase, styles.button, fieldSurface(c)]}
+      style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, fieldSurface(c)]}
       onPress={onClose}
       accessibilityRole="button"
       accessibilityLabel={closeLabel}
@@ -76,7 +81,7 @@ export default function ModalFooter({
     </TouchableOpacity>
   ) : cancelLabel && onCancel ? (
     <TouchableOpacity
-      style={[styles.buttonBase, styles.button, fieldSurface(c), cancelDisabled && styles.disabled]}
+      style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, fieldSurface(c), cancelDisabled && styles.disabled]}
       onPress={onCancel}
       disabled={cancelDisabled}
       accessibilityRole="button"
@@ -89,7 +94,7 @@ export default function ModalFooter({
 
   const confirm = !closeLabel && confirmLabel !== undefined ? (
     <TouchableOpacity
-      style={[styles.buttonBase, styles.button, { backgroundColor: confirmBg }]}
+      style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, { backgroundColor: confirmBg }]}
       onPress={onConfirm}
       disabled={confirmInactive}
       accessibilityRole="button"
@@ -108,13 +113,20 @@ export default function ModalFooter({
       style={[
         styles.row,
         dangerAction && styles.rowSplit,
+        stacked && styles.rowStacked,
         borderTop && styles.borderTop,
         borderTop && { borderTopColor: c.border },
       ]}
     >
       {dangerAction ? (
         <TouchableOpacity
-          style={[styles.buttonBase, styles.dangerButton, { borderColor: c.red }, dangerAction.disabled && styles.disabled]}
+          style={[
+            styles.buttonBase,
+            styles.dangerButton,
+            stacked && styles.dangerButtonStacked,
+            { borderColor: c.red },
+            dangerAction.disabled && styles.disabled,
+          ]}
           onPress={dangerAction.onPress}
           disabled={dangerAction.disabled}
           accessibilityRole="button"
@@ -125,7 +137,7 @@ export default function ModalFooter({
         </TouchableOpacity>
       ) : null}
       {dangerAction ? (
-        <View testID="modal-footer-actions" style={styles.actionsGroup}>
+        <View testID="modal-footer-actions" style={[styles.actionsGroup, stacked && styles.actionsGroupStacked]}>
           {secondary}
           {confirm}
         </View>
@@ -150,10 +162,19 @@ const styles = StyleSheet.create({
   rowSplit: {
     justifyContent: 'space-between',
   },
+  rowStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   actionsGroup: {
     flex: 1,
     flexDirection: 'row',
     gap: MODAL_FOOTER_GAP,
+  },
+  actionsGroupStacked: {
+    flex: 0,
+    flexDirection: 'column',
+    alignItems: 'stretch',
   },
   dangerButton: {
     width: DANGER_BUTTON_SIZE,
@@ -161,6 +182,9 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     paddingHorizontal: 0,
     paddingVertical: 0,
+  },
+  dangerButtonStacked: {
+    width: '100%',
   },
   borderTop: {
     borderTopWidth: 1,
@@ -177,6 +201,10 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
+  },
+  buttonStacked: {
+    flex: 0,
+    alignSelf: 'stretch',
   },
   buttonText: {
     fontWeight: FONT_WEIGHT.semibold,

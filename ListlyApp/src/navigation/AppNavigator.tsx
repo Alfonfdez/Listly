@@ -57,7 +57,13 @@ const HeaderTitle = memo(function HeaderTitle({ icon, title }: { icon?: IconName
   return (
     <View style={styles.headerTitleRow}>
       {icon ? <Ionicons name={icon} size={ICON_SIZES.md} color={c.text} /> : null}
-      <Text style={[styles.headerTitleText, { color: c.text, fontSize: fs(TYPE_SCALE.headerTitle) }]}>{title}</Text>
+      <Text
+        numberOfLines={1}
+        ellipsizeMode="tail"
+        style={[styles.headerTitleText, { color: c.text, fontSize: fs(TYPE_SCALE.headerTitle) }]}
+      >
+        {title}
+      </Text>
     </View>
   );
 });
@@ -251,8 +257,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 1,
+    maxWidth: '100%',
+    paddingHorizontal: 8,
   },
   headerTitleText: {
+    flexShrink: 1,
+    minWidth: 0,
     fontWeight: FONT_WEIGHT.semibold,
   },
 });

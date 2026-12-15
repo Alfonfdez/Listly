@@ -1269,6 +1269,16 @@ Status: done.
 
 Spec: spec/features/010-bulk-select-delete/, spec/features/021-pin-favorites/.
 
+## Large-text labels, pickers, headers and modal footers
+
+Status: done.
+
+- Stack header titles shrink/ellipsize on one line with reserved horizontal padding so long titles keep a gap before right-side actions.
+- Inline selectors (`SelectorInline`) stack options vertically full-width above effective scale 1.5; picker row labels wrap to 2 lines and descriptions to 4 lines; `ModalFooter` stacks buttons full-width above effective scale 1.5 so long localized labels never wrap mid-word.
+- Tests: selector stacked layout in Appearance, picker row line limits, modal footer stacked pair and danger-action layouts. Gate: `npm run test:all` green (145 files / 1257 tests). Phone: checked Collection header, Appearance, Personalization, Sort picker, More actions and item modal footer at Large + OS 2.0, plus Appearance at Large + OS 1.0; restored Medium + OS 1.0 and closed the app.
+
+Spec: spec/features/007-home-and-nav-polish/, spec/features/015-settings-sections/, spec/features/022-item-sorting/, spec/features/003-list-detail-screen/, spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -19,6 +19,7 @@
   - CreateList → `add-circle-outline` + `create_list_title`
   - Settings → `settings-outline` + `settings_title`
 - Home and Lists keep the drawer menu button (`headerLeft`); the other screens keep the default back arrow.
+- Long header titles reserve horizontal padding and shrink/ellipsize on one line, so they never run flush against the right-side action buttons at large text scales.
 
 ### 3. Distinct Lists screen (row view)
 - The "Lists" drawer item opens its own stack route (`Lists`) — no longer a duplicate of Home.
@@ -44,7 +45,7 @@
 ## Acceptance criteria
 
 - [x] The FAB is centered at the bottom (not right-aligned) on Home and Lists.
-- [x] Every stack screen shows an icon + title in its header.
+- [x] Every stack screen shows an icon + title in its header; long titles keep a gap before the header actions.
 - [x] The Lists drawer item opens a distinct full-width row list (icon, name, progress), one list per line.
 - [x] Home still shows the grid layout.
 - [x] Search on Lists filters rows like Home; rows open ListDetail and the FAB opens Create List.

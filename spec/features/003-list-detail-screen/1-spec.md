@@ -55,7 +55,7 @@
 
 ### 4. Edit / delete
 - Tapping the row's circular edit button opens the item form modal (`item_edit_title`) with name + note fields.
-- The modal's **name** is a 3-line multiline field and the **note** shows 7 lines, both with internal vertical scrolling (fixed heights) so long text doesn't grow the dialog. The field area scrolls while the Delete/Cancel/Save buttons stay fixed. The name still normalizes pasted line breaks/tabs to spaces; only the note keeps them.
+- The modal's **name** is a 3-line multiline field and the **note** shows 7 lines, both with internal vertical scrolling (fixed heights) so long text doesn't grow the dialog. The field area scrolls while the Delete/Cancel/Save buttons stay fixed. The name still normalizes pasted line breaks/tabs to spaces; only the note keeps them. More actions modal rows allow labels to wrap to 2 lines and descriptions to 4 lines; at effective text scale above 1.5 the modal footer stacks its buttons full-width vertically.
 - Modals lift above the keyboard (shared `ModalShell` avoidance) and their card height is clamped to the visible area; focusing the note scrolls the fields area so the whole note stays visible.
 - Save applies `itemRepo.update` with the same validations as add. A failed save
   or delete keeps the modal open with the current draft and photos; only a
@@ -103,6 +103,7 @@
 - [x] A failed item save or delete keeps the edit modal open with its draft and
       photos; only a successful write closes it.
 - [x] Modals lift above the keyboard and clamp their height; focusing the item note scrolls the whole field into view.
+- [x] At maximum app + OS text scale, More actions labels/descriptions wrap readably, its footer buttons stay on one line, and the list scrolls to Delete list.
 - [x] A list with no items shows the empty-state message and keeps the add input visible.
 - [x] Adding an item reveals the new row in every sort (and with a search that would hide it); an already-visible row does not move and a failed insert leaves the view put.
 - [x] Opening the keyboard while the list was at the bottom keeps the last rows visible above the add bar; a mid-list position stays put.

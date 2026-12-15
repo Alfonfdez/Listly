@@ -1,11 +1,14 @@
 import { type ReactNode } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { withAlpha } from '../../utils/color';
+import { effectiveTextScale } from '../../utils/formatters';
 import { ALPHA_SELECTED, BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
 import { TRANSPARENT } from '../../constants/themes';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
+
+export const STACKED_SELECTOR_FONT_SCALE = 1.5;
 
 export interface Option<T extends string = string> {
   label: string;
@@ -20,11 +23,13 @@ interface Props<T extends string> {
 }
 
 export default function SelectorInline<T extends string>({ options, selected, onSelect }: Props<T>) {
-  const { activeColors: c } = useConfig();
+  const { config, activeColors: c } = useConfig();
   const fs = useFontSize();
+  const { fontScale } = useWindowDimensions();
+  const stacked = effectiveTextScale(config.textSize, fontScale) > STACKED_SELECTOR_FONT_SCALE;
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, stacked && styles.rowStacked]}>
       {options.map(option => {
         const isSelected = option.value === selected;
         return (
@@ -32,6 +37,7 @@ export default function SelectorInline<T extends string>({ options, selected, on
             key={option.value}
             style={[
               styles.option,
+              stacked && styles.optionStacked,
               {
                 borderColor: isSelected ? c.primary : c.border,
                 backgroundColor: isSelected ? withAlpha(c.primary, ALPHA_SELECTED) : TRANSPARENT,
@@ -62,6 +68,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
+  rowStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   option: {
     flex: 1,
     flexDirection: 'row',
@@ -72,6 +82,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
+  },
+  optionStacked: {
+    flex: 0,
+    alignSelf: 'stretch',
   },
   label: {
     fontWeight: FONT_WEIGHT.semibold,
