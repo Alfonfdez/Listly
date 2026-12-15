@@ -1985,3 +1985,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/useScreenSearch.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/useScreenSearch.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add useScreenSearch hook and replace duplicated search state/callbacks in CollectionDetail, ListsScreenBase, ListDetail and Photos screens.
 - Add tests/hooks/useScreenSearch.test.ts; update roadmap, changelog and harness baseline (148 files / 1266 tests). Gate green; phone smoke checked Home and List detail search open/filter/close on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/ModalMessage.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/components/ModalMessage.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add ModalMessage component with secondary/danger tones and body/label sizes; reuse it in ConfirmModal, InfoModal and LockListModal.
+- Add tests/components/ModalMessage.test.tsx; update roadmap, changelog and harness baseline (149 files / 1269 tests). Gate green; phone smoke checked lock and delete-confirm modals on the release build.
