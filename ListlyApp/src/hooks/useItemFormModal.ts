@@ -1,0 +1,116 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useItemDraft, type ItemDraftSeed } from './useItemDraft';
+import type { AmountFormat } from '../constants/types';
+import { ERROR_SCOPE, logError } from '../utils/errors';
+
+interface Options {
+  visible: boolean;
+  initialName: string;
+  initialNote: string;
+  initialPhotos: string[];
+  existingNames: ReadonlySet<string>;
+  numeric?: boolean;
+  photosAllowed?: boolean;
+  amountFormat?: AmountFormat;
+  initialAmountMinor?: number | null;
+  initialQuantity?: number;
+  onSave: (
+    name: string,
+    note: string | null,
+    photos: string[],
+    amountMinor: number | null,
+    quantity: number,
+  ) => Promise<void>;
+  onCancel: () => void;
+}
+
+/** Edit-item modal draft seeding, save/cancel lifecycle and delete-confirm state. */
+export function useItemFormModal({
+  visible,
+  initialName,
+  initialNote,
+  initialPhotos,
+  existingNames,
+  numeric = false,
+  photosAllowed = true,
+  amountFormat,
+  initialAmountMinor = null,
+  initialQuantity = 0,
+  onSave,
+  onCancel,
+}: Options) {
+  const draft = useItemDraft({
+    existingNames,
+    numeric,
+    validateOnChange: true,
+    amountFormat,
+  });
+  const { applySeed, finalizePhotos, discardPhotos } = draft;
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const seed: ItemDraftSeed = {
+    name: initialName,
+    note: initialNote,
+    photos: initialPhotos,
+    amountMinor: initialAmountMinor,
+    quantity: initialQuantity,
+  };
+  const initialRef = useRef<ItemDraftSeed>(seed);
+  initialRef.current = seed;
+
+  useEffect(() => {
+    if (!visible) return;
+    applySeed(initialRef.current);
+    setConfirmDelete(false);
+    setSaving(false);
+  }, [visible, applySeed]);
+
+  const submit = async () => {
+    // The update is awaited by the caller; the modal only closes once it lands,
+    // so a second press would save twice.
+    if (saving) return;
+    if (draft.validate()) return;
+    const payload = draft.buildPayload();
+    setSaving(true);
+    try {
+      await onSave(
+        payload.name,
+        payload.note,
+        photosAllowed ? payload.photos : [],
+        payload.amountMinor,
+        payload.quantity,
+      );
+      await finalizePhotos();
+    } catch (error) {
+      // Keep the modal and its photos so the user can retry or cancel.
+      logError(ERROR_SCOPE.saveEntity, error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // A saved photo removed in this form must survive a cancel: the row still
+  // references it, so only the files created here are discarded.
+  const cancel = () => {
+    if (saving) return;
+    void discardPhotos();
+    onCancel();
+  };
+
+  const openDeleteConfirm = useCallback(() => setConfirmDelete(true), []);
+  const closeDeleteConfirm = useCallback(() => setConfirmDelete(false), []);
+
+  const canSave = draft.error === null && draft.name.trim().length > 0 && !saving;
+
+  return {
+    draft,
+    confirmDelete,
+    openDeleteConfirm,
+    closeDeleteConfirm,
+    saving,
+    submit,
+    cancel,
+    canSave,
+  };
+}

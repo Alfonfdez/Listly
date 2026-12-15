@@ -2081,3 +2081,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/database/repositories/photoReferences.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/itemPhotoRepo.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, spec/constitution/3-roadmap.md
 - Move photo reference lookup, unreferenced-file deletion, post-commit photo cleanup, list picture queries and item picture duplication into photoReferences.ts; shared.ts keeps generic repository helpers.
 - Update repository imports; existing itemRepo/itemPhotoRepo/listRepo/collectionRepo/backup suites cover all moved helpers (165 files / 1323 tests unchanged). Phone smoke verified remove-photo-on-save and list-delete photo cleanup, then restored the safety backup.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useItemFormModal.ts, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/hooks/useItemFormModal.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract edit-item draft seeding, save/cancel lifecycle, photo finalize/discard, delete-confirm state and failure logging into useItemFormModal; ItemFormModal keeps modal/fields/footer wiring.
+- Add useItemFormModal hook tests (6 cases) and update harness baseline (166 files / 1329 tests). Phone smoke verified edit cancel/reopen and delete-confirm cancel without data changes.

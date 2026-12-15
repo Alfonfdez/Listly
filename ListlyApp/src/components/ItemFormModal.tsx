@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { MODAL_MAX_HEIGHT, MODAL_OVERLAY_PADDING, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
-import { useItemDraft, type ItemDraftSeed } from '../hooks/useItemDraft';
-import { logError, ERROR_SCOPE } from '../utils/errors';
 import { useResolvedAmountFormat } from '../hooks/useResolvedAmountFormat';
+import { useItemFormModal } from '../hooks/useItemFormModal';
 import type { AmountFormatOptions } from '../utils/numeric';
 import ItemFormFields from './ItemFormFields';
 import ModalShell from './ModalShell';
@@ -75,66 +74,28 @@ export default function ItemFormModal({
   const fieldsRef = useRef<ScrollView>(null);
   const noteBlockY = useRef(0);
 
-  const draft = useItemDraft({
+  const {
+    draft,
+    confirmDelete,
+    openDeleteConfirm,
+    closeDeleteConfirm,
+    submit,
+    cancel,
+    canSave,
+  } = useItemFormModal({
+    visible,
+    initialName,
+    initialNote,
+    initialPhotos,
     existingNames,
     numeric,
-    validateOnChange: true,
+    photosAllowed,
     amountFormat: format.amountFormat,
+    initialAmountMinor,
+    initialQuantity,
+    onSave,
+    onCancel,
   });
-  const { applySeed, finalizePhotos, discardPhotos } = draft;
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [saving, setSaving] = useState(false);
-
-  const seed: ItemDraftSeed = {
-    name: initialName,
-    note: initialNote,
-    photos: initialPhotos,
-    amountMinor: initialAmountMinor,
-    quantity: initialQuantity,
-  };
-  const initialRef = useRef<ItemDraftSeed>(seed);
-  initialRef.current = seed;
-
-  useEffect(() => {
-    if (!visible) return;
-    applySeed(initialRef.current);
-    setConfirmDelete(false);
-    setSaving(false);
-  }, [visible, applySeed]);
-
-  const submit = async () => {
-    // The update is awaited by the caller; the modal only closes once it lands,
-    // so a second press would save twice.
-    if (saving) return;
-    if (draft.validate()) return;
-    const payload = draft.buildPayload();
-    setSaving(true);
-    try {
-      await onSave(
-        payload.name,
-        payload.note,
-        photosAllowed ? payload.photos : [],
-        payload.amountMinor,
-        payload.quantity,
-      );
-      await finalizePhotos();
-    } catch (error) {
-      // Keep the modal and its photos so the user can retry or cancel.
-      logError(ERROR_SCOPE.saveEntity, error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // A saved photo removed in this form must survive a cancel: the row still
-  // references it, so only the files created here are discarded.
-  const cancel = () => {
-    if (saving) return;
-    void discardPhotos();
-    onCancel();
-  };
-
-  const canSave = draft.error === null && draft.name.trim().length > 0 && !saving;
 
   return (
     <ModalShell
@@ -171,7 +132,7 @@ export default function ItemFormModal({
           </Text>
           <ModalFooter
             cancelLabel={labels.common_cancel}
-            onCancel={() => setConfirmDelete(false)}
+            onCancel={closeDeleteConfirm}
             confirmLabel={labels.item_delete}
             onConfirm={onDelete}
             destructive
@@ -182,7 +143,7 @@ export default function ItemFormModal({
           dangerAction={allowDelete
             ? {
               label: labels.item_delete,
-              onPress: () => setConfirmDelete(true),
+              onPress: openDeleteConfirm,
             }
             : undefined}
           cancelLabel={labels.common_cancel}
