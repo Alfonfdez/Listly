@@ -29,6 +29,7 @@ const STEPPER_METRICS = {
   compactButtonWidth: 24,
   valueWidth: 44,
   valueHeight: 32,
+  valueVerticalInset: 8,
   rowPadding: 4,
   compactRowPadding: 2,
 } as const;
@@ -45,7 +46,7 @@ export default function QuantityStepper({
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
   const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
-  const valueHeight = Math.max(STEPPER_METRICS.valueHeight, controlHeight - 8);
+  const valueHeight = Math.max(STEPPER_METRICS.valueHeight, controlHeight - STEPPER_METRICS.valueVerticalInset);
   const inputRef = useRef<TextInput>(null);
   const focused = useRef(false);
   // `text` allows the field to be empty while typing; it normalises on blur.

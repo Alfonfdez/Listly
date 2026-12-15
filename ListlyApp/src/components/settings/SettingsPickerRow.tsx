@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
+import { FIELD_BOX, PRESSED_OPACITY } from '../componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 
@@ -44,10 +44,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    ...FIELD_BOX,
     gap: 12,
   },
   value: {

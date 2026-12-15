@@ -1977,3 +1977,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/hooks/useDataActions.ts, spec/constitution/3-roadmap.md
 - Add BACKUP_ERROR map and derive BackupValidationCode; replace raw validation error codes in backup.ts, backupService.ts and useDataActions comparisons.
 - Keep existing wire code strings unchanged; update roadmap and changelog. Gate green (147 files / 1262 tests); phone smoke opened Settings > Data on the release build, then restored Medium + OS 1.0.
+
+[2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/QuantityStepper.tsx, spec/constitution/3-roadmap.md
+- Add shared FIELD_BOX tokens and reuse them in ConfirmWithTextModal, LockListModal, VaultUnlockView, SettingsPickerRow, NumericListFormatFields and EntityForm; name QuantityStepper's value vertical inset.
+- Keep rendered values unchanged; update roadmap and changelog. Gate green (147 files / 1262 tests); phone smoke checked Regional picker triggers and the Create list name field.

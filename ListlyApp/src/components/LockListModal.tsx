@@ -7,7 +7,7 @@ import { useLabels } from '../hooks/useLabels';
 import { useResetOnOpen } from '../hooks/useResetOnOpen';
 import { isWrongPassphrase } from '../utils/vaultCrypto';
 import { MIN_PASSPHRASE_LENGTH, VAULT_MODES, type VaultMode } from '../constants/types';
-import { BUTTON_BORDER_RADIUS, fieldBorderColor, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
+import { FIELD_BOX, fieldBorderColor, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
@@ -192,10 +192,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   input: {
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    ...FIELD_BOX,
   },
   checkRow: {
     flexDirection: 'row',

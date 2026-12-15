@@ -16,7 +16,7 @@ import ColorPickerModal from './ColorPickerModal';
 import FormField from './FormField';
 import IconGrid from './IconGrid';
 import EntityTimestamps from './EntityTimestamps';
-import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, DISABLED_OPACITY, PRESSED_OPACITY, SURFACE_BOTTOM_PADDING, SURFACE_PADDING, fieldBorderColor } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, DISABLED_OPACITY, FIELD_BOX, PRESSED_OPACITY, SURFACE_BOTTOM_PADDING, SURFACE_PADDING, fieldBorderColor } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 type StringTranslationKey = {
@@ -141,10 +141,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
   const inputStyle = {
     // Single-line: a fixed height stops pasted multi-line text from growing it.
     height: FORM_INPUT_HEIGHT,
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    ...FIELD_BOX,
     backgroundColor: c.surface,
     borderColor: c.border,
     color: c.text,
