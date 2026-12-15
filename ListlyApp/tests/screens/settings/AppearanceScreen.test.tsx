@@ -1,10 +1,15 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { render, userEvent } from '@testing-library/react-native';
 import AppearanceScreen from '../../../src/screens/settings/AppearanceScreen';
-import { getConfigStub, resetStub } from '../../helpers/configStub';
+import { flattenStyle } from '../../helpers/style';
+import { getConfigStub, resetStub, setConfig } from '../../helpers/configStub';
+import { resetFontScale, setFontScale } from '../../helpers/dimensions';
 
 describe('AppearanceScreen', () => {
-  beforeEach(() => resetStub());
+  beforeEach(() => {
+    resetStub();
+    resetFontScale();
+  });
 
   it('renders the theme and text size selectors with icons', async () => {
     const view = await render(<AppearanceScreen />);
@@ -34,5 +39,23 @@ describe('AppearanceScreen', () => {
 
     await user.press(view.getByLabelText('Large'));
     expect(updateConfig).toHaveBeenCalledWith({ textSize: 'large' });
+  });
+
+  it('stacks the selector options full-width at very large effective scale', async () => {
+    setConfig({ textSize: 'large' });
+    setFontScale(1.4);
+    const view = await render(<AppearanceScreen />);
+    try {
+      for (const label of ['Dark', 'Light', 'System', 'Small', 'Medium', 'Large']) {
+        const style = flattenStyle(view.getByLabelText(label).props.style);
+        expect(style.alignSelf).toBe('stretch');
+        expect(style.flex).toBe(0);
+      }
+      const row = view.getByLabelText('Dark').parent;
+      expect(flattenStyle(row?.props.style).flexDirection).toBe('column');
+    } finally {
+      view.unmount();
+      resetFontScale();
+    }
   });
 });

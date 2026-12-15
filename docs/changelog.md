@@ -1953,3 +1953,8 @@ pm run test:all green.
 - Add selectionBarUsesStackedActions using effectiveTextScale (threshold 1.5) and stack compact selection actions vertically full-width at very large effective scale so labels stay on one line.
 - Keep natural and moderate compact action-bar layouts unchanged; add threshold/component tests and update specs, harness baseline, roadmap and changelog.
 - Gate green (144 files / 1253 tests); phone check passed at Large + OS 2.0 (Home and List detail) and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] fix | ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/screens/settings/AppearanceScreen.test.tsx, ListlyApp/tests/components/PickerModal.test.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, docs/harnesses.md, spec/features/007-home-and-nav-polish/1-spec.md, spec/features/015-settings-sections/1-spec.md, spec/features/022-item-sorting/1-spec.md, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Reserve header-title padding and shrink/ellipsize long stack titles so they never touch the right-side actions.
+- Stack SelectorInline options full-width above effective scale 1.5, allow PickerRow labels/descriptions to wrap to 2/4 lines, and stack ModalFooter buttons full-width above effective scale 1.5 so long localized labels stay readable.
+- Add selector/picker/footer tests; update specs, design system, roadmap and harness baseline. Gate green (145 files / 1257 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.

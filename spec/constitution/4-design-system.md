@@ -130,6 +130,7 @@ interface ColorPalette {
 - Confirmations keep the standard pair: Cancel left, filled destructive confirm right.
 - Destructive actions are never plain text: the inline trigger is an icon-only outlined red button, the confirmation is a filled red labeled button.
 - Single-action dialogs use a neutral full-width close button (`ModalFooter closeLabel`), never a primary-filled button.
+- Above an effective text scale of 1.5 the footer stacks its buttons full-width vertically (including the inline destructive trigger), so localized labels like Seleccionar/Cancelar never wrap mid-word.
 - A running action shows a spinner inside the primary and disables both buttons.
 
 ## Modals
