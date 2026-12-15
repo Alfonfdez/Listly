@@ -1968,3 +1968,8 @@ pm run test:all green.
 - Add useStackedLayout hook owning config + OS font-scale lookup and reuse it in SelectorInline, ModalFooter and SelectionActionBar.
 - Add isStackedTextScale so numericLayoutFor reuses its computed effective scale; add hook tests and update roadmap/harness baseline.
 - Gate green (146 files / 1259 tests); phone spot-check passed at Large + OS 2.0, then restored Medium + OS 1.0.
+
+[2026-12-15] fix | ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/tests/components/BatchToolbar.test.tsx, ListlyApp/tests/components/SelectAllRow.test.tsx, docs/harnesses.md, spec/features/020-complete-all-and-clear-completed/1-spec.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Wrap BatchToolbar bulk pills into two lines with a wider basis above effective text scale 1.5 so Todo/Nada/Limpiar stay readable; keep the normal single row unchanged.
+- Stack SelectAllRow label above the count at high effective scale with a 2-line label allowance; keep the normal single-line layout unchanged.
+- Add BatchToolbar and SelectAllRow layout tests; update specs, roadmap and harness baseline. Gate green (147 files / 1262 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.

@@ -1,6 +1,7 @@
-import { Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { useStackedLayout } from '../hooks/useStackedLayout';
 import SelectionCheckbox from './SelectionCheckbox';
 import { GRID_GAP } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
@@ -30,6 +31,7 @@ export default function SelectAllRow({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
+  const stacked = useStackedLayout();
 
   return (
     <TouchableOpacity
@@ -40,15 +42,17 @@ export default function SelectAllRow({
       accessibilityState={{ checked: allSelected }}
     >
       <SelectionCheckbox selected={allSelected} />
-      <Text
-        style={[styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
-        numberOfLines={1}
-      >
-        {allSelected ? deselectAllLabel : selectAllLabel}
-      </Text>
-      <Text style={[styles.count, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-        {countLabel}
-      </Text>
+      <View style={[styles.content, stacked && styles.contentStacked]}>
+        <Text
+          style={[styles.label, stacked && styles.labelStacked, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
+          numberOfLines={stacked ? 2 : 1}
+        >
+          {allSelected ? deselectAllLabel : selectAllLabel}
+        </Text>
+        <Text style={[styles.count, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+          {countLabel}
+        </Text>
+      </View>
     </TouchableOpacity>
   );
 }
@@ -62,9 +66,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: ROW_PADDING_HORIZONTAL,
     borderBottomWidth: DIVIDER_WIDTH,
   },
+  content: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: GRID_GAP,
+  },
+  contentStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 4,
+  },
   label: {
     flex: 1,
     fontWeight: FONT_WEIGHT.semibold,
+  },
+  labelStacked: {
+    flex: 0,
+    alignSelf: 'stretch',
   },
   count: {
     fontWeight: FONT_WEIGHT.medium,
