@@ -31,6 +31,8 @@ fits the compact numeric row at Large text with the calculator icon present.
    - Above a 1.15 effective text scale (Large app text or a larger OS font
      scale) the compact numeric row stacks into Amount + calculator on one line
      and Quantity + Total on the next, so the Amount input keeps a usable width.
+     Above a 1.5 effective scale, Total moves to its own full-width row so the
+     complete value stays inside the modal.
    - At 375 px, with Large app text and the largest OS font scale, `9999` stays
      fully visible with the caret and the Amount / Quantity / Total controls stay
      aligned.

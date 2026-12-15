@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dbTimestamp, formatDateForDB, scaleFontSize, scaledControlHeight, backupFileName, parseDbDate, formatDateTimeShort, formatDbTimestamp } from '../../src/utils/formatters';
+import { dbTimestamp, effectiveTextScale, formatDateForDB, scaleFontSize, scaledControlHeight, backupFileName, parseDbDate, formatDateTimeShort, formatDbTimestamp } from '../../src/utils/formatters';
 import { TEXT_SIZES } from '../../src/constants/types';
 
 describe('scaleFontSize', () => {
@@ -18,6 +18,19 @@ describe('scaleFontSize', () => {
     expect(scaleFontSize(16, TEXT_SIZES.large)).toBe(18);
     expect(scaleFontSize(17, TEXT_SIZES.large)).toBe(20);
     expect(scaleFontSize(14, TEXT_SIZES.large)).toBe(16);
+  });
+});
+
+describe('effectiveTextScale', () => {
+  it('multiplies the app text-size scale by the OS font scale', () => {
+    expect(effectiveTextScale(TEXT_SIZES.medium, 1)).toBe(1);
+    expect(effectiveTextScale(TEXT_SIZES.large, 1.5)).toBeCloseTo(1.725);
+    expect(effectiveTextScale(TEXT_SIZES.small, 2)).toBeCloseTo(1.7);
+  });
+
+  it('falls back to OS scale 1 for invalid font scales', () => {
+    expect(effectiveTextScale(TEXT_SIZES.large, 0)).toBeCloseTo(1.15);
+    expect(effectiveTextScale(TEXT_SIZES.medium, Number.NaN)).toBe(1);
   });
 });
 

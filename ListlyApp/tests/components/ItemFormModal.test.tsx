@@ -3,6 +3,7 @@ import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { act, fireEvent, render, userEvent, waitFor } from '@testing-library/react-native';
 import ItemFormModal from '../../src/components/ItemFormModal';
 import { resetStub, setConfig } from '../helpers/configStub';
+import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import { darkColors } from '../../src/constants/themes';
 import { EDIT_ITEM_NAME_LINES, EDIT_ITEM_NOTE_LINES } from '../../src/constants/layout';
 import { AMOUNT_FORMATS } from '../../src/constants/types';
@@ -260,6 +261,25 @@ describe('ItemFormModal', () => {
     expect(view.getByLabelText('Quantity').props.value).toBe('1');
     await fireEvent.changeText(view.getByLabelText('Quantity'), '99');
     expect(view.getByLabelText('Total: 118.80')).toBeTruthy();
+  });
+
+  it('gives the numeric Total a full-width row at very large OS scale', async () => {
+    setConfig({ textSize: 'large' });
+    setFontScale(1.4);
+    const view = await render(
+      <ItemFormModal {...baseProps} numeric initialAmountMinor={120000} initialQuantity={1} initialNote="" />,
+    );
+    try {
+      const total = view.getByLabelText('Total: 1200.00');
+      const totalBox = total.parent;
+      const fieldStyle = flattenStyle(totalBox?.parent?.props.style);
+      expect(fieldStyle.alignSelf).toBe('stretch');
+      expect(fieldStyle.width).toBeUndefined();
+      expect(flattenStyle(total.props.style).width).toBe('100%');
+    } finally {
+      view.unmount();
+      resetFontScale();
+    }
   });
 
   it('shows a short currency symbol inline in the Total', async () => {

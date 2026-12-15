@@ -1250,6 +1250,16 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/, spec/features/026-numeric-lists/, spec/features/040-quantity-input/.
 
+## Large-text numeric item rows
+
+Status: done.
+
+- Added `effectiveTextScale` and extended `useStackedNumericRow` with `numericLayoutFor`/`useNumericLayout` (`inline` / `stacked` / `wide` at effective scale > 1.5).
+- At wide scale the edit modal gives Total its own full-width right-aligned row (keeping Quantity separate), and numeric item rows stack the calculation detail above the right-aligned Total so neither clips or ellipsizes; Large + OS 1.0 layouts stay unchanged.
+- Tests: formatter effective-scale cases, hook layout thresholds, edit-modal wide-row style, item-row wide-stack style. Gate: `npm run test:all` green (144 files / 1251 tests). Phone: checked the Spanish numeric list row and edit modal at Listly Large + OS 2.0 and Listly Large + OS 1.0; restored Medium + OS 1.0 and closed the app.
+
+Spec: spec/features/026-numeric-lists/, spec/features/040-quantity-input/, spec/features/003-list-detail-screen/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

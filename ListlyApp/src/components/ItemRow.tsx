@@ -20,6 +20,7 @@ import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import { ItemLineTotal } from './ItemFields';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { useNumericLayout } from '../hooks/useStackedNumericRow';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
 const EDIT_BUTTON_SIZE = 30;
@@ -40,6 +41,8 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
+  const numericLayout = useNumericLayout();
+  const wideNumeric = numericLayout === 'wide';
   const flags = useItemDisplayFlags(numeric);
   const globalFormat = useAmountFormat();
   const format = amountFormat ?? globalFormat;
@@ -104,10 +107,14 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
           ) : null}
         </View>
         {numeric && !selectMode ? (
-          <View style={styles.numericRow}>
+          <View style={wideNumeric ? styles.numericStack : styles.numericRow}>
             <Text
-              numberOfLines={1}
-              style={[styles.numericDetail, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
+              numberOfLines={wideNumeric ? 2 : 1}
+              style={[
+                styles.numericDetail,
+                wideNumeric && styles.numericDetailWide,
+                { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) },
+              ]}
             >
               {`${formatAmount(item.amount_minor, format)} × ${item.quantity}`}
             </Text>
@@ -208,12 +215,22 @@ const styles = StyleSheet.create({
     marginTop: 4,
     gap: 8,
   },
+  numericStack: {
+    alignItems: 'flex-end',
+    marginTop: 4,
+    gap: 4,
+  },
   numericDetail: {
     flexShrink: 1,
     fontWeight: FONT_WEIGHT.medium,
   },
+  numericDetailWide: {
+    alignSelf: 'stretch',
+    flexShrink: 0,
+  },
   numericTotal: {
     fontWeight: FONT_WEIGHT.bold,
+    maxWidth: '100%',
   },
   editButton: {
     width: EDIT_BUTTON_SIZE,
