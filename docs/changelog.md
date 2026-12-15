@@ -2061,3 +2061,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/hooks/useEntityForm.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract entity form name/icon/color state, debounced duplicate validation, touched errors and submit lifecycle into useEntityForm; EntityForm keeps layout and accessibility.
 - Add useEntityForm hook tests (6 cases) and update harness baseline (161 files / 1310 tests). Phone smoke verified duplicate/edit/required hints, icon/color selection and custom-picker cancel without saving.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useCalculatorInput.ts, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/hooks/useCalculatorInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract calculator expression editing, visibility seeding, evaluation and error state into useCalculatorInput; CalculatorModal keeps display formatting, keypad styling and modal chrome.
+- Add useCalculatorInput hook tests (5 cases) and update harness baseline (162 files / 1315 tests). Phone smoke verified add-bar calculator input/equals/clear/cancel and edit modal seeded amount.

@@ -1497,6 +1497,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Calculator input hook
+
+Status: done.
+
+- Moved calculator expression editing, visibility seeding, equals evaluation, error recovery and post-equals entry rules into `useCalculatorInput`; `CalculatorModal` keeps display formatting, keypad rendering, colours and modal chrome.
+- Tests: new `useCalculatorInput.test.ts` with 5 hook cases; existing `CalculatorModal` and `useItemCalculator` suites stay the integration gates. Gate: `npm run test:all` green (162 files / 1315 tests), harness baseline updated. Phone: numeric-list add calculator entered decimals/operators, evaluated, backspaced/cleared and cancelled; edit calculator showed its seeded `4,5` amount and cancelled with data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

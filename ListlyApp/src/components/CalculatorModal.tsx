@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
+import { useCalculatorInput } from '../hooks/useCalculatorInput';
 import { CALC_KEYS } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { MODAL_MAX_HEIGHT, MODAL_SIZES, BUTTON_BORDER_RADIUS, MIN_TAP_TARGET, PRESSED_OPACITY, DISABLED_STYLE, fieldSurface } from './componentStyles';
@@ -12,7 +12,7 @@ import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
-import { amountToExpression, currentOperand, evaluate, isCalcOperator, resultToMinor, toDisplayExpression } from '../utils/calculator';
+import { isCalcOperator, resultToMinor, toDisplayExpression } from '../utils/calculator';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
@@ -44,65 +44,7 @@ export default function CalculatorModal({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
-
-  const [expression, setExpression] = useState('');
-  const [hasError, setHasError] = useState(false);
-  const justEvaluated = useRef(false);
-  const expressionRef = useRef('');
-  expressionRef.current = expression;
-
-  useEffect(() => {
-    if (!visible) return;
-    setExpression(amountToExpression(initialMinor));
-    setHasError(false);
-    justEvaluated.current = false;
-  }, [visible, initialMinor]);
-
-  const evaluated = useMemo(() => evaluate(expression), [expression]);
-  const liveResult = evaluated.error ? null : evaluated.result;
-
-  const handleButton = useCallback((key: string) => {
-    if (key === CALC_KEYS.clear) {
-      setExpression('');
-      setHasError(false);
-      justEvaluated.current = false;
-      return;
-    }
-    if (key === CALC_KEYS.backspace) {
-      setExpression(previous => previous.slice(0, -1));
-      setHasError(false);
-      justEvaluated.current = false;
-      return;
-    }
-    if (key === CALC_KEYS.equals) {
-      const { result, error } = evaluate(expressionRef.current);
-      setHasError(error);
-      if (!error && result !== null) {
-        setExpression(String(result));
-        justEvaluated.current = true;
-      } else {
-        justEvaluated.current = false;
-      }
-      return;
-    }
-
-    const startsNew = justEvaluated.current && !isCalcOperator(key);
-    setHasError(false);
-    justEvaluated.current = false;
-    setExpression(previous => {
-      if (startsNew) return key === CALC_KEYS.decimal ? `0${key}` : key;
-      const last = previous.slice(-1);
-      if (isCalcOperator(key)) {
-        if (!previous) return key === CALC_KEYS.subtract ? previous + key : previous;
-        if (isCalcOperator(last)) return previous.slice(0, -1) + key;
-      }
-      if (key === CALC_KEYS.decimal) {
-        const currentNumber = currentOperand(previous);
-        if (currentNumber.includes(CALC_KEYS.decimal)) return previous;
-      }
-      return previous + key;
-    });
-  }, []);
+  const { expression, hasError, liveResult, pressKey } = useCalculatorInput({ visible, initialMinor });
 
   const accept = () => {
     if (liveResult === null || hasError) return;
@@ -150,7 +92,7 @@ export default function CalculatorModal({
           { backgroundColor: buttonBackground(key) },
           disabled && DISABLED_STYLE,
         ]}
-        onPress={() => handleButton(key)}
+        onPress={() => pressKey(key)}
         disabled={disabled}
         activeOpacity={PRESSED_OPACITY}
         accessibilityRole="button"
