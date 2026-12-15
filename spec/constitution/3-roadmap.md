@@ -1380,6 +1380,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Split photo library utility modules
+
+Status: done.
+
+- Moved backup base estimation (`estimateBackupBaseBytes`) into `byteSize.ts` and collection bands/cards (`photoCards`, `groupPhotoGroupsByCollection`, types) into `photoBands.ts`; `photoLibrary.ts` keeps photo types, library building, refs, filtering and backup percent.
+- Tests: moved the base-estimate test to `byteSize.test.ts` and band/card tests to new `photoBands.test.ts`; existing photo suites cover UI. Gate: `npm run test:all` green (153 files / 1274 tests). Phone: opened Photos and verified summary, counts and section sizes on the release build, then closed the app with OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

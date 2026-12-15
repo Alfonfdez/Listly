@@ -2005,3 +2005,7 @@ pm run test:all green.
 [2026-12-15] refactor | ListlyApp/src/hooks/dragSessionReducer.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/hooks/useDragSession.test.ts, spec/constitution/3-roadmap.md
 - Move drag session state types, initial state and reducer into dragSessionReducer.ts so useDragSession only owns persistence, refresh side effects and handlers.
 - Update useDragSession test imports; update roadmap and changelog. Gate green (152 files / 1274 tests); phone smoke opened Lists and a list detail on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/utils/byteSize.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoBands.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/byteSize.test.ts, ListlyApp/tests/utils/photoBands.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move estimateBackupBaseBytes into byteSize.ts and collection bands/cards into photoBands.ts; update photo library, hook and screen imports.
+- Move base-size and band/card tests into byteSize.test.ts and new photoBands.test.ts; update roadmap, changelog and harness baseline (153 files / 1274 tests). Gate green; phone smoke verified Photos summary and section sizes on the release build.

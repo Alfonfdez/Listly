@@ -12,16 +12,18 @@ import { itemRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import {
   filterPhotoLibrary,
-  groupPhotoGroupsByCollection,
   missingPhotoUris,
-  photoCards,
   photoRefKey,
   visiblePhotoRefs,
-  type PhotoCard,
   type PhotoEntry,
   type PhotoItem,
   type PhotoRef,
 } from '../utils/photoLibrary';
+import {
+  groupPhotoGroupsByCollection,
+  photoCards,
+  type PhotoCard,
+} from '../utils/photoBands';
 import { PHOTO_CONFIRM, ROUTES, type NavigationProp, type PhotoConfirm } from '../constants/types';
 import { PHOTO_CARD_METRICS } from '../constants/layout';
 import { ICONS } from '../constants/icons';

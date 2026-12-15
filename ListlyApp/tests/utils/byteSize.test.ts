@@ -3,6 +3,7 @@ import {
   BACKUP_JSON_OVERHEAD_BYTES,
   base64DecodedBytes,
   base64EncodedBytes,
+  estimateBackupBaseBytes,
   estimateBackupBytes,
   utf8ByteLength,
 } from '../../src/utils/byteSize';
@@ -35,6 +36,16 @@ describe('byteSize', () => {
 
   it('handles an empty photo payload', () => {
     expect(estimateBackupBytes(100, [])).toBe(100 + BACKUP_JSON_OVERHEAD_BYTES);
+  });
+
+  it('estimates the backup base without copying the photo payload', () => {
+    const pictures = JSON.stringify([`data:image/jpeg;base64,${'A'.repeat(1000)}`]);
+    const items = [{ name: 'Milk', pictures }];
+    const lists = [{ id: 1, name: 'Groceries' }];
+
+    expect(estimateBackupBaseBytes(items, lists)).toBe(
+      utf8ByteLength(JSON.stringify({ items, lists })),
+    );
   });
 
   it('measures strings in UTF-8 bytes rather than UTF-16 code units', () => {
