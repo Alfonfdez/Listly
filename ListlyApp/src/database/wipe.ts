@@ -16,6 +16,18 @@ interface WipeOptions {
   keepSettings: boolean;
 }
 
+/** Deletes every table's rows (children first); callers own the transaction. */
+export async function clearTables(
+  database: DatabaseHandle,
+  { keepConfig }: { keepConfig: boolean },
+): Promise<void> {
+  await database.runAsync('DELETE FROM items');
+  await database.runAsync('DELETE FROM lists');
+  await database.runAsync('DELETE FROM collections');
+  if (!keepConfig) await database.runAsync('DELETE FROM config');
+  await database.runAsync('DELETE FROM vaults');
+}
+
 /**
  * Empties the database. The photo files are collected before the wipe and
  * removed only after it commits: deleting them first would leave rows pointing
@@ -23,15 +35,7 @@ interface WipeOptions {
  */
 export async function wipeRows(database: DatabaseHandle, { keepSettings }: WipeOptions): Promise<void> {
   const uris = await collectAllPhotoUris(database);
-  await runExclusive(database, async () => {
-    await database.runAsync('DELETE FROM items');
-    await database.runAsync('DELETE FROM lists');
-    await database.runAsync('DELETE FROM collections');
-    if (!keepSettings) {
-      await database.runAsync('DELETE FROM config');
-    }
-    await database.runAsync('DELETE FROM vaults');
-  });
+  await runExclusive(database, () => clearTables(database, { keepConfig: keepSettings }));
   if (uris.length > 0) {
     await deleteItemPhotos(uris);
   }

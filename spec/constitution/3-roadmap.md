@@ -1195,6 +1195,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared SQL pragma and table-clear helpers
+Status: done.
+
+- Added `FOREIGN_KEYS_SQL` in `database/constants.ts` and reused it in native init and the web engine (constructor and persistence reopen).
+- Extracted `clearTables(database, { keepConfig })` in `database/wipe.ts`, shared by `wipeRows` and `backup.applyBackup` with unchanged delete order and transaction boundaries.
+- Tests: existing wipe/backup/sqliteWeb suites cover the unchanged behavior. Gate: `npm run test:all` green (143 files / 1237 tests). Phone: re-imported the safety backup on the local release build and confirmed the import completion dialog/data restore; the app was closed.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
