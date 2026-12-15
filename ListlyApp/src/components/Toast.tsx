@@ -4,7 +4,8 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { isNative } from '../utils/platform';
 import { MODAL_BORDER_RADIUS } from './componentStyles';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 interface Props {
   message: string | null;
@@ -32,7 +33,7 @@ export default function Toast({ message }: Props) {
         { opacity, backgroundColor: c.surface, borderColor: c.border, pointerEvents: 'none' },
       ]}
     >
-      <Text style={[styles.text, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={2}>
+      <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={2}>
         {message ?? ''}
       </Text>
     </Animated.View>
@@ -49,8 +50,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: MODAL_BORDER_RADIUS,
     borderWidth: 1,
-  },
-  text: {
-    fontWeight: FONT_WEIGHT.medium,
   },
 });

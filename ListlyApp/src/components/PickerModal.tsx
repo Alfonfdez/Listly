@@ -9,6 +9,7 @@ import ModalHeader, { type ModalTone } from './ModalHeader';
 import { ICONS } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 interface PickerModalProps {
   visible: boolean;
@@ -97,7 +98,7 @@ export function PickerRow({
       <View style={pickerStyles.text}>
         <Text
           style={[
-            pickerStyles.label,
+            textWeightStyles.semibold,
             { color: destructive ? c.red : selected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.control) },
           ]}
           numberOfLines={2}
@@ -127,9 +128,6 @@ export const pickerStyles = StyleSheet.create({
     paddingHorizontal: 8,
     borderBottomWidth: 1,
     borderRadius: SMALL_BORDER_RADIUS,
-  },
-  label: {
-    fontWeight: FONT_WEIGHT.semibold,
   },
   text: {
     flex: 1,

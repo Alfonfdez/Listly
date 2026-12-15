@@ -6,7 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import { CARD_BORDER_RADIUS, MODAL_OPTION_ROW, SUBTLE_PRESSED_OPACITY, fieldSurface } from './componentStyles';
+import { CARD_BORDER_RADIUS, MODAL_OPTION_ROW, SUBTLE_PRESSED_STYLE, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
@@ -33,7 +33,7 @@ export default function AddChooserModal({ visible, onClose, onAddList, onAddColl
       style={({ pressed }) => [
         styles.option,
         fieldSurface(c),
-        pressed && styles.pressed,
+        pressed && SUBTLE_PRESSED_STYLE,
       ]}
     >
       <View style={[styles.iconCircle, { backgroundColor: c.primary }]}>
@@ -78,8 +78,5 @@ const styles = StyleSheet.create({
   optionText: {
     flex: 1,
     fontWeight: FONT_WEIGHT.medium,
-  },
-  pressed: {
-    opacity: SUBTLE_PRESSED_OPACITY,
   },
 });

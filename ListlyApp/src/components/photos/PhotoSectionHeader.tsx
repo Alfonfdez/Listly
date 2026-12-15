@@ -9,6 +9,7 @@ import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import EntityIconBadge from '../EntityIconBadge';
+import { textWeightStyles } from '../textStyles';
 
 type Variant = 'collection' | 'list';
 
@@ -80,7 +81,7 @@ function PhotoSectionHeader({
         >
           {name}
         </Text>
-        <Text style={[styles.sectionMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+        <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
           {labels.photos_section_count(photoCount, formatBytes(bytes))}
         </Text>
       </View>
@@ -113,9 +114,6 @@ const styles = StyleSheet.create({
   },
   name: {
     flexShrink: 1,
-  },
-  sectionMeta: {
-    fontWeight: FONT_WEIGHT.medium,
   },
 });
 

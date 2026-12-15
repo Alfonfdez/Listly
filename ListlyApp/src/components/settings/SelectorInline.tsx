@@ -12,7 +12,8 @@ import {
   STACKED_CONTROL,
 } from '../componentStyles';
 import { TRANSPARENT } from '../../constants/themes';
-import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
+import { TYPE_SCALE } from '../../constants/typography';
+import { textWeightStyles } from '../textStyles';
 
 export interface Option<T extends string = string> {
   label: string;
@@ -54,7 +55,7 @@ export default function SelectorInline<T extends string>({ options, selected, on
           >
             {option.icon ? <View style={styles.iconWrap}>{option.icon}</View> : null}
             <Text
-              style={[styles.label, { color: isSelected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.body) }]}
+              style={[textWeightStyles.semibold, { color: isSelected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.body) }]}
               numberOfLines={1}
             >
               {option.label}
@@ -87,9 +88,6 @@ const styles = StyleSheet.create({
   },
   optionStacked: {
     ...STACKED_CONTROL,
-  },
-  label: {
-    fontWeight: FONT_WEIGHT.semibold,
   },
   iconWrap: {
     height: 20,

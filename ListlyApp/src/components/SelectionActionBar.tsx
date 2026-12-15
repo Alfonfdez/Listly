@@ -4,10 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useStackedLayout } from '../hooks/useStackedLayout';
-import { BUTTON_BORDER_RADIUS, DISABLED_OPACITY, STACKED_COLUMN } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, STACKED_COLUMN } from './componentStyles';
 import type { IconName } from '../constants/types';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import { textWeightStyles } from './textStyles';
 
 const ACTION_GAP = 8;
 const NARROW_WIDTH = 360;
@@ -105,7 +106,7 @@ export default function SelectionActionBar({
       <Text
         testID="selection-count"
         accessibilityLiveRegion="polite"
-        style={[styles.count, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
+        style={[textWeightStyles.semibold, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
       >
         {countLabel}
       </Text>
@@ -127,14 +128,14 @@ export default function SelectionActionBar({
             disabled
               ? { borderColor: c.border }
               : { backgroundColor: c.red, borderColor: c.red },
-            disabled && styles.disabled,
+            disabled && DISABLED_STYLE,
           ]}
           accessibilityRole="button"
           accessibilityState={{ disabled }}
           accessibilityLabel={deleteAccessibilityLabel ?? deleteLabel}
         >
           <Ionicons name={ICONS.delete} size={ICON_SIZES.md} color={disabled ? c.textSecondary : c.background} />
-          <Text style={[styles.buttonText, { color: disabled ? c.textSecondary : c.background, fontSize: fs(TYPE_SCALE.body) }]}>
+          <Text style={[textWeightStyles.semibold, { color: disabled ? c.textSecondary : c.background, fontSize: fs(TYPE_SCALE.body) }]}>
             {deleteLabel}
           </Text>
         </TouchableOpacity>
@@ -143,13 +144,13 @@ export default function SelectionActionBar({
             onPress={onPin}
             disabled={disabled}
             onLayout={measure(1)}
-            style={[styles.button, firstSafe, { borderColor: c.border }, disabled && styles.disabled]}
+            style={[styles.button, firstSafe, { borderColor: c.border }, disabled && DISABLED_STYLE]}
             accessibilityRole="button"
             accessibilityState={{ disabled }}
             accessibilityLabel={pinAccessibilityLabel ?? pinLabel}
           >
             <Ionicons name={pinIcon} size={ICON_SIZES.md} color={disabled ? c.textSecondary : c.star} />
-            <Text style={[styles.buttonText, { color: disabled ? c.textSecondary : c.text, fontSize: fs(TYPE_SCALE.body) }]}>
+            <Text style={[textWeightStyles.semibold, { color: disabled ? c.textSecondary : c.text, fontSize: fs(TYPE_SCALE.body) }]}>
               {pinLabel}
             </Text>
           </TouchableOpacity>
@@ -162,7 +163,7 @@ export default function SelectionActionBar({
           accessibilityLabel={cancelAccessibilityLabel ?? cancelLabel}
         >
           <Ionicons name={ICONS.close} size={ICON_SIZES.md} color={c.textSecondary} />
-          <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
+          <Text style={[textWeightStyles.semibold, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -175,9 +176,6 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 16,
     borderTopWidth: 1,
-  },
-  count: {
-    fontWeight: FONT_WEIGHT.semibold,
   },
   actions: {
     flexDirection: 'row',
@@ -206,11 +204,5 @@ const styles = StyleSheet.create({
   },
   safeStart: {
     marginLeft: 'auto',
-  },
-  buttonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
   },
 });

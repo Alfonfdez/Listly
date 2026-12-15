@@ -13,6 +13,7 @@ import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { CARD_BORDER_RADIUS } from '../componentStyles';
 import SelectionChip from '../SelectionChip';
 import { PHOTO_TEST_IDS } from './testIds';
+import { textWeightStyles } from '../textStyles';
 
 interface Props {
   item: PhotoItem;
@@ -108,7 +109,7 @@ function PhotoItemCard({
                 )}
                 {photo.sharedWith > 1 ? (
                   <View style={[styles.sharedBadge, { backgroundColor: c.primary }]}>
-                    <Text style={[styles.sharedText, { color: contrastInk(c.primary), fontSize: fs(TYPE_SCALE.micro) }]}>
+                    <Text style={[textWeightStyles.bold, { color: contrastInk(c.primary), fontSize: fs(TYPE_SCALE.micro) }]}>
                       {photo.sharedWith}
                     </Text>
                   </View>
@@ -215,9 +216,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     pointerEvents: 'none',
-  },
-  sharedText: {
-    fontWeight: FONT_WEIGHT.bold,
   },
   photoSize: {
     textAlign: 'center',

@@ -16,8 +16,9 @@ import ColorPickerModal from './ColorPickerModal';
 import FormField from './FormField';
 import IconGrid from './IconGrid';
 import EntityTimestamps from './EntityTimestamps';
-import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, DISABLED_OPACITY, FIELD_BOX, PRESSED_OPACITY, SURFACE_BOTTOM_PADDING, SURFACE_PADDING, fieldBorderColor } from './componentStyles';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, DISABLED_STYLE, FIELD_BOX, PRESSED_STYLE, SURFACE_BOTTOM_PADDING, SURFACE_PADDING, fieldBorderColor } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 type StringTranslationKey = {
   [K in keyof Translations]: Translations[K] extends string ? K : never;
@@ -210,12 +211,12 @@ export default function EntityForm<TError extends StringTranslationKey>({
           style={({ pressed }) => [
             styles.deleteButton,
             { borderColor: c.red },
-            pressed && styles.pressed,
+            pressed && PRESSED_STYLE,
           ]}
           accessibilityRole="button"
           accessibilityLabel={deleteLabel}
         >
-          <Text style={[styles.deleteButtonText, { color: c.red, fontSize: fs(TYPE_SCALE.control) }]}>
+          <Text style={[textWeightStyles.semibold, { color: c.red, fontSize: fs(TYPE_SCALE.control) }]}>
             {deleteLabel}
           </Text>
         </Pressable>
@@ -230,12 +231,12 @@ export default function EntityForm<TError extends StringTranslationKey>({
             style={({ pressed }) => [
               styles.secondaryButton,
               { borderColor: toneColor, marginTop: deleteLabel && onDelete ? 12 : 28 },
-              pressed && styles.pressed,
+              pressed && PRESSED_STYLE,
             ]}
             accessibilityRole="button"
             accessibilityLabel={action.label}
           >
-            <Text style={[styles.secondaryButtonText, { color: toneColor, fontSize: fs(TYPE_SCALE.control) }]}>
+            <Text style={[textWeightStyles.semibold, { color: toneColor, fontSize: fs(TYPE_SCALE.control) }]}>
               {action.label}
             </Text>
           </Pressable>
@@ -246,8 +247,8 @@ export default function EntityForm<TError extends StringTranslationKey>({
         style={({ pressed }) => [
           styles.createButton,
           { backgroundColor: c.primary },
-          (!canSubmit || pressed) && styles.pressed,
-          !canSubmit && styles.disabled,
+          (!canSubmit || pressed) && PRESSED_STYLE,
+          !canSubmit && DISABLED_STYLE,
         ]}
         disabled={!canSubmit}
         onPress={() => void submit()}
@@ -255,7 +256,7 @@ export default function EntityForm<TError extends StringTranslationKey>({
         accessibilityLabel={submitLabel}
         accessibilityState={{ disabled: !canSubmit }}
       >
-        <Text style={[styles.createButtonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
+        <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {submitLabel}
         </Text>
       </Pressable>
@@ -290,25 +291,10 @@ const styles = StyleSheet.create({
     paddingVertical: BUTTON_PADDING_VERTICAL,
     alignItems: 'center',
   },
-  deleteButtonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
   secondaryButton: {
     borderRadius: BUTTON_BORDER_RADIUS,
     borderWidth: 1,
     paddingVertical: BUTTON_PADDING_VERTICAL,
     alignItems: 'center',
-  },
-  secondaryButtonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  createButtonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
-  },
-  disabled: {
-    opacity: DISABLED_OPACITY,
   },
 });

@@ -37,6 +37,7 @@ import DrawerMenuButton from '../components/DrawerMenuButton';
 import DrawerFooter from '../components/DrawerFooter';
 import { SMALL_BORDER_RADIUS } from '../components/componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from '../components/textStyles';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
@@ -118,7 +119,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <DrawerContentScrollView {...props} style={{ backgroundColor: c.surface }}>
         <View style={[styles.drawerHeader, { borderBottomColor: c.border }]}>
           <Image source={require('../../assets/icon.png')} style={styles.drawerLogo} />
-          <Text style={[styles.drawerTitle, { color: c.primary, fontSize: fs(TYPE_SCALE.drawerTitle) }]}>
+          <Text style={[textWeightStyles.bold, { color: c.primary, fontSize: fs(TYPE_SCALE.drawerTitle) }]}>
             {labels.app_name}
           </Text>
         </View>
@@ -244,9 +245,6 @@ const styles = StyleSheet.create({
     width: DRAWER_LOGO_SIZE,
     height: DRAWER_LOGO_SIZE,
     borderRadius: SMALL_BORDER_RADIUS,
-  },
-  drawerTitle: {
-    fontWeight: FONT_WEIGHT.bold,
   },
   separator: {
     height: 1,

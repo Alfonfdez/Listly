@@ -5,6 +5,7 @@ import { useStackedLayout } from '../hooks/useStackedLayout';
 import SelectionCheckbox from './SelectionCheckbox';
 import { GRID_GAP, STACKED_CONTROL } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 const ROW_PADDING_VERTICAL = 10;
 const ROW_PADDING_HORIZONTAL = 16;
@@ -49,7 +50,7 @@ export default function SelectAllRow({
         >
           {allSelected ? deselectAllLabel : selectAllLabel}
         </Text>
-        <Text style={[styles.count, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+        <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
           {countLabel}
         </Text>
       </View>
@@ -83,8 +84,5 @@ const styles = StyleSheet.create({
   },
   labelStacked: {
     ...STACKED_CONTROL,
-  },
-  count: {
-    fontWeight: FONT_WEIGHT.medium,
   },
 });

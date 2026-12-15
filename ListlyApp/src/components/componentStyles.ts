@@ -66,6 +66,9 @@ export const ICON_BUTTON_PADDING = 6;
 export const PRESSED_OPACITY = 0.7;
 export const DISABLED_OPACITY = 0.5;
 export const SUBTLE_PRESSED_OPACITY = 0.6;
+export const PRESSED_STYLE = { opacity: PRESSED_OPACITY } as const;
+export const DISABLED_STYLE = { opacity: DISABLED_OPACITY } as const;
+export const SUBTLE_PRESSED_STYLE = { opacity: SUBTLE_PRESSED_OPACITY } as const;
 
 /** Full-width column used when large text or narrow width stacks controls. */
 export const STACKED_COLUMN = {

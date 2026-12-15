@@ -12,6 +12,7 @@ import EntityIconBadge from './EntityIconBadge';
 import ProgressBar, { PROGRESS_BAR_HEIGHT } from './ProgressBar';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 interface Props {
   icon: IconName;
@@ -78,11 +79,11 @@ export default function DetailHeader({
       {progressLabel ? (
         <View style={styles.counterBlock}>
           <View testID="header-count-row" style={styles.counterRow}>
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+            <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {progressLabel}
             </Text>
             {progressPercentText ? (
-              <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+              <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
                 {progressPercentText} %
               </Text>
             ) : null}
@@ -105,10 +106,10 @@ export default function DetailHeader({
             style={styles.counterRow}
             accessibilityLabel={`${labels.list_value_progress_label}: ${valueProgress.doneText} / ${valueProgress.totalText}, ${valueProgress.percentText} %`}
           >
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+            <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {valueProgress.doneText} / {valueProgress.totalText}
             </Text>
-            <Text style={[styles.counterText, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+            <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
               {valueProgress.percentText} %
             </Text>
           </View>
@@ -188,9 +189,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-  },
-  counterText: {
-    fontWeight: FONT_WEIGHT.medium,
   },
   valueBarSlot: {
     minHeight: VALUE_BAR_SLOT_HEIGHT,

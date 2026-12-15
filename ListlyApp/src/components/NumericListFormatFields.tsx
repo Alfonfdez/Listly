@@ -8,7 +8,7 @@ import { useAmountFormat } from '../hooks/useAmountFormat';
 import { CURRENCY_NONE_LABEL_KEY, CURRENCY_OPTIONS, type CurrencyId } from '../constants/currencies';
 import { AMOUNT_FORMATS, type AmountFormat } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { FIELD_BOX, PRESSED_OPACITY } from './componentStyles';
+import { FIELD_BOX, PRESSED_STYLE } from './componentStyles';
 import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { buildCurrencyOptions, buildFormatOptions, selectedOptionLabel } from './settings/regionalOptions';
@@ -135,7 +135,7 @@ function Trigger({
       style={({ pressed }) => [
         styles.trigger,
         { backgroundColor: c.surface, borderColor: c.border },
-        pressed && styles.pressed,
+        pressed && PRESSED_STYLE,
       ]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -165,8 +165,5 @@ const styles = StyleSheet.create({
   triggerText: {
     flex: 1,
     fontWeight: FONT_WEIGHT.medium,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
   },
 });

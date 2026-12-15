@@ -5,9 +5,10 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import ScreenShell from './ScreenShell';
-import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, EMPTY_ICON_SIZE, PRESSED_OPACITY } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, EMPTY_ICON_SIZE, PRESSED_STYLE } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS } from '../constants/icons';
+import { textWeightStyles } from './textStyles';
 
 function ErrorFallback({ onRetry }: { onRetry: () => void }) {
   const { activeColors: c } = useConfig();
@@ -25,11 +26,11 @@ function ErrorFallback({ onRetry }: { onRetry: () => void }) {
       </Text>
       <Pressable
         onPress={onRetry}
-        style={({ pressed }) => [styles.button, { backgroundColor: c.primary }, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.button, { backgroundColor: c.primary }, pressed && PRESSED_STYLE]}
         accessibilityRole="button"
         accessibilityLabel={labels.error_boundary_retry}
       >
-        <Text style={[styles.buttonText, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
+        <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
           {labels.error_boundary_retry}
         </Text>
       </Pressable>
@@ -88,11 +89,5 @@ const styles = StyleSheet.create({
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingVertical: BUTTON_PADDING_VERTICAL,
     paddingHorizontal: 24,
-  },
-  buttonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
   },
 });

@@ -21,6 +21,7 @@ import SortablePressable from './SortablePressable';
 import EntityIconBadge from './EntityIconBadge';
 import type { Flag } from '../utils/flags';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { textWeightStyles } from './textStyles';
 
 // Tile names wrap to two lines; the row always reserves two lines of height so
 // cards and list rows stay the same height whether a name is 1 or 2 lines.
@@ -192,7 +193,7 @@ export function TileProgress({ completed, total, fontSize, hidden = false }: Til
 
   return (
     <Text
-      style={[tileStyles.progress, { color: c.textSecondary, fontSize, opacity: hidden ? 0 : 1 }]}
+      style={[textWeightStyles.medium, { color: c.textSecondary, fontSize, opacity: hidden ? 0 : 1 }]}
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
     >
@@ -254,8 +255,5 @@ export const tileStyles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  progress: {
-    fontWeight: FONT_WEIGHT.medium,
   },
 });
