@@ -1443,6 +1443,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Fixed tile metadata columns
+
+Status: done.
+
+- Grid cards and list rows now share the same corners: a fixed top-right badge cluster (`star` + numeric + type badge slots) and a bottom-right tabular progress count; titles fill the remaining width with max 2 lines, and selection mode keeps the slots reserved (chip in the card type slot, leading checkbox on rows).
+- Tests: EntityTile tests cover fixed slots, alignment across entity types/select mode and progress scaling; feat 021 spec updated. Gate: `npm run test:all` green (157 files / 1295 tests). Phone: verified grid cards and Lists rows (stars, numeric/type slots, progress alignment) on the release build, then closed the app.
+
+Spec: feat 021 star indicator and acceptance criteria updated.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

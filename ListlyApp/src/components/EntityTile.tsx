@@ -1,14 +1,13 @@
-import { View, StyleSheet } from 'react-native';
-import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT, TILE_CORNER_INSET } from './componentStyles';
+import { useWindowDimensions, View, StyleSheet } from 'react-native';
+import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from './componentStyles';
+import { TILE_META_ROW_GAP, TILE_PROGRESS_SLOT_WIDTH } from '../constants/layout';
 import { TRANSPARENT } from '../constants/themes';
 import { withAlpha } from '../utils/color';
 import SelectionCheckbox from './SelectionCheckbox';
-import SelectionChip from './SelectionChip';
-import TypeBadge from './TypeBadge';
-import NumericBadge from './NumericBadge';
 import {
   TileShell,
   TileName,
+  TileBadgeCluster,
   TileCollection,
   TileProgress,
   TileBadge,
@@ -77,12 +76,18 @@ export default function EntityTile({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
+  const { fontScale } = useWindowDimensions();
   const labels = useLabels();
 
   const isCard = layout === TILE_LAYOUTS.card;
   const isCollection = entity.kind === ENTITY_KINDS.collection;
   const showCollection = entity.kind === ENTITY_KINDS.list;
-  const progressFont = fs(isCard ? TYPE_SCALE.caption : TYPE_SCALE.label);
+  const numeric = entity.listKind === LIST_KINDS.numeric;
+  const rowProgressFont = fs(TYPE_SCALE.label);
+  const progressFont = isCard ? fs(TYPE_SCALE.caption) : rowProgressFont;
+  const progressSlotWidth = Math.ceil(
+    TILE_PROGRESS_SLOT_WIDTH * (rowProgressFont / TYPE_SCALE.label) * fontScale,
+  );
   const progress = (
     <TileProgress
       completed={entity.completed}
@@ -121,16 +126,17 @@ export default function EntityTile({
       ) : null}
       {isCard ? (
         <>
-          {selectMode ? (
-            <SelectionChip selected={selected} style={styles.selectionChip} />
-          ) : (
-            <View style={tileStyles.typeBadge}>
-              {entity.listKind === LIST_KINDS.numeric ? <NumericBadge /> : null}
-              <TypeBadge type={entity.kind} />
-            </View>
-          )}
+          <TileBadgeCluster
+            kind={entity.kind}
+            numeric={numeric}
+            pinned={entity.pinned}
+            selectMode={selectMode}
+            selected={selected}
+            selectionChip
+            style={tileStyles.cardBadgeCluster}
+          />
           <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
-          <TileName name={entity.name} pinned={entity.pinned} fontSize={fs(TYPE_SCALE.body)} />
+          <TileName name={entity.name} fontSize={fs(TYPE_SCALE.body)} />
           {showCollection ? (
             <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
           ) : null}
@@ -145,18 +151,29 @@ export default function EntityTile({
           <View style={styles.nameColumn}>
             <TileName
               name={entity.name}
-              pinned={entity.pinned}
               fontSize={fs(TYPE_SCALE.control)}
-              starSize={ROW_STAR_SIZE}
               style={styles.nameRow}
             />
             {showCollection ? (
               <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
             ) : null}
           </View>
-          {progress}
-          {!selectMode && entity.listKind === LIST_KINDS.numeric ? <NumericBadge /> : null}
-          {!selectMode ? <TypeBadge type={entity.kind} /> : null}
+          <View testID="tile-meta" style={styles.metaColumn}>
+            <TileBadgeCluster
+              kind={entity.kind}
+              numeric={numeric}
+              pinned={entity.pinned}
+              selectMode={selectMode}
+              selected={selected}
+              starSize={ROW_STAR_SIZE}
+            />
+            <View
+              testID="tile-progress-slot"
+              style={[styles.progressSlot, { width: progressSlotWidth }]}
+            >
+              {progress}
+            </View>
+          </View>
         </>
       )}
     </TileShell>
@@ -200,15 +217,19 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 4,
   },
-  selectionChip: {
-    position: 'absolute',
-    top: TILE_CORNER_INSET,
-    right: TILE_CORNER_INSET,
-  },
   nameColumn: {
     flex: 1,
   },
   nameRow: {
     alignSelf: 'stretch',
+  },
+  metaColumn: {
+    flexShrink: 0,
+    alignItems: 'flex-end',
+    gap: TILE_META_ROW_GAP,
+  },
+  progressSlot: {
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
 });

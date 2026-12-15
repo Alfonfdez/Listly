@@ -13,12 +13,17 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ALPHA_TINT, PILL_RADIUS, TILE_CORNER_INSET } from './componentStyles';
+import { TILE_BADGE_SLOT_SIZE, TILE_META_GAP, TILE_PIN_SLOT_WIDTH } from '../constants/layout';
 import { NBSP } from '../constants/text';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { contrastInk, withAlpha } from '../utils/color';
 import { isOn } from '../utils/flags';
+import type { EntityKind } from '../constants/types';
 import SortablePressable from './SortablePressable';
 import EntityIconBadge from './EntityIconBadge';
+import NumericBadge from './NumericBadge';
+import SelectionChip from './SelectionChip';
+import TypeBadge from './TypeBadge';
 import type { Flag } from '../utils/flags';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
@@ -88,17 +93,34 @@ export function TileShell({
   );
 }
 
-interface TileNameProps {
-  name: string;
+interface TilePinProps {
   pinned: Flag;
-  fontSize: number;
-  starSize?: number;
+  size?: number;
   style?: StyleProp<ViewStyle>;
 }
 
-export function TileName({ name, pinned, fontSize, starSize = 14, style }: TileNameProps) {
+/** Fixed-width pin slot; the empty slot keeps columns aligned when unpinned. */
+export function TilePin({ pinned, size = 14, style }: TilePinProps) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
+
+  return (
+    <View testID="tile-pin-slot" style={[tileStyles.pinSlot, style]}>
+      {isOn(pinned) ? (
+        <Ionicons name={ICONS.star} size={size} color={c.star} accessibilityLabel={labels.home_pinned} />
+      ) : null}
+    </View>
+  );
+}
+
+interface TileNameProps {
+  name: string;
+  fontSize: number;
+  style?: StyleProp<ViewStyle>;
+}
+
+export function TileName({ name, fontSize, style }: TileNameProps) {
+  const { activeColors: c } = useConfig();
   const lineHeight = Math.round(fontSize * TILE_NAME_LINE_HEIGHT_RATIO);
   // Reserve two lines of height whether the name is one or two lines long, so
   // every card/row tile keeps the same height across the grid/list layouts.
@@ -112,9 +134,42 @@ export function TileName({ name, pinned, fontSize, starSize = 14, style }: TileN
       >
         {name}
       </Text>
-      {isOn(pinned) ? (
-        <Ionicons name={ICONS.star} size={starSize} color={c.star} accessibilityLabel={labels.home_pinned} />
-      ) : null}
+    </View>
+  );
+}
+
+interface TileBadgeClusterProps {
+  kind: EntityKind;
+  numeric: boolean;
+  pinned: Flag;
+  selectMode: boolean;
+  selected: boolean;
+  starSize?: number;
+  /** Cards show the selection chip in the type slot; rows use their leading checkbox. */
+  selectionChip?: boolean;
+  style?: StyleProp<ViewStyle>;
+}
+
+/** Fixed top-right cluster: pin slot, numeric badge slot and type badge slot. */
+export function TileBadgeCluster({
+  kind,
+  numeric,
+  pinned,
+  selectMode,
+  selected,
+  starSize = 14,
+  selectionChip = false,
+  style,
+}: TileBadgeClusterProps) {
+  return (
+    <View testID="tile-badge-cluster" style={[tileStyles.badgeCluster, style]}>
+      <TilePin pinned={pinned} size={starSize} />
+      <View testID="tile-numeric-slot" style={tileStyles.badgeSlot}>
+        {!selectMode && numeric ? <NumericBadge /> : null}
+      </View>
+      <View testID="tile-type-slot" style={tileStyles.badgeSlot}>
+        {!selectMode ? <TypeBadge type={kind} /> : selectionChip ? <SelectionChip selected={selected} /> : null}
+      </View>
     </View>
   );
 }
@@ -193,7 +248,17 @@ export function TileProgress({ completed, total, fontSize, hidden = false }: Til
 
   return (
     <Text
-      style={[textWeightStyles.medium, { color: c.textSecondary, fontSize, opacity: hidden ? 0 : 1 }]}
+      style={[
+        textWeightStyles.medium,
+        {
+          color: c.textSecondary,
+          fontSize,
+          opacity: hidden ? 0 : 1,
+          alignSelf: 'stretch',
+          textAlign: 'right',
+          fontVariant: ['tabular-nums'],
+        },
+      ]}
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
     >
@@ -203,13 +268,10 @@ export function TileProgress({ completed, total, fontSize, hidden = false }: Til
 }
 
 export const tileStyles = StyleSheet.create({
-  typeBadge: {
+  cardBadgeCluster: {
     position: 'absolute',
     top: TILE_CORNER_INSET,
     right: TILE_CORNER_INSET,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
   },
   badgeWrap: {
     width: BADGE_SIZE,
@@ -218,13 +280,30 @@ export const tileStyles = StyleSheet.create({
   },
   name: {
     fontWeight: FONT_WEIGHT.semibold,
-    flexShrink: 1,
+    flex: 1,
+    minWidth: 0,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     alignSelf: 'stretch',
+  },
+  pinSlot: {
+    width: TILE_PIN_SLOT_WIDTH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeCluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TILE_META_GAP,
+  },
+  badgeSlot: {
+    width: TILE_BADGE_SLOT_SIZE,
+    height: TILE_BADGE_SLOT_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   collectionRow: {
     flexDirection: 'row',
