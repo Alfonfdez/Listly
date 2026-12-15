@@ -1,9 +1,9 @@
 import { type ReactNode } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
+import { useStackedLayout } from '../../hooks/useStackedLayout';
 import { withAlpha } from '../../utils/color';
-import { usesStackedLayout } from '../../utils/formatters';
 import { ALPHA_SELECTED, BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
 import { TRANSPARENT } from '../../constants/themes';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
@@ -21,10 +21,9 @@ interface Props<T extends string> {
 }
 
 export default function SelectorInline<T extends string>({ options, selected, onSelect }: Props<T>) {
-  const { config, activeColors: c } = useConfig();
+  const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const { fontScale } = useWindowDimensions();
-  const stacked = usesStackedLayout(config.textSize, fontScale);
+  const stacked = useStackedLayout();
 
   return (
     <View style={[styles.row, stacked && styles.rowStacked]}>

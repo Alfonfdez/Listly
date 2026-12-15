@@ -2,7 +2,7 @@ import { useWindowDimensions } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { TEXT_SIZES, type TextSize } from '../constants/types';
 import { TEXT_SIZE_SCALE } from '../constants/typography';
-import { effectiveTextScale, usesStackedLayout } from '../utils/formatters';
+import { effectiveTextScale, isStackedTextScale } from '../utils/formatters';
 
 /**
  * Above this effective text scale the compact numeric row (Amount, calculator,
@@ -17,7 +17,7 @@ export type NumericLayout = 'inline' | 'stacked' | 'wide';
 /** Layout mode for numeric item/editor rows at the current text scales. */
 export function numericLayoutFor(textSize: TextSize, fontScale: number): NumericLayout {
   const scale = effectiveTextScale(textSize, fontScale);
-  if (usesStackedLayout(textSize, fontScale)) return 'wide';
+  if (isStackedTextScale(scale)) return 'wide';
   if (textSize === TEXT_SIZES.large || scale > STACKED_NUMERIC_FONT_SCALE) return 'stacked';
   return 'inline';
 }

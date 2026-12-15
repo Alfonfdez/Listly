@@ -1963,3 +1963,8 @@ pm run test:all green.
 - Centralize the 1.5 effective-scale threshold in STACKED_LAYOUT_FONT_SCALE and usesStackedLayout; reuse it in SelectionActionBar, SelectorInline, ModalFooter and numericLayoutFor.
 - Rename hooks/useStackedNumericRow to hooks/useNumericLayout, drop the compatibility alias and update AddItemBar, ItemFormFields, ItemRow and tests; behavior unchanged.
 - Update roadmap and harness baseline. Gate green (145 files / 1256 tests); phone spot-check passed at Large + OS 2.0, then restored Medium + OS 1.0.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useStackedLayout.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/hooks/useNumericLayout.ts, ListlyApp/tests/hooks/useStackedLayout.test.tsx, ListlyApp/tests/utils/formatters.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add useStackedLayout hook owning config + OS font-scale lookup and reuse it in SelectorInline, ModalFooter and SelectionActionBar.
+- Add isStackedTextScale so numericLayoutFor reuses its computed effective scale; add hook tests and update roadmap/harness baseline.
+- Gate green (146 files / 1259 tests); phone spot-check passed at Large + OS 2.0, then restored Medium + OS 1.0.
