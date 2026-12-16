@@ -2153,3 +2153,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/tests/components/ListDetailModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split ListDetailModals into ListDetailItemModals and ListDetailListModals; parent keeps same props/API and modal order.
 - Add 11 ListDetailModals component tests and update harness baseline (181 files / 1414 tests). Phone smoke opened/cancelled edit-item and More actions modals with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/tileStyles.ts, ListlyApp/src/components/TileShell.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/Tile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split Tile.tsx into tileStyles, TileShell, TileParts and a compatibility barrel; preserve component props/behavior and add tile-progress testID.
+- Add 6 direct Tile component tests and update harness baseline (182 files / 1420 tests). Phone smoke verified Home tiles, Collections cards and Lists rows with unchanged data.

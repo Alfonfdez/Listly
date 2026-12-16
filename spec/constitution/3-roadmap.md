@@ -1704,6 +1704,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Tile module split
+
+Status: done.
+
+- Split `Tile.tsx` into `tileStyles.ts` (shared stylesheet + badge sizes), `TileShell.tsx`, `TileParts.tsx` (`TileName`, `TileBadgeCluster`, `TileCollection`, `TileBadge`, `TileProgress`) and a `Tile.tsx` barrel preserving exports; EntityTile/ListsSectionTiles imports stay unchanged. `TileProgress` now exposes `testID="tile-progress"`.
+- Tests: new `Tile.test.tsx` with 6 direct component cases; existing EntityTile, ListsView and screen suites stay integration gates. Gate: `npm run test:all` green (182 files / 1420 tests), harness baseline updated. Phone: verified Home collection/list tiles with progress, Collections cards and Lists rows, then closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
