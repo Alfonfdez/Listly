@@ -1,12 +1,12 @@
-import { useCallback, useMemo, type ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
 import { useListsViewData } from '../hooks/useListsViewData';
+import { useListsSelectable } from '../hooks/useListsSelectable';
 import { useListsSelection } from '../hooks/useListsSelection';
 import { useListsDrag } from '../hooks/useListsDrag';
-import { everyInSet } from '../utils/set';
 import { LIST_VIEW_MODES, type ListViewMode, type ListLayout } from '../constants/types';
 import SearchBar from './SearchBar';
 import SelectAllRow from './SelectAllRow';
@@ -127,20 +127,18 @@ export default function ListsView({
 
   const searching = searchActive && query.trim().length > 0;
 
-  const selectableListIds = useMemo(
-    () => (mode === LIST_VIEW_MODES.collections ? [] : filteredLists.map(list => list.id)),
-    [mode, filteredLists],
-  );
-  const selectableCollectionIds = useMemo(
-    () => (mode === LIST_VIEW_MODES.home || mode === LIST_VIEW_MODES.collections
-      ? displayCollections.map(collection => collection.id)
-      : []),
-    [mode, displayCollections],
-  );
-  const selectableCount = selectableListIds.length + selectableCollectionIds.length;
-  const allSelected = selectableCount > 0
-    && everyInSet(selectedIds, selectableListIds)
-    && everyInSet(selectedCollectionIds, selectableCollectionIds);
+  const {
+    selectableListIds,
+    selectableCollectionIds,
+    selectableCount,
+    allSelected,
+  } = useListsSelectable({
+    mode,
+    filteredLists,
+    displayCollections,
+    selectedIds,
+    selectedCollectionIds,
+  });
 
   if (loading) {
     return <LoadingIndicator />;

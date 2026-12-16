@@ -1659,6 +1659,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists selectable hook
+
+Status: done.
+
+- Extracted ListsView visible selectable IDs, count and all-selected derivation into `useListsSelectable`; `ListsView` keeps data/drag/selection hooks, search, sections/actions and rendering unchanged.
+- Tests: new `useListsSelectable.test.ts` with 5 hook cases; existing ListsView, ListsViewReorder, HomeSelectionFlow and screen suites stay integration gates. Gate: `npm run test:all` green (178 files / 1388 tests), harness baseline updated. Phone: opened Home, entered select mode, verified the Select all 5 items row and Delete/Pin/Cancel action bar, pressed Cancel and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
