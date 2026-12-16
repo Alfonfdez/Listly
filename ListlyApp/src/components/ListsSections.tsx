@@ -11,7 +11,7 @@ import { useLabels } from '../hooks/useLabels';
 import { useFrozenKey } from '../hooks/useFrozenKey';
 import type { ListsDragHandlers } from '../hooks/useListsDrag';
 import { shouldShowPinHint } from '../utils/pinDrop';
-import { moveActionsForIndex } from '../utils/listsSection';
+import { moveActionsForIndex, resolveListsSectionState } from '../utils/listsSection';
 import {
   LIST_VIEW_MODES,
   LIST_LAYOUTS,
@@ -110,17 +110,23 @@ export default function ListsSections({
   const isCollectionsGrid = collectionsVariant === LIST_LAYOUTS.grid;
   const columns = columnCount(width);
 
-  const inHome = mode === LIST_VIEW_MODES.home;
-  const inCollectionDetail = mode === LIST_VIEW_MODES.collection;
-  const showCollectionsSection =
-    (inHome || mode === LIST_VIEW_MODES.collections) && displayCollections.length > 0;
-  const showListsSection = mode !== LIST_VIEW_MODES.collections && displayLists.length > 0;
-  const hasContent = showCollectionsSection || showListsSection;
-
-  const canReorderLists = !selectMode && !searching && displayLists.length > 1;
-  const canReorderCollections = !selectMode && !searching && displayCollections.length > 1;
-  const sortEnabled =
-    !selectMode && !searching && displayLists.length > (inHome || inCollectionDetail ? 0 : 1);
+  const {
+    inCollectionDetail,
+    showCollectionsSection,
+    showCollectionsTitle,
+    showListsSection,
+    showListsTitle,
+    hasContent,
+    canReorderLists,
+    canReorderCollections,
+    sortEnabled,
+  } = resolveListsSectionState({
+    mode,
+    collectionsCount: displayCollections.length,
+    listsCount: displayLists.length,
+    selectMode,
+    searching,
+  });
 
   // Remount the sortable grids whenever the item **sequence** changes so they
   // re-measure cleanly. The key is derived from the ordered ids (not the sorted
@@ -263,7 +269,7 @@ export default function ListsSections({
           showsVerticalScrollIndicator={false}
           onScrollBeginDrag={resetDragState}
         >
-          {inHome && displayCollections.length > 0 && (
+          {showCollectionsTitle && (
             <SectionTitle icon={ICONS.collection} label={labels.collection_section_title} />
           )}
           {showCollectionsSection && (
@@ -284,7 +290,7 @@ export default function ListsSections({
               onDragStart={handleCollectionsDragStart}
             />
           )}
-          {inHome && displayLists.length > 0 && (
+          {showListsTitle && (
             <SectionTitle icon={ICONS.list} label={labels.home_section_lists} />
           )}
           {showListsSection && (

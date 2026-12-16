@@ -1668,6 +1668,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists section state helper
+
+Status: done.
+
+- Extended `utils/listsSection.ts` with `resolveListsSectionState` for Home/collections/collection-detail visibility, title, content, reorder and sort flags; `ListsSections` uses it for section titles/flags and keeps layout, drag and grid rendering unchanged.
+- Tests: extended `listsSection.test.ts` with 5 state-resolver cases (10 total in file); existing ListsView, ListsViewReorder, HomeSelectionFlow and screen suites stay integration gates. Gate: `npm run test:all` green (178 files / 1393 tests), harness baseline updated. Phone: verified Home sections/titles, Collections grid and Lists rows, then closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

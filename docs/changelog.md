@@ -2137,3 +2137,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/useListsSelectable.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/tests/hooks/useListsSelectable.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListsView visible selectable IDs, count and all-selected derivation into useListsSelectable; view keeps data/drag/selection hooks and rendering.
 - Add 5 useListsSelectable hook tests and update harness baseline (178 files / 1388 tests). Phone smoke entered/cancelled Home select mode and verified the Select all row/action bar with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListsSectionState for section visibility/titles/content and reorder/sort gating; ListsSections uses it and keeps grid/drag layout unchanged.
+- Extend listsSection tests with 5 state-resolver cases and update harness baseline (178 files / 1393 tests). Phone smoke verified Home sections, Collections grid and Lists rows with unchanged data.
