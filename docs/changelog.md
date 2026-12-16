@@ -2141,3 +2141,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveListsSectionState for section visibility/titles/content and reorder/sort gating; ListsSections uses it and keeps grid/drag layout unchanged.
 - Extend listsSection tests with 5 state-resolver cases and update harness baseline (178 files / 1393 tests). Phone smoke verified Home sections, Collections grid and Lists rows with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/listDetailState.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/utils/listDetailState.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListDetailActions and resolveListDetailFeedback for move/copy/merge availability and header notice precedence; ListDetailScreen uses the helpers.
+- Add 5 listDetailState tests and update harness baseline (179 files / 1398 tests). Phone smoke verified list More actions entries and cancelled with unchanged data.
