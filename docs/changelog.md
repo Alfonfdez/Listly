@@ -2197,3 +2197,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/components/EntityFormActions.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract EntityForm delete/secondary/submit actions and styles into EntityFormActions, re-exporting SecondaryAction; EntityForm keeps fields/timestamps/slots unchanged.
 - Add 5 EntityFormActions component tests and update harness baseline (191 files / 1464 tests). Phone smoke verified Edit list Save action and backed out with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/components/itemFields/itemFieldStyles.ts, ListlyApp/src/components/itemFields/ItemNameField.tsx, ListlyApp/src/components/itemFields/ItemAmountField.tsx, ListlyApp/src/components/itemFields/ItemQuantityField.tsx, ListlyApp/src/components/itemFields/ItemNoteField.tsx, ListlyApp/src/components/itemFields/ItemLineTotal.tsx, spec/constitution/3-roadmap.md
+- Split ItemFields into itemFields modules (shared input style, name/amount/quantity/note fields, line total) and keep ItemFields.tsx as a compatibility barrel.
+- Existing ItemFields, ItemFormModal, AddItemBar and ListDetailScreen suites stay green (191 files / 1464 tests). Phone smoke verified add-bar and edit-item fields with unchanged data.
