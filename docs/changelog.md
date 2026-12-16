@@ -2101,3 +2101,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/navigation/stackNavigation.ts, ListlyApp/src/navigation/CustomDrawerContent.tsx, ListlyApp/src/navigation/StackHeader.tsx, ListlyApp/tests/navigation/stackNavigation.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split AppNavigator into stackNavigation (capture/reset and drawer routing), CustomDrawerContent (drawer UI/styles) and StackHeader (header title/menu components); AppNavigator keeps navigator setup and route definitions.
 - Add stackNavigation route/capture tests and update harness baseline (169 files / 1339 tests). Phone smoke navigated drawer screens and Settings Appearance/back with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract list/collection section tiles into ListsSectionTiles and share moveActionsForIndex for accessible up/down actions; ListsSections keeps grid/drag/empty orchestration.
+- Add listsSection move-action tests and update harness baseline (170 files / 1344 tests). Phone smoke checked Home/Collections/Lists tiles and select mode with unchanged data.

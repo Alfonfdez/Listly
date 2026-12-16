@@ -11,12 +11,11 @@ import { useLabels } from '../hooks/useLabels';
 import { useFrozenKey } from '../hooks/useFrozenKey';
 import type { ListsDragHandlers } from '../hooks/useListsDrag';
 import { shouldShowPinHint } from '../utils/pinDrop';
+import { moveActionsForIndex } from '../utils/listsSection';
 import {
-  ENTITY_KINDS,
   LIST_VIEW_MODES,
   LIST_LAYOUTS,
   ROUTES,
-  TILE_LAYOUTS,
   AUTO_SCROLL_ACTIVATION_OFFSET,
   AUTO_SCROLL_MAX_VELOCITY,
   type NavigationProp,
@@ -24,16 +23,15 @@ import {
   type ListLayout,
 } from '../constants/types';
 import { ICONS } from '../constants/icons';
-import EntityTile from './EntityTile';
 import SectionTitle from './SectionTitle';
 import RemoveFromCollectionTarget from './RemoveFromCollectionTarget';
 import ListsEmptyState from './ListsEmptyState';
+import { CollectionSectionTile, ListSectionTile } from './ListsSectionTiles';
 import {
   GRID_GAP,
   LIST_ROW_GAP,
   WIDE_BREAKPOINT,
   MEDIUM_BREAKPOINT,
-  ZONE_MIN_ACTIVATION_DISTANCE,
   LIST_BOTTOM_FAB_PADDING,
 } from './componentStyles';
 
@@ -168,26 +166,17 @@ export default function ListsSections({
     [displayCollections],
   );
   const collectionMoveActions = useCallback(
-    (id: number) => {
-      const index = collectionIndexById.get(id);
-      if (!canReorderCollections || index === undefined) return undefined;
-      return {
-        up: index > 0 ? () => moveCollectionBy(id, -1) : undefined,
-        down: index < displayCollections.length - 1 ? () => moveCollectionBy(id, 1) : undefined,
-      };
-    },
+    (id: number) => moveActionsForIndex(
+      collectionIndexById.get(id),
+      displayCollections.length,
+      canReorderCollections,
+      delta => moveCollectionBy(id, delta),
+    ),
     [canReorderCollections, collectionIndexById, displayCollections.length, moveCollectionBy],
   );
 
   const renderItem = useCallback<SortableGridRenderItem<ListWithCounts>>(
     ({ item }) => {
-      const listIndex = listIndexById.get(item.id);
-      const moveActions = canReorderLists && listIndex !== undefined
-        ? {
-          up: listIndex > 0 ? () => handleListMove(item.id, -1) : undefined,
-          down: listIndex < displayLists.length - 1 ? () => handleListMove(item.id, 1) : undefined,
-        }
-        : undefined;
       const collection =
         mode === LIST_VIEW_MODES.lists && item.collection_id != null
           ? collections.find(col => col.id === item.collection_id)
@@ -200,27 +189,22 @@ export default function ListsSections({
         items: displayLists,
       });
       return (
-        <EntityTile
-          entity={{
-            id: item.id,
-            kind: ENTITY_KINDS.list,
-            name: item.name,
-            color: item.color,
-            icon: item.icon,
-            pinned: item.pinned,
-            completed: item.completed,
-            total: item.total,
-            locked: lockedListIds.has(item.id),
-            listKind: item.kind,
-            collection,
-          }}
-          layout={isGrid ? TILE_LAYOUTS.card : TILE_LAYOUTS.row}
+        <ListSectionTile
+          item={item}
+          mode={mode}
           selectMode={selectMode}
           selected={selectedIds.has(item.id)}
-          onPress={() => handleTilePress(item)}
-          reserveCollectionLine={mode === LIST_VIEW_MODES.lists}
+          grid={isGrid}
+          locked={lockedListIds.has(item.id)}
+          collection={collection}
           pinZoneHint={pinZoneHint}
-          moveActions={moveActions}
+          moveActions={moveActionsForIndex(
+            listIndexById.get(item.id),
+            displayLists.length,
+            canReorderLists,
+            delta => handleListMove(item.id, delta),
+          )}
+          onPress={handleTilePress}
         />
       );
     },
@@ -243,31 +227,18 @@ export default function ListsSections({
 
   const renderCollection = useCallback<SortableGridRenderItem<CollectionWithCounts>>(
     ({ item }) => (
-      <Sortable.BaseZone
-        minActivationDistance={ZONE_MIN_ACTIVATION_DISTANCE}
-        onItemEnter={() => handleZoneEnter(item.id)}
-        onItemLeave={handleZoneLeave}
-        onItemDrop={() => handleZoneDrop(item.id)}
-      >
-        <EntityTile
-          entity={{
-            id: item.id,
-            kind: ENTITY_KINDS.collection,
-            name: item.name,
-            color: item.color,
-            icon: item.icon,
-            pinned: item.pinned,
-            completed: item.completed,
-            total: item.total,
-          }}
-          layout={isCollectionsGrid ? TILE_LAYOUTS.card : TILE_LAYOUTS.row}
-          selectMode={selectMode}
-          selected={selectedCollectionIds.has(item.id)}
-          onPress={() => handleCollectionPress(item)}
-          dropTarget={hoverCollectionId === item.id}
-          moveActions={collectionMoveActions(item.id)}
-        />
-      </Sortable.BaseZone>
+      <CollectionSectionTile
+        item={item}
+        selectMode={selectMode}
+        selected={selectedCollectionIds.has(item.id)}
+        grid={isCollectionsGrid}
+        dropTarget={hoverCollectionId === item.id}
+        moveActions={collectionMoveActions(item.id)}
+        onPress={handleCollectionPress}
+        onZoneEnter={handleZoneEnter}
+        onZoneLeave={handleZoneLeave}
+        onZoneDrop={handleZoneDrop}
+      />
     ),
     [
       isCollectionsGrid,
