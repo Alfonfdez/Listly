@@ -1,18 +1,15 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { Image, Text, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
-import { useResolvedAmountFormat } from '../hooks/useResolvedAmountFormat';
+import { useItemRow } from '../hooks/useItemRow';
 import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY, HIT_SLOP, HIT_SLOP_SMALL } from './componentStyles';
 import type { Item } from '../database/types';
 import { MAX_ITEM_PICTURES } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { parseItemPhotos } from '../utils/itemPhotos';
 import { withAlpha } from '../utils/color';
-import { isOn } from '../utils/flags';
 import { formatAmount, type AmountFormatOptions } from '../utils/numeric';
 import SortablePressable from './SortablePressable';
 import SelectionCheckbox from './SelectionCheckbox';
@@ -20,7 +17,6 @@ import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import { ItemLineTotal } from './ItemFields';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-import { useNumericLayout } from '../hooks/useNumericLayout';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
 const EDIT_BUTTON_SIZE = 30;
@@ -41,16 +37,18 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
-  const numericLayout = useNumericLayout();
-  const wideNumeric = numericLayout === 'wide';
-  const flags = useItemDisplayFlags(numeric);
-  const format = useResolvedAmountFormat(amountFormat);
-  const isDone = isOn(item.checked);
-  const photos = parseItemPhotos(item.pictures);
-  const showNote = flags.showNotes && Boolean(item.note);
-  const showPhotos = flags.showPhotos && photos.length > 0;
-  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-  const [noteViewerVisible, setNoteViewerVisible] = useState(false);
+  const {
+    isDone,
+    photos,
+    showNote,
+    showPhotos,
+    wideNumeric,
+    format,
+    viewerIndex,
+    setViewerIndex,
+    noteViewerVisible,
+    setNoteViewerVisible,
+  } = useItemRow({ item, numeric, amountFormat });
 
   const checkbox = selectMode ? (
     <SelectionCheckbox selected={selected} />

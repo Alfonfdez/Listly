@@ -2117,3 +2117,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/hooks/useItemFormFields.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemFormFields layout, currency total label, calculator wiring, field heights and note-focus scroll into useItemFormFields; component keeps field JSX/photos/styles.
 - Add 5 useItemFormFields hook tests and update harness baseline (173 files / 1363 tests). Phone smoke opened/cancelled the edit-item calculator and modal with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useItemRow.ts, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/hooks/useItemRow.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRow display flags, resolved amount format, wide numeric layout, parsed photos and viewer state into useItemRow; component keeps JSX/accessibility/styles.
+- Add 5 useItemRow hook tests and update harness baseline (174 files / 1368 tests). Phone smoke opened Home/list detail, verified rows and entered/cancelled select mode with unchanged data.

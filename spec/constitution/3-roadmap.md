@@ -1623,6 +1623,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item row hook
+
+Status: done.
+
+- Extracted item-row display flags, resolved amount format, wide numeric layout, parsed photos and photo/note viewer state into `useItemRow`; `ItemRow` keeps JSX, accessibility labels, select-mode rendering and styles unchanged.
+- Tests: new `useItemRow.test.ts` with 5 hook cases; existing ItemRow, ItemRow.perKind, ListDetailScreen, HomeScreen and ListsScreen suites stay integration gates. Gate: `npm run test:all` green (174 files / 1368 tests), harness baseline updated. Phone: opened Home and the Mercadona list detail, verified item rows render, entered and cancelled select mode without changes; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
