@@ -2149,3 +2149,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/batchActions.ts, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/tests/utils/batchActions.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add buildBatchActions for complete/uncomplete/clear descriptors with labels, icons, disabled rules, tones and callbacks; BatchToolbar uses the helper.
 - Add 5 batchActions tests and update harness baseline (180 files / 1403 tests). Phone smoke verified batch toolbar disabled states and opened/cancelled Sort items with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/tests/components/ListDetailModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split ListDetailModals into ListDetailItemModals and ListDetailListModals; parent keeps same props/API and modal order.
+- Add 11 ListDetailModals component tests and update harness baseline (181 files / 1414 tests). Phone smoke opened/cancelled edit-item and More actions modals with unchanged data.

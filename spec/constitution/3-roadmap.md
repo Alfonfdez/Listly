@@ -1695,6 +1695,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail modals split
+
+Status: done.
+
+- Split `ListDetailModals.tsx` into `ListDetailItemModals` (edit, selection/clear confirmations, sort) and `ListDetailListModals` (copy/move pickers, actions menu, merge/delete confirmations, lock/info); the parent keeps the same props/API and modal order.
+- Tests: new `ListDetailModals.test.tsx` with 11 component cases covering both groups; existing ListDetailScreen and modal suites stay integration gates. Gate: `npm run test:all` green (181 files / 1414 tests), harness baseline updated. Phone: opened the Mercadona edit-item modal and cancelled, opened More actions and cancelled without changes, closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
