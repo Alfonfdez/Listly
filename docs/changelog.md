@@ -2177,3 +2177,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/hooks/listDetailModalProps.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/listDetailModalProps.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Export ListDetailModalsProps and add buildListDetailModalProps to assemble modal prop groups from list-detail hook results; screen passes spread props with unchanged callbacks.
 - Add 5 listDetailModalProps tests and update harness baseline (187 files / 1444 tests). Phone smoke cancelled edit-item/More actions modals with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/calculatorKeys.ts, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/utils/calculatorKeys.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add calcKeyPresentation and isCalcKeyDisabled for calculator keypad labels, color roles and equals disabled state; CalculatorModal maps tone roles to theme colors.
+- Add 5 calculatorKeys tests and update harness baseline (188 files / 1449 tests). Phone smoke opened/cancelled the list add-bar calculator with unchanged data.
