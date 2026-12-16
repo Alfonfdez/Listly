@@ -1767,6 +1767,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity tile helpers
+
+Status: done.
+
+- Added `utils/entityTile.ts` (`buildTileMoveActions`, `tileProgressSlotWidth`) for accessibility reorder actions and scaled progress slot width; `EntityTile` uses the helpers and keeps tile layout, styles and accessibility mapping unchanged.
+- Tests: new `entityTile.test.ts` with 5 cases; existing EntityTile, Tile, ListsView and screen suites stay integration gates. Gate: `npm run test:all` green (189 files / 1454 tests), harness baseline updated. Phone: verified Home tiles/pins/progress (Develop 0/2, Viajes 9/10) and Collections cards; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

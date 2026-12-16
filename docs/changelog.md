@@ -2181,3 +2181,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/calculatorKeys.ts, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/utils/calculatorKeys.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add calcKeyPresentation and isCalcKeyDisabled for calculator keypad labels, color roles and equals disabled state; CalculatorModal maps tone roles to theme colors.
 - Add 5 calculatorKeys tests and update harness baseline (188 files / 1449 tests). Phone smoke opened/cancelled the list add-bar calculator with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/entityTile.ts, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/utils/entityTile.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add buildTileMoveActions and tileProgressSlotWidth for tile accessibility actions and scaled progress width; EntityTile uses them and keeps rendering/styles.
+- Add 5 entityTile tests and update harness baseline (189 files / 1454 tests). Phone smoke verified Home tiles/progress and Collections cards with unchanged data.
