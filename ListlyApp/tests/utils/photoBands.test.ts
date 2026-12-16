@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildPhotoLibrary, filterPhotoLibrary } from '../../src/utils/photoLibrary';
+import { buildPhotoLibrary } from '../../src/utils/photoLibrary';
+import { filterPhotoLibrary } from '../../src/utils/photoQueries';
 import { groupPhotoGroupsByCollection, photoCards } from '../../src/utils/photoBands';
 import type { Item } from '../../src/database/types';
 

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react-native';
 import { usePhotoDeleteFlow } from '../../src/hooks/usePhotoDeleteFlow';
 import { PHOTO_CONFIRM } from '../../src/constants/types';
-import { photoRefKey, type PhotoRef } from '../../src/utils/photoLibrary';
+import { photoRefKey, type PhotoRef } from '../../src/utils/photoQueries';
 
 const repoMocks = vi.hoisted(() => ({
   removePhotos: vi.fn(),

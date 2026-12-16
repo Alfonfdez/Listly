@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { itemPhotoRepo } from '../database';
 import { ERROR_SCOPE, logError } from '../utils/errors';
 import { PHOTO_CONFIRM, type PhotoConfirm } from '../constants/types';
-import type { PhotoRef } from '../utils/photoLibrary';
+import type { PhotoRef } from '../utils/photoQueries';
 
 interface Options {
   selectedIds: ReadonlySet<string>;

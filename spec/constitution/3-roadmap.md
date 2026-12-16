@@ -1551,6 +1551,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo query helpers
+
+Status: done.
+
+- Moved photo reference and filter helpers (`PhotoRef`, `photoRefKey`, `visiblePhotoRefs`, `missingPhotoUris`, `filterPhotoLibrary`) from `photoLibrary.ts` into `photoQueries.ts`; `photoLibrary` keeps build/sizing/summary logic and hooks/screens/components import the query module directly.
+- Tests: moved references/filter cases into `photoQueries.test.ts` with shared `tests/helpers/photoLibraryFixture.ts`; existing photoLibrary, bands, hook and screen suites guard callers. Gate: `npm run test:all` green (167 files / 1329 tests), harness baseline updated. Phone: imported a backup with missing references, opened Photos and toggled the missing-only filter (missing card stayed correct), restored the safety backup, deleted the temp export and confirmed original Home counts/English at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

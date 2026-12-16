@@ -9,11 +9,8 @@ import { usePhotoLibrary } from '../hooks/usePhotoLibrary';
 import { usePhotoLibraryView } from '../hooks/usePhotoLibraryView';
 import { usePhotoDeleteFlow } from '../hooks/usePhotoDeleteFlow';
 import { usePhotoSelection } from '../hooks/usePhotoSelection';
-import {
-  photoRefKey,
-  type PhotoEntry,
-  type PhotoItem,
-} from '../utils/photoLibrary';
+import { photoRefKey } from '../utils/photoQueries';
+import type { PhotoEntry, PhotoItem } from '../utils/photoLibrary';
 import type { PhotoCard } from '../utils/photoBands';
 import { PHOTO_CONFIRM, ROUTES, type NavigationProp } from '../constants/types';
 import { PHOTO_CARD_METRICS } from '../constants/layout';
