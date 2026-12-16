@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
@@ -9,10 +9,9 @@ import { usePhotoLibrary } from '../hooks/usePhotoLibrary';
 import { usePhotoLibraryView } from '../hooks/usePhotoLibraryView';
 import { usePhotoDeleteFlow } from '../hooks/usePhotoDeleteFlow';
 import { usePhotoSelection } from '../hooks/usePhotoSelection';
-import { photoRefKey } from '../utils/photoQueries';
-import type { PhotoEntry, PhotoItem } from '../utils/photoLibrary';
+import { usePhotoScreenInteractions } from '../hooks/usePhotoScreenInteractions';
 import type { PhotoCard } from '../utils/photoBands';
-import { PHOTO_CONFIRM, ROUTES, type NavigationProp } from '../constants/types';
+import { PHOTO_CONFIRM, type NavigationProp } from '../constants/types';
 import { PHOTO_CARD_METRICS } from '../constants/layout';
 import { ICONS } from '../constants/icons';
 import ScreenShell from '../components/ScreenShell';
@@ -26,13 +25,8 @@ import PhotoViewer from '../components/PhotoViewer';
 import PhotoSummaryCard from '../components/photos/PhotoSummaryCard';
 import MissingPhotosCard from '../components/photos/MissingPhotosCard';
 import PhotoCollectionCard from '../components/photos/PhotoCollectionCard';
-import PhotoOwnersSheet, { type PhotoOwnersTarget } from '../components/photos/PhotoOwnersSheet';
+import PhotoOwnersSheet from '../components/photos/PhotoOwnersSheet';
 import { PHOTO_TEST_IDS } from '../components/photos/testIds';
-
-interface ViewerState {
-  photos: string[];
-  index: number;
-}
 
 const photoCardKey = (card: PhotoCard) => card.key;
 const EMPTY_MIN_HEIGHT = 260;
@@ -54,9 +48,19 @@ export default function PhotosScreen() {
   } = usePhotoSelection();
 
   const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
-  const [missingOnly, setMissingOnly] = useState(false);
-  const [viewer, setViewer] = useState<ViewerState | null>(null);
-  const [ownersFor, setOwnersFor] = useState<PhotoOwnersTarget | null>(null);
+  const {
+    missingOnly,
+    toggleMissingFilter,
+    resetMissingFilter,
+    viewer,
+    onPhotoPress,
+    closeViewer,
+    ownersFor,
+    showOwners,
+    closeOwners,
+    openList,
+    openCollection,
+  } = usePhotoScreenInteractions({ navigation, selectMode, toggleItem });
 
   const {
     summary,
@@ -68,7 +72,6 @@ export default function PhotosScreen() {
     cards,
     showStandaloneLabel,
   } = usePhotoLibraryView({ library, collections, query, missingOnly });
-  const resetMissingFilter = useCallback(() => setMissingOnly(false), []);
   const {
     confirm,
     busy,
@@ -101,35 +104,6 @@ export default function PhotosScreen() {
     showSelect: photoCount > 0,
     onToggleSelect: toggleSelectMode,
   });
-
-  const openViewer = useCallback((item: PhotoItem, index: number) => {
-    if (item.photos[index]?.missing) return;
-    setViewer({ photos: item.photos.map(photo => photo.uri), index });
-  }, []);
-
-  const onPhotoPress = useCallback((item: PhotoItem, photo: PhotoEntry, index: number) => {
-    if (photo.missing) return;
-    if (selectMode) toggleItem(photoRefKey({ itemId: item.id, uri: photo.uri }));
-    else openViewer(item, index);
-  }, [selectMode, toggleItem, openViewer]);
-
-  const openList = useCallback((listId: number) => {
-    if (selectMode) return;
-    navigation.navigate(ROUTES.ListDetail, { listId });
-  }, [selectMode, navigation]);
-
-  const openCollection = useCallback((collectionId: number) => {
-    if (selectMode) return;
-    navigation.navigate(ROUTES.CollectionDetail, { collectionId });
-  }, [selectMode, navigation]);
-
-  const showOwners = useCallback((photo: PhotoEntry, currentItemId: number) => {
-    setOwnersFor({ photo, currentItemId });
-  }, []);
-
-  const toggleMissingFilter = useCallback(() => {
-    setMissingOnly(previous => !previous);
-  }, []);
 
   const renderCard = useCallback(({ item }: { item: PhotoCard }) => (
     <PhotoCollectionCard
@@ -240,7 +214,7 @@ export default function PhotosScreen() {
 
       <PhotoOwnersSheet
         ownersFor={ownersFor}
-        onClose={() => setOwnersFor(null)}
+        onClose={closeOwners}
         onOpenList={openList}
       />
 
@@ -248,7 +222,7 @@ export default function PhotosScreen() {
         photos={viewer?.photos ?? []}
         visible={viewer !== null}
         selectedIndex={viewer?.index ?? 0}
-        onClose={() => setViewer(null)}
+        onClose={closeViewer}
       />
     </ScreenShell>
   );
