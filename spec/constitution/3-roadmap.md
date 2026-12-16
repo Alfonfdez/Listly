@@ -1713,6 +1713,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Modal footer state helper
+
+Status: done.
+
+- Added `utils/modalFooter.ts` `resolveModalFooterState` for secondary/confirm visibility, inactive state and confirm color roles; `ModalFooter` maps roles to theme colors and keeps buttons, danger action, layout and styles unchanged.
+- Tests: new `modalFooter.test.ts` with 5 cases; existing ModalFooter, modal and screen suites stay integration gates. Gate: `npm run test:all` green (183 files / 1425 tests), harness baseline updated. Phone: opened the Mercadona edit-item modal, verified Cancel/Save footer and cancelled; opened More actions Cancel footer and cancelled without changes; closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

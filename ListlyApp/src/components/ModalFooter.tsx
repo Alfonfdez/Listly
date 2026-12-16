@@ -16,6 +16,7 @@ import {
   fieldSurface,
 } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
+import { resolveModalFooterState } from '../utils/modalFooter';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
@@ -65,11 +66,21 @@ export default function ModalFooter({
   const fs = useFontSize();
   const stacked = useStackedLayout();
 
-  const confirmBg = confirmDisabled ? c.surface : destructive ? c.red : c.primary;
-  const confirmFg = confirmDisabled ? c.textSecondary : c.background;
-  const confirmInactive = confirmDisabled || confirmLoading;
+  const footer = resolveModalFooterState({
+    closeLabel,
+    cancelLabel,
+    hasOnCancel: Boolean(onCancel),
+    confirmLabel,
+    confirmDisabled,
+    confirmLoading,
+    destructive,
+  });
+  const confirmBg = footer.confirmBg === 'surface'
+    ? c.surface
+    : footer.confirmBg === 'danger' ? c.red : c.primary;
+  const confirmFg = footer.confirmFg === 'textSecondary' ? c.textSecondary : c.background;
 
-  const secondary = closeLabel ? (
+  const secondary = footer.secondary === 'close' && closeLabel ? (
     <TouchableOpacity
       style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, fieldSurface(c)]}
       onPress={onClose}
@@ -78,7 +89,7 @@ export default function ModalFooter({
     >
       <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{closeLabel}</Text>
     </TouchableOpacity>
-  ) : cancelLabel && onCancel ? (
+  ) : footer.secondary === 'cancel' && cancelLabel ? (
     <TouchableOpacity
       style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, fieldSurface(c), cancelDisabled && DISABLED_STYLE]}
       onPress={onCancel}
@@ -91,14 +102,14 @@ export default function ModalFooter({
     </TouchableOpacity>
   ) : null;
 
-  const confirm = !closeLabel && confirmLabel !== undefined ? (
+  const confirm = footer.showConfirm && confirmLabel !== undefined ? (
     <TouchableOpacity
       style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, { backgroundColor: confirmBg }]}
       onPress={onConfirm}
-      disabled={confirmInactive}
+      disabled={footer.confirmInactive}
       accessibilityRole="button"
       accessibilityLabel={confirmLabel}
-      accessibilityState={{ disabled: confirmInactive, busy: confirmLoading }}
+      accessibilityState={{ disabled: footer.confirmInactive, busy: confirmLoading }}
     >
       <View style={styles.confirmContent}>
         {confirmLoading ? <ActivityIndicator size="small" color={confirmFg} /> : null}
