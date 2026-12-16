@@ -1641,6 +1641,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Selection action bar hook
+
+Status: done.
+
+- Moved selection bar fit helpers/constants into `utils/selectionBar.ts` and compact measurement state, reset effect and refs into `useSelectionActionBar`; `SelectionActionBar` keeps props, button order, styles and helper re-exports unchanged.
+- Tests: new `useSelectionActionBar.test.ts` with 5 hook cases; existing SelectionActionBar helper/layout tests, SelectAllRow, ListDetailScreen and ListsView suites stay integration gates. Gate: `npm run test:all` green (176 files / 1378 tests), harness baseline updated. Phone: opened the Mercadona list detail, entered select mode, verified the count and Delete/Cancel action bar, pressed Cancel and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

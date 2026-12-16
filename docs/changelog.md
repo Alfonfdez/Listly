@@ -2125,3 +2125,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/usePhotoSection.ts, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/hooks/usePhotoSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract PhotoSection source picker, photo delete confirmation and add-limit state/handlers into usePhotoSection; component keeps tiles/modals/layout/styles.
 - Add 5 usePhotoSection hook tests and update harness baseline (175 files / 1373 tests). Phone smoke opened/cancelled the Add photo picker and edit modal with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/selectionBar.ts, ListlyApp/src/hooks/useSelectionActionBar.ts, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/hooks/useSelectionActionBar.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move selection bar fit helpers into utils/selectionBar and compact measurement state/effect/refs into useSelectionActionBar; component keeps props/buttons/styles and helper re-exports.
+- Add 5 useSelectionActionBar hook tests and update harness baseline (176 files / 1378 tests). Phone smoke entered/cancelled select mode and verified the action bar with unchanged data.
