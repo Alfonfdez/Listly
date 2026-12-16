@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { MAX_ITEM_PICTURES } from '../constants/types';
+import { usePhotoSection } from '../hooks/usePhotoSection';
 import { PHOTO_METRICS } from '../constants/layout';
 import { isNative } from '../utils/platform';
 import ConfirmModal from './ConfirmModal';
@@ -26,8 +25,6 @@ interface Props {
 }
 
 export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, onRemovePhoto, compact = false }: Props) {
-  const [sourceModalVisible, setSourceModalVisible] = useState(false);
-  const [photoToDelete, setPhotoToDelete] = useState<string | null>(null);
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
@@ -35,20 +32,17 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
   // In the add bar the composer uses `surface`, so the empty tile needs the
   // screen background to stay visible; the edit modal keeps the surface.
   const tileBackground = compact ? c.background : c.surface;
-
-  const handleSourceOption = (action: () => void | Promise<void>) => {
-    setSourceModalVisible(false);
-    void action();
-  };
-
-  const handleConfirmDelete = () => {
-    if (photoToDelete) {
-      void onRemovePhoto(photoToDelete);
-    }
-    setPhotoToDelete(null);
-  };
-
-  const canAddMore = photos.length < MAX_ITEM_PICTURES;
+  const {
+    sourceModalVisible,
+    openSourceModal,
+    closeSourceModal,
+    handleSourceOption,
+    photoToDelete,
+    requestPhotoDelete,
+    cancelPhotoDelete,
+    handleConfirmDelete,
+    canAddMore,
+  } = usePhotoSection({ photos, onRemovePhoto });
 
   return (
     <View style={{ marginBottom: metrics.bottomMargin }}>
@@ -85,7 +79,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
                   backgroundColor: c.red,
                 },
               ]}
-              onPress={() => setPhotoToDelete(uri)}
+              onPress={() => requestPhotoDelete(uri)}
               accessibilityRole="button"
               accessibilityLabel={labels.item_photos_remove}
             >
@@ -101,7 +95,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
               { width: metrics.size, height: metrics.size, backgroundColor: tileBackground, borderColor: c.border },
               pressed && PRESSED_STYLE,
             ]}
-            onPress={() => setSourceModalVisible(true)}
+            onPress={openSourceModal}
             accessibilityRole="button"
             accessibilityLabel={labels.item_photos_add}
           >
@@ -112,7 +106,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
 
       <ModalShell
         visible={sourceModalVisible}
-        onClose={() => setSourceModalVisible(false)}
+        onClose={closeSourceModal}
         backgroundColor={c.background}
       >
         <ModalHeader
@@ -144,7 +138,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
             {labels.item_photos_gallery}
           </Text>
         </Pressable>
-        <ModalFooter closeLabel={labels.common_cancel} onClose={() => setSourceModalVisible(false)} />
+        <ModalFooter closeLabel={labels.common_cancel} onClose={closeSourceModal} />
       </ModalShell>
 
       <ConfirmModal
@@ -153,7 +147,7 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         message={labels.item_photos_remove_message}
         cancelLabel={labels.common_cancel}
         confirmLabel={labels.item_photos_remove}
-        onCancel={() => setPhotoToDelete(null)}
+        onCancel={cancelPhotoDelete}
         onConfirm={handleConfirmDelete}
         destructive
       />
