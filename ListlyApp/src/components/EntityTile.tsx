@@ -1,9 +1,9 @@
 import { useWindowDimensions, View, StyleSheet } from 'react-native';
 import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from './componentStyles';
-import { TILE_META_ROW_GAP, TILE_PROGRESS_SLOT_WIDTH } from '../constants/layout';
+import { TILE_META_ROW_GAP } from '../constants/layout';
 import { TRANSPARENT } from '../constants/themes';
 import { withAlpha } from '../utils/color';
-import { effectiveTextScale } from '../utils/formatters';
+import { buildTileMoveActions, tileProgressSlotWidth } from '../utils/entityTile';
 import SelectionCheckbox from './SelectionCheckbox';
 import {
   TileShell,
@@ -85,9 +85,7 @@ export default function EntityTile({
   const showCollection = entity.kind === ENTITY_KINDS.list;
   const numeric = entity.listKind === LIST_KINDS.numeric;
   const progressFont = isCard ? fs(TYPE_SCALE.caption) : fs(TYPE_SCALE.label);
-  const progressSlotWidth = Math.ceil(
-    TILE_PROGRESS_SLOT_WIDTH * effectiveTextScale(config.textSize, fontScale),
-  );
+  const progressSlotWidth = tileProgressSlotWidth(config.textSize, fontScale);
   const badgeClusterProps = {
     kind: entity.kind,
     numeric,
@@ -104,9 +102,7 @@ export default function EntityTile({
     />
   );
 
-  const actions: { name: string; label: string; run: () => void }[] = [];
-  if (moveActions?.up) actions.push({ name: 'moveUp', label: labels.list_move_up, run: moveActions.up });
-  if (moveActions?.down) actions.push({ name: 'moveDown', label: labels.list_move_down, run: moveActions.down });
+  const actions = buildTileMoveActions({ moveActions, labels });
 
   return (
     <TileShell
