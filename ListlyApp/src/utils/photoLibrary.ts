@@ -25,6 +25,11 @@ export interface PhotoEntry {
   owners: PhotoOwner[];
 }
 
+export interface PhotoOwnersTarget {
+  photo: PhotoEntry;
+  currentItemId: number;
+}
+
 export interface PhotoItem {
   id: number;
   name: string;

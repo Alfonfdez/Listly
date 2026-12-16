@@ -2129,3 +2129,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/selectionBar.ts, ListlyApp/src/hooks/useSelectionActionBar.ts, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/hooks/useSelectionActionBar.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Move selection bar fit helpers into utils/selectionBar and compact measurement state/effect/refs into useSelectionActionBar; component keeps props/buttons/styles and helper re-exports.
 - Add 5 useSelectionActionBar hook tests and update harness baseline (176 files / 1378 tests). Phone smoke entered/cancelled select mode and verified the action bar with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/usePhotoScreenInteractions.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/usePhotoScreenInteractions.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract Photos screen missing filter, viewer/owners state, photo press select-mode handling and list/collection navigation into usePhotoScreenInteractions; share PhotoOwnersTarget from utils/photoLibrary.
+- Add 5 usePhotoScreenInteractions hook tests and update harness baseline (177 files / 1383 tests). Phone smoke opened Photos from the drawer and verified summary/empty state with unchanged data.

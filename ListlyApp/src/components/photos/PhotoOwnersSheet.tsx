@@ -3,18 +3,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
-import type { PhotoEntry } from '../../utils/photoLibrary';
+import type { PhotoOwnersTarget } from '../../utils/photoLibrary';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
 import { BUTTON_BORDER_RADIUS, FIELD_BOX, MODAL_MAX_HEIGHT } from '../componentStyles';
 import ModalHeader from '../ModalHeader';
 import ModalShell from '../ModalShell';
 import { textWeightStyles } from '../textStyles';
-
-export interface PhotoOwnersTarget {
-  photo: PhotoEntry;
-  currentItemId: number;
-}
 
 interface Props {
   ownersFor: PhotoOwnersTarget | null;

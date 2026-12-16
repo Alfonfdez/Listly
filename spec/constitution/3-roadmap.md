@@ -1650,6 +1650,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo screen interactions hook
+
+Status: done.
+
+- Extracted the Photos screen missing filter, viewer/owners-sheet state, photo press/select-mode handling and list/collection navigation into `usePhotoScreenInteractions`; moved `PhotoOwnersTarget` to `utils/photoLibrary.ts` so the hook and sheet share the type. `PhotosScreen` keeps rendering, data/selection/delete hooks and modals unchanged.
+- Tests: new `usePhotoScreenInteractions.test.ts` with 5 hook cases; existing PhotosScreen, PhotosScreen.selection, PhotoOwnersSheet and photo hook suites stay integration gates. Gate: `npm run test:all` green (177 files / 1383 tests), harness baseline updated. Phone: opened drawer → Photos and verified the summary/empty state render with no data changes; closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
