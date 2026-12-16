@@ -2093,3 +2093,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/ItemPhotosField.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/PhotoSection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Remove ItemPhotosField adapter; PhotoSection accepts sync/async pick and remove handlers directly so AddItemBar and ItemFormFields render it with compact/regular sizing.
 - Add pending async handler coverage to PhotoSection tests and update harness baseline (167 files / 1330 tests). Phone smoke opened/cancelled the gallery picker from the edit modal and compact add bar without changing data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/hooks/useLockListForm.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract lock/change-passphrase form state, reset-on-open, validation order, error mapping and submit lifecycle into useLockListForm; LockListModal keeps field styling, photo block and modal layout.
+- Add useLockListForm hook tests (6 cases) and update harness baseline (168 files / 1336 tests). Phone smoke verified too-short and mismatch validation and cancelled without locking.
