@@ -25,7 +25,7 @@ import {
   ItemQuantityField,
   lineTotalSlotWidth,
 } from './ItemFields';
-import ItemPhotosField from './ItemPhotosField';
+import PhotoSection from './PhotoSection';
 import EntityTimestamps from './EntityTimestamps';
 import CalculatorModal from './CalculatorModal';
 import CalculatorTrigger from './CalculatorTrigger';
@@ -222,7 +222,7 @@ export default function ItemFormFields({
 
         {showPhotos ? (
           <View style={styles.photoSection}>
-            <ItemPhotosField
+            <PhotoSection
               photos={draft.photos}
               onTakePhoto={draft.handleTakePhoto}
               onPickFromGallery={draft.handlePickFromGallery}

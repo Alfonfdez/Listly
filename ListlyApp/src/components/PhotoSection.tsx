@@ -18,9 +18,9 @@ import { textWeightStyles } from './textStyles';
 
 interface Props {
   photos: string[];
-  onTakePhoto: () => void;
-  onPickFromGallery: () => void;
-  onRemovePhoto: (uri: string) => void;
+  onTakePhoto: () => void | Promise<void>;
+  onPickFromGallery: () => void | Promise<void>;
+  onRemovePhoto: (uri: string) => void | Promise<void>;
   /** Smaller tiles for the inline add bar (the edit modal keeps the regular size). */
   compact?: boolean;
 }
@@ -36,14 +36,14 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
   // screen background to stay visible; the edit modal keeps the surface.
   const tileBackground = compact ? c.background : c.surface;
 
-  const handleSourceOption = (action: () => void) => {
+  const handleSourceOption = (action: () => void | Promise<void>) => {
     setSourceModalVisible(false);
-    action();
+    void action();
   };
 
   const handleConfirmDelete = () => {
     if (photoToDelete) {
-      onRemovePhoto(photoToDelete);
+      void onRemovePhoto(photoToDelete);
     }
     setPhotoToDelete(null);
   };

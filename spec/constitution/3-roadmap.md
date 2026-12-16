@@ -1560,6 +1560,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo field wrapper cleanup
+
+Status: done.
+
+- Removed the thin `ItemPhotosField` adapter; `PhotoSection` now accepts sync or async pick/remove handlers directly, fires them without awaiting while closing its dialogs, and `AddItemBar`/`ItemFormFields` render `PhotoSection` directly with compact/regular sizing.
+- Tests: added pending-async-handler coverage to `PhotoSection.test.tsx`; existing AddItemBar, ItemFormModal and ListDetailScreen suites remain integration gates. Gate: `npm run test:all` green (167 files / 1330 tests), harness baseline updated. Phone: opened Add photo in an item edit modal and cancelled the gallery picker, then expanded the add-bar details and cancelled the gallery picker there too; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

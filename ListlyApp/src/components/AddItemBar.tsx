@@ -16,7 +16,7 @@ import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { useItemCalculator } from '../hooks/useItemCalculator';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
-import ItemPhotosField from './ItemPhotosField';
+import PhotoSection from './PhotoSection';
 import CalculatorModal from './CalculatorModal';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, PRESSED_STYLE, fieldSurface } from './componentStyles';
@@ -204,7 +204,7 @@ export default function AddItemBar({
             />
           ) : null}
           {showPhotos ? (
-            <ItemPhotosField
+            <PhotoSection
               compact
               photos={draft.photos}
               onTakePhoto={draft.handleTakePhoto}
