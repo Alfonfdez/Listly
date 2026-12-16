@@ -1740,6 +1740,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail item row
+
+Status: done.
+
+- Extracted `ListDetailItemRow` from `ListDetailScreen`'s `renderItem`, preserving measured row registration, select-mode press routing, edit forwarding, numeric/amount-format props and the `collapsable={false}` ref container.
+- Tests: new `ListDetailItemRow.test.tsx` with 4 component cases; existing ListDetailScreen, ItemRow and ItemRow.perKind suites stay integration gates. Gate: `npm run test:all` green (186 files / 1439 tests), harness baseline updated. Phone: opened the Mercadona list detail, verified rows, entered and cancelled select mode (17 items) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
