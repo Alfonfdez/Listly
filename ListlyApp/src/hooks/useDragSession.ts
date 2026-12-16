@@ -4,7 +4,7 @@ import { listRepo } from '../database';
 import { logError, runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
 import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
-import { readDragMeta } from '../utils/dragParams';
+import { resolveListDragEnd } from '../utils/listDragEnd';
 import type { Flag } from '../utils/flags';
 import { ENTITY_KINDS } from '../constants/types';
 import {
@@ -76,22 +76,20 @@ export function useDragSession({ refresh, inCollectionDetail, items = [] }: Opti
 
   const handleListsDragEnd = useCallback(
     (ids: number[], params?: SortableGridDragEndParams<PinnableItem>) => {
-      const current = stateRef.current;
-      if (current.handledZoneDrop) {
+      const plan = resolveListDragEnd({ state: stateRef.current, params, items });
+      if (plan.kind === 'zoneHandled') {
         dispatchSync({ type: 'endDrag' });
-        if (!current.pendingMove) void refresh();
+        if (plan.refresh) void refresh();
         return;
       }
-      if (current.hoverCollectionId !== null) {
+      if (plan.kind === 'hover') {
         dispatchSync({ type: 'endDrag' });
         void refresh();
         return;
       }
       // A cross-boundary drop toggles the dragged item's pin (spec 021 "A2").
       // Requires valid drag metadata; otherwise fall back to a plain reorder.
-      const meta = readDragMeta(params);
-      const draggedId = meta ? meta.draggedId : current.itemId;
-      const pin = meta ? resolvePinOnDrop(items, meta.fromIndex, meta.toIndex) : null;
+      const { draggedId, pin } = plan;
       void (async () => {
         try {
           if (draggedId !== null) {

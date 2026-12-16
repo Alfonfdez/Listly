@@ -2185,3 +2185,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/entityTile.ts, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/utils/entityTile.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add buildTileMoveActions and tileProgressSlotWidth for tile accessibility actions and scaled progress width; EntityTile uses them and keeps rendering/styles.
 - Add 5 entityTile tests and update harness baseline (189 files / 1454 tests). Phone smoke verified Home tiles/progress and Collections cards with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/listDragEnd.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/utils/listDragEnd.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListDragEnd for handled-zone refresh gating, hover plans and metadata-based reorder/pin planning; useDragSession uses the planner with unchanged side effects.
+- Add 5 listDragEnd tests and update harness baseline (190 files / 1459 tests). Phone smoke verified Home tiles, Collections cards and Lists rows with unchanged data.

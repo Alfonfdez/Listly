@@ -1776,6 +1776,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Drag end plan helper
+
+Status: done.
+
+- Added `utils/listDragEnd.ts` (`resolveListDragEnd`) for handled-zone refresh gating, hover detection and metadata-based reorder/pin planning; `useDragSession` uses it while keeping reducer dispatch, repository calls and refresh ordering unchanged.
+- Tests: new `listDragEnd.test.ts` with 5 cases; existing useDragSession, dragParams, pinDrop, ListsViewReorder and screen suites stay integration gates. Gate: `npm run test:all` green (190 files / 1459 tests), harness baseline updated. Phone: verified Home tiles/progress, Collections cards and Lists rows; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
