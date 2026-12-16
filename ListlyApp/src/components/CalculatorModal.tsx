@@ -12,7 +12,8 @@ import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
-import { isCalcOperator, resultToMinor, toDisplayExpression } from '../utils/calculator';
+import { resultToMinor, toDisplayExpression } from '../utils/calculator';
+import { calcKeyPresentation, isCalcKeyDisabled } from '../utils/calculatorKeys';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
@@ -56,32 +57,14 @@ export default function CalculatorModal({
     ? ''
     : `= ${toDisplayExpression(String(liveResult), decimalSeparator)}`;
 
-  const keyLabel = (key: string) => {
-    if (key === CALC_KEYS.multiply) return '×';
-    if (key === CALC_KEYS.divide) return '÷';
-    if (key === CALC_KEYS.decimal) return decimalSeparator;
-    return key;
-  };
-
-  const buttonBackground = (key: string) => {
-    if (isCalcOperator(key)) return c.primary;
-    if (key === CALC_KEYS.equals) return c.green;
-    if (key === CALC_KEYS.clear) return c.red;
-    if (key === CALC_KEYS.backspace) return c.surface;
-    return c.surface;
-  };
-
-  const buttonColor = (key: string) => (
-    isCalcOperator(key) || key === CALC_KEYS.equals || key === CALC_KEYS.clear
-      ? WHITE
-      : c.text
-  );
-
   const renderButton = (key: string, row: number, column: number) => {
     if (!key) return <View key={`${row}-${column}`} style={styles.cell} />;
-    const disabled = key === CALC_KEYS.equals && (!expression || hasError);
-    const isBackspace = key === CALC_KEYS.backspace;
-    const label = keyLabel(key);
+    const { label, background, foreground, isBackspace } = calcKeyPresentation(key, decimalSeparator);
+    const backgroundValue = background === 'primary'
+      ? c.primary
+      : background === 'green' ? c.green : background === 'red' ? c.red : c.surface;
+    const foregroundValue = foreground === 'white' ? WHITE : c.text;
+    const disabled = isCalcKeyDisabled(key, expression, hasError);
     return (
       <TouchableOpacity
         key={`${row}-${column}`}
@@ -89,7 +72,7 @@ export default function CalculatorModal({
           styles.cell,
           styles.button,
           fieldSurface(c),
-          { backgroundColor: buttonBackground(key) },
+          { backgroundColor: backgroundValue },
           disabled && DISABLED_STYLE,
         ]}
         onPress={() => pressKey(key)}
@@ -101,7 +84,7 @@ export default function CalculatorModal({
         {isBackspace ? (
           <Ionicons name={ICONS.backspace} size={ICON_SIZES.lg} color={c.text} accessible={false} />
         ) : (
-          <Text style={[textWeightStyles.semibold, { color: buttonColor(key), fontSize: fs(TYPE_SCALE.heading) }]}>
+          <Text style={[textWeightStyles.semibold, { color: foregroundValue, fontSize: fs(TYPE_SCALE.heading) }]}>
             {label}
           </Text>
         )}

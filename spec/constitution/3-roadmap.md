@@ -1758,6 +1758,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Calculator key helpers
+
+Status: done.
+
+- Added `utils/calculatorKeys.ts` (`calcKeyPresentation`, `isCalcKeyDisabled`) for keypad labels, color roles and the equals disabled rule; `CalculatorModal` maps roles to theme colors and keeps keypad/modal layout, testIDs and accessibility labels unchanged.
+- Tests: new `calculatorKeys.test.ts` with 5 cases; existing CalculatorModal, CalculatorTrigger, useCalculatorInput, calculator and form suites stay integration gates. Gate: `npm run test:all` green (188 files / 1449 tests), harness baseline updated. Phone: opened the Mercadona list detail add-bar calculator, verified keypad labels/backspace and cancelled without accepting; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
