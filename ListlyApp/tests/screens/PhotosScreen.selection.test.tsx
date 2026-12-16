@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import PhotosScreen from '../../src/screens/PhotosScreen';
 import { buildAppMock, getAppStub, resetAppStub } from '../helpers/appStub';
 import { resetStub } from '../helpers/configStub';
-import { photoRefKey, type PhotoLibrary } from '../../src/utils/photoLibrary';
+import { photoRefKey } from '../../src/utils/photoQueries';
+import type { PhotoLibrary } from '../../src/utils/photoLibrary';
 
 const nav = { navigate: vi.fn(), setOptions: vi.fn() };
 

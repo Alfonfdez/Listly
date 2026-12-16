@@ -5,10 +5,9 @@ import {
   missingPhotoUris,
   photoRefKey,
   visiblePhotoRefs,
-  type PhotoLibrary,
   type PhotoRef,
-  type PhotoSummary,
-} from '../utils/photoLibrary';
+} from '../utils/photoQueries';
+import type { PhotoLibrary, PhotoSummary } from '../utils/photoLibrary';
 import {
   groupPhotoGroupsByCollection,
   photoCards,

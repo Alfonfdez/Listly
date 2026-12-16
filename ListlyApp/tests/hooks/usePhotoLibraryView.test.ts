@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { renderHook } from '@testing-library/react-native';
 import { usePhotoLibraryView } from '../../src/hooks/usePhotoLibraryView';
 import type { Collection } from '../../src/database/types';
-import {
-  photoRefKey,
-  type PhotoLibrary,
-} from '../../src/utils/photoLibrary';
+import { photoRefKey } from '../../src/utils/photoQueries';
+import type { PhotoLibrary } from '../../src/utils/photoLibrary';
 
 const URI_1 = 'file:///data/user/0/com.listly.app/files/item_photo_1_1.jpg';
 const MISSING = 'file:///data/user/0/com.listly.app/files/item_photo_9_9.jpg';
