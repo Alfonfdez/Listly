@@ -2109,3 +2109,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/useAddItemComposer.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemComposer.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract AddItemBar flags/format, draft/calculator, note expansion/collapse, max announcements and submit wiring into useAddItemComposer; AddItemBar keeps layout/fields/photos/styles.
 - Add useAddItemComposer hook tests (5 cases) and update harness baseline (171 files / 1349 tests). Phone smoke toggled composer details and used/cancelled the calculator with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/vaultItems.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/tests/utils/vaultItems.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract unlocked-vault row mutations (add/update/remove/toggle/set-all/completed/reorder) into utils/vaultItems; useVaultSession keeps refs, persistence queue and session lifecycle.
+- Add 9 vaultItems utility tests and update harness baseline (172 files / 1358 tests). Phone smoke opened Home/list detail and cancelled the Lock list modal with unchanged data.

@@ -1605,6 +1605,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Vault item mutation helpers
+
+Status: done.
+
+- Extracted the unlocked-vault row operations into `utils/vaultItems.ts` (`addVaultItem`, `updateVaultItem`, `removeVaultItem`, `removeVaultItems`, `toggleVaultItem`, `setVaultAllChecked`, `removeCompletedVaultItems`, `reorderVaultItems`); `useVaultSession` keeps refs, persistence queue, session lifecycle and exposed API unchanged.
+- Tests: new `tests/utils/vaultItems.test.ts` with 9 pure mutation cases; existing `useVaultSession`, `vaultRepo` and `ListDetailScreen` suites stay integration gates. Gate: `npm run test:all` green (172 files / 1358 tests), harness baseline updated. Phone: opened Home and the Mercadona list detail, verified items render and opened/cancelled the Lock list modal without locking; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

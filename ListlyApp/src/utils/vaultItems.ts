@@ -1,0 +1,95 @@
+import type { UnlockedItems, VaultItemRecord } from '../database/repositories/vaultRepo';
+
+export interface VaultItemData {
+  name: string;
+  note: string | null;
+  pictures: string | null;
+  amount_minor: number | null;
+  quantity: number;
+}
+
+export type VaultItemUpdate = Partial<Omit<VaultItemRecord, 'id' | 'list_id' | 'created_at'>>;
+
+/** Appends a new unlocked-vault row with a negative temp id and the next position. */
+export function addVaultItem(
+  current: UnlockedItems,
+  listId: number,
+  data: VaultItemData,
+  stamp: string,
+): { items: UnlockedItems; item: VaultItemRecord } {
+  // Temp ids stay negative so they never collide with SQLite (positive)
+  // ids; derive each new id below the smallest existing one so a fresh
+  // session cannot reuse an id already persisted in the vault.
+  const id = current.reduce((min, item) => Math.min(min, item.id), 0) - 1;
+  const item: VaultItemRecord = {
+    id,
+    list_id: listId,
+    name: data.name,
+    checked: 0 as const,
+    note: data.note,
+    pictures: data.pictures,
+    position: current.reduce((max, i) => Math.max(max, i.position), -1) + 1,
+    created_at: stamp,
+    updated_at: stamp,
+    amount_minor: data.amount_minor,
+    quantity: data.quantity,
+  };
+  return { items: [...current, item], item };
+}
+
+export function updateVaultItem(
+  current: UnlockedItems,
+  id: number,
+  data: VaultItemUpdate,
+  stamp: string,
+): UnlockedItems {
+  return current.map(item =>
+    item.id === id ? { ...item, ...data, updated_at: stamp } : item);
+}
+
+export function removeVaultItem(current: UnlockedItems, id: number): UnlockedItems {
+  return current.filter(item => item.id !== id);
+}
+
+export function removeVaultItems(current: UnlockedItems, ids: readonly number[]): UnlockedItems {
+  return current.filter(item => !ids.includes(item.id));
+}
+
+export function toggleVaultItem(current: UnlockedItems, id: number, stamp: string): UnlockedItems {
+  return current.map(item =>
+    item.id === id
+      ? { ...item, checked: item.checked === 1 ? (0 as const) : (1 as const), updated_at: stamp }
+      : item);
+}
+
+export function setVaultAllChecked(
+  current: UnlockedItems,
+  checked: boolean,
+  stamp: string,
+): UnlockedItems {
+  const flag = checked ? (1 as const) : (0 as const);
+  return current.map(item => ({ ...item, checked: flag, updated_at: stamp }));
+}
+
+export function removeCompletedVaultItems(current: UnlockedItems): UnlockedItems {
+  return current.filter(item => item.checked !== 1);
+}
+
+export function reorderVaultItems(
+  current: UnlockedItems,
+  orderedIds: readonly number[],
+  stamp: string,
+): UnlockedItems {
+  const byId = new Map(current.map(item => [item.id, item]));
+  const ordered = orderedIds
+    .map((id, index) => {
+      const item = byId.get(id);
+      return item ? { ...item, position: index, updated_at: stamp } : null;
+    })
+    .filter((item): item is VaultItemRecord => item !== null);
+  // Never drop rows the caller did not mention: only the given ids get a
+  // new position, like `itemRepo.reorder`.
+  const seen = new Set(orderedIds);
+  const rest = current.filter(item => !seen.has(item.id));
+  return [...ordered, ...rest];
+}
