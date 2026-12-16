@@ -1614,6 +1614,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form fields hook
+
+Status: done.
+
+- Extracted field layout (stacked/wide), currency total label/currency, calculator wiring, field heights and note-focus scrolling into `useItemFormFields`; `ItemFormFields` keeps field JSX, photos, calculator modal and styles unchanged.
+- Tests: new `useItemFormFields.test.ts` with 5 hook cases; existing ItemFormModal, useItemDraft, useItemCalculator and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (173 files / 1363 tests), harness baseline updated. Phone: opened the Mercadona list detail and edit-item modal, verified name/amount/quantity/total/note fields, opened and cancelled the calculator, cancelled the modal without saving and left data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
