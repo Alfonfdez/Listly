@@ -1749,6 +1749,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail modal props builder
+
+Status: done.
+
+- Exported `ListDetailModalsProps` and added `buildListDetailModalProps` (`hooks/listDetailModalProps.ts`) to assemble edit/selection/clear/sort/copy/move/actions/merge/delete/lock/info prop groups from the screen's hook results; `ListDetailScreen` keeps hook/render logic and passes spread modal props with identical callbacks.
+- Tests: new `listDetailModalProps.test.ts` with 5 cases; existing ListDetailScreen and ListDetailModals suites stay integration gates. Gate: `npm run test:all` green (187 files / 1444 tests), harness baseline updated. Phone: cancelled the Mercadona edit-item modal and More actions without changes, then closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

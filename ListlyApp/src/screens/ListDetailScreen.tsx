@@ -32,6 +32,7 @@ import AddItemBar from '../components/AddItemBar';
 import SelectionActionBar from '../components/SelectionActionBar';
 import SelectAllRow from '../components/SelectAllRow';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
+import { buildListDetailModalProps } from '../hooks/listDetailModalProps';
 import { useItemSort } from '../hooks/useItemSort';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import { useMergeNotice } from '../hooks/useMergeNotice';
@@ -70,25 +71,15 @@ export default function ListDetailScreen() {
   );
   const locked = lockedListIds.has(listId);
   const { vault, vaultReady, unlock, removeLock, lockList, changePassphrase } = useListDetailVault(listId, refresh);
+  const actions = useListDetailActions({ list, listId, collections, refresh, navigation, vaultReady });
   const {
-    lockModalVisible,
-    setLockModalVisible,
     passphraseChanged,
     markPassphraseChanged,
-    vaultInfoVisible,
-    setVaultInfoVisible,
-    movePickerVisible,
-    setMovePickerVisible,
-    actionsMenuVisible,
-    setActionsMenuVisible,
-    deleteListVisible,
-    setDeleteListVisible,
     moveNotice,
     openLock,
-    deleteList,
-    duplicateList,
-    moveListTo,
-  } = useListDetailActions({ list, listId, collections, refresh, navigation, vaultReady });
+    setLockModalVisible,
+    setActionsMenuVisible,
+  } = actions;
 
   const { repoItems, itemsReady } = useListDetailItems({
     listId,
@@ -106,15 +97,7 @@ export default function ListDetailScreen() {
   );
   const hasOtherLists = unlockedLists.length > 0;
 
-  const {
-    mergePickerVisible,
-    openMergePicker,
-    closeMergePicker,
-    mergeTarget,
-    setMergeTarget,
-    mergeBusy,
-    doMerge,
-  } = useMergeFlow({
+  const merge = useMergeFlow({
     list,
     refresh,
     onMerged: useCallback(
@@ -135,6 +118,10 @@ export default function ListDetailScreen() {
 
   const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
 
+  const select = useSelectMode({
+    deleteMany: store.removeMany,
+    afterDelete: refresh,
+  });
   const {
     selectMode,
     selectedIds,
@@ -143,14 +130,8 @@ export default function ListDetailScreen() {
     allSelected,
     toggleSelectAll,
     exitSelectMode,
-    deleteConfirmVisible,
     openDeleteConfirm,
-    closeDeleteConfirm,
-    confirmDelete,
-  } = useSelectMode({
-    deleteMany: store.removeMany,
-    afterDelete: refresh,
-  });
+  } = select;
 
   useSelectSearchHeader({
     navigation,
@@ -174,18 +155,14 @@ export default function ListDetailScreen() {
     }, [reorder]),
   );
 
+  const sort = useItemSort({ filteredItems, dragItems });
   const {
-    sortValue,
     sortDirection,
-    selectSort,
-    sortModalVisible,
     openSortModal,
-    closeSortModal,
     sortActive,
     displayItems,
-    sortOptions,
     sortLabel,
-  } = useItemSort({ filteredItems, dragItems });
+  } = sort;
 
   const selectableItemIds = useMemo(() => displayItems.map(item => item.id), [displayItems]);
 
@@ -196,35 +173,23 @@ export default function ListDetailScreen() {
     onLayout: handleItemsLayout,
     onContentSizeChange: handleItemsContentSize,
   } = useItemScroll({ scrollRef: itemsScrollRef, keyboardOpen });
-  const {
-    copiedAction,
-    copiedToName,
-    copyPickerVisible,
-    openCopyPicker,
-    closeCopyPicker,
-    copyList,
-    copyToList,
-  } = useClipboardCopy({ list, items, refresh });
+  const clipboard = useClipboardCopy({ list, items, refresh });
+  const { copiedAction, copiedToName, copyList } = clipboard;
 
   const mergeNoticeVisible = useMergeNotice(notice);
 
-  const { editing, setEditing, editingExclusiveNames, saveEdit, deleteItem } = useItemEditing({
+  const editing = useItemEditing({
     items,
     update: store.update,
     remove: store.remove,
   });
+  const { setEditing } = editing;
 
-  const {
-    clearCompletedVisible,
-    openClearCompleted,
-    closeClearCompleted,
-    completeAll,
-    uncompleteAll,
-    clearCompleted,
-  } = useBatchItemActions({
+  const batch = useBatchItemActions({
     setAllChecked: store.setAllChecked,
     deleteCompleted: store.deleteCompleted,
   });
+  const { openClearCompleted, completeAll, uncompleteAll } = batch;
 
   const numeric = list?.kind === LIST_KINDS.numeric;
   const { done, total, pct, countPercentText, valueProgress } = useListDetailProgress(items, numeric, listFormat);
@@ -305,6 +270,27 @@ export default function ListDetailScreen() {
     moveNotice,
     mergeNotice: mergeNoticeVisible ? labels.list_merged(list.name) : undefined,
     passphraseChangedNotice: passphraseChanged ? labels.vault_passphrase_changed : undefined,
+  });
+  const modalProps = buildListDetailModalProps({
+    list,
+    collections,
+    unlockedLists,
+    numeric,
+    locked,
+    hasPhotos,
+    amountFormat: listFormat,
+    done,
+    canMove,
+    canCopyToList,
+    canMerge,
+    actions,
+    merge,
+    select,
+    editing,
+    sort,
+    clipboard,
+    batch,
+    submitLock,
   });
 
   const header = (
@@ -419,89 +405,7 @@ export default function ListDetailScreen() {
         )}
       </View>
 
-      <ListDetailModals
-        list={list}
-        collections={collections}
-        unlockedLists={unlockedLists}
-        numeric={numeric}
-        locked={locked}
-        hasPhotos={hasPhotos}
-        amountFormat={listFormat}
-        edit={{
-          item: editing,
-          names: editingExclusiveNames,
-          onCancel: () => setEditing(null),
-          onSave: (name, note, photos, amountMinor, quantity) =>
-            saveEdit(name, note, photos, amountMinor, quantity),
-          onDelete: () => void deleteItem(),
-        }}
-        selection={{
-          visible: deleteConfirmVisible,
-          count: selectedIds.size,
-          onCancel: closeDeleteConfirm,
-          onConfirm: confirmDelete,
-        }}
-        clearCompleted={{
-          visible: clearCompletedVisible,
-          done,
-          onCancel: closeClearCompleted,
-          onConfirm: () => void clearCompleted(),
-        }}
-        sort={{
-          visible: sortModalVisible,
-          options: sortOptions,
-          value: sortValue,
-          onSelect: selectSort,
-          onClose: closeSortModal,
-        }}
-        copyPicker={{
-          visible: copyPickerVisible,
-          onSelect: copyToList,
-          onClose: closeCopyPicker,
-        }}
-        movePicker={{
-          visible: movePickerVisible,
-          onSelect: collectionId => void moveListTo(collectionId),
-          onClose: () => setMovePickerVisible(false),
-        }}
-        actionsMenu={{
-          visible: actionsMenuVisible,
-          canCopyToList,
-          canMove,
-          canMerge,
-          canDuplicate: !locked,
-          onCopyToList: openCopyPicker,
-          onMove: () => setMovePickerVisible(true),
-          onMerge: openMergePicker,
-          onDuplicate: duplicateList,
-          onDelete: () => setDeleteListVisible(true),
-          onClose: () => setActionsMenuVisible(false),
-        }}
-        mergePicker={{
-          visible: mergePickerVisible,
-          onSelect: setMergeTarget,
-          onClose: closeMergePicker,
-        }}
-        mergeConfirm={{
-          target: mergeTarget,
-          busy: mergeBusy,
-          onCancel: () => setMergeTarget(null),
-          onConfirm: () => {
-            if (mergeTarget) void doMerge(mergeTarget);
-          },
-        }}
-        deleteConfirm={{
-          visible: deleteListVisible,
-          onCancel: () => setDeleteListVisible(false),
-          onConfirm: () => void deleteList(),
-        }}
-        lock={{
-          visible: lockModalVisible,
-          onClose: () => setLockModalVisible(false),
-          onConfirm: submitLock,
-        }}
-        info={{ visible: vaultInfoVisible, onClose: () => setVaultInfoVisible(false) }}
-      />
+      <ListDetailModals {...modalProps} />
     </ScreenShell>
   );
 }

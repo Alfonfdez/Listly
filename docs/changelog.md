@@ -2173,3 +2173,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/components/ListDetailItemRow.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailItemRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailItemRow for measured row registration, select-mode press routing, edit forwarding and numeric/format props; screen uses the component.
 - Add 4 ListDetailItemRow tests and update harness baseline (186 files / 1439 tests). Phone smoke verified list detail rows and select mode enter/cancel with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/hooks/listDetailModalProps.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/listDetailModalProps.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Export ListDetailModalsProps and add buildListDetailModalProps to assemble modal prop groups from list-detail hook results; screen passes spread props with unchanged callbacks.
+- Add 5 listDetailModalProps tests and update harness baseline (187 files / 1444 tests). Phone smoke cancelled edit-item/More actions modals with unchanged data.

@@ -14,7 +14,7 @@ import ListDetailListModals, {
   type MovePickerState,
 } from './ListDetailListModals';
 
-interface Props {
+export interface ListDetailModalsProps {
   list: ListWithCounts;
   collections: CollectionWithCounts[];
   /** Other unlocked lists offered by the copy/merge pickers. */
@@ -58,7 +58,7 @@ export default function ListDetailModals({
   deleteConfirm,
   lock,
   info,
-}: Props) {
+}: ListDetailModalsProps) {
   return (
     <>
       <ListDetailItemModals
