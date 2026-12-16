@@ -1812,6 +1812,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail lock submit hook
+
+Status: done.
+
+- Extracted the lock/change-passphrase submit flow into `useListDetailLockSubmit` preserving order: locked change → close → mark changed, unlocked lock → close → refresh, with failures keeping the modal open; `ListDetailScreen` passes the hook callback through modal props.
+- Tests: new `useListDetailLockSubmit.test.ts` with 5 cases; existing LockListModal, useVaultSession, ListDetailScreen and vault suites stay integration gates. Gate: `npm run test:all` green (192 files / 1469 tests), harness baseline updated. Phone: opened the Mercadona Lock list dialog, verified Passphrase/Confirm fields and cancelled without locking; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

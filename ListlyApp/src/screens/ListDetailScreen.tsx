@@ -33,6 +33,7 @@ import SelectionActionBar from '../components/SelectionActionBar';
 import SelectAllRow from '../components/SelectAllRow';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { buildListDetailModalProps } from '../hooks/listDetailModalProps';
+import { useListDetailLockSubmit } from '../hooks/useListDetailLockSubmit';
 import { useItemSort } from '../hooks/useItemSort';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import { useMergeNotice } from '../hooks/useMergeNotice';
@@ -204,20 +205,14 @@ export default function ListDetailScreen() {
     requestReveal(item.id);
   }, [query, closeSearch, requestReveal]);
 
-  const submitLock = useCallback(
-    async (passphrase: string, currentPassphrase: string) => {
-      if (locked) {
-        await changePassphrase(currentPassphrase, passphrase);
-        setLockModalVisible(false);
-        markPassphraseChanged();
-        return;
-      }
-      await lockList(passphrase);
-      setLockModalVisible(false);
-      await refresh();
-    },
-    [locked, changePassphrase, lockList, setLockModalVisible, markPassphraseChanged, refresh],
-  );
+  const submitLock = useListDetailLockSubmit({
+    locked,
+    changePassphrase,
+    lockList,
+    setLockModalVisible,
+    markPassphraseChanged,
+    refresh,
+  });
 
   const renderItem = useCallback<SortableGridRenderItem<Item>>(
     ({ item }) => (

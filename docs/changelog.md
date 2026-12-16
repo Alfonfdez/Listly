@@ -2201,3 +2201,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/components/itemFields/itemFieldStyles.ts, ListlyApp/src/components/itemFields/ItemNameField.tsx, ListlyApp/src/components/itemFields/ItemAmountField.tsx, ListlyApp/src/components/itemFields/ItemQuantityField.tsx, ListlyApp/src/components/itemFields/ItemNoteField.tsx, ListlyApp/src/components/itemFields/ItemLineTotal.tsx, spec/constitution/3-roadmap.md
 - Split ItemFields into itemFields modules (shared input style, name/amount/quantity/note fields, line total) and keep ItemFields.tsx as a compatibility barrel.
 - Existing ItemFields, ItemFormModal, AddItemBar and ListDetailScreen suites stay green (191 files / 1464 tests). Phone smoke verified add-bar and edit-item fields with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useListDetailLockSubmit.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailLockSubmit.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract useListDetailLockSubmit for lock/change-passphrase flow order and failure behavior; ListDetailScreen passes the hook callback to modal props.
+- Add 5 useListDetailLockSubmit tests and update harness baseline (192 files / 1469 tests). Phone smoke opened/cancelled Lock list dialog with unchanged data.
