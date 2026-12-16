@@ -1677,6 +1677,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail state helpers
+
+Status: done.
+
+- Added `utils/listDetailState.ts` with `resolveListDetailActions` (move/copy/merge availability) and `resolveListDetailFeedback` (move → merge → passphrase notice precedence); `ListDetailScreen` uses both and keeps hooks, header, item list and modals unchanged.
+- Tests: new `listDetailState.test.ts` with 5 cases; existing ListDetailScreen and list/modal suites stay integration gates. Gate: `npm run test:all` green (179 files / 1398 tests), harness baseline updated. Phone: opened the Mercadona list detail → More actions and verified Move/Copy/Duplicate/Merge/Delete entries, cancelled without changes and closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

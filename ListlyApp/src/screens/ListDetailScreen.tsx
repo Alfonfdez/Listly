@@ -15,6 +15,7 @@ import { useAmountFormat } from '../hooks/useAmountFormat';
 import { uniqueNormalizedNames } from '../utils/validation';
 import { filterItemsByQuery, searchHidesItem } from '../utils/search';
 import { otherUnlockedLists } from '../utils/listFilters';
+import { resolveListDetailActions, resolveListDetailFeedback } from '../utils/listDetailState';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { resolveListAmountFormat } from '../utils/numeric';
 import ScreenShell from '../components/ScreenShell';
@@ -104,7 +105,6 @@ export default function ListDetailScreen() {
     [lists, listId, lockedListIds],
   );
   const hasOtherLists = unlockedLists.length > 0;
-  const canMerge = !!list && !locked && (list.total ?? 0) > 0 && hasOtherLists;
 
   const {
     mergePickerVisible,
@@ -294,11 +294,18 @@ export default function ListDetailScreen() {
     );
   }
 
-  const canMove = collections.length > 0 || list.collection_id !== null;
-  const canCopyToList = !locked && items.length > 0 && hasOtherLists;
-  const feedbackNotice = moveNotice
-    ?? (mergeNoticeVisible ? labels.list_merged(list.name) : undefined)
-    ?? (passphraseChanged ? labels.vault_passphrase_changed : undefined);
+  const { canMove, canCopyToList, canMerge } = resolveListDetailActions({
+    list,
+    locked,
+    collectionsCount: collections.length,
+    itemsCount: items.length,
+    hasOtherLists,
+  });
+  const feedbackNotice = resolveListDetailFeedback({
+    moveNotice,
+    mergeNotice: mergeNoticeVisible ? labels.list_merged(list.name) : undefined,
+    passphraseChangedNotice: passphraseChanged ? labels.vault_passphrase_changed : undefined,
+  });
 
   const header = (
     <ListDetailHeader
