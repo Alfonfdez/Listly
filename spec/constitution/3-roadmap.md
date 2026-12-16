@@ -1686,6 +1686,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Batch toolbar actions helper
+
+Status: done.
+
+- Added `utils/batchActions.ts` `buildBatchActions` for complete/uncomplete/clear descriptors (icons, labels, accessibility labels, disabled rules, tones and callbacks); `BatchToolbar` uses it and keeps the sort chip, stacked layout, styles and rendering unchanged.
+- Tests: new `batchActions.test.ts` with 5 cases; existing BatchToolbar and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (180 files / 1403 tests), harness baseline updated. Phone: opened the Mercadona list detail, verified Complete all disabled at 17/17 with Uncomplete all/Clear completed enabled, opened and cancelled Sort items, closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

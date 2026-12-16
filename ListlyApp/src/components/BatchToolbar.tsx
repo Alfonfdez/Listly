@@ -8,7 +8,7 @@ import { ICONS } from '../constants/icons';
 import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
 import { withAlpha } from '../utils/color';
 import { SORT_DIRECTIONS, type SortDirection } from '../utils/itemSort';
-import type { IconName } from '../constants/types';
+import { buildBatchActions } from '../utils/batchActions';
 import { FONT_WEIGHT } from '../constants/typography';
 
 const SORT_ICON_SIZE = 16;
@@ -26,16 +26,6 @@ interface Props {
   onCompleteAll: () => void;
   onUncompleteAll: () => void;
   onClearCompleted: () => void;
-}
-
-interface BulkAction {
-  key: string;
-  icon: IconName;
-  label: string;
-  accessibilityLabel: string;
-  disabled: boolean;
-  tone: string;
-  onPress: () => void;
 }
 
 /**
@@ -58,35 +48,14 @@ export default function BatchToolbar({
   const labels = useLabels();
   const stacked = useStackedLayout();
 
-  const bulkActions: BulkAction[] = [
-    {
-      key: 'complete',
-      icon: ICONS.completeAll,
-      label: labels.item_complete_all,
-      accessibilityLabel: labels.item_complete_all_a11y,
-      disabled: done === total,
-      tone: c.primary,
-      onPress: onCompleteAll,
-    },
-    {
-      key: 'uncomplete',
-      icon: ICONS.uncompleteAll,
-      label: labels.item_uncomplete_all,
-      accessibilityLabel: labels.item_uncomplete_all_a11y,
-      disabled: done === 0,
-      tone: c.primary,
-      onPress: onUncompleteAll,
-    },
-    {
-      key: 'clear',
-      icon: ICONS.clearCompleted,
-      label: labels.item_clear_completed,
-      accessibilityLabel: labels.item_clear_completed_a11y,
-      disabled: done === 0,
-      tone: c.red,
-      onPress: onClearCompleted,
-    },
-  ];
+  const bulkActions = buildBatchActions({
+    done,
+    total,
+    labels,
+    onCompleteAll,
+    onUncompleteAll,
+    onClearCompleted,
+  });
 
   return (
     <View testID="list-batch-area" style={styles.area}>
@@ -117,7 +86,9 @@ export default function BatchToolbar({
           <Ionicons name={ICONS.chevronDown} size={SORT_DIRECTION_ICON_SIZE} color={c.textSecondary} />
         </TouchableOpacity>
         {bulkActions.map(action => {
-          const color = action.disabled ? c.textSecondary : action.tone;
+          const color = action.disabled
+            ? c.textSecondary
+            : action.tone === 'danger' ? c.red : c.primary;
           return (
             <TouchableOpacity
               key={action.key}

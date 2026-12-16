@@ -2145,3 +2145,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/listDetailState.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/utils/listDetailState.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveListDetailActions and resolveListDetailFeedback for move/copy/merge availability and header notice precedence; ListDetailScreen uses the helpers.
 - Add 5 listDetailState tests and update harness baseline (179 files / 1398 tests). Phone smoke verified list More actions entries and cancelled with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/batchActions.ts, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/tests/utils/batchActions.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add buildBatchActions for complete/uncomplete/clear descriptors with labels, icons, disabled rules, tones and callbacks; BatchToolbar uses the helper.
+- Add 5 batchActions tests and update harness baseline (180 files / 1403 tests). Phone smoke verified batch toolbar disabled states and opened/cancelled Sort items with unchanged data.
