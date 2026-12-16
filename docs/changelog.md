@@ -2161,3 +2161,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/modalFooter.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/utils/modalFooter.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveModalFooterState for secondary/confirm visibility, inactive state and confirm color roles; ModalFooter maps roles to theme colors and keeps layout/styles.
 - Add 5 modalFooter tests and update harness baseline (183 files / 1425 tests). Phone smoke verified edit-item and More actions footers and cancelled with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useAddItemBarLayout.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemBarLayout.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract add-bar stacked state, control height, note line height and note input height into useAddItemBarLayout; AddItemBar keeps fields/details/calculator/styles.
+- Add 5 useAddItemBarLayout hook tests and update harness baseline (184 files / 1430 tests). Phone smoke expanded/collapsed add-bar details with unchanged data.

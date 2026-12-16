@@ -1,11 +1,11 @@
-import { Pressable, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Item } from '../database/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { useNumericLayout } from '../hooks/useNumericLayout';
-import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
+import { useAddItemBarLayout } from '../hooks/useAddItemBarLayout';
+import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING } from '../constants/layout';
 import type { AddItemSubmitOverride } from '../hooks/useAddItemSubmit';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { useAddItemComposer } from '../hooks/useAddItemComposer';
@@ -17,7 +17,6 @@ import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, PRESSED_STYLE, fieldSurface } fro
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import CalculatorTrigger from './CalculatorTrigger';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-import { scaledControlHeight } from '../utils/formatters';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
@@ -42,10 +41,8 @@ export default function AddItemBar({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const { fontScale } = useWindowDimensions();
   const labels = useLabels();
-  const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
-  const stacked = useNumericLayout() !== 'inline';
+  const { stacked, controlHeight, noteLineHeight, noteInputHeight } = useAddItemBarLayout();
 
   const {
     draft,
@@ -69,8 +66,6 @@ export default function AddItemBar({
     onAdded,
     onSubmitOverride,
   });
-  const noteLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
-  const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
 
   const calculatorButton = <CalculatorTrigger onPress={calculator.open} />;
   const amountField = (

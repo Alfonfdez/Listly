@@ -1722,6 +1722,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item bar layout hook
+
+Status: done.
+
+- Extracted add-bar stack state, control height, note line height and note input height into `useAddItemBarLayout`; `AddItemBar` keeps composer fields, details/photo section, calculator modal and styles unchanged.
+- Tests: new `useAddItemBarLayout.test.ts` with 5 cases; existing AddItemBar, useAddItemComposer, useNumericLayout and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (184 files / 1430 tests), harness baseline updated. Phone: opened the Mercadona list detail, expanded add-bar details (Note and Add photo visible), collapsed and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
