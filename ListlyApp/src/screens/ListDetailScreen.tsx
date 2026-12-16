@@ -23,7 +23,7 @@ import NotFoundScreen from '../components/NotFoundScreen';
 import ListDetailHeader from '../components/ListDetailHeader';
 import BatchToolbar from '../components/BatchToolbar';
 import SearchBar from '../components/SearchBar';
-import ItemRow from '../components/ItemRow';
+import ListDetailItemRow from '../components/ListDetailItemRow';
 import ItemList from '../components/ItemList';
 import ListDetailModals from '../components/ListDetailModals';
 import LoadingIndicator from '../components/LoadingIndicator';
@@ -256,17 +256,17 @@ export default function ListDetailScreen() {
 
   const renderItem = useCallback<SortableGridRenderItem<Item>>(
     ({ item }) => (
-      <View ref={node => registerRow(item.id, node)} collapsable={false}>
-        <ItemRow
-          item={item}
-          selectMode={selectMode}
-          selected={selectedIds.has(item.id)}
-          numeric={numeric}
-          amountFormat={listFormat}
-          onToggle={() => (selectMode ? toggleItem(item.id) : void toggle(item.id))}
-          onEdit={() => setEditing(item)}
-        />
-      </View>
+      <ListDetailItemRow
+        item={item}
+        selectMode={selectMode}
+        selected={selectedIds.has(item.id)}
+        numeric={numeric}
+        amountFormat={listFormat}
+        registerRow={registerRow}
+        onToggleItem={toggleItem}
+        onToggle={toggle}
+        onEditItem={setEditing}
+      />
     ),
     [selectMode, selectedIds, toggleItem, toggle, setEditing, numeric, listFormat, registerRow],
   );
