@@ -2121,3 +2121,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/useItemRow.ts, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/hooks/useItemRow.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemRow display flags, resolved amount format, wide numeric layout, parsed photos and viewer state into useItemRow; component keeps JSX/accessibility/styles.
 - Add 5 useItemRow hook tests and update harness baseline (174 files / 1368 tests). Phone smoke opened Home/list detail, verified rows and entered/cancelled select mode with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/usePhotoSection.ts, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/hooks/usePhotoSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoSection source picker, photo delete confirmation and add-limit state/handlers into usePhotoSection; component keeps tiles/modals/layout/styles.
+- Add 5 usePhotoSection hook tests and update harness baseline (175 files / 1373 tests). Phone smoke opened/cancelled the Add photo picker and edit modal with unchanged data.

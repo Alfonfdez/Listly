@@ -1632,6 +1632,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo section state hook
+
+Status: done.
+
+- Extracted source picker modal and photo-delete confirmation state/handlers plus add-limit gating into `usePhotoSection`; `PhotoSection` keeps tile/modals layout, labels and styles unchanged.
+- Tests: new `usePhotoSection.test.ts` with 5 hook cases; existing PhotoSection, ItemFormModal, AddItemBar and photo-screen suites stay integration gates. Gate: `npm run test:all` green (175 files / 1373 tests), harness baseline updated. Phone: opened the Mercadona list edit-item modal, opened the Add photo source picker and cancelled it, cancelled the modal without changes; closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
