@@ -2097,3 +2097,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/hooks/useLockListForm.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract lock/change-passphrase form state, reset-on-open, validation order, error mapping and submit lifecycle into useLockListForm; LockListModal keeps field styling, photo block and modal layout.
 - Add useLockListForm hook tests (6 cases) and update harness baseline (168 files / 1336 tests). Phone smoke verified too-short and mismatch validation and cancelled without locking.
+
+[2026-12-16] refactor | ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/navigation/stackNavigation.ts, ListlyApp/src/navigation/CustomDrawerContent.tsx, ListlyApp/src/navigation/StackHeader.tsx, ListlyApp/tests/navigation/stackNavigation.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split AppNavigator into stackNavigation (capture/reset and drawer routing), CustomDrawerContent (drawer UI/styles) and StackHeader (header title/menu components); AppNavigator keeps navigator setup and route definitions.
+- Add stackNavigation route/capture tests and update harness baseline (169 files / 1339 tests). Phone smoke navigated drawer screens and Settings Appearance/back with unchanged data.

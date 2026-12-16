@@ -1578,6 +1578,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Navigation module split
+
+Status: done.
+
+- Split navigation support out of `AppNavigator.tsx`: moved stack capture/drawer routing into `stackNavigation.ts`, drawer content and styles into `CustomDrawerContent.tsx`, and header components/styles into `StackHeader.tsx`; `AppNavigator` keeps navigator setup, route definitions and provider wiring.
+- Tests: new `tests/navigation/stackNavigation.test.ts` with 3 route/capture cases; existing screen, header and drawer suites stay integration gates. Gate: `npm run test:all` green (169 files / 1339 tests), harness baseline updated. Phone: opened the drawer and navigated Collections, Lists, Photos and Settings, verified menu headers and opened/returned from Appearance; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
