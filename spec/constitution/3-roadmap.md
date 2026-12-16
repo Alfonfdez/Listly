@@ -1587,6 +1587,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists section tiles
+
+Status: done.
+
+- Extracted list and collection tile views into `ListsSectionTiles.tsx` and moved the shared up/down accessibility move-action bounds into `utils/listsSection.ts`; `ListsSections` keeps sortable grids, frozen keys, section titles, drag orchestration and empty state, preserving tile props and ordering behavior.
+- Tests: new `tests/utils/listsSection.test.ts` with 5 move-action cases; existing ListsView, ListsViewReorder and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (170 files / 1344 tests), harness baseline updated. Phone: verified Home rows (collections/lists pins and progress), Collections grid and Lists rows, toggled select mode and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
