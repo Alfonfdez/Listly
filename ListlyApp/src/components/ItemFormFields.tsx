@@ -3,19 +3,11 @@ import type { RefObject } from 'react';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { useNumericLayout } from '../hooks/useNumericLayout';
 import type { useItemDraft } from '../hooks/useItemDraft';
-import { useItemCalculator } from '../hooks/useItemCalculator';
+import { useItemFormFields } from '../hooks/useItemFormFields';
 import { fieldSurface } from './componentStyles';
-import {
-  FIELD_HEIGHT,
-  ITEM_FIELD_LINE_HEIGHT,
-  ITEM_FIELD_VERTICAL_PADDING,
-  EDIT_ITEM_NAME_LINES,
-  EDIT_ITEM_NOTE_LINES,
-} from '../constants/layout';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, KEYBOARD_SETTLE_MS } from '../constants/types';
-import { CURRENCY_NONE, getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
+import { FIELD_HEIGHT, EDIT_ITEM_NOTE_LINES } from '../constants/layout';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import type { AmountFormatOptions } from '../utils/numeric';
 import {
   ItemAmountField,
@@ -36,7 +28,6 @@ import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 // The web focus ring is painted outside the field; the scroller clips
 // horizontally, so it needs this much room on each side.
 const FOCUS_RING_ROOM = 4;
-const NOTE_FOCUS_MARGIN = 8;
 
 interface Props {
   draft: ReturnType<typeof useItemDraft>;
@@ -70,32 +61,17 @@ export default function ItemFormFields({
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
   const labels = useLabels();
-  const numericLayout = useNumericLayout();
-  const stacked = numericLayout !== 'inline';
-  const wideTotal = numericLayout === 'wide';
-  const calculator = useItemCalculator({
-    amountMinor: draft.amountMinor,
-    amountFormat: format.amountFormat,
-    onAmountChange: draft.onAmountChange,
-  });
-
-  const focusNote = () => {
-    const y = Math.max(0, noteBlockY.current - NOTE_FOCUS_MARGIN);
-    setTimeout(() => fieldsRef.current?.scrollTo({ y, animated: true }), KEYBOARD_SETTLE_MS);
-  };
-
-  // The modal row has room for 1-2 character symbols inline; a 3-letter code
-  // moves to the Total label so the Amount input keeps a usable width.
-  const totalHasCode = usesCurrencyCode(format.currency);
-  const totalCurrency = totalHasCode ? CURRENCY_NONE : format.currency;
-  const totalLabel = totalHasCode
-    ? `${labels.item_line_total_label} (${getCurrencySymbol(format.currency)})`
-    : labels.item_line_total_label;
-  // Fixed 3-line name / 7-line note heights so longer text scrolls inside the
-  // field instead of growing the modal.
-  const fieldLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
-  const nameInputHeight = fieldLineHeight * EDIT_ITEM_NAME_LINES + ITEM_FIELD_VERTICAL_PADDING;
-  const noteInputHeight = fieldLineHeight * EDIT_ITEM_NOTE_LINES + ITEM_FIELD_VERTICAL_PADDING;
+  const {
+    calculator,
+    stacked,
+    wideTotal,
+    totalCurrency,
+    totalLabel,
+    fieldLineHeight,
+    nameInputHeight,
+    noteInputHeight,
+    focusNote,
+  } = useItemFormFields({ draft, format, fieldsRef, noteBlockY });
 
   const amountField = (
     <FormField

@@ -2113,3 +2113,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/vaultItems.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/tests/utils/vaultItems.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract unlocked-vault row mutations (add/update/remove/toggle/set-all/completed/reorder) into utils/vaultItems; useVaultSession keeps refs, persistence queue and session lifecycle.
 - Add 9 vaultItems utility tests and update harness baseline (172 files / 1358 tests). Phone smoke opened Home/list detail and cancelled the Lock list modal with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/hooks/useItemFormFields.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormFields layout, currency total label, calculator wiring, field heights and note-focus scroll into useItemFormFields; component keeps field JSX/photos/styles.
+- Add 5 useItemFormFields hook tests and update harness baseline (173 files / 1363 tests). Phone smoke opened/cancelled the edit-item calculator and modal with unchanged data.
