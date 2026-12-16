@@ -2165,3 +2165,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/useAddItemBarLayout.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemBarLayout.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract add-bar stacked state, control height, note line height and note input height into useAddItemBarLayout; AddItemBar keeps fields/details/calculator/styles.
 - Add 5 useAddItemBarLayout hook tests and update harness baseline (184 files / 1430 tests). Phone smoke expanded/collapsed add-bar details with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/photoItemMeta.ts, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/tests/utils/photoItemMeta.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add nonMissingPhotoCount and photoCellMeta helpers for PhotoItemCard counts, item-scoped selection keys and shared-owner captions; component keeps rendering/styles.
+- Add 5 photoItemMeta tests and update harness baseline (185 files / 1435 tests). Phone smoke opened Photos and verified header/empty state with unchanged data.
