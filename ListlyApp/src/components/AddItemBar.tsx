@@ -1,20 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Item } from '../database/types';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { useItemDraft } from '../hooks/useItemDraft';
-import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { useNumericLayout } from '../hooks/useNumericLayout';
-import { useResolvedAmountFormat } from '../hooks/useResolvedAmountFormat';
-import { useLimitAnnouncement } from '../hooks/useLimitAnnouncement';
-import { useAddItemSubmit, type AddItemSubmitOverride } from '../hooks/useAddItemSubmit';
 import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING, FIELD_HEIGHT, ITEM_FIELD_LINE_HEIGHT } from '../constants/layout';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
+import type { AddItemSubmitOverride } from '../hooks/useAddItemSubmit';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { useItemCalculator } from '../hooks/useItemCalculator';
+import { useAddItemComposer } from '../hooks/useAddItemComposer';
 import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
 import PhotoSection from './PhotoSection';
 import CalculatorModal from './CalculatorModal';
@@ -50,42 +44,33 @@ export default function AddItemBar({
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
   const labels = useLabels();
-  const flags = useItemDisplayFlags(numeric);
   const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
   const stacked = useNumericLayout() !== 'inline';
-  const showPhotos = flags.showPhotos && photosAllowed;
-  const format = useResolvedAmountFormat(amountFormat);
 
-  const draft = useItemDraft({ existingNames, numeric, amountFormat: format.amountFormat });
-  const calculator = useItemCalculator({
-    amountMinor: draft.amountMinor,
-    amountFormat: format.amountFormat,
-    onAmountChange: draft.onAmountChange,
-  });
-  const [noteExpanded, setNoteExpanded] = useState(false);
-  const { adding, submit } = useAddItemSubmit({
-    listId,
+  const {
     draft,
+    calculator,
+    adding,
+    submit,
+    flags,
+    format,
+    showPhotos,
+    noteExpanded,
+    toggleNoteExpanded,
+    canAddDetails,
+    nameAtMax,
+    noteAtMax,
+  } = useAddItemComposer({
+    listId,
+    existingNames,
+    numeric,
     photosAllowed,
+    amountFormat,
     onAdded,
     onSubmitOverride,
-    onSubmitted: () => setNoteExpanded(false),
   });
-  const canAddDetails = flags.showNotes || showPhotos;
   const noteLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;
-  // `maxLength` truncates input, so reaching the cap is the only "over" state.
-  // The counters are hidden here to save height; instead the screen reader gets
-  // a hint and a one-time announcement, with no visible error styling (the value
-  // is valid and the item can still be added).
-  const nameAtMax = draft.name.length >= MAX_ITEM_NAME_LENGTH;
-  const noteAtMax = draft.note.length >= MAX_ITEM_NOTE_LENGTH;
-  useLimitAnnouncement(nameAtMax, labels.item_max_length_reached);
-  useLimitAnnouncement(noteAtMax, labels.item_max_length_reached);
-
-  useEffect(() => {
-    if (!canAddDetails) setNoteExpanded(false);
-  }, [canAddDetails]);
 
   const calculatorButton = <CalculatorTrigger onPress={calculator.open} />;
   const amountField = (
@@ -130,7 +115,7 @@ export default function AddItemBar({
         </View>
         {canAddDetails ? (
           <TouchableOpacity
-            onPress={() => setNoteExpanded(prev => !prev)}
+            onPress={toggleNoteExpanded}
             style={[styles.noteToggle, fieldSurface(c), { height: controlHeight }]}
             accessibilityRole="button"
             accessibilityLabel={labels.item_add_note_toggle}

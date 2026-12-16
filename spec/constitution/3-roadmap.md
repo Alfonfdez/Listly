@@ -1596,6 +1596,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item composer hook
+
+Status: done.
+
+- Extracted display flags/format, draft/calculator wiring, note-expanded state and auto-collapse, max-length announcements and submit wiring into `useAddItemComposer`; `AddItemBar` keeps layout, field components, photo section and styles with props/render behavior unchanged.
+- Tests: new `useAddItemComposer.test.ts` with 5 hook cases; existing AddItemBar, useItemDraft, useAddItemSubmit, useItemCalculator and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (171 files / 1349 tests), harness baseline updated. Phone: on a numeric list expanded/collapsed the add-bar details (note/photo shown, then hidden), opened the calculator, pressed a digit/clear and cancelled; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -2105,3 +2105,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract list/collection section tiles into ListsSectionTiles and share moveActionsForIndex for accessible up/down actions; ListsSections keeps grid/drag/empty orchestration.
 - Add listsSection move-action tests and update harness baseline (170 files / 1344 tests). Phone smoke checked Home/Collections/Lists tiles and select mode with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useAddItemComposer.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemComposer.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemBar flags/format, draft/calculator, note expansion/collapse, max announcements and submit wiring into useAddItemComposer; AddItemBar keeps layout/fields/photos/styles.
+- Add useAddItemComposer hook tests (5 cases) and update harness baseline (171 files / 1349 tests). Phone smoke toggled composer details and used/cancelled the calculator with unchanged data.
