@@ -1794,6 +1794,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity form actions component
+
+Status: done.
+
+- Extracted the delete, secondary-action and submit buttons with their styles from `EntityForm` into `EntityFormActions`, re-exporting `SecondaryAction`; `EntityForm` keeps fields, color picker, timestamps, slots and `useEntityForm` wiring unchanged.
+- Tests: new `EntityFormActions.test.tsx` with 5 cases; existing CreateList, EditList, CreateCollection, EditCollection and form suites stay integration gates. Gate: `npm run test:all` green (191 files / 1464 tests), harness baseline updated. Phone: opened the Mercadona list detail → Edit list, verified the Save action rendered, backed out without saving and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

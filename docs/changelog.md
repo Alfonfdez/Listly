@@ -2193,3 +2193,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/dataActionAlerts.ts, ListlyApp/src/hooks/dataActionConfirms.ts, ListlyApp/src/hooks/dataActionFeedback.ts, spec/constitution/3-roadmap.md
 - Split dataActionFeedback into dataActionAlerts (alert descriptors/error mapping/export/import/reset alerts) and dataActionConfirms (confirm/typed-confirm configs); keep dataActionFeedback.ts as a barrel.
 - Existing dataActionFeedback and DataScreen suites stay green (190 files / 1459 tests). Phone smoke verified Settings Data rows without triggering actions.
+
+[2026-12-16] refactor | ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/components/EntityFormActions.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityForm delete/secondary/submit actions and styles into EntityFormActions, re-exporting SecondaryAction; EntityForm keeps fields/timestamps/slots unchanged.
+- Add 5 EntityFormActions component tests and update harness baseline (191 files / 1464 tests). Phone smoke verified Edit list Save action and backed out with unchanged data.
