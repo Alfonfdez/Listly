@@ -1785,6 +1785,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Data action feedback split
+
+Status: done.
+
+- Split `dataActionFeedback.ts` into `dataActionAlerts.ts` (alert descriptor types, error mapping and export/import/reset alerts) and `dataActionConfirms.ts` (confirm and typed-confirm factory configs); `dataActionFeedback.ts` remains a barrel so existing imports stay unchanged.
+- Tests: existing `dataActionFeedback.test.ts` covers every moved function through the barrel; DataScreen and data-action hook suites stay integration gates. Gate: `npm run test:all` green (190 files / 1459 tests), harness baseline unchanged. Phone: opened Settings → Data and verified Export data, Import data, Delete all lists and Factory reset rows without triggering actions; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -2189,3 +2189,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/utils/listDragEnd.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/utils/listDragEnd.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveListDragEnd for handled-zone refresh gating, hover plans and metadata-based reorder/pin planning; useDragSession uses the planner with unchanged side effects.
 - Add 5 listDragEnd tests and update harness baseline (190 files / 1459 tests). Phone smoke verified Home tiles, Collections cards and Lists rows with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/dataActionAlerts.ts, ListlyApp/src/hooks/dataActionConfirms.ts, ListlyApp/src/hooks/dataActionFeedback.ts, spec/constitution/3-roadmap.md
+- Split dataActionFeedback into dataActionAlerts (alert descriptors/error mapping/export/import/reset alerts) and dataActionConfirms (confirm/typed-confirm configs); keep dataActionFeedback.ts as a barrel.
+- Existing dataActionFeedback and DataScreen suites stay green (190 files / 1459 tests). Phone smoke verified Settings Data rows without triggering actions.
