@@ -1569,6 +1569,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lock list form hook
+
+Status: done.
+
+- Extracted passphrase/current/confirm/acknowledgement/error/busy state, open reset, ordered validation, wrong-current/generic error mapping and submit lifecycle into `useLockListForm`; `LockListModal` keeps props, photo blocking, field styling and modal chrome unchanged.
+- Tests: new `useLockListForm.test.ts` with 6 hook cases; existing LockListModal, VaultUnlockView and useVaultSession suites stay integration gates. Gate: `npm run test:all` green (168 files / 1336 tests), harness baseline updated. Phone: opened Lock list on an empty list, submitted empty to see "Passphrase is too short", filled mismatched confirm values to see "Passphrases do not match", cancelled without locking and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -1,12 +1,10 @@
-import { useCallback, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { useResetOnOpen } from '../hooks/useResetOnOpen';
-import { isWrongPassphrase } from '../utils/vaultCrypto';
-import { MIN_PASSPHRASE_LENGTH, VAULT_MODES, type VaultMode } from '../constants/types';
+import { useLockListForm } from '../hooks/useLockListForm';
+import { VAULT_MODES, type VaultMode } from '../constants/types';
 import { FIELD_BOX, fieldBorderColor, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
@@ -30,55 +28,19 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
   const fs = useFontSize();
   const labels = useLabels();
 
-  const [passphrase, setPassphrase] = useState('');
-  const [current, setCurrent] = useState('');
-  const [confirmValue, setConfirmValue] = useState('');
-  const [acknowledged, setAcknowledged] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useResetOnOpen(
-    visible,
-    useCallback(() => {
-      setPassphrase('');
-      setCurrent('');
-      setConfirmValue('');
-      setAcknowledged(false);
-      setError(null);
-      setBusy(false);
-    }, []),
-  );
-
-  const submit = async () => {
-    if (mode === VAULT_MODES.change && current.length === 0) {
-      setError(labels.vault_wrong_current);
-      return;
-    }
-    if (passphrase.length < MIN_PASSPHRASE_LENGTH) {
-      setError(labels.vault_passphrase_too_short);
-      return;
-    }
-    if (passphrase !== confirmValue) {
-      setError(labels.vault_passphrase_mismatch);
-      return;
-    }
-    if (!acknowledged) {
-      setError(labels.vault_warning_required);
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    try {
-      await onConfirm(passphrase, current);
-    } catch (err) {
-      setError(
-        mode === VAULT_MODES.change && isWrongPassphrase(err)
-          ? labels.vault_wrong_current
-          : labels.error_generic,
-      );
-      setBusy(false);
-    }
-  };
+  const {
+    passphrase,
+    setPassphrase,
+    current,
+    setCurrent,
+    confirmValue,
+    setConfirmValue,
+    acknowledged,
+    toggleAcknowledged,
+    error,
+    busy,
+    submit,
+  } = useLockListForm({ visible, mode, labels, onConfirm });
 
   const fieldStyle = (invalid: boolean) => [
     styles.input,
@@ -154,7 +116,7 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
           </FormField>
           <TouchableOpacity
             style={styles.checkRow}
-            onPress={() => setAcknowledged(prev => !prev)}
+            onPress={toggleAcknowledged}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: acknowledged }}
             accessibilityLabel={labels.vault_unrecoverable_warning}
