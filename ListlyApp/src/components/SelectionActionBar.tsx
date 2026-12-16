@@ -1,38 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { useStackedLayout } from '../hooks/useStackedLayout';
+import { useSelectionActionBar } from '../hooks/useSelectionActionBar';
+import { SELECTION_BAR_GAP } from '../utils/selectionBar';
 import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, STACKED_COLUMN } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { textWeightStyles } from './textStyles';
 
-const ACTION_GAP = 8;
-const NARROW_WIDTH = 360;
-const LARGE_TEXT_SCALE = 1.2;
-
-/** Seeds the compact layout before the first layout pass (narrow screen or large text). */
-export function initialCompactSelectionBar(width: number, fontScale: number): boolean {
-  return width < NARROW_WIDTH || fontScale > LARGE_TEXT_SCALE;
-}
-
-/**
- * Whether the natural-width buttons no longer fit in the row. Widths are the
- * measured buttons; the row width excludes the bar's horizontal padding.
- */
-export function selectionBarNeedsCompact(
-  rowWidth: number,
-  buttonWidths: readonly number[],
-  gap = ACTION_GAP,
-): boolean {
-  if (rowWidth <= 0) return false;
-  const needed = buttonWidths.reduce((sum, width) => sum + width, 0)
-    + gap * Math.max(0, buttonWidths.length - 1);
-  return needed > rowWidth;
-}
+export { initialCompactSelectionBar, selectionBarNeedsCompact } from '../utils/selectionBar';
 
 interface Props {
   selectedCount: number;
@@ -65,38 +43,9 @@ export default function SelectionActionBar({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const { width, fontScale } = useWindowDimensions();
-  const stackedLayout = useStackedLayout();
   const disabled = selectedCount === 0;
   const buttonCount = onPin ? 3 : 2;
-
-  // Delete sits alone on the left and the safe actions stay right while they
-  // fit; otherwise every button fills the row. The seed avoids a first-frame
-  // jump on narrow screens or large text, and the measured pass covers long
-  // translations (e.g. German "Anheftung aufheben").
-  const [compact, setCompact] = useState(() => initialCompactSelectionBar(width, fontScale));
-  const rowWidth = useRef(0);
-  const buttonWidths = useRef<number[]>([]);
-
-  useEffect(() => {
-    rowWidth.current = 0;
-    buttonWidths.current = [];
-    setCompact(initialCompactSelectionBar(width, fontScale));
-  }, [width, fontScale]);
-
-  const checkFit = () => {
-    if (compact) return;
-    const measured = buttonWidths.current.slice(0, buttonCount);
-    if (measured.length < buttonCount || measured.some(value => !value)) return;
-    if (selectionBarNeedsCompact(rowWidth.current, measured)) setCompact(true);
-  };
-
-  const measure = (index: number) => (event: LayoutChangeEvent) => {
-    buttonWidths.current[index] = event.nativeEvent.layout.width;
-    checkFit();
-  };
-
-  const stacked = compact && stackedLayout;
+  const { compact, stacked, measure, onRowLayout } = useSelectionActionBar({ buttonCount });
   const buttonStyles = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
   const firstSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : styles.safeStart;
   const secondSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
@@ -113,10 +62,7 @@ export default function SelectionActionBar({
       <View
         testID="selection-actions"
         style={[styles.actions, stacked && styles.actionsStacked]}
-        onLayout={event => {
-          rowWidth.current = event.nativeEvent.layout.width;
-          checkFit();
-        }}
+        onLayout={onRowLayout}
       >
         <TouchableOpacity
           onPress={onDelete}
@@ -180,7 +126,7 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    gap: ACTION_GAP,
+    gap: SELECTION_BAR_GAP,
     marginTop: 12,
   },
   button: {
