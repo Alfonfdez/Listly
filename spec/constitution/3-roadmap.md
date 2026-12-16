@@ -1803,6 +1803,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item fields modules
+
+Status: done.
+
+- Split `ItemFields.tsx` into `itemFields/itemFieldStyles.ts`, `ItemNameField`, `ItemAmountField`, `ItemQuantityField`, `ItemNoteField` and `ItemLineTotal`; `ItemFields.tsx` remains a compatibility barrel preserving every export/import.
+- Tests: existing `ItemFields.test.tsx` plus ItemFormModal, AddItemBar and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (191 files / 1464 tests), harness baseline unchanged. Phone: Mercadona add-bar Amount/calculator/Quantity fields and Edit item Name/Amount/Quantity/Total/Note fields rendered, cancelled without changes, and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
