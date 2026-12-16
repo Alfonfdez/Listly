@@ -1,23 +1,15 @@
-import { Text, View, StyleSheet, Image } from 'react-native';
 import { memo, useEffect, useMemo, type ComponentType } from 'react';
-import appConfig from '../../app.json';
-import { Ionicons } from '@expo/vector-icons';
-import { NavigationContainer, useNavigation, CommonActions } from '@react-navigation/native';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
   type NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
-import {
-  createDrawerNavigator,
-  DrawerContentScrollView,
-  DrawerItem,
-  type DrawerContentComponentProps,
-} from '@react-navigation/drawer';
+import { createDrawerNavigator } from '@react-navigation/drawer';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ROUTES, type RootStackParamList, type IconName } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICONS } from '../constants/icons';
 import HomeScreen from '../screens/HomeScreen';
 import ListsScreen from '../screens/ListsScreen';
 import CollectionsScreen from '../screens/CollectionsScreen';
@@ -33,16 +25,15 @@ import AppearanceScreen from '../screens/settings/AppearanceScreen';
 import RegionalScreen from '../screens/settings/RegionalScreen';
 import PersonalizationScreen from '../screens/settings/PersonalizationScreen';
 import DataScreen from '../screens/settings/DataScreen';
-import DrawerMenuButton from '../components/DrawerMenuButton';
-import DrawerFooter from '../components/DrawerFooter';
-import { SMALL_BORDER_RADIUS } from '../components/componentStyles';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from '../components/textStyles';
+import CustomDrawerContent from './CustomDrawerContent';
+import { HeaderTitle, StackHeaderLeft } from './StackHeader';
+import { DRAWER_ROUTE, setStackNavigation } from './stackNavigation';
+import { TYPE_SCALE } from '../constants/typography';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
 
-let _stackNav: NativeStackNavigationProp<RootStackParamList> | null = null;
+const DRAWER_WIDTH = 260;
 
 type ScreenDef = {
   name: keyof RootStackParamList;
@@ -52,100 +43,10 @@ type ScreenDef = {
   headerLeft?: boolean;
 };
 
-const HeaderTitle = memo(function HeaderTitle({ icon, title }: { icon?: IconName; title: string }) {
-  const fs = useFontSize();
-  const { activeColors: c } = useConfig();
-  return (
-    <View style={styles.headerTitleRow}>
-      {icon ? <Ionicons name={icon} size={ICON_SIZES.md} color={c.text} /> : null}
-      <Text
-        numberOfLines={1}
-        ellipsizeMode="tail"
-        style={[styles.headerTitleText, { color: c.text, fontSize: fs(TYPE_SCALE.headerTitle) }]}
-      >
-        {title}
-      </Text>
-    </View>
-  );
-});
-
-const StackHeaderLeft = memo(function StackHeaderLeft() {
-  const labels = useLabels();
-  return <DrawerMenuButton accessibilityLabel={labels.home_open_menu} />;
-});
-
-type DrawerScreenName = typeof ROUTES.Home | typeof ROUTES.Lists | typeof ROUTES.Collections | typeof ROUTES.Photos | typeof ROUTES.Settings;
-
-const DRAWER_ROUTE = 'Main' as const;
-const DRAWER_WIDTH = 260;
-const DRAWER_LOGO_SIZE = 36;
-
-type DrawerItemDef =
-  | { label: string; icon: IconName; screen: DrawerScreenName }
-  | { separator: true };
-
-function openDrawerScreen(navigation: DrawerContentComponentProps['navigation'], screen: DrawerScreenName) {
-  if (screen === ROUTES.Home || screen === ROUTES.Lists || screen === ROUTES.Collections || screen === ROUTES.Photos) {
-    if (_stackNav) {
-      _stackNav.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [{ name: screen }],
-        }),
-      );
-    }
-  } else {
-    navigation.navigate(DRAWER_ROUTE, { screen });
-  }
-  navigation.closeDrawer();
-}
-
-function CustomDrawerContent(props: DrawerContentComponentProps) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const labels = useLabels();
-
-  const drawerItems: DrawerItemDef[] = [
-    { label: labels.nav_home, icon: ICONS.home, screen: ROUTES.Home },
-    { label: labels.nav_collections, icon: ICONS.collection, screen: ROUTES.Collections },
-    { label: labels.nav_lists, icon: ICONS.list, screen: ROUTES.Lists },
-    { label: labels.nav_photos, icon: ICONS.images, screen: ROUTES.Photos },
-    { separator: true },
-    { label: labels.nav_settings, icon: ICONS.settings, screen: ROUTES.Settings },
-  ];
-
-  return (
-    <View style={[styles.drawerContainer, { backgroundColor: c.surface }]}>
-      <DrawerContentScrollView {...props} style={{ backgroundColor: c.surface }}>
-        <View style={[styles.drawerHeader, { borderBottomColor: c.border }]}>
-          <Image source={require('../../assets/icon.png')} style={styles.drawerLogo} />
-          <Text style={[textWeightStyles.bold, { color: c.primary, fontSize: fs(TYPE_SCALE.drawerTitle) }]}>
-            {labels.app_name}
-          </Text>
-        </View>
-        {drawerItems.map((item, index) =>
-          'separator' in item ? (
-            <View key={`sep-${index}`} style={[styles.separator, { backgroundColor: c.border }]} />
-          ) : (
-            <DrawerItem
-              key={item.screen}
-              label={item.label}
-              onPress={() => openDrawerScreen(props.navigation, item.screen)}
-              icon={({ color, size }) => <Ionicons name={item.icon} size={size} color={color} />}
-              labelStyle={{ color: c.text, fontSize: fs(TYPE_SCALE.body) }}
-              inactiveTintColor={c.primary}
-            />
-          ))}
-      </DrawerContentScrollView>
-      <DrawerFooter version={appConfig.expo.version} />
-    </View>
-  );
-}
-
 function createNavCapture(Screen: ComponentType) {
   return function NavCapture() {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-    useEffect(() => { _stackNav = navigation; }, [navigation]);
+    useEffect(() => { setStackNavigation(navigation); }, [navigation]);
     return <Screen />;
   };
 }
@@ -230,38 +131,3 @@ export default function AppNavigator() {
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  drawerContainer: { flex: 1 },
-  drawerHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 20,
-    borderBottomWidth: 1,
-    marginBottom: 8,
-  },
-  drawerLogo: {
-    width: DRAWER_LOGO_SIZE,
-    height: DRAWER_LOGO_SIZE,
-    borderRadius: SMALL_BORDER_RADIUS,
-  },
-  separator: {
-    height: 1,
-    marginVertical: 8,
-    marginHorizontal: 16,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    flexShrink: 1,
-    maxWidth: '100%',
-    paddingHorizontal: 8,
-  },
-  headerTitleText: {
-    flexShrink: 1,
-    minWidth: 0,
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-});
