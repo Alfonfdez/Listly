@@ -6,7 +6,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import { useFormatBytes } from '../../hooks/useFormatBytes';
 import { contrastInk } from '../../utils/color';
-import { photoRefKey } from '../../utils/photoQueries';
+import { nonMissingPhotoCount, photoCellMeta } from '../../utils/photoItemMeta';
 import type { PhotoEntry, PhotoItem } from '../../utils/photoLibrary';
 import { PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
@@ -61,7 +61,7 @@ function PhotoItemCard({
         </Text>
         <Text style={[styles.itemMeta, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
           {labels.photos_section_count(
-            item.photos.filter(photo => !photo.missing).length,
+            nonMissingPhotoCount(item.photos),
             formatBytes(item.bytes),
           )}
         </Text>
@@ -69,14 +69,12 @@ function PhotoItemCard({
 
       <View style={styles.photoRow}>
         {item.photos.map((photo, index) => {
-          const refKey = photoRefKey({ itemId: item.id, uri: photo.uri });
-          const selected = selectedIds.has(refKey);
-          const others = photo.owners.filter(owner => owner.itemId !== item.id);
-          const sharedCaption = others.length === 0
-            ? null
-            : others.length === 1
-              ? labels.photos_also_in(others[0].itemName)
-              : labels.photos_also_in_count(others.length);
+          const { selected, sharedCaption } = photoCellMeta({
+            itemId: item.id,
+            photo,
+            selectedIds,
+            labels,
+          });
           return (
             <View key={`${photo.uri}-${index}`} testID={PHOTO_TEST_IDS.cell(item.id, index)} style={styles.photoCell}>
               <Pressable

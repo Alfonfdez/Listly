@@ -1731,6 +1731,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo item meta helpers
+
+Status: done.
+
+- Added `utils/photoItemMeta.ts` (`nonMissingPhotoCount`, `photoCellMeta`) for PhotoItemCard header counts, item-scoped selection keys and shared-owner captions; `PhotoItemCard` keeps rendering, testIDs, accessibility and styles unchanged.
+- Tests: new `photoItemMeta.test.ts` with 5 cases; existing PhotosScreen, photo query and photo component/hook suites stay integration gates. Gate: `npm run test:all` green (185 files / 1435 tests), harness baseline updated. Phone: opened Photos from the drawer and verified the header, `0 photos` summary and empty state (device fixture has no photos); closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
