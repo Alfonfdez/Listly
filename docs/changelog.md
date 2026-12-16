@@ -2157,3 +2157,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/components/tileStyles.ts, ListlyApp/src/components/TileShell.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/Tile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split Tile.tsx into tileStyles, TileShell, TileParts and a compatibility barrel; preserve component props/behavior and add tile-progress testID.
 - Add 6 direct Tile component tests and update harness baseline (182 files / 1420 tests). Phone smoke verified Home tiles, Collections cards and Lists rows with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/modalFooter.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/utils/modalFooter.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveModalFooterState for secondary/confirm visibility, inactive state and confirm color roles; ModalFooter maps roles to theme colors and keeps layout/styles.
+- Add 5 modalFooter tests and update harness baseline (183 files / 1425 tests). Phone smoke verified edit-item and More actions footers and cancelled with unchanged data.
