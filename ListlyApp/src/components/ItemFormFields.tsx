@@ -6,9 +6,10 @@ import type { useItemDraft } from '../hooks/useItemDraft';
 import { useItemFormFields } from '../hooks/useItemFormFields';
 import { fieldSurface } from './componentStyles';
 import { EDIT_ITEM_NOTE_LINES } from '../constants/layout';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
+import { MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { ItemNameField, ItemNoteField } from './ItemFields';
+import { ItemNoteField } from './ItemFields';
+import ItemFormNameField from './ItemFormNameField';
 import ItemFormNumericFields from './ItemFormNumericFields';
 import PhotoSection from './PhotoSection';
 import EntityTimestamps from './EntityTimestamps';
@@ -71,25 +72,11 @@ export default function ItemFormFields({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <FormField
-          label={labels.item_name_label}
-          right={<CharCounter current={draft.name.length} max={MAX_ITEM_NAME_LENGTH} />}
-          error={draft.error ? labels[draft.error] : null}
-        >
-          <ItemNameField
-            value={draft.name}
-            onChangeText={draft.onNameChange}
-            placeholder={labels.item_name_label}
-            accessibilityLabel={labels.item_name_label}
-            multiline
-            showCounter={false}
-            style={[
-              styles.input,
-              fieldSurface(c, draft.error !== null),
-              { height: nameInputHeight, lineHeight: fieldLineHeight },
-            ]}
-          />
-        </FormField>
+        <ItemFormNameField
+          draft={draft}
+          fieldLineHeight={fieldLineHeight}
+          nameInputHeight={nameInputHeight}
+        />
 
         <ItemFormNumericFields
           numeric={numeric}
