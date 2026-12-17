@@ -2245,3 +2245,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/modalShell.ts, ListlyApp/src/components/ModalShell.tsx, ListlyApp/tests/utils/modalShell.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveModalShellLayout for keyboard lift/Android inset, numeric and percentage maxHeight, available-height clamping and overlay bottom padding; ModalShell uses the resolved values with unchanged rendering.
 - Add 5 modalShell tests and update harness baseline (201 files / 1519 tests). Phone smoke verified edit-item modal open/cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/quantityInput.ts, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/utils/quantityInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add quantityInput helpers (QUANTITY_MAX_DIGITS, sanitizeQuantityDigits, quantityFromDigits) for digit stripping, length cap and clamped parsing; QuantityStepper keeps identical styling and state behavior.
+- Add 5 quantityInput tests and update harness baseline (202 files / 1524 tests). Phone smoke verified Tomates edit-item Quantity 1 and Total 4.50 with unchanged data.

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { clampQuantity } from '../utils/numeric';
+import { QUANTITY_MAX_DIGITS, quantityFromDigits, sanitizeQuantityDigits } from '../utils/quantityInput';
 import { BUTTON_BORDER_RADIUS, HIT_SLOP, fieldSurface } from './componentStyles';
 import { MAX_QUANTITY } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
@@ -20,8 +21,6 @@ interface Props {
   /** Narrower buttons/gaps so three numeric fields fit on one row in the edit modal. */
   compact?: boolean;
 }
-
-const MAX_DIGITS = String(MAX_QUANTITY).length;
 
 /** Stepper geometry: a 44px value slot with 32px step buttons (24 compact). */
 const STEPPER_METRICS = {
@@ -63,9 +62,9 @@ export default function QuantityStepper({
   };
 
   const changeText = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, MAX_DIGITS);
+    const digits = sanitizeQuantityDigits(raw);
     setText(digits);
-    onChange(digits === '' ? 0 : clampQuantity(Number.parseInt(digits, 10)));
+    onChange(quantityFromDigits(digits));
   };
 
   const blur = () => {
@@ -98,7 +97,7 @@ export default function QuantityStepper({
         onSubmitEditing={blur}
         keyboardType="number-pad"
         inputMode="numeric"
-        maxLength={MAX_DIGITS}
+        maxLength={QUANTITY_MAX_DIGITS}
         selectTextOnFocus
         returnKeyType="done"
         accessibilityLabel={label}
