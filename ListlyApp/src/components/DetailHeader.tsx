@@ -1,7 +1,6 @@
 import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useFontSize } from '../hooks/useFontSize';
-import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
+import DetailActionsSlot from './DetailActionsSlot';
 import DetailProgressSection, { type DetailValueProgress } from './DetailProgressSection';
 import DetailTitleRow from './DetailTitleRow';
 import type { IconName } from '../constants/types';
@@ -38,8 +37,6 @@ export default function DetailHeader({
   progressPercentText,
   valueProgress,
 }: Props) {
-  const fs = useFontSize();
-
   return (
     <View style={styles.headerBlock}>
       <DetailTitleRow
@@ -56,16 +53,7 @@ export default function DetailHeader({
         progressPercentText={progressPercentText}
         valueProgress={valueProgress}
       />
-      {trailing ? (
-        <View style={styles.actionsBlock}>
-          <View testID="header-actions-row" style={styles.actionsRow}>
-            {trailing}
-          </View>
-          <View testID="header-feedback" style={[styles.feedbackRow, { minHeight: fs(FEEDBACK_LINE_HEIGHT) }]}>
-            {feedback}
-          </View>
-        </View>
-      ) : null}
+      <DetailActionsSlot trailing={trailing} feedback={feedback} />
     </View>
   );
 }
@@ -83,20 +71,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
     paddingLeft: ICON_BADGE_SIZE + 12,
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    flexShrink: 1,
-  },
-  // The feedback line reserves its height so a copy message never moves the
-  // buttons (or anything below them).
-  actionsBlock: {
-    gap: 2,
-  },
-  feedbackRow: {
-    justifyContent: 'center',
-    alignItems: 'flex-end',
   },
 });
