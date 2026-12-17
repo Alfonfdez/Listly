@@ -1875,6 +1875,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo summary helper
+
+Status: done.
+
+- Added `resolvePhotoSummaryProgress` in `utils/photoSummary.ts` for backup percent, visible fill sliver and warning/danger/primary tone; `PhotoSummaryCard` maps tone to theme color and keeps summary/bar/caption/unlinked/styles unchanged.
+- Tests: new `photoSummary.test.ts` with 5 cases; existing PhotoSummaryCard, PhotosScreen and photo utility suites stay integration gates. Gate: `npm run test:all` green (198 files / 1504 tests), harness baseline updated. Phone: Photos summary showed `0 photos`, `0 B`, `Backup estimate 16 KB of 100 MB` and empty state; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
