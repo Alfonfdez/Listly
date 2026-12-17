@@ -2213,3 +2213,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/ItemFormNumericFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemFormNumericFields for amount/quantity/total fields, inline/stacked/wide layouts and numeric styles; ItemFormFields keeps scroll/name/note/photos/timestamps/calculator modal.
 - Add 5 ItemFormNumericFields tests and update harness baseline (194 files / 1479 tests). Phone smoke verified edit-item numeric fields and cancelled with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemNumericFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemNumericFields for numeric amount/calculator/quantity/total fields, inline/stacked layouts and styles; AddItemBar keeps composer/add button/details/calculator modal.
+- Add 5 AddItemNumericFields tests and update harness baseline (195 files / 1484 tests). Phone smoke verified Mercadona numeric add-bar fields with unchanged data.

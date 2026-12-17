@@ -1839,6 +1839,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item numeric fields component
+
+Status: done.
+
+- Extracted the numeric Amount/calculator/Quantity/Total fields, inline/stacked layout branches and numeric styles from `AddItemBar` into `AddItemNumericFields`; `AddItemBar` keeps composer row/add button/details/calculator modal and passes control height, format and calculator open callback.
+- Tests: new `AddItemNumericFields.test.tsx` with 5 cases; existing AddItemBar, AddItemDetails, ItemFields, useAddItemComposer and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (195 files / 1484 tests), harness baseline updated. Phone: Mercadona list detail numeric add bar showed Amount, calculator, Quantity and Total fields, and the app closed with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

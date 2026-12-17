@@ -8,14 +8,14 @@ import { useAddItemBarLayout } from '../hooks/useAddItemBarLayout';
 import type { AddItemSubmitOverride } from '../hooks/useAddItemSubmit';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { useAddItemComposer } from '../hooks/useAddItemComposer';
-import { ItemAmountField, ItemLineTotal, ItemNameField, ItemQuantityField } from './ItemFields';
+import { ItemNameField } from './ItemFields';
 import AddItemDetails from './AddItemDetails';
+import AddItemNumericFields from './AddItemNumericFields';
 import CalculatorModal from './CalculatorModal';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, PRESSED_STYLE, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import CalculatorTrigger from './CalculatorTrigger';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
@@ -65,28 +65,6 @@ export default function AddItemBar({
     onAdded,
     onSubmitOverride,
   });
-
-  const calculatorButton = <CalculatorTrigger onPress={calculator.open} />;
-  const amountField = (
-    <ItemAmountField
-      value={draft.amountDisplay}
-      onChangeText={draft.onAmountChange}
-      onFocus={draft.onAmountFocus}
-      onBlur={draft.onAmountBlur}
-      style={[styles.input, styles.amountInput, fieldSurface(c), { height: controlHeight }]}
-    />
-  );
-  const quantityField = <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />;
-  const lineTotal = (
-    <ItemLineTotal
-      amountMinor={draft.amountMinor}
-      quantity={draft.quantity}
-      fontSize={fs(TYPE_SCALE.control)}
-      currency={format.currency}
-      amountFormat={format.amountFormat}
-      style={[styles.lineTotal, stacked && styles.stackedLineTotal]}
-    />
-  );
 
   return (
     <View testID="add-item-bar" style={[styles.addRow, { backgroundColor: c.surface, borderTopColor: c.border }]}>
@@ -139,28 +117,14 @@ export default function AddItemBar({
           <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
         </Pressable>
       </View>
-      {numeric ? (
-        stacked ? (
-          <View style={styles.numericStack}>
-            <View style={styles.numericRow}>
-              {amountField}
-              {calculatorButton}
-            </View>
-            <View style={[styles.numericRow, styles.numericWrapRow]}>
-              {quantityField}
-              <View style={styles.numericSpacer} />
-              {lineTotal}
-            </View>
-          </View>
-        ) : (
-          <View style={[styles.numericRow, styles.numericRowTop]}>
-            {amountField}
-            {calculatorButton}
-            {quantityField}
-            {lineTotal}
-          </View>
-        )
-      ) : null}
+      <AddItemNumericFields
+        numeric={numeric}
+        stacked={stacked}
+        controlHeight={controlHeight}
+        format={format}
+        onOpenCalculator={calculator.open}
+        draft={draft}
+      />
       <AddItemDetails
         canAddDetails={canAddDetails}
         noteExpanded={noteExpanded}
@@ -195,37 +159,6 @@ const styles = StyleSheet.create({
   },
   input: {
     textAlignVertical: 'center',
-  },
-  numericRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  numericWrapRow: {
-    flexWrap: 'wrap',
-    rowGap: 8,
-  },
-  numericRowTop: {
-    marginTop: 4,
-  },
-  numericStack: {
-    gap: 8,
-    marginTop: 4,
-  },
-  numericSpacer: {
-    flex: 1,
-  },
-  amountInput: {
-    flex: 1,
-    // Web inputs keep their intrinsic width unless they are allowed to shrink.
-    minWidth: 0,
-  },
-  lineTotal: {
-    fontWeight: FONT_WEIGHT.bold,
-    maxWidth: '100%',
-  },
-  stackedLineTotal: {
-    marginLeft: 'auto',
   },
   noteToggle: {
     justifyContent: 'center',
