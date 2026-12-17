@@ -2172,6 +2172,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists view scope helper
+
+Status: done.
+
+- Added `resolveListsViewScope` in `utils/listsViewScope.ts` for mode-based list scope (collection detail lookup/fallback, home base lists, collections empty, lists full); `useListsViewData` keeps filtering, drag ordering, repository refresh and returned fields unchanged.
+- Tests: new `listsViewScope.test.ts` with 5 cases; existing useListsViewData, ListsView and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (231 files / 1669 tests), harness baseline updated. Phone: Home/Collections showed Develop & Viajes cards and Lists showed Finly; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
