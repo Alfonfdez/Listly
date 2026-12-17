@@ -1,21 +1,14 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import type { RefObject } from 'react';
-import { useConfig } from '../context/ConfigContext';
-import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { useItemFormFields } from '../hooks/useItemFormFields';
-import { fieldSurface } from './componentStyles';
-import { EDIT_ITEM_NOTE_LINES } from '../constants/layout';
-import { MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { ItemNoteField } from './ItemFields';
 import ItemFormNameField from './ItemFormNameField';
+import ItemFormNoteField from './ItemFormNoteField';
 import ItemFormNumericFields from './ItemFormNumericFields';
 import PhotoSection from './PhotoSection';
 import EntityTimestamps from './EntityTimestamps';
 import CalculatorModal from './CalculatorModal';
-import FormField from './FormField';
-import CharCounter from './CharCounter';
 
 // The web focus ring is painted outside the field; the scroller clips
 // horizontally, so it needs this much room on each side.
@@ -49,8 +42,6 @@ export default function ItemFormFields({
   createdAt,
   updatedAt,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const labels = useLabels();
   const {
     calculator,
     stacked,
@@ -90,25 +81,13 @@ export default function ItemFormFields({
         />
 
         {showNotes ? (
-          <View onLayout={event => { noteBlockY.current = event.nativeEvent.layout.y; }}>
-            <FormField
-              label={labels.item_note_label}
-              right={<CharCounter current={draft.note.length} max={MAX_ITEM_NOTE_LENGTH} />}
-            >
-              <ItemNoteField
-                value={draft.note}
-                onChangeText={draft.setNote}
-                onFocus={focusNote}
-                numberOfLines={EDIT_ITEM_NOTE_LINES}
-                showCounter={false}
-                style={[
-                  styles.input,
-                  fieldSurface(c),
-                  { height: noteInputHeight, lineHeight: fieldLineHeight },
-                ]}
-              />
-            </FormField>
-          </View>
+          <ItemFormNoteField
+            draft={draft}
+            noteInputHeight={noteInputHeight}
+            fieldLineHeight={fieldLineHeight}
+            noteBlockY={noteBlockY}
+            onFocus={focusNote}
+          />
         ) : null}
 
         {showPhotos ? (
@@ -143,9 +122,6 @@ const styles = StyleSheet.create({
   fieldsContent: {
     gap: 8,
     paddingHorizontal: FOCUS_RING_ROOM,
-  },
-  input: {
-    paddingVertical: 10,
   },
   photoSection: {
     marginTop: 0,
