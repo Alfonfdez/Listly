@@ -6,7 +6,6 @@ import { CommonActions, useNavigation, useRoute, type RouteProp } from '@react-n
 import { LIST_KINDS, MERGE_NOTICE, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
 import type { Item, ListWithCounts } from '../database/types';
 import { useApp } from '../context/AppContext';
-import { useConfig } from '../context/ConfigContext';
 import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useDragOrder } from '../hooks/useDragOrder';
@@ -21,7 +20,7 @@ import { resolveListAmountFormat } from '../utils/numeric';
 import ScreenShell from '../components/ScreenShell';
 import NotFoundScreen from '../components/NotFoundScreen';
 import ListDetailHeader from '../components/ListDetailHeader';
-import BatchToolbar from '../components/BatchToolbar';
+import ListDetailStickyHeader from '../components/ListDetailStickyHeader';
 import ListDetailSearchBar from '../components/ListDetailSearchBar';
 import ListDetailItemRow from '../components/ListDetailItemRow';
 import ItemList from '../components/ItemList';
@@ -55,7 +54,6 @@ export default function ListDetailScreen() {
   const { listId, notice } = route.params;
 
   const { lists, itemsByListId, collections, refresh, lockedListIds, ensureListItems, dataVersion } = useApp();
-  const { activeColors: c } = useConfig();
   const globalFormat = useAmountFormat();
   const labels = useLabels();
   const keyboardHeight = useKeyboardHeight();
@@ -323,27 +321,22 @@ export default function ListDetailScreen() {
         {/* Sticky top area: header (icon/name/buttons + count bar + value bar)
             and the batch toolbar. It stays fixed above the scrolling items, and
             above the bottom bar while the keyboard is open. */}
-        <View testID="list-sticky">
-          <View
-            testID="list-header-surface"
-            style={[listDetailStyles.headerSurface, { backgroundColor: c.surface, borderBottomColor: c.border }]}
-          >
-            {header}
-          </View>
-          {items.length > 0 && !selectMode && !searchActive && !keyboardOpen ? (
-            <BatchToolbar
-              sortLabel={sortLabel}
-              sortActive={sortActive}
-              sortDirection={sortDirection}
-              done={done}
-              total={total}
-              onOpenSort={openSortModal}
-              onCompleteAll={() => void completeAll()}
-              onUncompleteAll={() => void uncompleteAll()}
-              onClearCompleted={openClearCompleted}
-            />
-          ) : null}
-        </View>
+        <ListDetailStickyHeader
+          header={header}
+          surfaceStyle={listDetailStyles.headerSurface}
+          showBatchToolbar={items.length > 0 && !selectMode && !searchActive && !keyboardOpen}
+          batch={{
+            sortLabel,
+            sortActive,
+            sortDirection,
+            done,
+            total,
+            onOpenSort: openSortModal,
+            onCompleteAll: () => void completeAll(),
+            onUncompleteAll: () => void uncompleteAll(),
+            onClearCompleted: openClearCompleted,
+          }}
+        />
 
         <ListDetailSelectAllRow
           visible={selectMode}
