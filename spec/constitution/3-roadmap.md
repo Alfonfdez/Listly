@@ -2109,6 +2109,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Calculator key press helper
+
+Status: done.
+
+- Added `applyCalculatorKey` in `utils/calculatorInput.ts` for clear/backspace/equals transitions, operator replacement/leading-minus rules, decimal-once-per-operand and post-evaluation start-new behavior; `useCalculatorInput` keeps open reset, live result and returned API unchanged.
+- Tests: new `calculatorInput.test.ts` with 5 cases; existing useCalculatorInput, CalculatorKeypad and CalculatorModal suites stay integration gates. Gate: `npm run test:all` green (224 files / 1634 tests), harness baseline updated. Phone: opened Tomates edit-item calculator, entered keys and observed updated expression/result; cancelled calculator and modal back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
