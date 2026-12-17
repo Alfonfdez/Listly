@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import type { SortableGridDragEndParams } from 'react-native-sortables';
 import { filterCollectionsByQuery } from '../utils/collectionSearch';
 import { filterListsByQuery } from '../utils/search';
+import { resolveListsViewScope } from '../utils/listsViewScope';
 import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
 import { readDragMeta } from '../utils/dragParams';
-import { LIST_VIEW_MODES, type ListViewMode } from '../constants/types';
+import { type ListViewMode } from '../constants/types';
 import { collectionRepo } from '../database';
 import { runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
 import { useDragOrder } from './useDragOrder';
@@ -34,14 +35,16 @@ export function useListsViewData({
   itemNamesByListId,
   refresh,
 }: Options) {
-  const scopeLists = useMemo(() => {
-    if (mode === LIST_VIEW_MODES.collection && collectionId !== undefined) {
-      return listsByCollectionId.get(collectionId) ?? [];
-    }
-    if (mode === LIST_VIEW_MODES.home) return baseLists;
-    if (mode === LIST_VIEW_MODES.collections) return [];
-    return lists;
-  }, [mode, collectionId, listsByCollectionId, baseLists, lists]);
+  const scopeLists = useMemo(
+    () => resolveListsViewScope({
+      mode,
+      collectionId,
+      listsByCollectionId,
+      baseLists,
+      lists,
+    }),
+    [mode, collectionId, listsByCollectionId, baseLists, lists],
+  );
 
   const filteredLists = useMemo(
     () => filterListsByQuery(scopeLists, itemNamesByListId, query),

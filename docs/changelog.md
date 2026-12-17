@@ -2361,3 +2361,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/confirmText.ts, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/tests/utils/confirmText.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add matchesConfirmationText in utils/confirmText.ts for trimmed exact case-sensitive confirmation matching; ConfirmWithTextModal keeps reset, busy handling, footer wiring and styles unchanged.
 - Add 5 confirmText tests and update harness baseline (230 files / 1664 tests). Phone smoke verified typed DELETE confirmation modal and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/listsViewScope.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/tests/utils/listsViewScope.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListsViewScope in utils/listsViewScope.ts for collection/home/collections/lists scope selection; useListsViewData keeps filtering, drag ordering, refresh behavior and API unchanged.
+- Add 5 listsViewScope tests and update harness baseline (231 files / 1669 tests). Phone smoke verified Home/Collections/Lists views with unchanged data.
