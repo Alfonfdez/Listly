@@ -1,21 +1,17 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { useEntityForm, type EntityFormData, type StringTranslationKey } from '../hooks/useEntityForm';
 import { LIST_ICONS } from '../constants/listIcons';
-import { FORM_INPUT_HEIGHT } from '../constants/layout';
 import type { IconName } from '../constants/types';
-import CharCounter from './CharCounter';
 import ColorGrid from './ColorGrid';
 import ColorPickerModal from './ColorPickerModal';
 import EntityFormActions, { type SecondaryAction } from './EntityFormActions';
+import EntityNameField from './EntityNameField';
 import FormField from './FormField';
 import IconGrid from './IconGrid';
 import EntityTimestamps from './EntityTimestamps';
-import { FIELD_BOX, SURFACE_BOTTOM_PADDING, SURFACE_PADDING, fieldBorderColor } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import { SURFACE_BOTTOM_PADDING, SURFACE_PADDING } from './componentStyles';
 
 export type { SecondaryAction } from './EntityFormActions';
 
@@ -65,8 +61,6 @@ export default function EntityForm<TError extends StringTranslationKey>({
   updatedAt,
   onSubmit,
 }: Props<TError>) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
 
   const form = useEntityForm({
@@ -81,39 +75,21 @@ export default function EntityForm<TError extends StringTranslationKey>({
     onSubmit,
   });
 
-  const inputStyle = {
-    // Single-line: a fixed height stops pasted multi-line text from growing it.
-    height: FORM_INPUT_HEIGHT,
-    ...FIELD_BOX,
-    backgroundColor: c.surface,
-    borderColor: c.border,
-    color: c.text,
-    fontSize: fs(TYPE_SCALE.control),
-  };
-
   return (
     <ScrollView
       style={styles.scroll}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <FormField
+      <EntityNameField
         label={nameLabel}
-        right={<CharCounter current={form.name.length} max={maxNameLength} />}
+        value={form.name}
+        maxLength={maxNameLength}
         error={form.showError && form.error ? labels[form.error] : null}
-        style={styles.field}
-      >
-        <TextInput
-          value={form.name}
-          onChangeText={form.handleNameChange}
-          onBlur={form.handleNameBlur}
-          maxLength={maxNameLength}
-          placeholder={nameLabel}
-          placeholderTextColor={c.textSecondary}
-          style={[inputStyle, { borderColor: fieldBorderColor(c, form.showError) }]}
-          accessibilityLabel={nameLabel}
-        />
-      </FormField>
+        invalid={form.showError}
+        onChangeText={form.handleNameChange}
+        onBlur={form.handleNameBlur}
+      />
 
       {kindSlot ? <View style={styles.field}>{kindSlot}</View> : null}
 
