@@ -2353,3 +2353,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/optionFilter.ts, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/utils/optionFilter.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add filterOptionsByQuery in utils/optionFilter.ts for enabled/trimmed case-insensitive option label filtering; OptionPickerModal keeps reset, search field, radio selection, footer and visibility behavior unchanged.
 - Add 5 optionFilter tests and update harness baseline (228 files / 1654 tests). Phone smoke verified Settings Regional Currency picker search filtering to Euro with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListsViewHeader.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/tests/components/ListsViewHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsViewHeader for optional header, search bar and select-all row with moved wrapper style; ListsView keeps data hooks, loading state, ListsSections, ListsActions and props unchanged.
+- Add 5 ListsViewHeader tests and update harness baseline (229 files / 1659 tests). Phone smoke verified Home search bar and select-all row with unchanged data.

@@ -2,14 +2,12 @@ import { useCallback, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
-import { useLabels } from '../hooks/useLabels';
 import { useListsViewData } from '../hooks/useListsViewData';
 import { useListsSelectable } from '../hooks/useListsSelectable';
 import { useListsSelection } from '../hooks/useListsSelection';
 import { useListsDrag } from '../hooks/useListsDrag';
 import { LIST_VIEW_MODES, type ListViewMode, type ListLayout } from '../constants/types';
-import SearchBar from './SearchBar';
-import SelectAllRow from './SelectAllRow';
+import ListsViewHeader from './ListsViewHeader';
 import ListsSections from './ListsSections';
 import ListsActions from './ListsActions';
 import LoadingIndicator from './LoadingIndicator';
@@ -81,7 +79,6 @@ export default function ListsView({
     loading,
     refresh,
   } = useApp();
-  const labels = useLabels();
 
   useFocusEffect(
     useCallback(() => {
@@ -146,28 +143,19 @@ export default function ListsView({
 
   return (
     <View style={styles.content}>
-      {header}
-      {searchActive ? (
-        <SearchBar
-          placeholder={labels.home_search_placeholder}
-          value={query}
-          onChangeText={onQueryChange}
-          onClose={onSearchClose}
-          autoFocus
-        />
-      ) : null}
-
-      {selectMode && selectableCount > 0 ? (
-        <View style={styles.selectAllWrap}>
-          <SelectAllRow
-            allSelected={allSelected}
-            countLabel={labels.select_count(selectableCount)}
-            selectAllLabel={labels.select_all}
-            deselectAllLabel={labels.deselect_all}
-            onToggle={() => onToggleSelectAll(selectableListIds, selectableCollectionIds)}
-          />
-        </View>
-      ) : null}
+      <ListsViewHeader
+        header={header}
+        searchActive={searchActive}
+        query={query}
+        onQueryChange={onQueryChange}
+        onSearchClose={onSearchClose}
+        selectMode={selectMode}
+        selectableCount={selectableCount}
+        allSelected={allSelected}
+        selectableListIds={selectableListIds}
+        selectableCollectionIds={selectableCollectionIds}
+        onToggleSelectAll={onToggleSelectAll}
+      />
 
       <ListsSections
         mode={mode}
@@ -209,8 +197,5 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: SCREEN_PADDING,
     paddingTop: SCREEN_PADDING,
-  },
-  selectAllWrap: {
-    marginHorizontal: -SCREEN_PADDING,
   },
 });
