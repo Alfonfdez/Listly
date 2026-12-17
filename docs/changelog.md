@@ -2405,3 +2405,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/photos/PhotoCell.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/tests/components/photos/PhotoCell.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract PhotoCell for the per-photo tile, missing/shared/select overlays, size text, shared owner caption and moved styles; PhotoItemCard keeps item header/meta, card layout, memo export and photo row unchanged.
 - Add 5 PhotoCell tests and update harness baseline (241 files / 1719 tests). Phone smoke verified Photos screen opens empty with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/LockListFields.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/components/LockListFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract LockListFields for the lock/change-passphrase modal inputs, invalid-field mapping, acknowledgement checkbox, error text and moved styles; LockListModal keeps shell/header/footer, blocked-by-photos message and useLockListForm wiring unchanged.
+- Add 5 LockListFields tests and update harness baseline (242 files / 1724 tests). Phone smoke verified Mercadona Lock list fields and cancel with unchanged data.

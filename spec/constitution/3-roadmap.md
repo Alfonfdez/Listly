@@ -2271,6 +2271,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lock list fields component
+
+Status: done.
+
+- Extracted the lock/change-passphrase modal fields (current/passphrase/confirm inputs, matching error-border derivation, acknowledgement checkbox, FieldError and moved styles) into `LockListFields`; `LockListModal` keeps the shell/header/footer, blocked-by-photos message and `useLockListForm` wiring unchanged.
+- Tests: new `LockListFields.test.tsx` with 5 cases; existing LockListModal, useLockListForm and list detail lock suites stay integration gates. Gate: `npm run test:all` green (242 files / 1724 tests), harness baseline updated. Phone: Mercadona Lock list modal showed Passphrase/Confirm passphrase/acknowledgement fields; cancelled back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

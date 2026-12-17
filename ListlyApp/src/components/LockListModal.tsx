@@ -1,19 +1,13 @@
-import { StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useLockListForm } from '../hooks/useLockListForm';
 import { VAULT_MODES, type VaultMode } from '../constants/types';
-import { FIELD_BOX, fieldBorderColor, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
+import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import ModalMessage from './ModalMessage';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import FormField from './FormField';
-import FieldError from './FieldError';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import LockListFields from './LockListFields';
+import { ICONS } from '../constants/icons';
 
 interface Props {
   visible: boolean;
@@ -24,8 +18,6 @@ interface Props {
 }
 
 export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.lock, onCancel, onConfirm }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
 
   const {
@@ -41,19 +33,6 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
     busy,
     submit,
   } = useLockListForm({ visible, mode, labels, onConfirm });
-
-  const fieldStyle = (invalid: boolean) => [
-    styles.input,
-    {
-      backgroundColor: c.background,
-      borderColor: fieldBorderColor(c, invalid),
-      color: c.text,
-      fontSize: fs(TYPE_SCALE.control),
-    },
-  ];
-  const currentInvalid = error === labels.vault_wrong_current;
-  const confirmInvalid = error === labels.vault_passphrase_mismatch;
-  const passphraseInvalid = error === labels.vault_passphrase_too_short;
 
   // Photos are not encrypted in v1, so a plaintext list that contains photos
   // cannot be locked. Changing the passphrase of an already-locked list is never
@@ -80,57 +59,18 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
             message={mode === VAULT_MODES.change ? labels.list_change_passphrase_title : labels.list_lock_message}
             size="label"
           />
-          {mode === VAULT_MODES.change ? (
-            <FormField label={labels.vault_current_passphrase_label} style={styles.field}>
-              <TextInput
-                style={fieldStyle(currentInvalid)}
-                value={current}
-                onChangeText={setCurrent}
-                secureTextEntry
-                autoCapitalize="none"
-                accessibilityLabel={labels.vault_current_passphrase_label}
-              />
-            </FormField>
-          ) : null}
-          <FormField label={labels.vault_passphrase_label} style={styles.field}>
-            <TextInput
-              style={fieldStyle(passphraseInvalid)}
-              value={passphrase}
-              onChangeText={setPassphrase}
-              placeholder={labels.vault_passphrase_hint}
-              placeholderTextColor={c.textSecondary}
-              secureTextEntry
-              autoCapitalize="none"
-              accessibilityLabel={labels.vault_passphrase_label}
-            />
-          </FormField>
-          <FormField label={labels.vault_passphrase_confirm} style={styles.field}>
-            <TextInput
-              style={fieldStyle(confirmInvalid)}
-              value={confirmValue}
-              onChangeText={setConfirmValue}
-              secureTextEntry
-              autoCapitalize="none"
-              accessibilityLabel={labels.vault_passphrase_confirm}
-            />
-          </FormField>
-          <TouchableOpacity
-            style={styles.checkRow}
-            onPress={toggleAcknowledged}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: acknowledged }}
-            accessibilityLabel={labels.vault_unrecoverable_warning}
-          >
-            <Ionicons
-              name={acknowledged ? ICONS.checkboxFilled : ICONS.squareOutline}
-              size={ICON_SIZES.md}
-              color={acknowledged ? c.primary : c.textSecondary}
-            />
-            <Text style={[styles.checkText, { color: c.text, fontSize: fs(TYPE_SCALE.label) }]}>
-              {labels.vault_unrecoverable_warning}
-            </Text>
-          </TouchableOpacity>
-          <FieldError message={error} style={styles.error} />
+          <LockListFields
+            mode={mode}
+            current={current}
+            onCurrentChange={setCurrent}
+            passphrase={passphrase}
+            onPassphraseChange={setPassphrase}
+            confirmValue={confirmValue}
+            onConfirmChange={setConfirmValue}
+            acknowledged={acknowledged}
+            onToggleAcknowledged={toggleAcknowledged}
+            error={error}
+          />
         </>
       )}
       <ModalFooter
@@ -143,27 +83,3 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
     </ModalShell>
   );
 }
-
-const styles = StyleSheet.create({
-  field: {
-    marginTop: 12,
-  },
-  input: {
-    ...FIELD_BOX,
-  },
-  checkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 14,
-  },
-  checkText: {
-    flex: 1,
-    fontWeight: FONT_WEIGHT.medium,
-  },
-  error: {
-    marginTop: 8,
-    textAlign: 'center',
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-});
