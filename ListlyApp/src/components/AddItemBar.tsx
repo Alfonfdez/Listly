@@ -5,12 +5,11 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useAddItemBarLayout } from '../hooks/useAddItemBarLayout';
-import { ADD_ITEM_NOTE_LINES, ADD_ITEM_NOTE_VERTICAL_PADDING } from '../constants/layout';
 import type { AddItemSubmitOverride } from '../hooks/useAddItemSubmit';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { useAddItemComposer } from '../hooks/useAddItemComposer';
-import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
-import PhotoSection from './PhotoSection';
+import { ItemAmountField, ItemLineTotal, ItemNameField, ItemQuantityField } from './ItemFields';
+import AddItemDetails from './AddItemDetails';
 import CalculatorModal from './CalculatorModal';
 import FieldError from './FieldError';
 import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, PRESSED_STYLE, fieldSurface } from './componentStyles';
@@ -162,38 +161,16 @@ export default function AddItemBar({
           </View>
         )
       ) : null}
-      {noteExpanded && canAddDetails ? (
-        <>
-          {flags.showNotes ? (
-            <ItemNoteField
-              value={draft.note}
-              onChangeText={draft.setNote}
-              numberOfLines={ADD_ITEM_NOTE_LINES}
-              showCounter={false}
-              accessibilityHint={noteAtMax ? labels.item_max_length_reached : undefined}
-              style={[
-                styles.input,
-                styles.noteInput,
-                fieldSurface(c),
-                {
-                  height: noteInputHeight,
-                  lineHeight: noteLineHeight,
-                  paddingVertical: ADD_ITEM_NOTE_VERTICAL_PADDING,
-                },
-              ]}
-            />
-          ) : null}
-          {showPhotos ? (
-            <PhotoSection
-              compact
-              photos={draft.photos}
-              onTakePhoto={draft.handleTakePhoto}
-              onPickFromGallery={draft.handlePickFromGallery}
-              onRemovePhoto={draft.handleRemovePhoto}
-            />
-          ) : null}
-        </>
-      ) : null}
+      <AddItemDetails
+        canAddDetails={canAddDetails}
+        noteExpanded={noteExpanded}
+        showNotes={flags.showNotes}
+        showPhotos={showPhotos}
+        noteAtMax={noteAtMax}
+        noteLineHeight={noteLineHeight}
+        noteInputHeight={noteInputHeight}
+        draft={draft}
+      />
 
       <CalculatorModal {...calculator.modalProps} />
     </View>
@@ -218,11 +195,6 @@ const styles = StyleSheet.create({
   },
   input: {
     textAlignVertical: 'center',
-  },
-  // The shared input centers text for the single-line fields; the multiline note
-  // must start at its top-left corner instead.
-  noteInput: {
-    textAlignVertical: 'top',
   },
   numericRow: {
     flexDirection: 'row',

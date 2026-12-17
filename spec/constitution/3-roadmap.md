@@ -1821,6 +1821,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item details component
+
+Status: done.
+
+- Extracted the expandable note/photo details area from `AddItemBar` into `AddItemDetails`, preserving collapsed/unavailable guard, note metrics/hint/typing wiring, compact photo section and independent note/photo visibility; `AddItemBar` keeps composer/numeric fields/calculator/styles.
+- Tests: new `AddItemDetails.test.tsx` with 5 cases; existing AddItemBar, PhotoSection, useAddItemComposer and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (193 files / 1474 tests), harness baseline updated. Phone: opened the Mercadona list detail add bar, expanded details (Note + Add photo visible), collapsed and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
