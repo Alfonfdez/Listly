@@ -2313,3 +2313,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/EntityAppearanceFields.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/components/EntityAppearanceFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract EntityAppearanceFields for entity form icon grid, color grid and custom color picker; EntityForm keeps name field, kind/field slots, timestamps, actions and scroll shell unchanged.
 - Add 5 EntityAppearanceFields tests and update harness baseline (218 files / 1604 tests). Phone smoke verified Mercadona Edit list icon/color sections and back with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/pinSelection.ts, ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/tests/utils/pinSelection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolvePinSelectionState for selection presence, all-pinned detection, next pin target and pin/unpin error scope; useListsSelection keeps filtered selection memoization, repository writes, refresh behavior and API unchanged.
+- Add 5 pinSelection tests and update harness baseline (219 files / 1609 tests). Phone smoke verified Home selection action bar Pin action and exit with unchanged data.
