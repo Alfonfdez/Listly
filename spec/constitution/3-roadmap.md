@@ -2073,6 +2073,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Detail title row component
+
+Status: done.
+
+- Extracted the list detail title row (entity icon badge, two-line ellipsized name, edit action with hitSlop and moved styles) into `DetailTitleRow`; `DetailHeader` keeps the header block, progress section and actions/feedback slot unchanged.
+- Tests: new `DetailTitleRow.test.tsx` with 5 cases; existing DetailHeader, DetailProgressSection and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (220 files / 1614 tests), harness baseline updated. Phone: Mercadona list detail showed title, Edit list button and progress rows (`17/17`, `100,00 %`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
