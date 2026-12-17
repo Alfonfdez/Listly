@@ -2262,6 +2262,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo cell component
+
+Status: done.
+
+- Extracted the per-photo cell (tile with missing/shared/select overlays, size text, shared owner caption and moved cell styles) into `PhotoCell`; `PhotoItemCard` keeps the item header/meta, card layout, `memo` export and photo row unchanged.
+- Tests: new `PhotoCell.test.tsx` with 5 cases; existing PhotosScreen, PhotosScreen.selection and photoItemMeta suites stay integration gates. Gate: `npm run test:all` green (241 files / 1719 tests), harness baseline updated. Phone: Photos screen opened cleanly showing `0 photos` / `No photos yet` (cell rendering not reachable on-device with the empty test library); closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -2401,3 +2401,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/copyFeedback.ts, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/utils/copyFeedback.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveCopyFeedbackText in utils/copyFeedback.ts for notice precedence, to-list target label, all-notes/names labels and fallback; ListHeaderActions keeps visibility guard, live region, styles and copy action icon/color logic unchanged.
 - Add 5 copyFeedback tests and update harness baseline (240 files / 1714 tests). Phone smoke verified Mercadona header copy/lock/more actions with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/photos/PhotoCell.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/tests/components/photos/PhotoCell.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoCell for the per-photo tile, missing/shared/select overlays, size text, shared owner caption and moved styles; PhotoItemCard keeps item header/meta, card layout, memo export and photo row unchanged.
+- Add 5 PhotoCell tests and update harness baseline (241 files / 1719 tests). Phone smoke verified Photos screen opens empty with unchanged data.
