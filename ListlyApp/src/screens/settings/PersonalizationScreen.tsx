@@ -7,41 +7,14 @@ import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
 import SettingsScrollView from '../../components/settings/SettingsScrollView';
 import SettingsSelectRow from '../../components/settings/SettingsSelectRow';
-import CheckboxRow from '../../components/settings/CheckboxRow';
+import OptionalFieldsCard from '../../components/settings/OptionalFieldsCard';
 import { settingsStyles } from '../../components/settings/settingsStyles';
-import { SECTION_SUBTITLE_FONT_SIZE, SECTION_TITLE_FONT_SIZE, textStyles } from '../../components/textStyles';
+import { textStyles } from '../../components/textStyles';
 import type { Option } from '../../components/settings/SelectorInline';
 import { TYPE_SCALE } from '../../constants/typography';
 
 type FlagKey = 'showNotes' | 'showPhotos' | 'editShowNotes' | 'editShowPhotos'
   | 'showNotesNumeric' | 'showPhotosNumeric' | 'editShowNotesNumeric' | 'editShowPhotosNumeric';
-
-interface OptionalFieldsCardProps {
-  title: string;
-  subtitle: string;
-  notes: { label: string; checked: boolean; onToggle: () => void };
-  photos: { label: string; checked: boolean; onToggle: () => void };
-}
-
-function OptionalFieldsCard({ title, subtitle, notes, photos }: OptionalFieldsCardProps) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-
-  return (
-    <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
-      <Text style={[textStyles.sectionTitle, { color: c.text, fontSize: fs(SECTION_TITLE_FONT_SIZE) }]}>
-        {title}
-      </Text>
-      <Text
-        style={[textStyles.sectionSubtitle, { color: c.textSecondary, fontSize: fs(SECTION_SUBTITLE_FONT_SIZE) }]}
-      >
-        {subtitle}
-      </Text>
-      <CheckboxRow label={notes.label} checked={notes.checked} onToggle={notes.onToggle} />
-      <CheckboxRow label={photos.label} checked={photos.checked} onToggle={photos.onToggle} />
-    </View>
-  );
-}
 
 export default function PersonalizationScreen() {
   const { config, activeColors: c, updateConfig } = useConfig();
