@@ -2277,3 +2277,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/listsSelection.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/tests/utils/listsSelection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveListsDeleteIntent and isSelectAllClear in utils/listsSelection.ts; useListsSelectionActions keeps identical selection state, reset/exit/toggle and delete flows.
 - Add 5 listsSelection tests and update harness baseline (209 files / 1559 tests). Phone smoke verified Home collection Delete dialog and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemFormNameField.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/ItemFormNameField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormNameField for the edit-item name label, character counter, validation error, multiline sizing and moved padding style; ItemFormFields keeps numeric, note, photo, timestamps, calculator and scroll shell unchanged.
+- Add 5 ItemFormNameField tests and update harness baseline (210 files / 1564 tests). Phone smoke verified Tomates edit-item Name field/counter and cancel with unchanged data.

@@ -1983,6 +1983,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form name field component
+
+Status: done.
+
+- Extracted the edit-item name field block (label, character counter, validation error, formatted multiline input and moved padding style) into `ItemFormNameField`; `ItemFormFields` keeps numeric fields, note block, photo section, timestamps, calculator and scroll shell unchanged.
+- Tests: new `ItemFormNameField.test.tsx` with 5 cases; existing ItemFormModal, ItemFormNumericFields and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (210 files / 1564 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed Name / `7/200` / `Tomates`, cancelled back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
