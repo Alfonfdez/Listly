@@ -2285,3 +2285,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ItemFormNoteField.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/ItemFormNoteField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemFormNoteField for the edit-item note label, character counter, layout-Y tracking, multiline sizing and moved padding style; ItemFormFields keeps name/numeric fields, photo section, timestamps, calculator and scroll shell unchanged.
 - Add 5 ItemFormNoteField tests and update harness baseline (211 files / 1569 tests). Phone smoke verified Tomates edit-item Note field/counter and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/photos/PhotosEmptyState.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/photos/PhotosEmptyState.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotosEmptyState for query/missing-only no-results, empty-library message with conditional hint and moved min-height style; PhotosScreen keeps header, list/cards, selection bar, modals and loading path unchanged.
+- Add 5 PhotosEmptyState tests and update harness baseline (212 files / 1574 tests). Phone smoke verified Photos summary/empty state with unchanged data.
