@@ -2249,3 +2249,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/quantityInput.ts, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/utils/quantityInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add quantityInput helpers (QUANTITY_MAX_DIGITS, sanitizeQuantityDigits, quantityFromDigits) for digit stripping, length cap and clamped parsing; QuantityStepper keeps identical styling and state behavior.
 - Add 5 quantityInput tests and update harness baseline (202 files / 1524 tests). Phone smoke verified Tomates edit-item Quantity 1 and Total 4.50 with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/DetailProgressSection.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/components/DetailProgressSection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract DetailProgressSection for count/value progress rows, accessibility label, contrast-adjusted bar colors and moved styles; DetailHeader keeps title/actions/feedback with unchanged props.
+- Add 5 DetailProgressSection tests and update harness baseline (203 files / 1529 tests). Phone smoke verified Mercadona header count/value progress with unchanged data.

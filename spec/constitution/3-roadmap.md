@@ -1920,6 +1920,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Detail progress section component
+
+Status: done.
+
+- Extracted the list header count/value progress rows, localized value accessibility label, contrast-adjusted bar/track colors and moved styles into `DetailProgressSection`; `DetailHeader` keeps title/actions/feedback and renders the section with unchanged props.
+- Tests: new `DetailProgressSection.test.tsx` with 5 cases; existing DetailHeader and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (203 files / 1529 tests), harness baseline updated. Phone: Mercadona list detail header showed `17/17`, `100,00 %`, `95,85 € / 95,85 €` and value `100,00 %`; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
