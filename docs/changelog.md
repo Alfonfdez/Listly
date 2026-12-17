@@ -2257,3 +2257,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ItemRowNumericDetails.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowNumericDetails.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemRowNumericDetails for amount x quantity detail, line total, wide stacked layout and done-dimmed total color with moved styles; ItemRow keeps checkbox/name/edit/note/photos/viewers unchanged.
 - Add 5 ItemRowNumericDetails tests and update harness baseline (204 files / 1534 tests). Phone smoke verified Mercadona numeric row details and totals with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/lockListForm.ts, ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/tests/utils/lockListForm.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add validateLockListForm for ordered current-passphrase, length, mismatch and acknowledgement checks; useLockListForm maps the result to labels with unchanged reset/async/error behavior.
+- Add 5 lockListForm tests and update harness baseline (205 files / 1539 tests). Phone smoke verified the Lock list modal short-passphrase validation error and cancel with unchanged data.
