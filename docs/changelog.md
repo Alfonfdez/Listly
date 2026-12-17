@@ -2317,3 +2317,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/pinSelection.ts, ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/tests/utils/pinSelection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolvePinSelectionState for selection presence, all-pinned detection, next pin target and pin/unpin error scope; useListsSelection keeps filtered selection memoization, repository writes, refresh behavior and API unchanged.
 - Add 5 pinSelection tests and update harness baseline (219 files / 1609 tests). Phone smoke verified Home selection action bar Pin action and exit with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/DetailTitleRow.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/components/DetailTitleRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract DetailTitleRow for the list detail icon badge, two-line ellipsized name and edit action with moved styles; DetailHeader keeps header block, progress section and actions/feedback slot unchanged.
+- Add 5 DetailTitleRow tests and update harness baseline (220 files / 1614 tests). Phone smoke verified Mercadona title, Edit list button and progress rows with unchanged data.
