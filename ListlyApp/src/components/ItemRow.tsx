@@ -10,12 +10,12 @@ import type { Item } from '../database/types';
 import { MAX_ITEM_PICTURES } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { withAlpha } from '../utils/color';
-import { formatAmount, type AmountFormatOptions } from '../utils/numeric';
+import type { AmountFormatOptions } from '../utils/numeric';
 import SortablePressable from './SortablePressable';
 import SelectionCheckbox from './SelectionCheckbox';
 import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
-import { ItemLineTotal } from './ItemFields';
+import ItemRowNumericDetails from './ItemRowNumericDetails';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
@@ -104,26 +104,12 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
           ) : null}
         </View>
         {numeric && !selectMode ? (
-          <View style={wideNumeric ? styles.numericStack : styles.numericRow}>
-            <Text
-              numberOfLines={wideNumeric ? 2 : 1}
-              style={[
-                styles.numericDetail,
-                wideNumeric && styles.numericDetailWide,
-                { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) },
-              ]}
-            >
-              {`${formatAmount(item.amount_minor, format)} × ${item.quantity}`}
-            </Text>
-            <ItemLineTotal
-              amountMinor={item.amount_minor}
-              quantity={item.quantity}
-              fontSize={fs(TYPE_SCALE.body)}
-              currency={format.currency}
-              amountFormat={format.amountFormat}
-              style={[styles.numericTotal, { color: isDone ? c.textSecondary : c.text }]}
-            />
-          </View>
+          <ItemRowNumericDetails
+            item={item}
+            format={format}
+            wideNumeric={wideNumeric}
+            isDone={isDone}
+          />
         ) : null}
         {showNote && !selectMode ? (
           <SortablePressable
@@ -204,30 +190,6 @@ const styles = StyleSheet.create({
   },
   notePreview: {
     marginTop: 4,
-  },
-  numericRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 4,
-    gap: 8,
-  },
-  numericStack: {
-    alignItems: 'flex-end',
-    marginTop: 4,
-    gap: 4,
-  },
-  numericDetail: {
-    flexShrink: 1,
-    fontWeight: FONT_WEIGHT.medium,
-  },
-  numericDetailWide: {
-    alignSelf: 'stretch',
-    flexShrink: 0,
-  },
-  numericTotal: {
-    fontWeight: FONT_WEIGHT.bold,
-    maxWidth: '100%',
   },
   editButton: {
     width: EDIT_BUTTON_SIZE,
