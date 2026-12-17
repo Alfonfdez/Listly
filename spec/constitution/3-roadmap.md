@@ -2136,6 +2136,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Optional fields card component
+
+Status: done.
+
+- Extracted the settings `OptionalFieldsCard` helper into its own component under `components/settings`; `PersonalizationScreen` keeps layout options, section headings, flag toggles and config updates unchanged.
+- Tests: new `OptionalFieldsCard.test.tsx` with 5 cases; existing PersonalizationScreen and SettingsScrollView suites stay integration gates. Gate: `npm run test:all` green (227 files / 1649 tests), harness baseline updated. Phone: opened Settings → Personalization and saw the optional-fields card (`Item display`); closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

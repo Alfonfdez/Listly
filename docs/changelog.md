@@ -2345,3 +2345,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/DetailActionsSlot.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/components/DetailActionsSlot.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract DetailActionsSlot for the trailing actions row and reserved feedback slot with moved styles; DetailHeader keeps title/progress sections and trailing/feedback props unchanged.
 - Add 5 DetailActionsSlot tests and update harness baseline (226 files / 1644 tests). Phone smoke verified Mercadona header actions row and unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/settings/OptionalFieldsCard.tsx, ListlyApp/src/screens/settings/PersonalizationScreen.tsx, ListlyApp/tests/components/settings/OptionalFieldsCard.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract OptionalFieldsCard from PersonalizationScreen into components/settings with title/subtitle card styling and Notes/Photos checkbox rows; screen keeps layout options, headings, flag toggles and config updates unchanged.
+- Add 5 OptionalFieldsCard tests and update harness baseline (227 files / 1649 tests). Phone smoke verified Settings Personalization optional-fields card with unchanged data.
