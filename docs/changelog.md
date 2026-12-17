@@ -2421,3 +2421,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/photos/PhotosScreenModals.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/photos/PhotosScreenModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract PhotosScreenModals for the delete/missing confirmation, owners sheet and photo viewer; PhotosScreen keeps hooks, loading/header/list/empty state, select-all and selection bar unchanged.
 - Add 5 PhotosScreenModals tests and update harness baseline (245 files / 1739 tests). Phone smoke verified Photos screen opens empty with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/SelectionActionButton.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/components/SelectionActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract SelectionActionButton for the selection bar delete/pin/cancel buttons with shared button styles and disabled/color/callback handling; SelectionActionBar keeps layout/measurement, compact/stacked classes and exported helpers unchanged.
+- Add 5 SelectionActionButton tests and update harness baseline (246 files / 1744 tests). Phone smoke verified Home select-all selection action bar buttons and exit with unchanged data.

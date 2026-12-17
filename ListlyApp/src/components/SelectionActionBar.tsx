@@ -1,14 +1,14 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, Text, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useSelectionActionBar } from '../hooks/useSelectionActionBar';
 import { SELECTION_BAR_GAP } from '../utils/selectionBar';
-import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, STACKED_COLUMN } from './componentStyles';
+import { STACKED_COLUMN } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICONS } from '../constants/icons';
 import { textWeightStyles } from './textStyles';
+import SelectionActionButton from './SelectionActionButton';
 
 export { initialCompactSelectionBar, selectionBarNeedsCompact } from '../utils/selectionBar';
 
@@ -64,53 +64,44 @@ export default function SelectionActionBar({
         style={[styles.actions, stacked && styles.actionsStacked]}
         onLayout={onRowLayout}
       >
-        <TouchableOpacity
-          onPress={onDelete}
-          disabled={disabled}
-          onLayout={measure(0)}
-          style={[
-            styles.button,
-            buttonStyles,
-            disabled
-              ? { borderColor: c.border }
-              : { backgroundColor: c.red, borderColor: c.red },
-            disabled && DISABLED_STYLE,
-          ]}
-          accessibilityRole="button"
-          accessibilityState={{ disabled }}
+        <SelectionActionButton
+          label={deleteLabel}
           accessibilityLabel={deleteAccessibilityLabel ?? deleteLabel}
-        >
-          <Ionicons name={ICONS.delete} size={ICON_SIZES.md} color={disabled ? c.textSecondary : c.background} />
-          <Text style={[textWeightStyles.semibold, { color: disabled ? c.textSecondary : c.background, fontSize: fs(TYPE_SCALE.body) }]}>
-            {deleteLabel}
-          </Text>
-        </TouchableOpacity>
+          icon={ICONS.delete}
+          iconColor={disabled ? c.textSecondary : c.background}
+          textColor={disabled ? c.textSecondary : c.background}
+          borderColor={disabled ? c.border : c.red}
+          backgroundColor={disabled ? undefined : c.red}
+          disabled={disabled}
+          style={buttonStyles}
+          onPress={onDelete}
+          onLayout={measure(0)}
+        />
         {onPin ? (
-          <TouchableOpacity
-            onPress={onPin}
+          <SelectionActionButton
+            label={pinLabel ?? ''}
+            accessibilityLabel={pinAccessibilityLabel ?? pinLabel ?? ''}
+            icon={pinIcon}
+            iconColor={disabled ? c.textSecondary : c.star}
+            textColor={disabled ? c.textSecondary : c.text}
+            borderColor={c.border}
             disabled={disabled}
+            style={firstSafe}
+            onPress={onPin}
             onLayout={measure(1)}
-            style={[styles.button, firstSafe, { borderColor: c.border }, disabled && DISABLED_STYLE]}
-            accessibilityRole="button"
-            accessibilityState={{ disabled }}
-            accessibilityLabel={pinAccessibilityLabel ?? pinLabel}
-          >
-            <Ionicons name={pinIcon} size={ICON_SIZES.md} color={disabled ? c.textSecondary : c.star} />
-            <Text style={[textWeightStyles.semibold, { color: disabled ? c.textSecondary : c.text, fontSize: fs(TYPE_SCALE.body) }]}>
-              {pinLabel}
-            </Text>
-          </TouchableOpacity>
+          />
         ) : null}
-        <TouchableOpacity
+        <SelectionActionButton
+          label={cancelLabel}
+          accessibilityLabel={cancelAccessibilityLabel ?? cancelLabel}
+          icon={ICONS.close}
+          iconColor={c.textSecondary}
+          textColor={c.text}
+          borderColor={c.border}
+          style={onPin ? secondSafe : firstSafe}
           onPress={onCancel}
           onLayout={measure(onPin ? 2 : 1)}
-          style={[styles.button, onPin ? secondSafe : firstSafe, { borderColor: c.border }]}
-          accessibilityRole="button"
-          accessibilityLabel={cancelAccessibilityLabel ?? cancelLabel}
-        >
-          <Ionicons name={ICONS.close} size={ICON_SIZES.md} color={c.textSecondary} />
-          <Text style={[textWeightStyles.semibold, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
-        </TouchableOpacity>
+        />
       </View>
     </View>
   );
@@ -128,16 +119,6 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: SELECTION_BAR_GAP,
     marginTop: 12,
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
   },
   actionsStacked: {
     ...STACKED_COLUMN,
