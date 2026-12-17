@@ -2273,3 +2273,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/itemFormDisplay.ts, ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/tests/utils/itemFormDisplay.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveItemTotalDisplay for inline symbol currencies and moving three-letter currency codes into the Total label; useItemFormFields keeps identical returned fields and form behavior.
 - Add 5 itemFormDisplay tests and update harness baseline (208 files / 1554 tests). Phone smoke verified Tomates edit-item Total label/value and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/listsSelection.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/tests/utils/listsSelection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListsDeleteIntent and isSelectAllClear in utils/listsSelection.ts; useListsSelectionActions keeps identical selection state, reset/exit/toggle and delete flows.
+- Add 5 listsSelection tests and update harness baseline (209 files / 1559 tests). Phone smoke verified Home collection Delete dialog and cancel with unchanged data.
