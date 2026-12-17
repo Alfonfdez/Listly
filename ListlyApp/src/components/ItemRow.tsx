@@ -1,13 +1,12 @@
 import { memo } from 'react';
-import { Image, Text, StyleSheet, View } from 'react-native';
+import { Text, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useItemRow } from '../hooks/useItemRow';
-import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY, HIT_SLOP, HIT_SLOP_SMALL } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY, HIT_SLOP } from './componentStyles';
 import type { Item } from '../database/types';
-import { MAX_ITEM_PICTURES } from '../constants/types';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { withAlpha } from '../utils/color';
 import type { AmountFormatOptions } from '../utils/numeric';
@@ -16,11 +15,11 @@ import SelectionCheckbox from './SelectionCheckbox';
 import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import ItemRowNumericDetails from './ItemRowNumericDetails';
+import ItemRowPreviews from './ItemRowPreviews';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
 const EDIT_BUTTON_SIZE = 30;
-const NOTE_PREVIEW_LINES = 3;
 
 interface Props {
   item: Item;
@@ -111,40 +110,15 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
             isDone={isDone}
           />
         ) : null}
-        {showNote && !selectMode ? (
-          <SortablePressable
-            onPress={() => setNoteViewerVisible(true)}
-            activeOpacity={PRESSED_OPACITY}
-            accessibilityRole="button"
-            accessibilityLabel={labels.item_note_preview}
-            hitSlop={HIT_SLOP_SMALL}
-          >
-            <Text
-              style={[styles.notePreview, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label), lineHeight: fs(TYPE_SCALE.heading) }]}
-              numberOfLines={NOTE_PREVIEW_LINES}
-              ellipsizeMode="tail"
-            >
-              {item.note}
-            </Text>
-          </SortablePressable>
-        ) : null}
-        {showPhotos && !selectMode ? (
-          <View style={styles.thumbRow}>
-            {photos.slice(0, MAX_ITEM_PICTURES).map((uri, index) => (
-              <SortablePressable
-                key={`${uri}-${index}`}
-                style={styles.thumb}
-                onPress={() => setViewerIndex(index)}
-                activeOpacity={PRESSED_OPACITY}
-                accessibilityRole="imagebutton"
-                accessibilityLabel={labels.item_photos_title}
-                hitSlop={HIT_SLOP}
-              >
-                <Image source={{ uri }} style={styles.thumbImage} />
-              </SortablePressable>
-            ))}
-          </View>
-        ) : null}
+        <ItemRowPreviews
+          note={item.note}
+          photos={photos}
+          showNote={showNote}
+          showPhotos={showPhotos}
+          selectMode={selectMode}
+          onOpenNote={() => setNoteViewerVisible(true)}
+          onOpenPhoto={setViewerIndex}
+        />
       </View>
       <PhotoViewer
         photos={photos}
@@ -188,29 +162,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontWeight: FONT_WEIGHT.medium,
   },
-  notePreview: {
-    marginTop: 4,
-  },
   editButton: {
     width: EDIT_BUTTON_SIZE,
     height: EDIT_BUTTON_SIZE,
     borderRadius: EDIT_BUTTON_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  thumbRow: {
-    flexDirection: 'row',
-    gap: 6,
-    marginTop: 8,
-  },
-  thumb: {
-    width: 36,
-    height: 36,
-    borderRadius: 6,
-    overflow: 'hidden',
-  },
-  thumbImage: {
-    width: '100%',
-    height: '100%',
   },
 });

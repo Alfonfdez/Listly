@@ -2244,6 +2244,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item row previews component
+
+Status: done.
+
+- Extracted the item row note preview and photo thumbnail strips (with moved preview/thumb styles) into `ItemRowPreviews`; `ItemRow` keeps checkbox/name/edit row, numeric details, viewers, memo export and remaining styles unchanged.
+- Tests: new `ItemRowPreviews.test.tsx` with 5 cases; existing ItemRow, ItemRow.perKind and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (239 files / 1709 tests), harness baseline updated. Phone: Mercadona list detail still rendered item rows (Tomates, Pasta medialuna parmesano); closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

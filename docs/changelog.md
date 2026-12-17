@@ -2393,3 +2393,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/photoDeleteTargets.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/tests/utils/photoDeleteTargets.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolvePhotoDeleteTargets in utils/photoDeleteTargets.ts for selected ref/missing URI targets and empty detection; usePhotoDeleteFlow keeps confirmation state, busy handling, repo calls, refresh/reload ordering and API unchanged.
 - Add 5 photoDeleteTargets tests and update harness baseline (238 files / 1704 tests). Phone smoke verified Photos screen opens empty with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemRowPreviews.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowPreviews.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowPreviews for the item row note preview and photo thumbnail strips with moved styles; ItemRow keeps checkbox/name/edit row, numeric details, viewers, memo export and remaining styles unchanged.
+- Add 5 ItemRowPreviews tests and update harness baseline (239 files / 1709 tests). Phone smoke verified Mercadona item rows with unchanged data.
