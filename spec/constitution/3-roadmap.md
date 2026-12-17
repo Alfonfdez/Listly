@@ -1992,6 +1992,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form note field component
+
+Status: done.
+
+- Extracted the edit-item note field block (label, character counter, layout-Y tracking, multiline input sizing and moved padding style) into `ItemFormNoteField`; `ItemFormFields` keeps name/numeric fields, photo section, timestamps, calculator and scroll shell unchanged.
+- Tests: new `ItemFormNoteField.test.tsx` with 5 cases; existing ItemFormModal, ItemFormNameField and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (211 files / 1569 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed Note / `0/2000` / note input, cancelled back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
