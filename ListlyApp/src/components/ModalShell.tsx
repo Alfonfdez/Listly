@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConfig } from '../context/ConfigContext';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { isAndroid, isWeb } from '../utils/platform';
+import { resolveModalShellLayout } from '../utils/modalShell';
 import { OVERLAY_BG, MODAL_BORDER_RADIUS, MODAL_ELEVATION, MODAL_MAX_HEIGHT, MODAL_OVERLAY_PADDING, MODAL_PADDING, MODAL_SIZES, MODAL_WEB_SHADOW } from './componentStyles';
 
 interface Props {
@@ -35,21 +36,14 @@ export default function ModalShell({
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const keyboardInset = useKeyboardInset();
-  // RN's Android keyboard height excludes the system navigation bar; with
-  // edge-to-edge drawing the keyboard visually extends behind it, so add that
-  // inset back or the bottom of the card stays tucked under the keyboard.
-  const keyboardLift = keyboardInset + (isAndroid && keyboardInset > 0 ? insets.bottom : 0);
-  const requestedMaxHeight =
-    typeof maxHeight === 'number'
-      ? maxHeight
-      : Math.round(windowHeight * (parseFloat(String(maxHeight)) / 100));
-  // Keep the card inside the area the keyboard leaves free; taller content
-  // (item form, lock modal) scrolls internally instead of hiding behind it.
-  const availableHeight = Math.max(0, windowHeight - keyboardLift);
-  const boundedMaxHeight = Math.min(
-    requestedMaxHeight,
-    Math.max(0, availableHeight - overlayPadding * 2),
-  );
+  const { boundedMaxHeight, overlayPaddingBottom } = resolveModalShellLayout({
+    windowHeight,
+    maxHeight,
+    keyboardInset,
+    isAndroid,
+    bottomInset: insets.bottom,
+    overlayPadding,
+  });
   const shadowStyle = isWeb
     ? { boxShadow: MODAL_WEB_SHADOW }
     : { elevation: MODAL_ELEVATION };
@@ -60,7 +54,7 @@ export default function ModalShell({
         testID="modal-overlay"
         style={[
           styles.overlay,
-          { padding: overlayPadding, paddingBottom: overlayPadding + keyboardLift },
+          { padding: overlayPadding, paddingBottom: overlayPaddingBottom },
         ]}
       >
         <View

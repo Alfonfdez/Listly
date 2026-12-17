@@ -2241,3 +2241,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ListsSectionGrid.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsSectionGrid.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListsSectionGrid for shared sortable grid config (key/data/renderer/columns/gaps/sortEnabled/scrollRef/auto-scroll/drag callbacks + optional active-item-dropped); ListsSections keeps provider, scroll view, titles, empty state and remove target.
 - Add 5 ListsSectionGrid tests and update harness baseline (200 files / 1514 tests). Phone smoke verified Home/Collections/Lists grids with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/modalShell.ts, ListlyApp/src/components/ModalShell.tsx, ListlyApp/tests/utils/modalShell.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveModalShellLayout for keyboard lift/Android inset, numeric and percentage maxHeight, available-height clamping and overlay bottom padding; ModalShell uses the resolved values with unchanged rendering.
+- Add 5 modalShell tests and update harness baseline (201 files / 1519 tests). Phone smoke verified edit-item modal open/cancel with unchanged data.

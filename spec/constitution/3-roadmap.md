@@ -1902,6 +1902,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Modal shell layout helper
+
+Status: done.
+
+- Added `resolveModalShellLayout` in `utils/modalShell.ts` for keyboard lift (including Android edge-to-edge navigation inset), numeric/percentage max-height resolution, available-height clamping and overlay bottom padding; `ModalShell` now uses the resolved height/padding with rendering unchanged.
+- Tests: new `modalShell.test.ts` with 5 cases; existing ModalShell and modal/screen suites stay integration gates. Gate: `npm run test:all` green (201 files / 1519 tests), harness baseline updated. Phone: opened Tomates edit-item modal and cancelled; list detail returned to `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
