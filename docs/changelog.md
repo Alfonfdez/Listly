@@ -2409,3 +2409,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/LockListFields.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/components/LockListFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract LockListFields for the lock/change-passphrase modal inputs, invalid-field mapping, acknowledgement checkbox, error text and moved styles; LockListModal keeps shell/header/footer, blocked-by-photos message and useLockListForm wiring unchanged.
 - Add 5 LockListFields tests and update harness baseline (242 files / 1724 tests). Phone smoke verified Mercadona Lock list fields and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/selectionReconcile.ts, ListlyApp/src/hooks/useSelectionSet.ts, ListlyApp/tests/utils/selectionReconcile.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add reconcileSelectedIds in utils/selectionReconcile.ts for dropping hidden selection keys while preserving set identity/order when unchanged; useSelectionSet keeps select-mode/toggle/select-all helpers and API unchanged.
+- Add 5 selectionReconcile tests and update harness baseline (243 files / 1729 tests). Phone smoke verified Home select-all toggle and exit with unchanged data.

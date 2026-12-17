@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { allInSet, toggleInSet, toggleSelectionSet } from '../utils/set';
+import { reconcileSelectedIds } from '../utils/selectionReconcile';
 
 /**
  * Single-key selection state shared by the list and photo screens: the select
@@ -35,15 +36,7 @@ export function useSelectionSet<T>() {
 
   /** Drops the selected keys that are no longer visible (search/filter). */
   const reconcileSelection = useCallback((visibleIds: readonly T[]) => {
-    setSelectedIds(previous => {
-      if (previous.size === 0) return previous;
-      const allowed = new Set<T>(visibleIds);
-      const next = new Set<T>();
-      for (const id of previous) {
-        if (allowed.has(id)) next.add(id);
-      }
-      return next.size === previous.size ? previous : next;
-    });
+    setSelectedIds(previous => reconcileSelectedIds(previous, visibleIds));
   }, []);
 
   const exitSelectMode = useCallback(() => {

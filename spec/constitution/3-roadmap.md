@@ -2280,6 +2280,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Selection reconcile helper
+
+Status: done.
+
+- Added `reconcileSelectedIds` in `utils/selectionReconcile.ts` for dropping hidden selected keys while preserving the original set reference/order when unchanged; `useSelectionSet` keeps all select-mode/toggle/select-all helpers and returned API unchanged.
+- Tests: new `selectionReconcile.test.ts` with 5 cases; existing useSelectionSet, useSelectMode and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (243 files / 1729 tests), harness baseline updated. Phone: Home select mode toggled `Select all, 5 items` to `Deselect all` / `5 selected`, exited select mode with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
