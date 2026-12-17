@@ -2064,6 +2064,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Pin selection state helper
+
+Status: done.
+
+- Added `resolvePinSelectionState` in `utils/pinSelection.ts` for selection presence, all-pinned detection, next pin target and pin/unpin error scope; `useListsSelection` keeps filtered selection memoization, repository writes, refresh finally behavior and returned API unchanged.
+- Tests: new `pinSelection.test.ts` with 5 cases; existing useListsSelection, HomeSelectionFlow and ListsView suites stay integration gates. Gate: `npm run test:all` green (219 files / 1609 tests), harness baseline updated. Phone: Home select mode showed Delete and Pin actions in the selection bar; exited select mode with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

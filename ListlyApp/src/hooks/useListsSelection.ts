@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { listRepo, collectionRepo } from '../database';
-import { logError, ERROR_SCOPE } from '../utils/errors';
-import { isOn } from '../utils/flags';
+import { logError } from '../utils/errors';
+import { resolvePinSelectionState } from '../utils/pinSelection';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 
 interface Options {
@@ -29,20 +29,17 @@ export function useListsSelection({
     [collections, selectedCollectionIds],
   );
 
-  const hasPinSelection = selectedListItems.length + selectedCollectionItems.length > 0;
-  const allSelectedPinned = useMemo(
-    () =>
-      hasPinSelection &&
-      selectedListItems.every(l => isOn(l.pinned)) &&
-      selectedCollectionItems.every(col => isOn(col.pinned)),
-    [hasPinSelection, selectedListItems, selectedCollectionItems],
+  const pinState = useMemo(
+    () => resolvePinSelectionState(selectedListItems, selectedCollectionItems),
+    [selectedListItems, selectedCollectionItems],
   );
+  const allSelectedPinned = pinState.allPinned;
 
   const handlePinPress = useMemo(
     () => () => {
-      if (!hasPinSelection) return;
-      const nextPinned = !allSelectedPinned;
-      const scope = allSelectedPinned ? ERROR_SCOPE.unpinLists : ERROR_SCOPE.pinLists;
+      if (!pinState.hasSelection) return;
+      const nextPinned = pinState.nextPinned;
+      const { scope } = pinState;
       void (async () => {
         try {
           for (const l of selectedListItems) {
@@ -60,7 +57,7 @@ export function useListsSelection({
         }
       })();
     },
-    [hasPinSelection, allSelectedPinned, selectedListItems, selectedCollectionItems, refresh],
+    [pinState, selectedListItems, selectedCollectionItems, refresh],
   );
 
   return { selectedListItems, selectedCollectionItems, allSelectedPinned, handlePinPress };
