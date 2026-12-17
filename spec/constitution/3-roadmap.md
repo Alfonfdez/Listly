@@ -2307,6 +2307,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Selection action button component
+
+Status: done.
+
+- Extracted the repeated selection bar delete/pin/cancel buttons into `SelectionActionButton` with shared button styles and disabled/color/callback handling; `SelectionActionBar` keeps layout/measurement, compact/stacked classes and exported helpers unchanged.
+- Tests: new `SelectionActionButton.test.tsx` with 5 cases; existing SelectionActionBar, ListDetailBottomBar, HomeSelectionFlow and Photos selection suites stay integration gates. Gate: `npm run test:all` green (246 files / 1744 tests), harness baseline updated. Phone: Home select mode select-all showed `5 selected` and Delete/Pin/Cancel buttons; exited select mode with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
