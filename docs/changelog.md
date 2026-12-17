@@ -2289,3 +2289,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/photos/PhotosEmptyState.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/photos/PhotosEmptyState.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract PhotosEmptyState for query/missing-only no-results, empty-library message with conditional hint and moved min-height style; PhotosScreen keeps header, list/cards, selection bar, modals and loading path unchanged.
 - Add 5 PhotosEmptyState tests and update harness baseline (212 files / 1574 tests). Phone smoke verified Photos summary/empty state with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/itemDraft.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/utils/itemDraft.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add buildItemDraftPayload in utils/itemDraft.ts for name/note trimming, blank-note-to-null, numeric-only amount/quantity handling and quantity clamping; useItemDraft keeps state, photo handlers, seeds and validation unchanged.
+- Add 5 itemDraft tests and update harness baseline (213 files / 1579 tests). Phone smoke verified Tomates edit-item draft seeding and cancel with unchanged data.
