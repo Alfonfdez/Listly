@@ -16,14 +16,12 @@ import { PHOTO_CARD_METRICS } from '../constants/layout';
 import { ICONS } from '../constants/icons';
 import ScreenShell from '../components/ScreenShell';
 import LoadingIndicator from '../components/LoadingIndicator';
-import SearchBar from '../components/SearchBar';
 import SelectAllRow from '../components/SelectAllRow';
 import SelectionActionBar from '../components/SelectionActionBar';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import PhotoViewer from '../components/PhotoViewer';
-import PhotoSummaryCard from '../components/photos/PhotoSummaryCard';
-import MissingPhotosCard from '../components/photos/MissingPhotosCard';
+import PhotosHeader from '../components/photos/PhotosHeader';
 import PhotoCollectionCard from '../components/photos/PhotoCollectionCard';
 import PhotoOwnersSheet from '../components/photos/PhotoOwnersSheet';
 import { PHOTO_TEST_IDS } from '../components/photos/testIds';
@@ -127,27 +125,18 @@ export default function PhotosScreen() {
   }
 
   const header = (
-    <View style={styles.header}>
-      <PhotoSummaryCard summary={summary} />
-
-      {missingCount > 0 ? (
-        <MissingPhotosCard
-          missingCount={missingCount}
-          missingOnly={missingOnly}
-          onToggleFilter={toggleMissingFilter}
-          onRemove={openMissingConfirm}
-        />
-      ) : null}
-
-      {searchActive && !selectMode ? (
-        <SearchBar
-          placeholder={labels.photos_search_placeholder}
-          value={query}
-          onChangeText={setQuery}
-          onClose={closeSearch}
-        />
-      ) : null}
-    </View>
+    <PhotosHeader
+      summary={summary}
+      missingCount={missingCount}
+      missingOnly={missingOnly}
+      onToggleMissing={toggleMissingFilter}
+      onRemoveMissing={openMissingConfirm}
+      searchActive={searchActive}
+      selectMode={selectMode}
+      query={query}
+      onQueryChange={setQuery}
+      onSearchClose={closeSearch}
+    />
   );
 
   return (
@@ -231,10 +220,6 @@ export default function PhotosScreen() {
 const styles = StyleSheet.create({
   listContent: {
     paddingBottom: PHOTO_CARD_METRICS.page.listBottom,
-  },
-  header: {
-    paddingHorizontal: PHOTO_CARD_METRICS.page.gutter,
-    paddingTop: PHOTO_CARD_METRICS.page.headerTop,
   },
   empty: {
     flex: 1,
