@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { itemPhotoRepo } from '../database';
 import { ERROR_SCOPE, logError } from '../utils/errors';
 import { PHOTO_CONFIRM, type PhotoConfirm } from '../constants/types';
+import { resolvePhotoDeleteTargets } from '../utils/photoDeleteTargets';
 import type { PhotoRef } from '../utils/photoQueries';
 
 interface Options {
@@ -44,20 +45,17 @@ export function usePhotoDeleteFlow({
 
   const acceptDelete = useCallback(async () => {
     if (busy || confirm === null) return;
-    const refs = confirm === PHOTO_CONFIRM.delete
-      ? [...selectedIds].map(key => refsByKey.get(key)).filter((ref): ref is PhotoRef => ref !== undefined)
-      : [];
-    const uris = confirm === PHOTO_CONFIRM.missing ? missingUris : [];
-    if (confirm === PHOTO_CONFIRM.delete ? refs.length === 0 : uris.length === 0) {
+    const target = resolvePhotoDeleteTargets({ confirm, selectedIds, refsByKey, missingUris });
+    if (target.kind === 'empty') {
       setConfirm(null);
       return;
     }
     setBusy(true);
     try {
-      if (confirm === PHOTO_CONFIRM.delete) {
-        await itemPhotoRepo.removePhotoRefs(refs);
+      if (target.kind === 'refs') {
+        await itemPhotoRepo.removePhotoRefs(target.refs);
       } else {
-        await itemPhotoRepo.removePhotos(uris);
+        await itemPhotoRepo.removePhotos(target.uris);
       }
       setConfirm(null);
       resetMissingFilter();
