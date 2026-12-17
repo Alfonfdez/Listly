@@ -2433,3 +2433,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListDetailItemEditModal.tsx, ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/tests/components/ListDetailItemEditModal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailItemEditModal for the item edit form bridge with exact ItemFormModal prop mapping and re-exported EditState; ListDetailItemModals keeps selection/clear confirmations, sort picker and existing public types unchanged.
 - Add 5 ListDetailItemEditModal tests and update harness baseline (248 files / 1754 tests). Phone smoke verified Mercadona Tomates edit modal opens with saved values and cancels with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/QuantityStepperButton.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/components/QuantityStepperButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract QuantityStepperButton for the quantity stepper decrement/increment controls with shared 32/24px geometry, hit slop, disabled state and icon colors; QuantityStepper keeps the row/value input, typed-digit sanitization, focus/blur, clamping and labels unchanged.
+- Add 5 QuantityStepperButton tests and update harness baseline (249 files / 1759 tests). Phone smoke verified compact quantity stepper in the Tomates edit modal, draft increment, and cancel with unchanged data.

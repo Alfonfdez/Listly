@@ -2334,6 +2334,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Quantity stepper button component
+
+Status: done.
+
+- Extracted the repeated quantity stepper decrement/increment buttons into `QuantityStepperButton` with shared 32/24px geometry, hit slop, disabled state and icon colors; `QuantityStepper` keeps the row/value input, typed-digit sanitization, focus/blur, clamping and labels unchanged.
+- Tests: new `QuantityStepperButton.test.tsx` with 5 cases; existing ItemFields, ItemFormNumericFields, AddItemNumericFields and ItemFormModal suites stay integration gates. Gate: `npm run test:all` green (249 files / 1759 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed the compact quantity stepper, increment updated the draft value and cancel discarded it leaving `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { clampQuantity } from '../utils/numeric';
 import { QUANTITY_MAX_DIGITS, quantityFromDigits, sanitizeQuantityDigits } from '../utils/quantityInput';
-import { BUTTON_BORDER_RADIUS, HIT_SLOP, fieldSurface } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, fieldSurface } from './componentStyles';
+import QuantityStepperButton from './QuantityStepperButton';
 import { MAX_QUANTITY } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICONS } from '../constants/icons';
 import { FIELD_HEIGHT } from '../constants/layout';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { scaledControlHeight } from '../utils/formatters';
@@ -24,8 +24,6 @@ interface Props {
 
 /** Stepper geometry: a 44px value slot with 32px step buttons (24 compact). */
 const STEPPER_METRICS = {
-  buttonSize: 32,
-  compactButtonWidth: 24,
   valueWidth: 44,
   valueHeight: 32,
   valueVerticalInset: 8,
@@ -75,16 +73,13 @@ export default function QuantityStepper({
 
   return (
     <View style={[styles.row, compact && styles.rowCompact, fieldSurface(c), { height: controlHeight }]}>
-      <TouchableOpacity
-        onPress={() => apply(value - 1)}
-        disabled={value <= 0}
-        style={[styles.button, compact && styles.buttonCompact]}
-        accessibilityRole="button"
+      <QuantityStepperButton
+        icon={ICONS.minus}
         accessibilityLabel={decrementLabel}
-        hitSlop={HIT_SLOP}
-      >
-        <Ionicons name={ICONS.minus} size={ICON_SIZES.sm} color={value <= 0 ? c.textSecondary : c.text} />
-      </TouchableOpacity>
+        disabled={value <= 0}
+        compact={compact}
+        onPress={() => apply(value - 1)}
+      />
       <TextInput
         ref={inputRef}
         value={text}
@@ -112,16 +107,13 @@ export default function QuantityStepper({
           },
         ]}
       />
-      <TouchableOpacity
-        onPress={() => apply(value + 1)}
-        disabled={value >= MAX_QUANTITY}
-        style={[styles.button, compact && styles.buttonCompact]}
-        accessibilityRole="button"
+      <QuantityStepperButton
+        icon={ICONS.plus}
         accessibilityLabel={incrementLabel}
-        hitSlop={HIT_SLOP}
-      >
-        <Ionicons name={ICONS.plus} size={ICON_SIZES.sm} color={value >= MAX_QUANTITY ? c.textSecondary : c.text} />
-      </TouchableOpacity>
+        disabled={value >= MAX_QUANTITY}
+        compact={compact}
+        onPress={() => apply(value + 1)}
+      />
     </View>
   );
 }
@@ -136,15 +128,6 @@ const styles = StyleSheet.create({
   },
   rowCompact: {
     paddingHorizontal: STEPPER_METRICS.compactRowPadding,
-  },
-  button: {
-    width: STEPPER_METRICS.buttonSize,
-    height: STEPPER_METRICS.buttonSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonCompact: {
-    width: STEPPER_METRICS.compactButtonWidth,
   },
   value: {
     textAlign: 'center',
