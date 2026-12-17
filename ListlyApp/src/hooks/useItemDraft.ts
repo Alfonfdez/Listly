@@ -2,20 +2,13 @@ import { useCallback, useRef, useState } from 'react';
 import { useItemPhotos } from './useItemPhotos';
 import { validateItemName, type ItemNameError } from '../utils/validation';
 import { toSingleLine } from '../utils/text';
-import { clampQuantity, formatMinor, lineTotalMinor, parseAmountInput, sanitizeAmountText, toDisplayAmount } from '../utils/numeric';
+import { formatMinor, lineTotalMinor, parseAmountInput, sanitizeAmountText, toDisplayAmount } from '../utils/numeric';
+import { buildItemDraftPayload, type ItemDraftPayload } from '../utils/itemDraft';
 import { AMOUNT_FORMATS, DEFAULT_QUANTITY, type AmountFormat } from '../constants/types';
 
 export interface ItemDraftSeed {
   name: string;
   note: string;
-  photos: string[];
-  amountMinor: number | null;
-  quantity: number;
-}
-
-interface ItemDraftPayload {
-  name: string;
-  note: string | null;
   photos: string[];
   amountMinor: number | null;
   quantity: number;
@@ -113,12 +106,13 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
   const reset = useCallback(() => applySeed(EMPTY_ITEM_DRAFT), [applySeed]);
 
   const buildPayload = useCallback(
-    (): ItemDraftPayload => ({
-      name: name.trim(),
-      note: note.trim() ? note.trim() : null,
+    (): ItemDraftPayload => buildItemDraftPayload({
+      name,
+      note,
       photos,
-      amountMinor: numeric ? amountMinor : null,
-      quantity: numeric ? clampQuantity(quantity) : 0,
+      numeric,
+      amountMinor,
+      quantity,
     }),
     [name, note, photos, numeric, amountMinor, quantity],
   );

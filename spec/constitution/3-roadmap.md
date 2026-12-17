@@ -2010,6 +2010,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item draft payload helper
+
+Status: done.
+
+- Added `buildItemDraftPayload` in `utils/itemDraft.ts` for name/note trimming, blank-note-to-null, numeric-only amount/quantity handling and quantity clamping; `useItemDraft` keeps draft state, photo handlers, seeds and validation unchanged.
+- Tests: new `itemDraft.test.ts` with 5 cases; existing useItemDraft, useItemFormModal and useAddItemSubmit suites stay integration gates. Gate: `npm run test:all` green (213 files / 1579 tests), harness baseline updated. Phone: Mercadona Tomates edit modal loaded `Tomates`, amount `4,50`, quantity `1`, empty note; cancelled back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
