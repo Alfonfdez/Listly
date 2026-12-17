@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { moveActionsForIndex, resolveListsSectionState } from '../../src/utils/listsSection';
+import { columnCount, moveActionsForIndex, resolveListsSectionState } from '../../src/utils/listsSection';
 import { LIST_VIEW_MODES } from '../../src/constants/types';
 
 describe('listsSection', () => {
@@ -199,5 +199,31 @@ describe('resolveListsSectionState', () => {
     expect(searched.canReorderLists).toBe(false);
     expect(searched.canReorderCollections).toBe(false);
     expect(searched.sortEnabled).toBe(false);
+  });
+});
+
+describe('columnCount', () => {
+  it('uses two columns on narrow screens', () => {
+    expect(columnCount(320)).toBe(2);
+  });
+
+  it('switches from two to three columns at 600', () => {
+    expect(columnCount(599)).toBe(2);
+    expect(columnCount(600)).toBe(3);
+  });
+
+  it('stays at three columns below the wide breakpoint', () => {
+    expect(columnCount(601)).toBe(3);
+    expect(columnCount(899)).toBe(3);
+  });
+
+  it('switches from three to four columns at 900', () => {
+    expect(columnCount(899)).toBe(3);
+    expect(columnCount(900)).toBe(4);
+  });
+
+  it('uses four columns above the wide breakpoint', () => {
+    expect(columnCount(901)).toBe(4);
+    expect(columnCount(1200)).toBe(4);
   });
 });

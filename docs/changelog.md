@@ -2217,3 +2217,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemNumericFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract AddItemNumericFields for numeric amount/calculator/quantity/total fields, inline/stacked layouts and styles; AddItemBar keeps composer/add button/details/calculator modal.
 - Add 5 AddItemNumericFields tests and update harness baseline (195 files / 1484 tests). Phone smoke verified Mercadona numeric add-bar fields with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move responsive breakpoints to constants/layout and extract columnCount into utils/listsSection; ListsSections uses the helper with unchanged grid rendering.
+- Extend listsSection tests with 5 column-count cases and update harness baseline (195 files / 1489 tests). Phone smoke verified Home/Collections/Lists grids with unchanged data.

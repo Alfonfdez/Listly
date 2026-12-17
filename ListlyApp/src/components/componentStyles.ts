@@ -1,5 +1,7 @@
 import type { ColorPalette } from '../constants/themes';
 
+export { MEDIUM_BREAKPOINT, WIDE_BREAKPOINT } from '../constants/layout';
+
 export const CARD_BORDER_RADIUS = 12;
 export const BUTTON_BORDER_RADIUS = 10;
 export const MODAL_BORDER_RADIUS = 16;
@@ -121,8 +123,6 @@ export const SCREEN_PADDING = GRID_GAP;
 export const LIST_ROW_GAP = 10;
 /** Top-right inset of a tile's corner overlay (type badge / selection chip). */
 export const TILE_CORNER_INSET = 8;
-export const WIDE_BREAKPOINT = 900;
-export const MEDIUM_BREAKPOINT = 600;
 export const ZONE_MIN_ACTIVATION_DISTANCE = 8;
 
 /** Border color for a form field: red when invalid, the theme border otherwise. */
