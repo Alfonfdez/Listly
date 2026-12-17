@@ -1929,6 +1929,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item row numeric details component
+
+Status: done.
+
+- Extracted the numeric item row detail block (formatted amount x quantity, line total, wide stacked layout, done-dimmed total color) and moved styles into `ItemRowNumericDetails`; `ItemRow` keeps checkbox/name/edit/note/photos/viewers and renders the component for numeric non-select rows.
+- Tests: new `ItemRowNumericDetails.test.tsx` with 5 cases; existing ItemRow, ItemRow.perKind and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (204 files / 1534 tests), harness baseline updated. Phone: Mercadona list detail showed numeric rows (`4,50 € × 1`, `8,03 € × 1`) and their line totals; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
