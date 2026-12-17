@@ -11,18 +11,16 @@ import { usePhotoDeleteFlow } from '../hooks/usePhotoDeleteFlow';
 import { usePhotoSelection } from '../hooks/usePhotoSelection';
 import { usePhotoScreenInteractions } from '../hooks/usePhotoScreenInteractions';
 import type { PhotoCard } from '../utils/photoBands';
-import { PHOTO_CONFIRM, type NavigationProp } from '../constants/types';
+import type { NavigationProp } from '../constants/types';
 import { PHOTO_CARD_METRICS } from '../constants/layout';
 import ScreenShell from '../components/ScreenShell';
 import LoadingIndicator from '../components/LoadingIndicator';
 import SelectAllRow from '../components/SelectAllRow';
 import SelectionActionBar from '../components/SelectionActionBar';
-import ConfirmModal from '../components/ConfirmModal';
-import PhotoViewer from '../components/PhotoViewer';
 import PhotosEmptyState from '../components/photos/PhotosEmptyState';
 import PhotosHeader from '../components/photos/PhotosHeader';
+import PhotosScreenModals from '../components/photos/PhotosScreenModals';
 import PhotoCollectionCard from '../components/photos/PhotoCollectionCard';
-import PhotoOwnersSheet from '../components/photos/PhotoOwnersSheet';
 import { PHOTO_TEST_IDS } from '../components/photos/testIds';
 
 const photoCardKey = (card: PhotoCard) => card.key;
@@ -177,33 +175,18 @@ export default function PhotosScreen() {
         />
       ) : null}
 
-      <ConfirmModal
-        visible={confirm !== null}
-        title={
-          confirm === PHOTO_CONFIRM.delete
-            ? labels.photos_delete_title(selectedIds.size)
-            : labels.photos_remove_missing_title(missingUris.length)
-        }
-        message={confirm === PHOTO_CONFIRM.delete ? labels.photos_delete_message : labels.photos_remove_missing_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={confirm === PHOTO_CONFIRM.delete ? labels.select_delete : labels.photos_remove_missing}
-        destructive
+      <PhotosScreenModals
+        confirm={confirm}
         busy={busy}
-        onCancel={closeConfirm}
-        onConfirm={() => void acceptDelete()}
-      />
-
-      <PhotoOwnersSheet
+        selectedCount={selectedIds.size}
+        missingCount={missingUris.length}
+        onConfirmCancel={closeConfirm}
+        onConfirmDelete={acceptDelete}
         ownersFor={ownersFor}
-        onClose={closeOwners}
+        onCloseOwners={closeOwners}
         onOpenList={openList}
-      />
-
-      <PhotoViewer
-        photos={viewer?.photos ?? []}
-        visible={viewer !== null}
-        selectedIndex={viewer?.index ?? 0}
-        onClose={closeViewer}
+        viewer={viewer}
+        onCloseViewer={closeViewer}
       />
     </ScreenShell>
   );

@@ -2298,6 +2298,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photos screen modals component
+
+Status: done.
+
+- Extracted the Photos delete/missing confirmation, owners sheet and photo viewer modal block into `PhotosScreenModals`; `PhotosScreen` keeps hooks, loading/header/list/empty state, select-all and selection bar unchanged.
+- Tests: new `PhotosScreenModals.test.tsx` with 5 cases; existing PhotosScreen, PhotosScreen.selection, PhotosHeader and PhotosEmptyState suites stay integration gates. Gate: `npm run test:all` green (245 files / 1739 tests), harness baseline updated. Phone: Photos screen opened cleanly showing `0 photos` / `No photos yet`; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
