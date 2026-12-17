@@ -6,6 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import { ICONS } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import { COPY_ACTIONS, type CopyAction, type IconName } from '../constants/types';
+import { resolveCopyFeedbackText } from '../utils/copyFeedback';
 import { HIT_SLOP } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
@@ -115,11 +116,7 @@ export function CopyFeedback({ copiedAction, copiedToName, notice }: CopyFeedbac
 
   if (!notice && !copiedAction) return null;
 
-  const text = notice ?? (copiedAction === COPY_ACTIONS.toList && copiedToName
-    ? labels.list_copied_to(copiedToName)
-    : copiedAction === COPY_ACTIONS.all
-      ? labels.list_copied_notes
-      : labels.list_copied_names);
+  const text = resolveCopyFeedbackText({ copiedAction, copiedToName, notice, labels });
 
   return (
     <Text
