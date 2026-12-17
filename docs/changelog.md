@@ -2233,3 +2233,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/photoSummary.ts, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/tests/utils/photoSummary.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolvePhotoSummaryProgress for backup percent, fill sliver and tone thresholds; PhotoSummaryCard maps tone to theme colors with unchanged rendering.
 - Add 5 photoSummary tests and update harness baseline (198 files / 1504 tests). Phone smoke verified Photos summary/empty state with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/photos/PhotosHeader.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/photos/PhotosHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotosHeader for summary card, missing-reference warning and search bar with header style; PhotosScreen keeps list/cards/modals/empty state.
+- Add 5 PhotosHeader tests and update harness baseline (199 files / 1509 tests). Phone smoke verified Photos summary/empty state with unchanged data.

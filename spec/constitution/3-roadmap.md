@@ -1884,6 +1884,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photos header component
+
+Status: done.
+
+- Extracted the Photos screen header (summary card, conditional missing-reference card, conditional search bar) and header style into `PhotosHeader`; `PhotosScreen` passes summary/missing/search state and callbacks, keeping the FlatList, cards, modals and empty state unchanged.
+- Tests: new `PhotosHeader.test.tsx` with 5 cases; existing PhotosScreen, PhotosScreen.selection, PhotoSummaryCard, MissingPhotosCard and photo hook suites stay integration gates. Gate: `npm run test:all` green (199 files / 1509 tests), harness baseline updated. Phone: opened Photos from the drawer and verified `0 photos`, `0 B`, the backup estimate caption and empty state (search/select header actions stay hidden for the empty library); closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
