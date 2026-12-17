@@ -2181,6 +2181,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item draft seed helper
+
+Status: done.
+
+- Added `resolveItemDraftSeed` in `utils/itemDraftSeed.ts` for seed name single-line normalization, note/photos/quantity passthrough and null/positive/zero minor amount text; `useItemDraft` keeps state, photo handlers, reset, validation and returned API unchanged.
+- Tests: new `itemDraftSeed.test.ts` with 5 cases; existing useItemDraft, useItemFormModal and useAddItemSubmit suites stay integration gates. Gate: `npm run test:all` green (232 files / 1674 tests), harness baseline updated. Phone: Mercadona Tomates edit modal loaded `Tomates`, amount `4,50`, quantity `1`, empty note; cancelled back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
