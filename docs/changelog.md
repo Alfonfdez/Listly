@@ -2205,3 +2205,7 @@ pm run test:all green.
 [2026-12-16] refactor | ListlyApp/src/hooks/useListDetailLockSubmit.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailLockSubmit.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract useListDetailLockSubmit for lock/change-passphrase flow order and failure behavior; ListDetailScreen passes the hook callback to modal props.
 - Add 5 useListDetailLockSubmit tests and update harness baseline (192 files / 1469 tests). Phone smoke opened/cancelled Lock list dialog with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/AddItemDetails.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemDetails.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemDetails for expanded note/photo section with collapsed/unavailable guard, note metrics/hint/typing and compact photo section; AddItemBar keeps composer/numeric layout/styles.
+- Add 5 AddItemDetails tests and update harness baseline (193 files / 1474 tests). Phone smoke expanded/collapsed add-bar details with unchanged data.
