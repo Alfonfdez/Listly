@@ -1947,6 +1947,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item input row component
+
+Status: done.
+
+- Extracted the add-item name field, optional note/details toggle (with rotated chevron), Add button (disabled while adding) and moved input-row styles into `AddItemInputRow`; `AddItemBar` keeps the error line, numeric fields, details and calculator assembly with identical submit/typing behavior.
+- Tests: new `AddItemInputRow.test.tsx` with 5 cases; existing AddItemBar, useAddItemComposer and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (206 files / 1544 tests), harness baseline updated. Phone: Mercadona add-item bar showed `Add an item...`, `Toggle details` and `Add`; toggling revealed the `Note` field and collapsed again with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

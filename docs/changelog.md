@@ -2261,3 +2261,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/lockListForm.ts, ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/tests/utils/lockListForm.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add validateLockListForm for ordered current-passphrase, length, mismatch and acknowledgement checks; useLockListForm maps the result to labels with unchanged reset/async/error behavior.
 - Add 5 lockListForm tests and update harness baseline (205 files / 1539 tests). Phone smoke verified the Lock list modal short-passphrase validation error and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemInputRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemInputRow for name input, optional note/details toggle with rotated chevron, Add button disabled while adding and moved input-row styles; AddItemBar keeps error line, numeric fields, details and calculator unchanged.
+- Add 5 AddItemInputRow tests and update harness baseline (206 files / 1544 tests). Phone smoke verified Mercadona add-item bar and note toggle expand/collapse with unchanged data.
