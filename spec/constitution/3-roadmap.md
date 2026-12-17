@@ -2217,6 +2217,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail search bar component
+
+Status: done.
+
+- Extracted the list detail conditional search block (top-padding wrapper + localized `SearchBar`) into `ListDetailSearchBar`; `ListDetailScreen` keeps search state, filtering, header/list/bottom bar/modals unchanged.
+- Tests: new `ListDetailSearchBar.test.tsx` with 5 cases; existing ListDetailScreen, SearchBar and search utility suites stay integration gates. Gate: `npm run test:all` green (236 files / 1694 tests), harness baseline updated. Phone: Mercadona search opened with `Search items...` placeholder and closed back to `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
