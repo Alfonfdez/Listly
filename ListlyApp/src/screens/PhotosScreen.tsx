@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
@@ -13,21 +13,19 @@ import { usePhotoScreenInteractions } from '../hooks/usePhotoScreenInteractions'
 import type { PhotoCard } from '../utils/photoBands';
 import { PHOTO_CONFIRM, type NavigationProp } from '../constants/types';
 import { PHOTO_CARD_METRICS } from '../constants/layout';
-import { ICONS } from '../constants/icons';
 import ScreenShell from '../components/ScreenShell';
 import LoadingIndicator from '../components/LoadingIndicator';
 import SelectAllRow from '../components/SelectAllRow';
 import SelectionActionBar from '../components/SelectionActionBar';
 import ConfirmModal from '../components/ConfirmModal';
-import EmptyState from '../components/EmptyState';
 import PhotoViewer from '../components/PhotoViewer';
+import PhotosEmptyState from '../components/photos/PhotosEmptyState';
 import PhotosHeader from '../components/photos/PhotosHeader';
 import PhotoCollectionCard from '../components/photos/PhotoCollectionCard';
 import PhotoOwnersSheet from '../components/photos/PhotoOwnersSheet';
 import { PHOTO_TEST_IDS } from '../components/photos/testIds';
 
 const photoCardKey = (card: PhotoCard) => card.key;
-const EMPTY_MIN_HEIGHT = 260;
 
 export default function PhotosScreen() {
   const navigation = useNavigation<NavigationProp<'Photos'>>();
@@ -158,17 +156,11 @@ export default function PhotosScreen() {
         ListHeaderComponent={header}
         renderItem={renderCard}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            {query.trim() !== '' || missingOnly ? (
-              <EmptyState icon={ICONS.search} message={labels.home_no_results} />
-            ) : (
-              <EmptyState
-                icon={ICONS.images}
-                message={labels.photos_empty}
-                hint={error ? undefined : labels.photos_empty_hint}
-              />
-            )}
-          </View>
+          <PhotosEmptyState
+            query={query}
+            missingOnly={missingOnly}
+            hasError={Boolean(error)}
+          />
         }
         contentContainerStyle={styles.listContent}
       />
@@ -220,9 +212,5 @@ export default function PhotosScreen() {
 const styles = StyleSheet.create({
   listContent: {
     paddingBottom: PHOTO_CARD_METRICS.page.listBottom,
-  },
-  empty: {
-    flex: 1,
-    minHeight: EMPTY_MIN_HEIGHT,
   },
 });

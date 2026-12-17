@@ -2001,6 +2001,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photos empty state component
+
+Status: done.
+
+- Extracted the Photos list empty-state block (no-results for query/missing-only, empty library with conditional hint and moved min-height style) into `PhotosEmptyState`; `PhotosScreen` keeps header, FlatList/cards, selection bar, modals and loading path unchanged.
+- Tests: new `PhotosEmptyState.test.tsx` with 5 cases; existing PhotosScreen, PhotosScreen.selection and PhotosHeader suites stay integration gates. Gate: `npm run test:all` green (212 files / 1574 tests), harness baseline updated. Phone: Photos showed summary `0 photos`, `No photos yet` and `Add photos from an item.`; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
