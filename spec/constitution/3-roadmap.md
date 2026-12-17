@@ -2289,6 +2289,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo library view helper
+
+Status: done.
+
+- Added `buildPhotoLibraryView` in `utils/photoLibraryView.ts` for summary counts, filtered cards/bands, visible refs/keys, library-wide missing URIs and standalone label; `usePhotoLibraryView` is now a memoized wrapper with the same return shape.
+- Tests: new `photoLibraryView.test.ts` with 5 cases; existing usePhotoLibraryView, photoQueries, photoBands and PhotosScreen suites stay integration gates. Gate: `npm run test:all` green (244 files / 1734 tests), harness baseline updated. Phone: Photos screen opened cleanly showing `0 photos` / `No photos yet`; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

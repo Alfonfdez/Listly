@@ -2413,3 +2413,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/selectionReconcile.ts, ListlyApp/src/hooks/useSelectionSet.ts, ListlyApp/tests/utils/selectionReconcile.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add reconcileSelectedIds in utils/selectionReconcile.ts for dropping hidden selection keys while preserving set identity/order when unchanged; useSelectionSet keeps select-mode/toggle/select-all helpers and API unchanged.
 - Add 5 selectionReconcile tests and update harness baseline (243 files / 1729 tests). Phone smoke verified Home select-all toggle and exit with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/photoLibraryView.ts, ListlyApp/src/hooks/usePhotoLibraryView.ts, ListlyApp/tests/utils/photoLibraryView.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add buildPhotoLibraryView in utils/photoLibraryView.ts for summary counts, filtered cards/bands, visible refs/keys, library-wide missing URIs and standalone label; usePhotoLibraryView is a memoized wrapper with unchanged shape.
+- Add 5 photoLibraryView tests and update harness baseline (244 files / 1734 tests). Phone smoke verified Photos screen opens empty with unchanged data.
