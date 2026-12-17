@@ -1911,6 +1911,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Quantity input helper
+
+Status: done.
+
+- Added `utils/quantityInput.ts` (`QUANTITY_MAX_DIGITS`, `sanitizeQuantityDigits`, `quantityFromDigits`) for digit stripping, max-length truncation, empty-to-zero and clamped parsing; `QuantityStepper` keeps the same text state, clamping and stepper behavior.
+- Tests: new `quantityInput.test.ts` with 5 cases; existing ItemFormModal, ItemFormNumericFields and AddItemBar suites stay integration gates. Gate: `npm run test:all` green (202 files / 1524 tests), harness baseline updated. Phone: Mercadona -> Tomates edit item showed Quantity `1` and Total `4,50 €`, cancelled back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
