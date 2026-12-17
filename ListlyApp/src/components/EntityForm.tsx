@@ -2,14 +2,10 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { useEntityForm, type EntityFormData, type StringTranslationKey } from '../hooks/useEntityForm';
-import { LIST_ICONS } from '../constants/listIcons';
 import type { IconName } from '../constants/types';
-import ColorGrid from './ColorGrid';
-import ColorPickerModal from './ColorPickerModal';
+import EntityAppearanceFields from './EntityAppearanceFields';
 import EntityFormActions, { type SecondaryAction } from './EntityFormActions';
 import EntityNameField from './EntityNameField';
-import FormField from './FormField';
-import IconGrid from './IconGrid';
 import EntityTimestamps from './EntityTimestamps';
 import { SURFACE_BOTTOM_PADDING, SURFACE_PADDING } from './componentStyles';
 
@@ -93,28 +89,18 @@ export default function EntityForm<TError extends StringTranslationKey>({
 
       {kindSlot ? <View style={styles.field}>{kindSlot}</View> : null}
 
-      <FormField label={iconLabel} style={styles.field}>
-        <IconGrid
-          options={LIST_ICONS}
-          selected={form.icon}
-          color={form.iconColor}
-          onSelect={form.handleIconSelect}
-        />
-      </FormField>
-
-      <FormField label={colorLabel} style={styles.field}>
-        <ColorGrid
-          selectedColor={form.selectedColor}
-          customColor={form.customColor}
-          onSelect={form.handleColorSelect}
-          onOpenPicker={form.openPicker}
-        />
-      </FormField>
-      <ColorPickerModal
-        visible={form.pickerVisible}
+      <EntityAppearanceFields
+        iconLabel={iconLabel}
+        colorLabel={colorLabel}
+        icon={form.icon}
+        iconColor={form.iconColor}
         selectedColor={form.selectedColor}
-        onSelect={form.handleColorSelect}
-        onClose={form.closePicker}
+        customColor={form.customColor}
+        pickerVisible={form.pickerVisible}
+        onIconSelect={form.handleIconSelect}
+        onColorSelect={form.handleColorSelect}
+        onOpenPicker={form.openPicker}
+        onClosePicker={form.closePicker}
       />
 
       {fieldSlot ? <View style={styles.field}>{fieldSlot}</View> : null}
