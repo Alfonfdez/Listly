@@ -2397,3 +2397,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ItemRowPreviews.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowPreviews.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemRowPreviews for the item row note preview and photo thumbnail strips with moved styles; ItemRow keeps checkbox/name/edit row, numeric details, viewers, memo export and remaining styles unchanged.
 - Add 5 ItemRowPreviews tests and update harness baseline (239 files / 1709 tests). Phone smoke verified Mercadona item rows with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/copyFeedback.ts, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/utils/copyFeedback.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveCopyFeedbackText in utils/copyFeedback.ts for notice precedence, to-list target label, all-notes/names labels and fallback; ListHeaderActions keeps visibility guard, live region, styles and copy action icon/color logic unchanged.
+- Add 5 copyFeedback tests and update harness baseline (240 files / 1714 tests). Phone smoke verified Mercadona header copy/lock/more actions with unchanged data.

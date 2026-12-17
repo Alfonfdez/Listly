@@ -2253,6 +2253,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Copy feedback helper
+
+Status: done.
+
+- Added `resolveCopyFeedbackText` in `utils/copyFeedback.ts` for notice precedence over copy actions, to-list target label, all-notes/names labels and fallback; `ListHeaderActions` keeps visibility guard, live region, styles and copy action icon/color logic unchanged.
+- Tests: new `copyFeedback.test.ts` with 5 cases; existing ListDetailScreen and useClipboardCopy suites stay integration gates. Gate: `npm run test:all` green (240 files / 1714 tests), harness baseline updated. Phone: Mercadona list detail showed Edit list and Copy list/Copy list with notes/Lock list/More actions; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
