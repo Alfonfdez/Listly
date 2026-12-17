@@ -2333,3 +2333,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/CalculatorKeypad.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorKeypad.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract CalculatorKeypad for the keypad grid, blank cells, key colors/labels/disabled rule and moved styles; CalculatorModal keeps shell, display, accept/cancel footer and hook wiring unchanged.
 - Add 5 CalculatorKeypad tests and update harness baseline (223 files / 1629 tests). Phone smoke verified Tomates edit-item calculator open/cancel and modal cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/calculatorInput.ts, ListlyApp/src/hooks/useCalculatorInput.ts, ListlyApp/tests/utils/calculatorInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add applyCalculatorKey in utils/calculatorInput.ts for clear/backspace/equals transitions, operator replacement/leading-minus rules, decimal-once-per-operand and post-evaluation start-new behavior; useCalculatorInput keeps reset/live result/API unchanged.
+- Add 5 calculatorInput tests and update harness baseline (224 files / 1634 tests). Phone smoke verified Tomates edit-item calculator key entry/result and cancel with unchanged data.
