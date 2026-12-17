@@ -1866,6 +1866,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail progress helper
+
+Status: done.
+
+- Added `resolveListDetailProgress` in `utils/listDetailProgress.ts` for item-count and value-weighted progress math/formatting; `useListDetailProgress` is now a memoized wrapper returning the same shape.
+- Tests: new `listDetailProgress.test.ts` with 5 cases; existing ListDetailScreen and list-detail header suites stay integration gates. Gate: `npm run test:all` green (197 files / 1499 tests), harness baseline updated. Phone: Mercadona list detail header showed `17/17`, `100,00 %` and value bar `95,85 € / 95,85 €` `100,00 %`; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

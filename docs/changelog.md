@@ -2225,3 +2225,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/PhotoSourceModal.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSourceModal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract PhotoSourceModal for add-photo source picker with camera/gallery options, cancel footer and styles; PhotoSection keeps tiles/remove confirmation and passes close-then-source wrappers.
 - Add 5 PhotoSourceModal tests and update harness baseline (196 files / 1494 tests). Phone smoke verified Add photo source picker and cancelled picker/edit modal with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/listDetailProgress.ts, ListlyApp/src/hooks/useListDetailProgress.ts, ListlyApp/tests/utils/listDetailProgress.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListDetailProgress for count/value progress math and formatting; useListDetailProgress becomes a memoized wrapper with unchanged shape.
+- Add 5 listDetailProgress tests and update harness baseline (197 files / 1499 tests). Phone smoke verified Mercadona header count/value progress with unchanged data.
