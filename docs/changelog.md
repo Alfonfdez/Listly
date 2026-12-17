@@ -2301,3 +2301,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/numericListFormat.ts, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/utils/numericListFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add numericListFormat helpers for per-list/global currency and decimal-format display labels; NumericListFormatFields keeps pickers, selected values, null mapping and styles unchanged.
 - Add 5 numericListFormat tests and update harness baseline (215 files / 1589 tests). Phone smoke verified Mercadona Edit list currency/separator rows and back with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/EntityNameField.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/components/EntityNameField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityNameField for the shared entity form name label, character counter, error text, max length, fixed input metrics and moved top margin; EntityForm keeps kind/icon/color/field slots, timestamps, actions, scroll container and hook wiring unchanged.
+- Add 5 EntityNameField tests and update harness baseline (216 files / 1594 tests). Phone smoke verified Mercadona Edit list name field/counter and back with unchanged data.

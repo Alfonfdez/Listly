@@ -2037,6 +2037,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity name field component
+
+Status: done.
+
+- Extracted the shared entity form name field (label, character counter, error text, max length, fixed input metrics/error border and moved top margin) into `EntityNameField`; `EntityForm` keeps kind/icon/color/field slots, timestamps, actions, scroll container and hook wiring unchanged.
+- Tests: new `EntityNameField.test.tsx` with 5 cases; existing CreateList, EditList, EditCollection and CreateCollection screen suites stay integration gates. Gate: `npm run test:all` green (216 files / 1594 tests), harness baseline updated. Phone: Mercadona Edit list showed Name / `21/100` / `Mercadona 26 Nov 2026`; back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
