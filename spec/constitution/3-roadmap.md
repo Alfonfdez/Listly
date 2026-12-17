@@ -2325,6 +2325,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail item edit modal component
+
+Status: done.
+
+- Extracted the item edit form bridge into `ListDetailItemEditModal` with the exact `ItemFormModal` prop mapping and re-exported `EditState`; `ListDetailItemModals` keeps selection/clear confirmations, sort picker and existing public types unchanged.
+- Tests: new `ListDetailItemEditModal.test.tsx` with 5 cases; existing ListDetailModals, ListDetailScreen and ItemFormModal suites stay integration gates. Gate: `npm run test:all` green (248 files / 1754 tests), harness baseline updated. Phone: Mercadona Tomates edit modal opened with saved name/amount/total; cancelled without saving and list stayed `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

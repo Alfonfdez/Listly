@@ -2429,3 +2429,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListDetailPickerModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailPickerModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailPickerModals for copy-to-list, move-to-collection and merge-target pickers plus exported picker state types; ListDetailListModals keeps actions menu, merge/delete confirmations, lock/info modals and re-exports types unchanged.
 - Add 5 ListDetailPickerModals tests and update harness baseline (247 files / 1749 tests). Phone smoke verified Mercadona move picker options and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailItemEditModal.tsx, ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/tests/components/ListDetailItemEditModal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailItemEditModal for the item edit form bridge with exact ItemFormModal prop mapping and re-exported EditState; ListDetailItemModals keeps selection/clear confirmations, sort picker and existing public types unchanged.
+- Add 5 ListDetailItemEditModal tests and update harness baseline (248 files / 1754 tests). Phone smoke verified Mercadona Tomates edit modal opens with saved values and cancels with unchanged data.
