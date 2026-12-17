@@ -2337,3 +2337,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/calculatorInput.ts, ListlyApp/src/hooks/useCalculatorInput.ts, ListlyApp/tests/utils/calculatorInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add applyCalculatorKey in utils/calculatorInput.ts for clear/backspace/equals transitions, operator replacement/leading-minus rules, decimal-once-per-operand and post-evaluation start-new behavior; useCalculatorInput keeps reset/live result/API unchanged.
 - Add 5 calculatorInput tests and update harness baseline (224 files / 1634 tests). Phone smoke verified Tomates edit-item calculator key entry/result and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/CalculatorDisplay.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorDisplay.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CalculatorDisplay for expression/result display, separator formatting, error label and moved display styles; CalculatorModal keeps shell, header, keypad, footer and hook wiring unchanged.
+- Add 5 CalculatorDisplay tests and update harness baseline (225 files / 1639 tests). Phone smoke verified Tomates edit-item calculator display and cancel with unchanged data.

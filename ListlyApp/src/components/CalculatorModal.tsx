@@ -1,16 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
+import { StyleSheet } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { useCalculatorInput } from '../hooks/useCalculatorInput';
 import { ICONS } from '../constants/icons';
 import { MODAL_MAX_HEIGHT, MODAL_SIZES } from './componentStyles';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
+import CalculatorDisplay from './CalculatorDisplay';
 import CalculatorKeypad from './CalculatorKeypad';
-import { resultToMinor, toDisplayExpression } from '../utils/calculator';
+import { resultToMinor } from '../utils/calculator';
 
 interface Props {
   visible: boolean;
@@ -29,8 +27,6 @@ export default function CalculatorModal({
   onAccept,
   onCancel,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
   const { expression, hasError, liveResult, pressKey } = useCalculatorInput({ visible, initialMinor });
 
@@ -38,11 +34,6 @@ export default function CalculatorModal({
     if (liveResult === null || hasError) return;
     onAccept(resultToMinor(liveResult));
   };
-
-  const displayExpression = toDisplayExpression(expression, decimalSeparator);
-  const displayResult = liveResult === null
-    ? ''
-    : `= ${toDisplayExpression(String(liveResult), decimalSeparator)}`;
 
   return (
     <ModalShell
@@ -53,22 +44,12 @@ export default function CalculatorModal({
     >
       <ModalHeader icon={ICONS.calculator} title={labels.calc_title} style={styles.header} />
 
-      <View style={styles.display}>
-        <Text
-          testID="calc-expression"
-          numberOfLines={2}
-          style={[styles.expression, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.subtitle) }]}
-        >
-          {displayExpression || ' '}
-        </Text>
-        <Text
-          testID="calc-result"
-          numberOfLines={1}
-          style={[styles.result, { color: hasError ? c.red : c.text, fontSize: fs(TYPE_SCALE.heading) }]}
-        >
-          {hasError ? labels.calc_error : displayResult || ' '}
-        </Text>
-      </View>
+      <CalculatorDisplay
+        expression={expression}
+        decimalSeparator={decimalSeparator}
+        hasError={hasError}
+        liveResult={liveResult}
+      />
 
       <CalculatorKeypad
         decimalSeparator={decimalSeparator}
@@ -92,17 +73,5 @@ export default function CalculatorModal({
 const styles = StyleSheet.create({
   header: {
     marginBottom: 4,
-  },
-  display: {
-    alignItems: 'flex-end',
-    gap: 2,
-    paddingVertical: 8,
-  },
-  expression: {
-    textAlign: 'right',
-  },
-  result: {
-    fontWeight: FONT_WEIGHT.bold,
-    textAlign: 'right',
   },
 });

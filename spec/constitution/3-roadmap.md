@@ -2118,6 +2118,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Calculator display component
+
+Status: done.
+
+- Extracted the calculator expression/result display, separator formatting, error label and moved display styles into `CalculatorDisplay`; `CalculatorModal` keeps shell, header, keypad, accept/cancel footer and hook wiring unchanged.
+- Tests: new `CalculatorDisplay.test.tsx` with 5 cases; existing CalculatorModal, CalculatorKeypad and ItemFormModal suites stay integration gates. Gate: `npm run test:all` green (225 files / 1639 tests), harness baseline updated. Phone: Tomates edit-item calculator displayed seeded `4,5` / `= 4,5`; cancelled calculator and modal back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
