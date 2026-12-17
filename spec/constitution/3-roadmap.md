@@ -2199,6 +2199,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item sort label helper
+
+Status: done.
+
+- Added `sortModeLabelFor`/`sortLabelFor` in `utils/itemSortLabel.ts` for manual/name/created mode labels and direction-aware accessible sort label; `useItemSort` keeps sort state, display sorting, options/icons and modal visibility unchanged.
+- Tests: new `itemSortLabel.test.ts` with 5 cases; existing useItemSort and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (234 files / 1684 tests), harness baseline updated. Phone: Mercadona list detail showed `Sort items: Manual`; opened the sort picker (Manual/Name/Created options) and dismissed it with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

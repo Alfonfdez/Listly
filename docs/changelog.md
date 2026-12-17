@@ -2373,3 +2373,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ListDetailBottomBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailBottomBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailBottomBar for the add-item/selection action bar switch; ListDetailScreen passes grouped add/selection props and keeps header/search/list/modals/keyboard wiring unchanged.
 - Add 5 ListDetailBottomBar tests and update harness baseline (233 files / 1679 tests). Phone smoke verified Mercadona add bar, select-mode action bar and restore with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/itemSortLabel.ts, ListlyApp/src/hooks/useItemSort.tsx, ListlyApp/tests/utils/itemSortLabel.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add sortModeLabelFor and sortLabelFor in utils/itemSortLabel.ts for manual/name/created mode labels and direction-aware accessible sort label; useItemSort keeps sort state, display sorting, options/icons and modal visibility unchanged.
+- Add 5 itemSortLabel tests and update harness baseline (234 files / 1684 tests). Phone smoke verified Mercadona sort label and sort picker dismiss with unchanged data.
