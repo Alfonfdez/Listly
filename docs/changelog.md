@@ -2389,3 +2389,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ListDetailStickyHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailStickyHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailStickyHeader for the header surface card and conditional BatchToolbar; ListDetailScreen keeps header construction, search, select-all, item list, bottom bar, modals and hooks unchanged.
 - Add 5 ListDetailStickyHeader tests and update harness baseline (237 files / 1699 tests). Phone smoke verified Mercadona header and batch toolbar with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/photoDeleteTargets.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/tests/utils/photoDeleteTargets.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolvePhotoDeleteTargets in utils/photoDeleteTargets.ts for selected ref/missing URI targets and empty detection; usePhotoDeleteFlow keeps confirmation state, busy handling, repo calls, refresh/reload ordering and API unchanged.
+- Add 5 photoDeleteTargets tests and update harness baseline (238 files / 1704 tests). Phone smoke verified Photos screen opens empty with unchanged data.

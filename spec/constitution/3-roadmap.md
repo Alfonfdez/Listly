@@ -2235,6 +2235,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo delete targets helper
+
+Status: done.
+
+- Added `resolvePhotoDeleteTargets` in `utils/photoDeleteTargets.ts` for selected-ref/missing-URI target resolution and empty detection; `usePhotoDeleteFlow` keeps confirmation state, busy handling, repo calls, refresh/reload ordering and returned API unchanged.
+- Tests: new `photoDeleteTargets.test.ts` with 5 cases; existing usePhotoDeleteFlow, PhotosScreen and photoQueries suites stay integration gates. Gate: `npm run test:all` green (238 files / 1704 tests), harness baseline updated. Phone: Photos screen opened showing the empty library (`0 photos`, `No photos yet`); closed the app with unchanged data at OS 1.0 (delete path not reachable on-device with no photos).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
