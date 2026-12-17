@@ -2226,6 +2226,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail sticky header component
+
+Status: done.
+
+- Extracted the list detail sticky header area (header surface card with theme colors + conditional `BatchToolbar`) into `ListDetailStickyHeader`; `ListDetailScreen` keeps header construction, search, select-all, item list, bottom bar, modals and hooks unchanged.
+- Tests: new `ListDetailStickyHeader.test.tsx` with 5 cases; existing ListDetailScreen, BatchToolbar and detail header suites stay integration gates. Gate: `npm run test:all` green (237 files / 1699 tests), harness baseline updated. Phone: Mercadona showed header with `17/17` and batch toolbar (`Sort items: Manual`, Complete all, Uncomplete all, Clear completed); closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

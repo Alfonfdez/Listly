@@ -2385,3 +2385,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ListDetailSearchBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailSearchBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailSearchBar for the conditional list-detail search wrapper and localized SearchBar; ListDetailScreen keeps search state, filtering, header/list/bottom bar and modals unchanged.
 - Add 5 ListDetailSearchBar tests and update harness baseline (236 files / 1694 tests). Phone smoke verified Mercadona search open/close with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListDetailStickyHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailStickyHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailStickyHeader for the header surface card and conditional BatchToolbar; ListDetailScreen keeps header construction, search, select-all, item list, bottom bar, modals and hooks unchanged.
+- Add 5 ListDetailStickyHeader tests and update harness baseline (237 files / 1699 tests). Phone smoke verified Mercadona header and batch toolbar with unchanged data.
