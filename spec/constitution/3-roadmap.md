@@ -1893,6 +1893,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists section grid component
+
+Status: done.
+
+- Extracted the shared sortable grid configuration (key, data, renderer, key extractor, columns, gaps, sort toggle, scroll ref, vertical auto-scroll settings, drag start/end and optional active-item-dropped callback) into `ListsSectionGrid`; `ListsSections` keeps the multi-zone provider, animated scroll view, section titles, empty state and remove target unchanged.
+- Tests: new `ListsSectionGrid.test.tsx` with 5 cases; existing ListsView, ListsViewReorder and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (200 files / 1514 tests), harness baseline updated. Phone: Home showed Develop/Viajes collection cards and Kfkkt/Mercadona/Ametller list rows; Collections showed Develop/Viajes cards and Lists showed Viaje Japon y Taiwan/Finly rows; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

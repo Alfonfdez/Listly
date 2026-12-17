@@ -20,8 +20,6 @@ import {
   LIST_VIEW_MODES,
   LIST_LAYOUTS,
   ROUTES,
-  AUTO_SCROLL_ACTIVATION_OFFSET,
-  AUTO_SCROLL_MAX_VELOCITY,
   type NavigationProp,
   type ListViewMode,
   type ListLayout,
@@ -30,6 +28,7 @@ import { ICONS } from '../constants/icons';
 import SectionTitle from './SectionTitle';
 import RemoveFromCollectionTarget from './RemoveFromCollectionTarget';
 import ListsEmptyState from './ListsEmptyState';
+import ListsSectionGrid from './ListsSectionGrid';
 import { CollectionSectionTile, ListSectionTile } from './ListsSectionTiles';
 import {
   GRID_GAP,
@@ -269,19 +268,15 @@ export default function ListsSections({
             <SectionTitle icon={ICONS.collection} label={labels.collection_section_title} />
           )}
           {showCollectionsSection && (
-            <Sortable.Grid
-              key={(isCollectionsGrid ? `collections-${columns}` : 'collections-list') + `-${collectionsKey}`}
+            <ListsSectionGrid
+              gridKey={(isCollectionsGrid ? `collections-${columns}` : 'collections-list') + `-${collectionsKey}`}
               data={displayCollections}
               renderItem={renderCollection}
-              keyExtractor={item => String(item.id)}
               columns={isCollectionsGrid ? columns : 1}
               sortEnabled={canReorderCollections}
               columnGap={isCollectionsGrid ? GRID_GAP : 0}
               rowGap={isCollectionsGrid ? GRID_GAP : LIST_ROW_GAP}
-              scrollableRef={scrollRef}
-              autoScrollDirection="vertical"
-              autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
-              autoScrollMaxVelocity={AUTO_SCROLL_MAX_VELOCITY}
+              scrollRef={scrollRef}
               onDragEnd={handleCollectionsDragEnd}
               onDragStart={handleCollectionsDragStart}
             />
@@ -290,19 +285,15 @@ export default function ListsSections({
             <SectionTitle icon={ICONS.list} label={labels.home_section_lists} />
           )}
           {showListsSection && (
-            <Sortable.Grid
-              key={(isGrid ? `grid-${columns}` : LIST_LAYOUTS.list) + `-${listsKey}`}
+            <ListsSectionGrid
+              gridKey={(isGrid ? `grid-${columns}` : LIST_LAYOUTS.list) + `-${listsKey}`}
               data={displayLists}
               renderItem={renderItem}
-              keyExtractor={item => String(item.id)}
               columns={isGrid ? columns : 1}
               sortEnabled={sortEnabled}
               columnGap={isGrid ? GRID_GAP : 0}
               rowGap={isGrid ? GRID_GAP : LIST_ROW_GAP}
-              scrollableRef={scrollRef}
-              autoScrollDirection="vertical"
-              autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
-              autoScrollMaxVelocity={AUTO_SCROLL_MAX_VELOCITY}
+              scrollRef={scrollRef}
               onDragEnd={handleDragEnd}
               onDragStart={handleListsDragStart}
               onActiveItemDropped={handleActiveItemDropped}
