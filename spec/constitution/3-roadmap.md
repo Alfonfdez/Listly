@@ -1848,6 +1848,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists columns helper
+
+Status: done.
+
+- Moved responsive breakpoints (`MEDIUM_BREAKPOINT`/`WIDE_BREAKPOINT`) to `constants/layout.ts` (with compatibility re-exports from `componentStyles.ts`) and added `columnCount` to `utils/listsSection.ts`; `ListsSections` imports the helper and keeps grid columns/rendering unchanged.
+- Tests: extended `listsSection.test.ts` with 5 column-count breakpoint cases; existing ListsView, ListsViewReorder, HomeSelectionFlow and screen suites stay integration gates. Gate: `npm run test:all` green (195 files / 1489 tests), harness baseline updated. Phone: verified Home tiles/progress, Collections cards and Lists rows; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

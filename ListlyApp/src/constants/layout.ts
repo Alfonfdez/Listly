@@ -3,6 +3,10 @@
 
 import { ICONS } from './icons';
 
+// Responsive grid breakpoints for the lists/collections grid columns.
+export const MEDIUM_BREAKPOINT = 600;
+export const WIDE_BREAKPOINT = 900;
+
 // Edit-item modal text areas: the name wraps and the note shows several lines,
 // both with internal vertical scrolling. Heights derive from the scaled line
 // height plus vertical padding (and border). The add composer reuses the same

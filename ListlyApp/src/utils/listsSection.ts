@@ -1,4 +1,12 @@
 import { LIST_VIEW_MODES, type ListViewMode } from '../constants/types';
+import { MEDIUM_BREAKPOINT, WIDE_BREAKPOINT } from '../constants/layout';
+
+/** Columns for the responsive collections/lists grid. */
+export function columnCount(width: number): number {
+  if (width >= WIDE_BREAKPOINT) return 4;
+  if (width >= MEDIUM_BREAKPOINT) return 3;
+  return 2;
+}
 
 export interface MoveActions {
   up?: () => void;

@@ -11,7 +11,11 @@ import { useLabels } from '../hooks/useLabels';
 import { useFrozenKey } from '../hooks/useFrozenKey';
 import type { ListsDragHandlers } from '../hooks/useListsDrag';
 import { shouldShowPinHint } from '../utils/pinDrop';
-import { moveActionsForIndex, resolveListsSectionState } from '../utils/listsSection';
+import {
+  columnCount,
+  moveActionsForIndex,
+  resolveListsSectionState,
+} from '../utils/listsSection';
 import {
   LIST_VIEW_MODES,
   LIST_LAYOUTS,
@@ -30,16 +34,8 @@ import { CollectionSectionTile, ListSectionTile } from './ListsSectionTiles';
 import {
   GRID_GAP,
   LIST_ROW_GAP,
-  WIDE_BREAKPOINT,
-  MEDIUM_BREAKPOINT,
   LIST_BOTTOM_FAB_PADDING,
 } from './componentStyles';
-
-function columnCount(width: number): number {
-  if (width >= WIDE_BREAKPOINT) return 4;
-  if (width >= MEDIUM_BREAKPOINT) return 3;
-  return 2;
-}
 
 interface Props {
   mode: ListViewMode;
