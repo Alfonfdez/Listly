@@ -1965,6 +1965,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form total display helper
+
+Status: done.
+
+- Added `resolveItemTotalDisplay` in `utils/itemFormDisplay.ts` for keeping 1-2 character symbol currencies inline on the Total field and moving 3-letter codes into the Total label; `useItemFormFields` keeps the same returned fields, layout, calculator and height behavior.
+- Tests: new `itemFormDisplay.test.ts` with 5 cases; existing useItemFormFields, ItemFormModal and ItemFormNumericFields suites stay integration gates. Gate: `npm run test:all` green (208 files / 1554 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed `Total` and `4,50 €`, cancelled back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
