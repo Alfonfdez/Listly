@@ -2209,3 +2209,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/AddItemDetails.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemDetails.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract AddItemDetails for expanded note/photo section with collapsed/unavailable guard, note metrics/hint/typing and compact photo section; AddItemBar keeps composer/numeric layout/styles.
 - Add 5 AddItemDetails tests and update harness baseline (193 files / 1474 tests). Phone smoke expanded/collapsed add-bar details with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/ItemFormNumericFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormNumericFields for amount/quantity/total fields, inline/stacked/wide layouts and numeric styles; ItemFormFields keeps scroll/name/note/photos/timestamps/calculator modal.
+- Add 5 ItemFormNumericFields tests and update harness baseline (194 files / 1479 tests). Phone smoke verified edit-item numeric fields and cancelled with unchanged data.

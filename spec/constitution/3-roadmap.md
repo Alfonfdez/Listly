@@ -1830,6 +1830,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form numeric fields component
+
+Status: done.
+
+- Extracted the numeric Amount/Quantity/Total fields, wide/stacked/inline layout branches, styles and testID into `ItemFormNumericFields`; `ItemFormFields` keeps scroll/name/note/photos/timestamps/calculator modal and passes hook-derived values, draft and calculator open callback.
+- Tests: new `ItemFormNumericFields.test.tsx` with 5 cases; existing ItemFormModal, ItemFields, AddItemBar, useItemFormFields and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (194 files / 1479 tests), harness baseline updated. Phone: Mercadona edit-item modal showed Name/Amount/calculator/Quantity/Total/Note fields and cancelled without changes; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
