@@ -2190,6 +2190,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail bottom bar component
+
+Status: done.
+
+- Extracted the list detail bottom bar switch between `AddItemBar` and `SelectionActionBar` into `ListDetailBottomBar`; `ListDetailScreen` passes grouped add/selection props and keeps header/search/list/modals/keyboard wiring unchanged.
+- Tests: new `ListDetailBottomBar.test.tsx` with 5 cases; existing ListDetailScreen, AddItemBar and SelectionActionBar suites stay integration gates. Gate: `npm run test:all` green (233 files / 1679 tests), harness baseline updated. Phone: Mercadona showed add-item bar, select mode swapped in the `0 selected` selection action bar, and exiting select mode restored the add bar; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

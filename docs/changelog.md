@@ -2369,3 +2369,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/itemDraftSeed.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/utils/itemDraftSeed.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveItemDraftSeed in utils/itemDraftSeed.ts for single-line seed name, note/photos/quantity passthrough and null/positive/zero minor amount text; useItemDraft keeps state, photo handlers, reset/validation and API unchanged.
 - Add 5 itemDraftSeed tests and update harness baseline (232 files / 1674 tests). Phone smoke verified Tomates edit-item draft seed fields and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListDetailBottomBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailBottomBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailBottomBar for the add-item/selection action bar switch; ListDetailScreen passes grouped add/selection props and keeps header/search/list/modals/keyboard wiring unchanged.
+- Add 5 ListDetailBottomBar tests and update harness baseline (233 files / 1679 tests). Phone smoke verified Mercadona add bar, select-mode action bar and restore with unchanged data.

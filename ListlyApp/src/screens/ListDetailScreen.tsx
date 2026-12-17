@@ -28,8 +28,7 @@ import ItemList from '../components/ItemList';
 import ListDetailModals from '../components/ListDetailModals';
 import LoadingIndicator from '../components/LoadingIndicator';
 import ListDetailLockGate from '../components/ListDetailLockGate';
-import AddItemBar from '../components/AddItemBar';
-import SelectionActionBar from '../components/SelectionActionBar';
+import ListDetailBottomBar from '../components/ListDetailBottomBar';
 import SelectAllRow from '../components/SelectAllRow';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { buildListDetailModalProps } from '../hooks/listDetailModalProps';
@@ -376,28 +375,28 @@ export default function ListDetailScreen() {
           selectMode={selectMode}
         />
 
-        {!selectMode ? (
-          <AddItemBar
-            listId={listId}
-            existingNames={existingNames}
-            numeric={numeric}
-            photosAllowed={!locked}
-            amountFormat={listFormat}
-            onAdded={handleAdded}
-            onSubmitOverride={store.add}
-          />
-        ) : (
-          <SelectionActionBar
-            selectedCount={selectedIds.size}
-            countLabel={labels.select_selected(selectedIds.size)}
-            deleteLabel={labels.select_delete}
-            cancelLabel={labels.common_cancel}
-            onDelete={openDeleteConfirm}
-            onCancel={exitSelectMode}
-            deleteAccessibilityLabel={labels.select_delete}
-            cancelAccessibilityLabel={labels.select_exit_mode}
-          />
-        )}
+        <ListDetailBottomBar
+          selectMode={selectMode}
+          addItem={{
+            listId,
+            existingNames,
+            numeric,
+            photosAllowed: !locked,
+            amountFormat: listFormat,
+            onAdded: handleAdded,
+            onSubmitOverride: store.add,
+          }}
+          selection={{
+            selectedCount: selectedIds.size,
+            countLabel: labels.select_selected(selectedIds.size),
+            deleteLabel: labels.select_delete,
+            cancelLabel: labels.common_cancel,
+            onDelete: openDeleteConfirm,
+            onCancel: exitSelectMode,
+            deleteAccessibilityLabel: labels.select_delete,
+            cancelAccessibilityLabel: labels.select_exit_mode,
+          }}
+        />
       </View>
 
       <ListDetailModals {...modalProps} />
