@@ -5,14 +5,10 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import { useFormatBytes } from '../../hooks/useFormatBytes';
 import { PHOTO_CARD_METRICS } from '../../constants/layout';
-import { backupPercent, type PhotoSummary } from '../../utils/photoLibrary';
+import type { PhotoSummary } from '../../utils/photoLibrary';
+import { resolvePhotoSummaryProgress } from '../../utils/photoSummary';
 import { ensureContrast, withAlpha } from '../../utils/color';
-import {
-  BACKUP_DANGER_PERCENT,
-  BACKUP_FILL_SLIVER_PERCENT,
-  BACKUP_WARN_PERCENT,
-  MAX_BACKUP_BYTES,
-} from '../../constants/types';
+import { MAX_BACKUP_BYTES } from '../../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TRACK, ALPHA_TRACK_BORDER, CARD_BORDER_RADIUS } from '../componentStyles';
 import ProgressBar from '../ProgressBar';
@@ -30,12 +26,9 @@ function PhotoSummaryCard({ summary }: Props) {
   const labels = useLabels();
   const formatBytes = useFormatBytes();
 
-  const photoCount = summary?.photoCount ?? 0;
-  const percent = backupPercent(summary?.backupEstimate ?? 0);
-  // Keep a tiny visible sliver: a real photo library is far below 1% of 100 MB.
-  const fillPercent = photoCount > 0 ? Math.max(BACKUP_FILL_SLIVER_PERCENT, percent) : 0;
+  const { photoCount, fillPercent, tone } = resolvePhotoSummaryProgress(summary);
   const barColor = ensureContrast(
-    percent >= BACKUP_DANGER_PERCENT ? c.red : percent >= BACKUP_WARN_PERCENT ? c.warning : c.primary,
+    tone === 'danger' ? c.red : tone === 'warning' ? c.warning : c.primary,
     c.surface,
   );
 

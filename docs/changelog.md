@@ -2229,3 +2229,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/listDetailProgress.ts, ListlyApp/src/hooks/useListDetailProgress.ts, ListlyApp/tests/utils/listDetailProgress.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveListDetailProgress for count/value progress math and formatting; useListDetailProgress becomes a memoized wrapper with unchanged shape.
 - Add 5 listDetailProgress tests and update harness baseline (197 files / 1499 tests). Phone smoke verified Mercadona header count/value progress with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/photoSummary.ts, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/tests/utils/photoSummary.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolvePhotoSummaryProgress for backup percent, fill sliver and tone thresholds; PhotoSummaryCard maps tone to theme colors with unchanged rendering.
+- Add 5 photoSummary tests and update harness baseline (198 files / 1504 tests). Phone smoke verified Photos summary/empty state with unchanged data.
