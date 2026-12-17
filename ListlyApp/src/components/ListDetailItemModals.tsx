@@ -1,28 +1,15 @@
 import { useLabels } from '../hooks/useLabels';
-import { parseItemPhotos } from '../utils/itemPhotos';
 import type { AmountFormatOptions } from '../utils/numeric';
-import type { Item } from '../database/types';
 import type { ItemSortValue } from '../utils/itemSort';
 import type { Option } from './settings/SelectorInline';
-import ItemFormModal from './ItemFormModal';
+import ListDetailItemEditModal, {
+  type EditState,
+} from './ListDetailItemEditModal';
 import ConfirmModal from './ConfirmModal';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { ICONS } from '../constants/icons';
 
-export interface EditState {
-  /** The item being edited; the modal is visible while it is non-null. */
-  item: Item | null;
-  names: ReadonlySet<string>;
-  onCancel: () => void;
-  onSave: (
-    name: string,
-    note: string | null,
-    photos: string[],
-    amountMinor: number | null,
-    quantity: number,
-  ) => Promise<void>;
-  onDelete: () => void;
-}
+export type { EditState } from './ListDetailItemEditModal';
 
 export interface ConfirmState {
   visible: boolean;
@@ -62,24 +49,11 @@ export default function ListDetailItemModals({
 
   return (
     <>
-      <ItemFormModal
-        visible={edit.item !== null}
-        title={labels.item_edit_title}
-        initialName={edit.item?.name ?? ''}
-        initialNote={edit.item?.note ?? ''}
-        initialPhotos={parseItemPhotos(edit.item?.pictures ?? null)}
-        existingNames={edit.names}
-        allowDelete
+      <ListDetailItemEditModal
         numeric={numeric}
-        photosAllowed={!locked}
+        locked={locked}
         amountFormat={amountFormat}
-        initialAmountMinor={edit.item?.amount_minor ?? null}
-        initialQuantity={edit.item?.quantity ?? 0}
-        createdAt={edit.item?.created_at}
-        updatedAt={edit.item?.updated_at}
-        onCancel={edit.onCancel}
-        onSave={edit.onSave}
-        onDelete={edit.onDelete}
+        edit={edit}
       />
 
       <ConfirmModal
