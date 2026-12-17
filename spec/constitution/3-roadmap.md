@@ -2316,6 +2316,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail picker modals component
+
+Status: done.
+
+- Extracted the copy-to-list, move-to-collection and merge-target pickers plus their exported state types into `ListDetailPickerModals`; `ListDetailListModals` keeps actions menu, merge/delete confirmations, lock/info modals and re-exports the state types unchanged.
+- Tests: new `ListDetailPickerModals.test.tsx` with 5 cases; existing ListDetailModals, ListDetailScreen, ListPickerModal and CollectionPickerModal suites stay integration gates. Gate: `npm run test:all` green (247 files / 1749 tests), harness baseline updated. Phone: Mercadona More actions → Move to collection picker showed Standalone/Develop/Viajes options; cancelled/returned with unchanged data (`17/17`) at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

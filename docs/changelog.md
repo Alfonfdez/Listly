@@ -2425,3 +2425,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/SelectionActionButton.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/components/SelectionActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract SelectionActionButton for the selection bar delete/pin/cancel buttons with shared button styles and disabled/color/callback handling; SelectionActionBar keeps layout/measurement, compact/stacked classes and exported helpers unchanged.
 - Add 5 SelectionActionButton tests and update harness baseline (246 files / 1744 tests). Phone smoke verified Home select-all selection action bar buttons and exit with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailPickerModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailPickerModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailPickerModals for copy-to-list, move-to-collection and merge-target pickers plus exported picker state types; ListDetailListModals keeps actions menu, merge/delete confirmations, lock/info modals and re-exports types unchanged.
+- Add 5 ListDetailPickerModals tests and update harness baseline (247 files / 1749 tests). Phone smoke verified Mercadona move picker options and cancel with unchanged data.

@@ -2,24 +2,17 @@ import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import type { ConfirmState } from './ListDetailItemModals';
 import InfoModal from './InfoModal';
-import ListPickerModal from './ListPickerModal';
-import CollectionPickerModal from './CollectionPickerModal';
+import ListDetailPickerModals, {
+  type CopyPickerState,
+  type MergePickerState,
+  type MovePickerState,
+} from './ListDetailPickerModals';
 import ListActionsModal from './ListActionsModal';
 import ConfirmModal from './ConfirmModal';
 import LockListModal from './LockListModal';
 import { ICONS } from '../constants/icons';
 
-export interface CopyPickerState {
-  visible: boolean;
-  onSelect: (list: ListWithCounts) => void;
-  onClose: () => void;
-}
-
-export interface MovePickerState {
-  visible: boolean;
-  onSelect: (collectionId: number | null) => void;
-  onClose: () => void;
-}
+export type { CopyPickerState, MergePickerState, MovePickerState } from './ListDetailPickerModals';
 
 export interface ActionsMenuState {
   visible: boolean;
@@ -32,12 +25,6 @@ export interface ActionsMenuState {
   onMerge: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
-  onClose: () => void;
-}
-
-export interface MergePickerState {
-  visible: boolean;
-  onSelect: (list: ListWithCounts) => void;
   onClose: () => void;
 }
 
@@ -91,26 +78,13 @@ export default function ListDetailListModals({
 
   return (
     <>
-      <ListPickerModal
-        visible={copyPicker.visible}
-        title={labels.list_copy_to}
-        icon={ICONS.copyToList}
-        options={unlockedLists}
-        excludeListId={list.id}
-        cancelLabel={labels.common_cancel}
-        onSelect={copyPicker.onSelect}
-        onClose={copyPicker.onClose}
-      />
-
-      <CollectionPickerModal
-        visible={movePicker.visible}
-        title={labels.list_collection_picker_title}
-        options={collections}
-        selectedId={list.collection_id}
-        standaloneLabel={labels.list_collection_none}
-        cancelLabel={labels.common_cancel}
-        onSelect={movePicker.onSelect}
-        onClose={movePicker.onClose}
+      <ListDetailPickerModals
+        list={list}
+        collections={collections}
+        unlockedLists={unlockedLists}
+        copyPicker={copyPicker}
+        movePicker={movePicker}
+        mergePicker={mergePicker}
       />
 
       <ListActionsModal
@@ -125,19 +99,6 @@ export default function ListDetailListModals({
         onDuplicate={actionsMenu.onDuplicate}
         onDelete={actionsMenu.onDelete}
         onClose={actionsMenu.onClose}
-      />
-
-      <ListPickerModal
-        visible={mergePicker.visible}
-        title={labels.list_merge_into}
-        icon={ICONS.merge}
-        iconTone="warning"
-        options={unlockedLists}
-        excludeListId={list.id}
-        cancelLabel={labels.common_cancel}
-        emptyLabel={labels.list_merge_empty}
-        onSelect={mergePicker.onSelect}
-        onClose={mergePicker.onClose}
       />
 
       <ConfirmModal
