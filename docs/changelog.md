@@ -2309,3 +2309,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/entityFormState.ts, ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/tests/utils/entityFormState.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveEntityFormState for trimmed name, base-vs-duplicate error, submit gating and touched error visibility; useEntityForm keeps debounced duplicate checks, handlers, submit lifecycle and API unchanged.
 - Add 5 entityFormState tests and update harness baseline (217 files / 1599 tests). Phone smoke verified Mercadona Edit list name field/counter and back with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/EntityAppearanceFields.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/components/EntityAppearanceFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityAppearanceFields for entity form icon grid, color grid and custom color picker; EntityForm keeps name field, kind/field slots, timestamps, actions and scroll shell unchanged.
+- Add 5 EntityAppearanceFields tests and update harness baseline (218 files / 1604 tests). Phone smoke verified Mercadona Edit list icon/color sections and back with unchanged data.

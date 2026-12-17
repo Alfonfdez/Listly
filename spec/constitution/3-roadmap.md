@@ -2055,6 +2055,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity appearance fields component
+
+Status: done.
+
+- Extracted the entity form icon/color fields, grids and custom color picker modal into `EntityAppearanceFields`; `EntityForm` passes icon/color state and callbacks, keeping name field, kind/field slots, timestamps, actions and scroll shell unchanged.
+- Tests: new `EntityAppearanceFields.test.tsx` with 5 cases; existing CreateList, EditList, EditCollection and CreateCollection screen suites stay integration gates. Gate: `npm run test:all` green (218 files / 1604 tests), harness baseline updated. Phone: Mercadona Edit list showed Icon, Color and More colors sections; back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
