@@ -2154,6 +2154,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists view header component
+
+Status: done.
+
+- Extracted the optional header, search bar and select-all row block (plus moved negative-margin wrapper style) into `ListsViewHeader`; `ListsView` keeps data hooks, loading state, `ListsSections`, `ListsActions` and props unchanged.
+- Tests: new `ListsViewHeader.test.tsx` with 5 cases; existing ListsView, ListsViewReorder and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (229 files / 1659 tests), harness baseline updated. Phone: Home search bar opened/closed and select mode showed `Select all, 5 items`; exited select mode with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
