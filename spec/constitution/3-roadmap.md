@@ -2127,6 +2127,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Detail actions slot component
+
+Status: done.
+
+- Extracted the list header trailing actions block and reserved feedback slot into `DetailActionsSlot`; `DetailHeader` keeps title/progress sections and passes trailing/feedback props unchanged.
+- Tests: new `DetailActionsSlot.test.tsx` with 5 cases; existing DetailHeader, DetailTitleRow, DetailProgressSection and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (226 files / 1644 tests), harness baseline updated. Phone: Mercadona header still showed Edit list and Copy list/Copy list with notes/Lock list/More actions; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -2341,3 +2341,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/CalculatorDisplay.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorDisplay.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract CalculatorDisplay for expression/result display, separator formatting, error label and moved display styles; CalculatorModal keeps shell, header, keypad, footer and hook wiring unchanged.
 - Add 5 CalculatorDisplay tests and update harness baseline (225 files / 1639 tests). Phone smoke verified Tomates edit-item calculator display and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/DetailActionsSlot.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/components/DetailActionsSlot.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract DetailActionsSlot for the trailing actions row and reserved feedback slot with moved styles; DetailHeader keeps title/progress sections and trailing/feedback props unchanged.
+- Add 5 DetailActionsSlot tests and update harness baseline (226 files / 1644 tests). Phone smoke verified Mercadona header actions row and unchanged data.
