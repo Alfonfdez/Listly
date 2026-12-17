@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { SortableGridDragEndParams } from 'react-native-sortables';
+import { filterCollectionsByQuery } from '../utils/collectionSearch';
 import { filterListsByQuery } from '../utils/search';
 import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
@@ -47,11 +48,10 @@ export function useListsViewData({
     [scopeLists, itemNamesByListId, query],
   );
 
-  const filteredCollections = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return collections;
-    return collections.filter(col => col.name.toLowerCase().includes(needle));
-  }, [collections, query]);
+  const filteredCollections = useMemo(
+    () => filterCollectionsByQuery(collections, query),
+    [collections, query],
+  );
 
   const { display: displayCollections, onDragEnd: handleCollectionsDragEnd } = useDragOrder(
     filteredCollections,
