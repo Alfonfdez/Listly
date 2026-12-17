@@ -2028,6 +2028,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Numeric list format display helper
+
+Status: done.
+
+- Added `utils/numericListFormat.ts` (`currencyLabelFor`, `formatNameFor`, `resolveNumericListFormatDisplay`) for per-list/global currency and decimal-format labels; `NumericListFormatFields` keeps its pickers, selected values, null-mapping and styles unchanged.
+- Tests: new `numericListFormat.test.ts` with 5 cases; existing edit-list/create-list screen and settings regional suites stay integration gates. Gate: `npm run test:all` green (215 files / 1589 tests), harness baseline updated. Phone: Mercadona Edit list showed `Currency: Use global (Euro)` and `Decimal separator: Use global (Comma)`; back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

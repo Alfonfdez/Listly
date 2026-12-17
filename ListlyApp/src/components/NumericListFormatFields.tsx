@@ -5,13 +5,14 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
-import { CURRENCY_NONE_LABEL_KEY, CURRENCY_OPTIONS, type CurrencyId } from '../constants/currencies';
-import { AMOUNT_FORMATS, type AmountFormat } from '../constants/types';
+import type { CurrencyId } from '../constants/currencies';
+import type { AmountFormat } from '../constants/types';
+import { resolveNumericListFormatDisplay } from '../utils/numericListFormat';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FIELD_BOX, PRESSED_STYLE } from './componentStyles';
 import FormField from './FormField';
 import OptionPickerModal from './settings/OptionPickerModal';
-import { buildCurrencyOptions, buildFormatOptions, selectedOptionLabel } from './settings/regionalOptions';
+import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
@@ -39,37 +40,16 @@ export default function NumericListFormatFields({
   const globalFormat = useAmountFormat();
   const [picker, setPicker] = useState<'currency' | 'format' | null>(null);
 
-  const currencyLabel = (value: CurrencyId) =>
-    labels[CURRENCY_OPTIONS.find(option => option.id === value)?.labelKey ?? CURRENCY_NONE_LABEL_KEY];
-  // Bare names for "Use global (…)" so the parentheses don't nest.
-  const formatName = (value: AmountFormat) => {
-    switch (value) {
-      case AMOUNT_FORMATS.comma:
-        return labels.format_comma;
-      case AMOUNT_FORMATS.dot:
-        return labels.format_dot;
-      default:
-        return labels.format_plain;
-    }
-  };
-
-  const effectiveCurrency = currency ?? globalFormat.currency;
-  const effectiveFormat = amountFormat ?? globalFormat.amountFormat;
-  const currencyText = currency === null
-    ? labels.list_use_global(currencyLabel(effectiveCurrency))
-    : currencyLabel(currency);
+  const { currencyText, formatText, globalCurrencyText, globalFormatText } =
+    resolveNumericListFormatDisplay({ currency, amountFormat, globalFormat, labels });
 
   const separatorOptions: Option<AmountFormat>[] = buildFormatOptions(labels);
-  const formatText = amountFormat === null
-    ? labels.list_use_global(formatName(effectiveFormat))
-    : selectedOptionLabel(separatorOptions, amountFormat, labels.sep_plain);
-
   const currencyOptions: Option<CurrencyChoice>[] = [
-    { label: labels.list_use_global(currencyLabel(globalFormat.currency)), value: FORMAT_INHERIT },
+    { label: globalCurrencyText, value: FORMAT_INHERIT },
     ...buildCurrencyOptions(labels, c.text, fs(TYPE_SCALE.subtitle)),
   ];
   const formatOptions: Option<FormatChoice>[] = [
-    { label: labels.list_use_global(formatName(globalFormat.amountFormat)), value: FORMAT_INHERIT },
+    { label: globalFormatText, value: FORMAT_INHERIT },
     ...separatorOptions,
   ];
 

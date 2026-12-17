@@ -2297,3 +2297,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ListsSelectionModals.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/tests/components/ListsSelectionModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListsSelectionModals for collection-delete and combined-delete modals with mode routing and empty-many message; ListsScreenBase keeps ListsView, selection/search hooks and layout wiring unchanged.
 - Add 5 ListsSelectionModals tests and update harness baseline (214 files / 1584 tests). Phone smoke verified Home collection Delete dialog and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/numericListFormat.ts, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/utils/numericListFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add numericListFormat helpers for per-list/global currency and decimal-format display labels; NumericListFormatFields keeps pickers, selected values, null mapping and styles unchanged.
+- Add 5 numericListFormat tests and update harness baseline (215 files / 1589 tests). Phone smoke verified Mercadona Edit list currency/separator rows and back with unchanged data.
