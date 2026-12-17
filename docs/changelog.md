@@ -2221,3 +2221,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Move responsive breakpoints to constants/layout and extract columnCount into utils/listsSection; ListsSections uses the helper with unchanged grid rendering.
 - Extend listsSection tests with 5 column-count cases and update harness baseline (195 files / 1489 tests). Phone smoke verified Home/Collections/Lists grids with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/PhotoSourceModal.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSourceModal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoSourceModal for add-photo source picker with camera/gallery options, cancel footer and styles; PhotoSection keeps tiles/remove confirmation and passes close-then-source wrappers.
+- Add 5 PhotoSourceModal tests and update harness baseline (196 files / 1494 tests). Phone smoke verified Add photo source picker and cancelled picker/edit modal with unchanged data.

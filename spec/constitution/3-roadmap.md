@@ -1857,6 +1857,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo source modal component
+
+Status: done.
+
+- Extracted the add-photo source picker from `PhotoSection` into `PhotoSourceModal`, preserving title, native camera/gallery options, callbacks, cancel footer, styles and immediate async dispatch; `PhotoSection` keeps photo tiles/remove confirmation and passes close-then-source wrappers.
+- Tests: new `PhotoSourceModal.test.tsx` with 5 cases; existing PhotoSection, ItemFormModal, AddItemBar and photo-screen suites stay integration gates. Gate: `npm run test:all` green (196 files / 1494 tests), harness baseline updated. Phone: Mercadona edit item → Add photo showed Take photo/Add from gallery/Cancel; cancelled picker and edit modal with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
