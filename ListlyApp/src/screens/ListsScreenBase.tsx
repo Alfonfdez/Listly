@@ -6,13 +6,11 @@ import { useConfig } from '../context/ConfigContext';
 import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
-import { useLabels } from '../hooks/useLabels';
 import { useListsSelectionActions } from '../hooks/useListsSelectionActions';
-import { LIST_VIEW_MODES, LIST_LAYOUTS, COLLECTION_DELETE_MODES, type ListViewMode } from '../constants/types';
+import { LIST_VIEW_MODES, LIST_LAYOUTS, type ListViewMode } from '../constants/types';
 import ListsView from '../components/ListsView';
+import ListsSelectionModals from '../components/ListsSelectionModals';
 import ScreenShell from '../components/ScreenShell';
-import CollectionDeleteModal from '../components/CollectionDeleteModal';
-import ConfirmModal from '../components/ConfirmModal';
 
 type LayoutKey = keyof Pick<
   Config,
@@ -31,7 +29,6 @@ export default function ListsScreenBase({
   const navigation = useNavigation();
   const { lists, collections, listsByCollectionId, refresh } = useApp();
   const { config } = useConfig();
-  const labels = useLabels();
   const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
 
   const {
@@ -116,24 +113,15 @@ export default function ListsScreenBase({
         onToggleSelectAll={handleToggleSelectAll}
       />
 
-      <CollectionDeleteModal
-        visible={collectionDeleteVisible}
-        collections={selectedCollections}
+      <ListsSelectionModals
+        selectedCollections={selectedCollections}
         standaloneListCount={selectedIds.size}
-        onMove={() => void confirmCollectionDelete(COLLECTION_DELETE_MODES.move)}
-        onDelete={() => void confirmCollectionDelete(COLLECTION_DELETE_MODES.cascade)}
-        onCancel={closeCollectionDelete}
-      />
-
-      <ConfirmModal
-        visible={combinedDeleteVisible}
-        title={labels.collection_delete_combined_title(selectedCollections.length, selectedIds.size)}
-        message={selectedIds.size > 0 ? labels.collection_delete_combined_message : labels.collection_delete_empty_many_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.select_delete}
-        onCancel={closeCombinedDelete}
-        onConfirm={() => void confirmCombinedDelete()}
-        destructive
+        collectionDeleteVisible={collectionDeleteVisible}
+        combinedDeleteVisible={combinedDeleteVisible}
+        onConfirmCollectionDelete={confirmCollectionDelete}
+        onCloseCollectionDelete={closeCollectionDelete}
+        onConfirmCombinedDelete={confirmCombinedDelete}
+        onCloseCombinedDelete={closeCombinedDelete}
       />
     </ScreenShell>
   );

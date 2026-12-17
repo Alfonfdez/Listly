@@ -2019,6 +2019,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists selection modals component
+
+Status: done.
+
+- Extracted the collection-delete and combined-delete modals into `ListsSelectionModals`; `ListsScreenBase` passes selected collections, standalone list count and confirm/close callbacks, keeping `ListsView`, selection/search hooks and layout wiring unchanged.
+- Tests: new `ListsSelectionModals.test.tsx` with 5 cases; existing HomeSelectionFlow, CollectionsScreen, ListsView and useListsSelectionActions suites stay integration gates. Gate: `npm run test:all` green (214 files / 1584 tests), harness baseline updated. Phone: Home select-mode collection Delete opened `Delete 1 collection?` with Move/Delete lists too options, cancelled and exited select mode with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

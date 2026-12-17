@@ -2293,3 +2293,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/itemDraft.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/utils/itemDraft.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add buildItemDraftPayload in utils/itemDraft.ts for name/note trimming, blank-note-to-null, numeric-only amount/quantity handling and quantity clamping; useItemDraft keeps state, photo handlers, seeds and validation unchanged.
 - Add 5 itemDraft tests and update harness baseline (213 files / 1579 tests). Phone smoke verified Tomates edit-item draft seeding and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListsSelectionModals.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/tests/components/ListsSelectionModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsSelectionModals for collection-delete and combined-delete modals with mode routing and empty-many message; ListsScreenBase keeps ListsView, selection/search hooks and layout wiring unchanged.
+- Add 5 ListsSelectionModals tests and update harness baseline (214 files / 1584 tests). Phone smoke verified Home collection Delete dialog and cancel with unchanged data.
