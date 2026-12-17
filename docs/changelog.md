@@ -2417,3 +2417,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/photoLibraryView.ts, ListlyApp/src/hooks/usePhotoLibraryView.ts, ListlyApp/tests/utils/photoLibraryView.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add buildPhotoLibraryView in utils/photoLibraryView.ts for summary counts, filtered cards/bands, visible refs/keys, library-wide missing URIs and standalone label; usePhotoLibraryView is a memoized wrapper with unchanged shape.
 - Add 5 photoLibraryView tests and update harness baseline (244 files / 1734 tests). Phone smoke verified Photos screen opens empty with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/photos/PhotosScreenModals.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/photos/PhotosScreenModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotosScreenModals for the delete/missing confirmation, owners sheet and photo viewer; PhotosScreen keeps hooks, loading/header/list/empty state, select-all and selection bar unchanged.
+- Add 5 PhotosScreenModals tests and update harness baseline (245 files / 1739 tests). Phone smoke verified Photos screen opens empty with unchanged data.
