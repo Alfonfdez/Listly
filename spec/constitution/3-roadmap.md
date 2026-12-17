@@ -2100,6 +2100,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Calculator keypad component
+
+Status: done.
+
+- Extracted the calculator keypad grid (5x4 button layout, blank cells, key presentation/colors, equals disabled rule, backspace icon/label and moved keypad styles) into `CalculatorKeypad`; `CalculatorModal` keeps modal shell, display expression/result, accept/cancel footer and hook wiring unchanged.
+- Tests: new `CalculatorKeypad.test.tsx` with 5 cases; existing CalculatorModal, CalculatorTrigger and ItemFormModal suites stay integration gates. Gate: `npm run test:all` green (223 files / 1629 tests), harness baseline updated. Phone: opened Tomates edit-item calculator, verified keypad/display and cancelled calculator + modal back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
