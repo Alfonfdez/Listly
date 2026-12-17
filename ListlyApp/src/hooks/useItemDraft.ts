@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { useItemPhotos } from './useItemPhotos';
 import { validateItemName, type ItemNameError } from '../utils/validation';
-import { toSingleLine } from '../utils/text';
-import { formatMinor, lineTotalMinor, parseAmountInput, sanitizeAmountText, toDisplayAmount } from '../utils/numeric';
+import { lineTotalMinor, parseAmountInput, sanitizeAmountText, toDisplayAmount } from '../utils/numeric';
 import { buildItemDraftPayload, type ItemDraftPayload } from '../utils/itemDraft';
+import { resolveItemDraftSeed } from '../utils/itemDraftSeed';
 import { AMOUNT_FORMATS, DEFAULT_QUANTITY, type AmountFormat } from '../constants/types';
 
 export interface ItemDraftSeed {
@@ -90,12 +90,13 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
 
   const applySeed = useCallback(
     (seed: ItemDraftSeed) => {
-      setName(toSingleLine(seed.name));
-      setNote(seed.note);
-      setPhotos(seed.photos);
-      syncBaseline(seed.photos);
-      setAmount(seed.amountMinor === null ? '' : formatMinor(seed.amountMinor));
-      setQuantity(seed.quantity);
+      const values = resolveItemDraftSeed(seed);
+      setName(values.name);
+      setNote(values.note);
+      setPhotos(values.photos);
+      syncBaseline(values.photos);
+      setAmount(values.amount);
+      setQuantity(values.quantity);
       setError(null);
       amountBeforeFocus.current = '';
       amountTouched.current = false;

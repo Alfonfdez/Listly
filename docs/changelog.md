@@ -2365,3 +2365,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/listsViewScope.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/tests/utils/listsViewScope.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveListsViewScope in utils/listsViewScope.ts for collection/home/collections/lists scope selection; useListsViewData keeps filtering, drag ordering, refresh behavior and API unchanged.
 - Add 5 listsViewScope tests and update harness baseline (231 files / 1669 tests). Phone smoke verified Home/Collections/Lists views with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/itemDraftSeed.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/utils/itemDraftSeed.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveItemDraftSeed in utils/itemDraftSeed.ts for single-line seed name, note/photos/quantity passthrough and null/positive/zero minor amount text; useItemDraft keeps state, photo handlers, reset/validation and API unchanged.
+- Add 5 itemDraftSeed tests and update harness baseline (232 files / 1674 tests). Phone smoke verified Tomates edit-item draft seed fields and cancel with unchanged data.
