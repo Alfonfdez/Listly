@@ -2321,3 +2321,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/DetailTitleRow.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/components/DetailTitleRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract DetailTitleRow for the list detail icon badge, two-line ellipsized name and edit action with moved styles; DetailHeader keeps header block, progress section and actions/feedback slot unchanged.
 - Add 5 DetailTitleRow tests and update harness baseline (220 files / 1614 tests). Phone smoke verified Mercadona title, Edit list button and progress rows with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/collectionSearch.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/tests/utils/collectionSearch.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add filterCollectionsByQuery in utils/collectionSearch.ts for trimmed case-insensitive collection filtering; useListsViewData keeps list filtering, drag ordering, refresh behavior and API unchanged.
+- Add 5 collectionSearch tests and update harness baseline (221 files / 1619 tests). Phone smoke verified Home search filtering to Viajes with unchanged data.

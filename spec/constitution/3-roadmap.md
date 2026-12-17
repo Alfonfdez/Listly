@@ -2082,6 +2082,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Collection search helper
+
+Status: done.
+
+- Added `filterCollectionsByQuery` in `utils/collectionSearch.ts` for trimmed case-insensitive collection name filtering; `useListsViewData` keeps list filtering, drag ordering, repository refresh and returned fields unchanged.
+- Tests: new `collectionSearch.test.ts` with 5 cases; existing useListsViewData, ListsView and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (221 files / 1619 tests), harness baseline updated. Phone: Home search for `Via` filtered to the `Viajes` collection; force-stopped with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
