@@ -1,29 +1,20 @@
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { RefObject } from 'react';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { useItemFormFields } from '../hooks/useItemFormFields';
 import { fieldSurface } from './componentStyles';
-import { FIELD_HEIGHT, EDIT_ITEM_NOTE_LINES } from '../constants/layout';
+import { EDIT_ITEM_NOTE_LINES } from '../constants/layout';
 import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import type { AmountFormatOptions } from '../utils/numeric';
-import {
-  ItemAmountField,
-  ItemLineTotal,
-  ItemNameField,
-  ItemNoteField,
-  ItemQuantityField,
-  lineTotalSlotWidth,
-} from './ItemFields';
+import { ItemNameField, ItemNoteField } from './ItemFields';
+import ItemFormNumericFields from './ItemFormNumericFields';
 import PhotoSection from './PhotoSection';
 import EntityTimestamps from './EntityTimestamps';
 import CalculatorModal from './CalculatorModal';
-import CalculatorTrigger from './CalculatorTrigger';
 import FormField from './FormField';
 import CharCounter from './CharCounter';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 // The web focus ring is painted outside the field; the scroller clips
 // horizontally, so it needs this much room on each side.
@@ -58,8 +49,6 @@ export default function ItemFormFields({
   updatedAt,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const { fontScale } = useWindowDimensions();
   const labels = useLabels();
   const {
     calculator,
@@ -72,53 +61,6 @@ export default function ItemFormFields({
     noteInputHeight,
     focusNote,
   } = useItemFormFields({ draft, format, fieldsRef, noteBlockY });
-
-  const amountField = (
-    <FormField
-      label={labels.item_amount_label}
-      style={stacked ? undefined : styles.amountField}
-      right={(
-        <CalculatorTrigger variant="inline" onPress={calculator.open} />
-      )}
-    >
-      <ItemAmountField
-        value={draft.amountDisplay}
-        onChangeText={draft.onAmountChange}
-        onFocus={draft.onAmountFocus}
-        onBlur={draft.onAmountBlur}
-        style={[styles.input, styles.amountInput, fieldSurface(c)]}
-      />
-    </FormField>
-  );
-
-  const quantityField = (
-    <FormField label={labels.item_quantity_label}>
-      <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} compact />
-    </FormField>
-  );
-
-  const totalField = (
-    <FormField
-      label={totalLabel}
-      style={wideTotal
-        ? styles.totalFieldWide
-        : {
-          width: lineTotalSlotWidth(totalCurrency, fs, fontScale),
-          flexShrink: 0,
-        }}
-    >
-      <View style={styles.totalValueBox}>
-        <ItemLineTotal
-          amountMinor={draft.amountMinor}
-          quantity={draft.quantity}
-          fontSize={fs(TYPE_SCALE.control)}
-          currency={totalCurrency}
-          amountFormat={format.amountFormat}
-          style={styles.totalValue}
-        />
-      </View>
-    </FormField>
-  );
 
   return (
     <>
@@ -149,30 +91,16 @@ export default function ItemFormFields({
           />
         </FormField>
 
-        {numeric ? (
-          wideTotal ? (
-            <View style={styles.numericStack}>
-              {amountField}
-              {quantityField}
-              {totalField}
-            </View>
-          ) : stacked ? (
-            <View style={styles.numericStack}>
-              {amountField}
-              <View style={styles.numericRow}>
-                {quantityField}
-                <View style={styles.numericSpacer} />
-                {totalField}
-              </View>
-            </View>
-          ) : (
-            <View style={styles.numericRow}>
-              {amountField}
-              {quantityField}
-              {totalField}
-            </View>
-          )
-        ) : null}
+        <ItemFormNumericFields
+          numeric={numeric}
+          stacked={stacked}
+          wideTotal={wideTotal}
+          totalLabel={totalLabel}
+          totalCurrency={totalCurrency}
+          format={format}
+          onOpenCalculator={calculator.open}
+          draft={draft}
+        />
 
         {showNotes ? (
           <View onLayout={event => { noteBlockY.current = event.nativeEvent.layout.y; }}>
@@ -231,38 +159,6 @@ const styles = StyleSheet.create({
   },
   input: {
     paddingVertical: 10,
-  },
-  numericRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 6,
-  },
-  numericStack: {
-    gap: 6,
-  },
-  numericSpacer: {
-    flex: 1,
-  },
-  amountField: {
-    flex: 1,
-    minWidth: 0,
-  },
-  amountInput: {
-    minWidth: 0,
-    height: FIELD_HEIGHT,
-    paddingVertical: 0,
-    textAlignVertical: 'center',
-  },
-  totalFieldWide: {
-    alignSelf: 'stretch',
-  },
-  totalValueBox: {
-    height: FIELD_HEIGHT,
-    justifyContent: 'center',
-  },
-  totalValue: {
-    width: '100%',
-    fontWeight: FONT_WEIGHT.bold,
   },
   photoSection: {
     marginTop: 0,
