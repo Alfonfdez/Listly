@@ -2325,3 +2325,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/collectionSearch.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/tests/utils/collectionSearch.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add filterCollectionsByQuery in utils/collectionSearch.ts for trimmed case-insensitive collection filtering; useListsViewData keeps list filtering, drag ordering, refresh behavior and API unchanged.
 - Add 5 collectionSearch tests and update harness baseline (221 files / 1619 tests). Phone smoke verified Home search filtering to Viajes with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/listsSelectable.ts, ListlyApp/src/hooks/useListsSelectable.ts, ListlyApp/tests/utils/listsSelectable.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListsSelectable for mode-filtered selectable list/collection IDs, selectable count and all-selected state; useListsSelectable is now a memoized wrapper with unchanged shape.
+- Add 5 listsSelectable tests and update harness baseline (222 files / 1624 tests). Phone smoke verified Home select-all row and exit with unchanged data.

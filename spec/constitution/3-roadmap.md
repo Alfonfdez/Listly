@@ -2091,6 +2091,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists selectable helper
+
+Status: done.
+
+- Added `resolveListsSelectable` in `utils/listsSelectable.ts` for mode-filtered selectable list/collection IDs, selectable count and all-selected state; `useListsSelectable` is now a memoized wrapper returning the same shape.
+- Tests: new `listsSelectable.test.ts` with 5 cases; existing useListsSelectable, ListsView and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (222 files / 1624 tests), harness baseline updated. Phone: Home select mode showed `Select all, 5 items`; exited select mode with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

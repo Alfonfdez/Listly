@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
-import { LIST_VIEW_MODES, type ListViewMode } from '../constants/types';
-import { everyInSet } from '../utils/set';
+import type { ListViewMode } from '../constants/types';
+import { resolveListsSelectable } from '../utils/listsSelectable';
 
 interface Options {
   mode: ListViewMode;
@@ -19,25 +19,14 @@ export function useListsSelectable({
   selectedIds,
   selectedCollectionIds,
 }: Options) {
-  const selectableListIds = useMemo(
-    () => (mode === LIST_VIEW_MODES.collections ? [] : filteredLists.map(list => list.id)),
-    [mode, filteredLists],
+  return useMemo(
+    () => resolveListsSelectable({
+      mode,
+      filteredLists,
+      displayCollections,
+      selectedIds,
+      selectedCollectionIds,
+    }),
+    [mode, filteredLists, displayCollections, selectedIds, selectedCollectionIds],
   );
-  const selectableCollectionIds = useMemo(
-    () => (mode === LIST_VIEW_MODES.home || mode === LIST_VIEW_MODES.collections
-      ? displayCollections.map(collection => collection.id)
-      : []),
-    [mode, displayCollections],
-  );
-  const selectableCount = selectableListIds.length + selectableCollectionIds.length;
-  const allSelected = selectableCount > 0
-    && everyInSet(selectedIds, selectableListIds)
-    && everyInSet(selectedCollectionIds, selectableCollectionIds);
-
-  return {
-    selectableListIds,
-    selectableCollectionIds,
-    selectableCount,
-    allSelected,
-  };
 }
