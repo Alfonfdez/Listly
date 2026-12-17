@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react';
 import type { Translations } from '../i18n/en';
 import { useResetOnOpen } from './useResetOnOpen';
 import { isWrongPassphrase } from '../utils/vaultCrypto';
-import { MIN_PASSPHRASE_LENGTH, VAULT_MODES, type VaultMode } from '../constants/types';
+import { validateLockListForm } from '../utils/lockListForm';
+import { VAULT_MODES, type VaultMode } from '../constants/types';
 
 interface Options {
   visible: boolean;
@@ -35,20 +36,15 @@ export function useLockListForm({ visible, mode, labels, onConfirm }: Options) {
   const toggleAcknowledged = useCallback(() => setAcknowledged(prev => !prev), []);
 
   const submit = async () => {
-    if (mode === VAULT_MODES.change && current.length === 0) {
-      setError(labels.vault_wrong_current);
-      return;
-    }
-    if (passphrase.length < MIN_PASSPHRASE_LENGTH) {
-      setError(labels.vault_passphrase_too_short);
-      return;
-    }
-    if (passphrase !== confirmValue) {
-      setError(labels.vault_passphrase_mismatch);
-      return;
-    }
-    if (!acknowledged) {
-      setError(labels.vault_warning_required);
+    const errorKey = validateLockListForm({
+      mode,
+      current,
+      passphrase,
+      confirmValue,
+      acknowledged,
+    });
+    if (errorKey) {
+      setError(labels[errorKey]);
       return;
     }
     setError(null);

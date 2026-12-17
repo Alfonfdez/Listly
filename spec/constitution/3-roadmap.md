@@ -1938,6 +1938,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lock form validation helper
+
+Status: done.
+
+- Added `validateLockListForm` in `utils/lockListForm.ts` for the ordered current-passphrase, minimum-length, confirmation-mismatch and acknowledgement checks; `useLockListForm` maps the returned key to the localized error and keeps reset/async/error behavior unchanged.
+- Tests: new `lockListForm.test.ts` with 5 cases; existing useLockListForm, LockListModal and lock-submit suites stay integration gates. Gate: `npm run test:all` green (205 files / 1539 tests), harness baseline updated. Phone: Mercadona Lock list modal showed the `Passphrase is too short` validation error when confirmed empty, cancelled back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
