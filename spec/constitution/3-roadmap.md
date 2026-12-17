@@ -2208,6 +2208,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail select all row component
+
+Status: done.
+
+- Extracted the list detail conditional select-all row and its labels into `ListDetailSelectAllRow`, computing all-selected with `allInSet` on selected/item IDs; `ListDetailScreen` keeps selection state, item list, header, bottom bar and modals unchanged.
+- Tests: new `ListDetailSelectAllRow.test.tsx` with 5 cases; existing ListDetailScreen, SelectAllRow and useSelectionSet suites stay integration gates. Gate: `npm run test:all` green (235 files / 1689 tests), harness baseline updated. Phone: Mercadona select mode showed `Select all, 17 items`; exited back to `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

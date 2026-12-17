@@ -29,7 +29,7 @@ import ListDetailModals from '../components/ListDetailModals';
 import LoadingIndicator from '../components/LoadingIndicator';
 import ListDetailLockGate from '../components/ListDetailLockGate';
 import ListDetailBottomBar from '../components/ListDetailBottomBar';
-import SelectAllRow from '../components/SelectAllRow';
+import ListDetailSelectAllRow from '../components/ListDetailSelectAllRow';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { buildListDetailModalProps } from '../hooks/listDetailModalProps';
 import { useListDetailLockSubmit } from '../hooks/useListDetailLockSubmit';
@@ -127,7 +127,6 @@ export default function ListDetailScreen() {
     selectedIds,
     toggleItem,
     toggleSelectMode,
-    allSelected,
     toggleSelectAll,
     exitSelectMode,
     openDeleteConfirm,
@@ -350,15 +349,12 @@ export default function ListDetailScreen() {
           ) : null}
         </View>
 
-        {selectMode && selectableItemIds.length > 0 ? (
-          <SelectAllRow
-            allSelected={allSelected(selectableItemIds)}
-            countLabel={labels.select_count(selectableItemIds.length)}
-            selectAllLabel={labels.select_all}
-            deselectAllLabel={labels.deselect_all}
-            onToggle={() => toggleSelectAll(selectableItemIds)}
-          />
-        ) : null}
+        <ListDetailSelectAllRow
+          visible={selectMode}
+          itemIds={selectableItemIds}
+          selectedIds={selectedIds}
+          onToggleSelectAll={toggleSelectAll}
+        />
 
         <ItemList
           displayItems={displayItems}
