@@ -2329,3 +2329,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/listsSelectable.ts, ListlyApp/src/hooks/useListsSelectable.ts, ListlyApp/tests/utils/listsSelectable.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add resolveListsSelectable for mode-filtered selectable list/collection IDs, selectable count and all-selected state; useListsSelectable is now a memoized wrapper with unchanged shape.
 - Add 5 listsSelectable tests and update harness baseline (222 files / 1624 tests). Phone smoke verified Home select-all row and exit with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/CalculatorKeypad.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorKeypad.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CalculatorKeypad for the keypad grid, blank cells, key colors/labels/disabled rule and moved styles; CalculatorModal keeps shell, display, accept/cancel footer and hook wiring unchanged.
+- Add 5 CalculatorKeypad tests and update harness baseline (223 files / 1629 tests). Phone smoke verified Tomates edit-item calculator open/cancel and modal cancel with unchanged data.

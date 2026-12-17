@@ -1,20 +1,16 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useCalculatorInput } from '../hooks/useCalculatorInput';
-import { CALC_KEYS } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import { MODAL_MAX_HEIGHT, MODAL_SIZES, BUTTON_BORDER_RADIUS, MIN_TAP_TARGET, PRESSED_OPACITY, DISABLED_STYLE, fieldSurface } from './componentStyles';
-import { WHITE } from '../constants/themes';
+import { ICONS } from '../constants/icons';
+import { MODAL_MAX_HEIGHT, MODAL_SIZES } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
+import CalculatorKeypad from './CalculatorKeypad';
 import { resultToMinor, toDisplayExpression } from '../utils/calculator';
-import { calcKeyPresentation, isCalcKeyDisabled } from '../utils/calculatorKeys';
-import { textWeightStyles } from './textStyles';
 
 interface Props {
   visible: boolean;
@@ -26,15 +22,6 @@ interface Props {
   onCancel: () => void;
 }
 
-const BUTTONS: string[][] = [
-  ['7', '8', '9', CALC_KEYS.divide],
-  ['4', '5', '6', CALC_KEYS.multiply],
-  ['1', '2', '3', CALC_KEYS.subtract],
-  [CALC_KEYS.clear, '0', CALC_KEYS.decimal, CALC_KEYS.add],
-  [CALC_KEYS.backspace, '', '', CALC_KEYS.equals],
-];
-
-/** Safe keypad calculator; the accepted value replaces the amount field. */
 export default function CalculatorModal({
   visible,
   initialMinor,
@@ -56,41 +43,6 @@ export default function CalculatorModal({
   const displayResult = liveResult === null
     ? ''
     : `= ${toDisplayExpression(String(liveResult), decimalSeparator)}`;
-
-  const renderButton = (key: string, row: number, column: number) => {
-    if (!key) return <View key={`${row}-${column}`} style={styles.cell} />;
-    const { label, background, foreground, isBackspace } = calcKeyPresentation(key, decimalSeparator);
-    const backgroundValue = background === 'primary'
-      ? c.primary
-      : background === 'green' ? c.green : background === 'red' ? c.red : c.surface;
-    const foregroundValue = foreground === 'white' ? WHITE : c.text;
-    const disabled = isCalcKeyDisabled(key, expression, hasError);
-    return (
-      <TouchableOpacity
-        key={`${row}-${column}`}
-        style={[
-          styles.cell,
-          styles.button,
-          fieldSurface(c),
-          { backgroundColor: backgroundValue },
-          disabled && DISABLED_STYLE,
-        ]}
-        onPress={() => pressKey(key)}
-        disabled={disabled}
-        activeOpacity={PRESSED_OPACITY}
-        accessibilityRole="button"
-        accessibilityLabel={isBackspace ? labels.calc_backspace : label}
-      >
-        {isBackspace ? (
-          <Ionicons name={ICONS.backspace} size={ICON_SIZES.lg} color={c.text} accessible={false} />
-        ) : (
-          <Text style={[textWeightStyles.semibold, { color: foregroundValue, fontSize: fs(TYPE_SCALE.heading) }]}>
-            {label}
-          </Text>
-        )}
-      </TouchableOpacity>
-    );
-  };
 
   return (
     <ModalShell
@@ -118,13 +70,12 @@ export default function CalculatorModal({
         </Text>
       </View>
 
-      <View style={styles.keypad}>
-        {BUTTONS.map((row, rowIndex) => (
-          <View key={rowIndex} style={styles.row}>
-            {row.map((key, columnIndex) => renderButton(key, rowIndex, columnIndex))}
-          </View>
-        ))}
-      </View>
+      <CalculatorKeypad
+        decimalSeparator={decimalSeparator}
+        expression={expression}
+        hasError={hasError}
+        onPressKey={pressKey}
+      />
 
       <ModalFooter
         cancelLabel={labels.calc_cancel}
@@ -153,22 +104,5 @@ const styles = StyleSheet.create({
   result: {
     fontWeight: FONT_WEIGHT.bold,
     textAlign: 'right',
-  },
-  keypad: {
-    gap: 6,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  cell: {
-    flex: 1,
-    minHeight: MIN_TAP_TARGET,
-  },
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
   },
 });
