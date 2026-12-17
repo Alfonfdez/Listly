@@ -2377,3 +2377,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/utils/itemSortLabel.ts, ListlyApp/src/hooks/useItemSort.tsx, ListlyApp/tests/utils/itemSortLabel.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add sortModeLabelFor and sortLabelFor in utils/itemSortLabel.ts for manual/name/created mode labels and direction-aware accessible sort label; useItemSort keeps sort state, display sorting, options/icons and modal visibility unchanged.
 - Add 5 itemSortLabel tests and update harness baseline (234 files / 1684 tests). Phone smoke verified Mercadona sort label and sort picker dismiss with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListDetailSelectAllRow.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailSelectAllRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailSelectAllRow for the list-detail select-all row and labels, computing all-selected with allInSet; ListDetailScreen keeps selection state, item list, header, bottom bar and modals unchanged.
+- Add 5 ListDetailSelectAllRow tests and update harness baseline (235 files / 1689 tests). Phone smoke verified Mercadona select-all row and exit with unchanged data.
