@@ -22,7 +22,7 @@ import ScreenShell from '../components/ScreenShell';
 import NotFoundScreen from '../components/NotFoundScreen';
 import ListDetailHeader from '../components/ListDetailHeader';
 import BatchToolbar from '../components/BatchToolbar';
-import SearchBar from '../components/SearchBar';
+import ListDetailSearchBar from '../components/ListDetailSearchBar';
 import ListDetailItemRow from '../components/ListDetailItemRow';
 import ItemList from '../components/ItemList';
 import ListDetailModals from '../components/ListDetailModals';
@@ -313,17 +313,13 @@ export default function ListDetailScreen() {
   return (
     <ScreenShell>
       <View testID="list-body" style={[listDetailStyles.body, keyboardOpen && { paddingBottom: keyboardHeight }]}>
-        {searchActive && !selectMode ? (
-          <View style={listDetailStyles.topPad}>
-            <SearchBar
-              placeholder={labels.item_search_placeholder}
-              value={query}
-              onChangeText={setQuery}
-              onClose={closeSearch}
-              autoFocus
-            />
-          </View>
-        ) : null}
+        <ListDetailSearchBar
+          visible={searchActive && !selectMode}
+          query={query}
+          onQueryChange={setQuery}
+          onClose={closeSearch}
+          style={listDetailStyles.topPad}
+        />
         {/* Sticky top area: header (icon/name/buttons + count bar + value bar)
             and the batch toolbar. It stays fixed above the scrolling items, and
             above the bottom bar while the keyboard is open. */}

@@ -2381,3 +2381,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ListDetailSelectAllRow.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailSelectAllRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailSelectAllRow for the list-detail select-all row and labels, computing all-selected with allInSet; ListDetailScreen keeps selection state, item list, header, bottom bar and modals unchanged.
 - Add 5 ListDetailSelectAllRow tests and update harness baseline (235 files / 1689 tests). Phone smoke verified Mercadona select-all row and exit with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListDetailSearchBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailSearchBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailSearchBar for the conditional list-detail search wrapper and localized SearchBar; ListDetailScreen keeps search state, filtering, header/list/bottom bar and modals unchanged.
+- Add 5 ListDetailSearchBar tests and update harness baseline (236 files / 1694 tests). Phone smoke verified Mercadona search open/close with unchanged data.
