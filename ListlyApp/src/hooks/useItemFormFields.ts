@@ -13,8 +13,8 @@ import {
   ITEM_FIELD_VERTICAL_PADDING,
 } from '../constants/layout';
 import { KEYBOARD_SETTLE_MS } from '../constants/types';
-import { CURRENCY_NONE, getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
 import type { AmountFormatOptions } from '../utils/numeric';
+import { resolveItemTotalDisplay } from '../utils/itemFormDisplay';
 
 // The note label scrolls this far above the keyboard when focused.
 const NOTE_FOCUS_MARGIN = 8;
@@ -44,13 +44,10 @@ export function useItemFormFields({ draft, format, fieldsRef, noteBlockY }: Opti
     setTimeout(() => fieldsRef.current?.scrollTo({ y, animated: true }), KEYBOARD_SETTLE_MS);
   }, [fieldsRef, noteBlockY]);
 
-  // The modal row has room for 1-2 character symbols inline; a 3-letter code
-  // moves to the Total label so the Amount input keeps a usable width.
-  const totalHasCode = usesCurrencyCode(format.currency);
-  const totalCurrency = totalHasCode ? CURRENCY_NONE : format.currency;
-  const totalLabel = totalHasCode
-    ? `${labels.item_line_total_label} (${getCurrencySymbol(format.currency)})`
-    : labels.item_line_total_label;
+  const { totalCurrency, totalLabel } = resolveItemTotalDisplay(
+    format.currency,
+    labels.item_line_total_label,
+  );
   // Fixed 3-line name / 7-line note heights so longer text scrolls inside the
   // field instead of growing the modal.
   const fieldLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);

@@ -2269,3 +2269,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ItemFormFooter.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/components/ItemFormFooter.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemFormFooter for normal cancel/save footer with optional delete danger trigger and save-disabled state, plus inline delete-confirmation prompt/footer and moved styles; ItemFormModal keeps shell/header/fields/hook wiring unchanged.
 - Add 5 ItemFormFooter tests and update harness baseline (207 files / 1549 tests). Phone smoke verified edit-item Delete confirmation, Cancel restore and modal cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/itemFormDisplay.ts, ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/tests/utils/itemFormDisplay.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveItemTotalDisplay for inline symbol currencies and moving three-letter currency codes into the Total label; useItemFormFields keeps identical returned fields and form behavior.
+- Add 5 itemFormDisplay tests and update harness baseline (208 files / 1554 tests). Phone smoke verified Tomates edit-item Total label/value and cancel with unchanged data.
