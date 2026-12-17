@@ -5,14 +5,10 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { usePhotoSection } from '../hooks/usePhotoSection';
 import { PHOTO_METRICS } from '../constants/layout';
-import { isNative } from '../utils/platform';
 import ConfirmModal from './ConfirmModal';
-import ModalShell from './ModalShell';
-import ModalFooter from './ModalFooter';
-import ModalHeader from './ModalHeader';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_STYLE } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
+import PhotoSourceModal from './PhotoSourceModal';
+import { ICONS } from '../constants/icons';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_STYLE } from './componentStyles';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
@@ -104,42 +100,12 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
         )}
       </View>
 
-      <ModalShell
+      <PhotoSourceModal
         visible={sourceModalVisible}
         onClose={closeSourceModal}
-        backgroundColor={c.background}
-      >
-        <ModalHeader
-          icon={ICONS.image}
-          title={labels.item_photos_add}
-          style={styles.sourceHeader}
-        />
-        {isNative && (
-          <Pressable
-            style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && PRESSED_STYLE]}
-            onPress={() => handleSourceOption(onTakePhoto)}
-            accessibilityRole="button"
-            accessibilityLabel={labels.item_photos_take}
-          >
-            <Ionicons name={ICONS.camera} size={ICON_SIZES.xl} color={c.primary} />
-            <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
-              {labels.item_photos_take}
-            </Text>
-          </Pressable>
-        )}
-        <Pressable
-          style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && PRESSED_STYLE]}
-          onPress={() => handleSourceOption(onPickFromGallery)}
-          accessibilityRole="button"
-          accessibilityLabel={labels.item_photos_gallery}
-        >
-          <Ionicons name={ICONS.images} size={ICON_SIZES.xl} color={c.primary} />
-          <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
-            {labels.item_photos_gallery}
-          </Text>
-        </Pressable>
-        <ModalFooter closeLabel={labels.common_cancel} onClose={closeSourceModal} />
-      </ModalShell>
+        onTakePhoto={() => handleSourceOption(onTakePhoto)}
+        onPickFromGallery={() => handleSourceOption(onPickFromGallery)}
+      />
 
       <ConfirmModal
         visible={photoToDelete !== null}
@@ -182,13 +148,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,
-  },
-  sourceHeader: {
-    marginBottom: 12,
-  },
-  modalOption: {
-    ...MODAL_OPTION_ROW,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    marginBottom: 8,
   },
 });
