@@ -2265,3 +2265,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemInputRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract AddItemInputRow for name input, optional note/details toggle with rotated chevron, Add button disabled while adding and moved input-row styles; AddItemBar keeps error line, numeric fields, details and calculator unchanged.
 - Add 5 AddItemInputRow tests and update harness baseline (206 files / 1544 tests). Phone smoke verified Mercadona add-item bar and note toggle expand/collapse with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemFormFooter.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/components/ItemFormFooter.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormFooter for normal cancel/save footer with optional delete danger trigger and save-disabled state, plus inline delete-confirmation prompt/footer and moved styles; ItemFormModal keeps shell/header/fields/hook wiring unchanged.
+- Add 5 ItemFormFooter tests and update harness baseline (207 files / 1549 tests). Phone smoke verified edit-item Delete confirmation, Cancel restore and modal cancel with unchanged data.

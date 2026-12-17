@@ -1,20 +1,15 @@
 import { useRef } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
-import { useLabels } from '../hooks/useLabels';
+import { ScrollView, StyleSheet } from 'react-native';
 import { useItemDisplayFlags } from '../hooks/useItemDisplayFlags';
 import { MODAL_MAX_HEIGHT, MODAL_OVERLAY_PADDING, MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import { useResolvedAmountFormat } from '../hooks/useResolvedAmountFormat';
 import { useItemFormModal } from '../hooks/useItemFormModal';
 import type { AmountFormatOptions } from '../utils/numeric';
 import ItemFormFields from './ItemFormFields';
+import ItemFormFooter from './ItemFormFooter';
 import ModalShell from './ModalShell';
-import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS } from '../constants/icons';
-import { TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from './textStyles';
 
 interface Props {
   visible: boolean;
@@ -63,9 +58,6 @@ export default function ItemFormModal({
   onSave,
   onDelete,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const labels = useLabels();
   const flags = useItemDisplayFlags(numeric);
   const showPhotos = flags.editShowPhotos && photosAllowed;
   const format = useResolvedAmountFormat(amountFormat);
@@ -125,34 +117,16 @@ export default function ItemFormModal({
         updatedAt={updatedAt}
       />
 
-      {confirmDelete ? (
-        <View style={styles.confirmBlock}>
-          <Text style={[textWeightStyles.bold, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
-            {labels.item_confirm_delete}
-          </Text>
-          <ModalFooter
-            cancelLabel={labels.common_cancel}
-            onCancel={closeDeleteConfirm}
-            confirmLabel={labels.item_delete}
-            onConfirm={onDelete}
-            destructive
-          />
-        </View>
-      ) : (
-        <ModalFooter
-          dangerAction={allowDelete
-            ? {
-              label: labels.item_delete,
-              onPress: openDeleteConfirm,
-            }
-            : undefined}
-          cancelLabel={labels.common_cancel}
-          onCancel={cancel}
-          confirmLabel={labels.item_save}
-          onConfirm={() => void submit()}
-          confirmDisabled={!canSave}
-        />
-      )}
+      <ItemFormFooter
+        allowDelete={allowDelete}
+        confirmDelete={confirmDelete}
+        canSave={canSave}
+        onOpenDeleteConfirm={openDeleteConfirm}
+        onCloseDeleteConfirm={closeDeleteConfirm}
+        onDelete={onDelete}
+        onCancel={cancel}
+        onSubmit={() => void submit()}
+      />
     </ModalShell>
   );
 }
@@ -163,9 +137,5 @@ const styles = StyleSheet.create({
   },
   header: {
     marginBottom: 4,
-  },
-  confirmBlock: {
-    marginTop: 12,
-    gap: 12,
   },
 });
