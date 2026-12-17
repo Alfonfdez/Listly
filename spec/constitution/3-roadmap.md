@@ -1956,6 +1956,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form footer component
+
+Status: done.
+
+- Extracted the item edit modal’s normal footer (cancel/save, optional delete danger trigger, save-disabled state) and inline delete-confirmation footer (prompt, destructive delete/cancel) plus moved confirm-block styles into `ItemFormFooter`; `ItemFormModal` keeps shell/header/fields/hook wiring unchanged.
+- Tests: new `ItemFormFooter.test.tsx` with 5 cases; existing ItemFormModal and item editing suites stay integration gates. Gate: `npm run test:all` green (207 files / 1549 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed Delete -> inline confirmation -> Cancel restored the normal footer; cancelled modal back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
