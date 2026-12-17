@@ -4,6 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { FIELD_BOX, fieldSurface } from '../componentStyles';
 import ConfirmModal from '../ConfirmModal';
+import { matchesConfirmationText } from '../../utils/confirmText';
 import { ICONS } from '../../constants/icons';
 import type { IconName } from '../../constants/types';
 import type { ModalTone } from '../ModalHeader';
@@ -47,7 +48,7 @@ export default function ConfirmWithTextModal({
     if (visible) setTyped('');
   }, [visible]);
 
-  const matches = typed.trim() === confirmationText;
+  const matches = matchesConfirmationText(typed, confirmationText);
 
   if (!visible) return null;
 

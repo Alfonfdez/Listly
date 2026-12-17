@@ -2163,6 +2163,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Confirm text helper
+
+Status: done.
+
+- Added `matchesConfirmationText` in `utils/confirmText.ts` for trimmed exact case-sensitive confirmation matching; `ConfirmWithTextModal` keeps reset-on-open, busy handling, footer wiring and styles unchanged.
+- Tests: new `confirmText.test.ts` with 5 cases; existing DataScreen and settings data-action suites stay integration gates. Gate: `npm run test:all` green (230 files / 1664 tests), harness baseline updated. Phone: Settings Data Delete all lists reached the typed `DELETE` confirmation modal and cancelled before typing; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

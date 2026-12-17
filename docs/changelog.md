@@ -2357,3 +2357,7 @@ pm run test:all green.
 [2026-12-17] refactor | ListlyApp/src/components/ListsViewHeader.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/tests/components/ListsViewHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListsViewHeader for optional header, search bar and select-all row with moved wrapper style; ListsView keeps data hooks, loading state, ListsSections, ListsActions and props unchanged.
 - Add 5 ListsViewHeader tests and update harness baseline (229 files / 1659 tests). Phone smoke verified Home search bar and select-all row with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/confirmText.ts, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/tests/utils/confirmText.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add matchesConfirmationText in utils/confirmText.ts for trimmed exact case-sensitive confirmation matching; ConfirmWithTextModal keeps reset, busy handling, footer wiring and styles unchanged.
+- Add 5 confirmText tests and update harness baseline (230 files / 1664 tests). Phone smoke verified typed DELETE confirmation modal and cancel with unchanged data.
