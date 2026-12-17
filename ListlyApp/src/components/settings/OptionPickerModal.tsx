@@ -5,6 +5,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useLabels } from '../../hooks/useLabels';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useResetOnOpen } from '../../hooks/useResetOnOpen';
+import { filterOptionsByQuery } from '../../utils/optionFilter';
 import { PickerModal, PickerRow, pickerStyles } from '../PickerModal';
 import ModalFooter from '../ModalFooter';
 import { BUTTON_BORDER_RADIUS } from '../componentStyles';
@@ -53,9 +54,7 @@ export default function OptionPickerModal<T extends string>({
   }, [selected]);
   useResetOnOpen(visible, resetOnOpen);
 
-  const visibleOptions = searchable && query.trim()
-    ? options.filter(option => option.label.toLowerCase().includes(query.trim().toLowerCase()))
-    : options;
+  const visibleOptions = filterOptionsByQuery(options, query, searchable);
 
   const handleConfirm = () => {
     onSelect(temp);

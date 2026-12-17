@@ -2145,6 +2145,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Option picker filter helper
+
+Status: done.
+
+- Added `filterOptionsByQuery` in `utils/optionFilter.ts` for enabled/trimmed case-insensitive option label filtering; `OptionPickerModal` keeps reset, search field, radio selection, footer and visibility behavior unchanged.
+- Tests: new `optionFilter.test.ts` with 5 cases; existing RegionalScreen and settings picker suites stay integration gates. Gate: `npm run test:all` green (228 files / 1654 tests), harness baseline updated. Phone: Settings Regional Currency picker search for `Euro` filtered to the `Euro` option; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
