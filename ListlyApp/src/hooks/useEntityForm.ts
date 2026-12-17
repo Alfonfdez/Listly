@@ -4,6 +4,7 @@ import { DEBOUNCE_MS, type IconName } from '../constants/types';
 import type { Translations } from '../i18n/en';
 import { ERROR_SCOPE, logError } from '../utils/errors';
 import { toSingleLine } from '../utils/text';
+import { resolveEntityFormState } from '../utils/entityFormState';
 
 export type StringTranslationKey = {
   [K in keyof Translations]: Translations[K] extends string ? K : never;
@@ -50,13 +51,18 @@ export function useEntityForm<TError extends StringTranslationKey>({
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const trimmed = name.trim();
   // Required/max validation is derived during render instead of being stored
   // from an effect: otherwise the first keystroke paints the previous value's
   // error (an empty field's "required" hint) for a frame.
-  const baseError = validate(trimmed, false, maxNameLength);
-  const duplicate = duplicateCheck !== null && duplicateCheck.name === trimmed && duplicateCheck.exists;
-  const error = baseError ?? (duplicate ? duplicateError : null);
+  const { trimmed, error, canSubmit, showError } = resolveEntityFormState({
+    name,
+    maxNameLength,
+    validate,
+    duplicateCheck,
+    duplicateError,
+    touched,
+    submitting,
+  });
 
   useEffect(() => {
     if (trimmed.length === 0 || trimmed.length > maxNameLength) return;
@@ -72,11 +78,6 @@ export function useEntityForm<TError extends StringTranslationKey>({
       clearTimeout(handle);
     };
   }, [trimmed, excludeId, existsByName, maxNameLength]);
-
-  const canSubmit = error === null && trimmed.length > 0 && !submitting;
-  // A freshly opened form must never greet the user in red: the border and the
-  // hint only appear once the field has been changed or blurred.
-  const showError = touched && error !== null;
 
   const handleNameChange = useCallback((text: string) => {
     setTouched(true);

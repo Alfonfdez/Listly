@@ -2046,6 +2046,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity form state helper
+
+Status: done.
+
+- Added `resolveEntityFormState` in `utils/entityFormState.ts` for trimmed name, base-vs-duplicate error resolution, submit gating and touched error visibility; `useEntityForm` keeps debounced duplicate check, handlers, submit lifecycle and returned API unchanged.
+- Tests: new `entityFormState.test.ts` with 5 cases; existing useEntityForm, EditList and CreateList suites stay integration gates. Gate: `npm run test:all` green (217 files / 1599 tests), harness baseline updated. Phone: Mercadona Edit list showed Name / `21/100` / `Mercadona 26 Nov 2026`; back to list (`17/17`) with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
