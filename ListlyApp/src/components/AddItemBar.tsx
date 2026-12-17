@@ -1,22 +1,16 @@
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
 import type { Item } from '../database/types';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useAddItemBarLayout } from '../hooks/useAddItemBarLayout';
 import type { AddItemSubmitOverride } from '../hooks/useAddItemSubmit';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { useAddItemComposer } from '../hooks/useAddItemComposer';
-import { ItemNameField } from './ItemFields';
+import AddItemInputRow from './AddItemInputRow';
 import AddItemDetails from './AddItemDetails';
 import AddItemNumericFields from './AddItemNumericFields';
 import CalculatorModal from './CalculatorModal';
 import FieldError from './FieldError';
-import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, PRESSED_STYLE, fieldSurface } from './componentStyles';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import { TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from './textStyles';
 
 interface Props {
   listId: number;
@@ -39,7 +33,6 @@ export default function AddItemBar({
   onSubmitOverride,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
   const { stacked, controlHeight, noteLineHeight, noteInputHeight } = useAddItemBarLayout();
 
@@ -71,52 +64,16 @@ export default function AddItemBar({
       {draft.error ? (
         <FieldError message={labels[draft.error]} style={styles.errorText} />
       ) : null}
-      <View style={styles.inputRow}>
-        <View style={styles.nameColumn}>
-          <ItemNameField
-            value={draft.name}
-            onChangeText={draft.onNameChange}
-            placeholder={labels.item_add_placeholder}
-            accessibilityLabel={labels.item_add_placeholder}
-            returnKeyType="done"
-            onSubmitEditing={() => void submit()}
-            showCounter={false}
-            accessibilityHint={nameAtMax ? labels.item_max_length_reached : undefined}
-            style={[styles.input, fieldSurface(c, draft.error !== null), { height: controlHeight }]}
-          />
-        </View>
-        {canAddDetails ? (
-          <TouchableOpacity
-            onPress={toggleNoteExpanded}
-            style={[styles.noteToggle, fieldSurface(c), { height: controlHeight }]}
-            accessibilityRole="button"
-            accessibilityLabel={labels.item_add_note_toggle}
-          >
-            <Ionicons
-              name={ICONS.chevronDown}
-              size={ICON_SIZES.sm}
-              color={c.textSecondary}
-              style={noteExpanded ? styles.chevronOpen : undefined}
-            />
-          </TouchableOpacity>
-        ) : null}
-        <Pressable
-          style={({ pressed }) => [
-            styles.addButton,
-            { backgroundColor: c.primary, height: controlHeight },
-            pressed && PRESSED_STYLE,
-            adding && DISABLED_STYLE,
-          ]}
-          onPress={() => void submit()}
-          disabled={adding}
-          accessibilityRole="button"
-          accessibilityLabel={labels.item_add}
-          accessibilityState={{ disabled: adding }}
-        >
-          <Ionicons name={ICONS.plus} size={ICON_SIZES.md} color={c.background} />
-          <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
-        </Pressable>
-      </View>
+      <AddItemInputRow
+        draft={draft}
+        nameAtMax={nameAtMax}
+        adding={adding}
+        controlHeight={controlHeight}
+        canAddDetails={canAddDetails}
+        noteExpanded={noteExpanded}
+        onToggleNoteExpanded={toggleNoteExpanded}
+        onSubmit={() => void submit()}
+      />
       <AddItemNumericFields
         numeric={numeric}
         stacked={stacked}
@@ -148,35 +105,6 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingBottom: 8,
     gap: 4,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-  },
-  nameColumn: {
-    flex: 1,
-  },
-  input: {
-    textAlignVertical: 'center',
-  },
-  noteToggle: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 10,
-  },
-  chevronOpen: {
-    transform: [{ rotate: '180deg' }],
-  },
-  addButton: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 14,
   },
   errorText: {
     paddingHorizontal: 4,
