@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { collectionRepo, listRepo } from '../database';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import { ERROR_SCOPE, logError, type ErrorScope } from '../utils/errors';
-import { everyInSet, toggleInSet } from '../utils/set';
+import { isSelectAllClear, resolveListsDeleteIntent } from '../utils/listsSelection';
+import { toggleInSet } from '../utils/set';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../constants/types';
 
 interface Options {
@@ -58,15 +59,13 @@ export function useListsSelectionActions({
   );
 
   const handleDeletePress = useCallback(() => {
-    if (selectedCollectionIds.size > 0) {
-      if (selectedCollectionsHaveLists) {
-        setCollectionDeleteVisible(true);
-      } else {
-        setCombinedDeleteVisible(true);
-      }
-    } else {
-      openDeleteConfirm();
-    }
+    const intent = resolveListsDeleteIntent({
+      selectedCollectionCount: selectedCollectionIds.size,
+      selectedCollectionsHaveLists,
+    });
+    if (intent === 'list') openDeleteConfirm();
+    else if (intent === 'collection') setCollectionDeleteVisible(true);
+    else setCombinedDeleteVisible(true);
   }, [selectedCollectionIds.size, selectedCollectionsHaveLists, openDeleteConfirm]);
 
   const toggleCollection = useCallback((id: number) => {
@@ -75,10 +74,12 @@ export function useListsSelectionActions({
 
   const handleToggleSelectAll = useCallback(
     (listIds: readonly number[], collectionIds: readonly number[]) => {
-      const hasSelection = listIds.length > 0 || collectionIds.length > 0;
-      const clear = hasSelection
-        && everyInSet(selectedIds, listIds)
-        && everyInSet(selectedCollectionIds, collectionIds);
+      const clear = isSelectAllClear({
+        selectedIds,
+        selectedCollectionIds,
+        listIds,
+        collectionIds,
+      });
       setSelection(clear ? [] : listIds);
       setSelectedCollectionIds(clear ? new Set() : new Set(collectionIds));
     },

@@ -1974,6 +1974,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists selection decisions helper
+
+Status: done.
+
+- Added `resolveListsDeleteIntent` and `isSelectAllClear` in `utils/listsSelection.ts` for list/collection/combined delete intent and select-all clear decisions; `useListsSelectionActions` keeps selection state, reset/exit/toggle and delete flows unchanged.
+- Tests: new `listsSelection.test.ts` with 5 cases; existing useListsSelectionActions, ListsView and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (209 files / 1559 tests), harness baseline updated. Phone: Home select mode selected a collection, Delete opened `Delete 1 collection?` dialog, cancelled and exited select mode with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
