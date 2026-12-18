@@ -1,21 +1,7 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
-import { useLabels } from '../hooks/useLabels';
+import { StyleSheet, View } from 'react-native';
 import { CALC_KEYS } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import {
-  BUTTON_BORDER_RADIUS,
-  DISABLED_STYLE,
-  MIN_TAP_TARGET,
-  PRESSED_OPACITY,
-  fieldSurface,
-} from './componentStyles';
-import { WHITE } from '../constants/themes';
-import { TYPE_SCALE } from '../constants/typography';
-import { calcKeyPresentation, isCalcKeyDisabled } from '../utils/calculatorKeys';
-import { textWeightStyles } from './textStyles';
+import { MIN_TAP_TARGET } from './componentStyles';
+import CalculatorKeyButton from './CalculatorKeyButton';
 
 interface Props {
   decimalSeparator: string;
@@ -39,42 +25,17 @@ export default function CalculatorKeypad({
   hasError,
   onPressKey,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const labels = useLabels();
-
   const renderButton = (key: string, row: number, column: number) => {
     if (!key) return <View key={`${row}-${column}`} style={styles.cell} />;
-    const { label, background, foreground, isBackspace } = calcKeyPresentation(key, decimalSeparator);
-    const backgroundValue = background === 'primary'
-      ? c.primary
-      : background === 'green' ? c.green : background === 'red' ? c.red : c.surface;
-    const foregroundValue = foreground === 'white' ? WHITE : c.text;
-    const disabled = isCalcKeyDisabled(key, expression, hasError);
     return (
-      <TouchableOpacity
+      <CalculatorKeyButton
         key={`${row}-${column}`}
-        style={[
-          styles.cell,
-          styles.button,
-          fieldSurface(c),
-          { backgroundColor: backgroundValue },
-          disabled && DISABLED_STYLE,
-        ]}
-        onPress={() => onPressKey(key)}
-        disabled={disabled}
-        activeOpacity={PRESSED_OPACITY}
-        accessibilityRole="button"
-        accessibilityLabel={isBackspace ? labels.calc_backspace : label}
-      >
-        {isBackspace ? (
-          <Ionicons name={ICONS.backspace} size={ICON_SIZES.lg} color={c.text} accessible={false} />
-        ) : (
-          <Text style={[textWeightStyles.semibold, { color: foregroundValue, fontSize: fs(TYPE_SCALE.heading) }]}>
-            {label}
-          </Text>
-        )}
-      </TouchableOpacity>
+        calcKey={key}
+        decimalSeparator={decimalSeparator}
+        expression={expression}
+        hasError={hasError}
+        onPressKey={onPressKey}
+      />
     );
   };
 
@@ -100,11 +61,5 @@ const styles = StyleSheet.create({
   cell: {
     flex: 1,
     minHeight: MIN_TAP_TARGET,
-  },
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
   },
 });
