@@ -2757,6 +2757,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Collection section tile component
+
+Status: done.
+
+- Extracted `CollectionSectionTile` into its own module with shared collection entity mapping, card/row layout switch, `Sortable.BaseZone` activation distance, zone callback forwarding, selection/drop-target states and move actions; `ListsSectionTiles` re-exports both section tile components so existing imports stay unchanged.
+- Tests: new `CollectionSectionTile.test.tsx` with 5 cases; existing ListSectionTile, EntityTile, EntityTileCardContent, EntityTileRowContent, ListsSectionGrid, ListsView, HomeScreen and Tile suites stay integration gates. Gate: `npm run test:all` green (294 files / 1985 tests), harness baseline updated. Phone: Home showed collection/list tiles with names, badges and progress counts intact; tapping Compras opened its collection detail; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
