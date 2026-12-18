@@ -2469,6 +2469,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item row edit button component
+
+Status: done.
+
+- Extracted the circular item-row edit button into `ItemRowEditButton` with shared 30px geometry, selected primary tint, primary edit icon, hit slop, pressed opacity and accessibility label; `ItemRow` keeps checkbox/status icon, name, numeric details, previews, viewers, row styles and select-mode behavior unchanged.
+- Tests: new `ItemRowEditButton.test.tsx` with 5 cases; existing ItemRow, ItemRow.perKind, ListDetailItemRow and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (263 files / 1830 tests), harness baseline updated. Phone: Mercadona Tomates edit icon opened the edit item modal; cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

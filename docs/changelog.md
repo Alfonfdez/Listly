@@ -2493,3 +2493,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/AddItemDetailsToggle.tsx, ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/tests/components/AddItemDetailsToggle.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract AddItemDetailsToggle for the inline add-item details toggle with shared surface/border geometry, passed height, rotating chevron, secondary icon color and accessibility label; AddItemInputRow keeps the name field, Add submit button, layout and callbacks unchanged.
 - Add 5 AddItemDetailsToggle tests and update harness baseline (262 files / 1825 tests). Phone smoke verified the Mercadona details toggle expand/collapse with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemRowEditButton.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowEditButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowEditButton for the circular item-row edit button with shared 30px geometry, selected primary tint, primary edit icon, hit slop, pressed opacity and accessibility label; ItemRow keeps checkbox/status icon, name, numeric details, previews, viewers, row styles and select-mode behavior unchanged.
+- Add 5 ItemRowEditButton tests and update harness baseline (263 files / 1830 tests). Phone smoke verified the Tomates edit icon modal and cancel with unchanged data.
