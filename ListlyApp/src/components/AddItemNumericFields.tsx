@@ -1,10 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { useFontSize } from '../hooks/useFontSize';
 import type { useItemDraft } from '../hooks/useItemDraft';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { ItemLineTotal, ItemQuantityField } from './ItemFields';
+import { ItemQuantityField } from './ItemFields';
 import AddItemAmountField from './AddItemAmountField';
+import AddItemLineTotal from './AddItemLineTotal';
 
 interface Props {
   numeric: boolean;
@@ -33,8 +32,6 @@ export default function AddItemNumericFields({
   onOpenCalculator,
   draft,
 }: Props) {
-  const fs = useFontSize();
-
   if (!numeric) return null;
 
   const amountWithCalculator = (
@@ -49,13 +46,11 @@ export default function AddItemNumericFields({
   );
   const quantityField = <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />;
   const lineTotal = (
-    <ItemLineTotal
+    <AddItemLineTotal
       amountMinor={draft.amountMinor}
       quantity={draft.quantity}
-      fontSize={fs(TYPE_SCALE.control)}
-      currency={format.currency}
-      amountFormat={format.amountFormat}
-      style={[styles.lineTotal, stacked && styles.stackedLineTotal]}
+      format={format}
+      stacked={stacked}
     />
   );
 
@@ -102,12 +97,5 @@ const styles = StyleSheet.create({
   },
   numericSpacer: {
     flex: 1,
-  },
-  lineTotal: {
-    fontWeight: FONT_WEIGHT.bold,
-    maxWidth: '100%',
-  },
-  stackedLineTotal: {
-    marginLeft: 'auto',
   },
 });
