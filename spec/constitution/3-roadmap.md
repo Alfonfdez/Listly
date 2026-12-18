@@ -2406,6 +2406,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Calculator keypad footer spacing
+
+Status: done.
+
+- Added `MODAL_FOOTER_TOP_MARGIN` (16 px) bottom clearance around the calculator keypad so the backspace and equals keys stay off the footer divider line; modal header, display, keypad keys and footer unchanged.
+- Tests: CalculatorModal regression case for the keypad wrapper margin; gate `npm run test:all` green (256 files / 1795 tests), harness baseline updated. Phone: Tomates edit calculator modal showed a clear gap between the last keypad row and the footer divider; cancelling calculator and item modal returned to Mercadona at `17/17` with unchanged data at OS 1.0.
+
+Spec: spec/features/039-calculator/.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

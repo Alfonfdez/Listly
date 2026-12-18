@@ -1,8 +1,8 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { useCalculatorInput } from '../hooks/useCalculatorInput';
 import { ICONS } from '../constants/icons';
-import { MODAL_MAX_HEIGHT, MODAL_SIZES } from './componentStyles';
+import { MODAL_FOOTER_TOP_MARGIN, MODAL_MAX_HEIGHT, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import ModalFooter from './ModalFooter';
@@ -51,12 +51,14 @@ export default function CalculatorModal({
         liveResult={liveResult}
       />
 
-      <CalculatorKeypad
-        decimalSeparator={decimalSeparator}
-        expression={expression}
-        hasError={hasError}
-        onPressKey={pressKey}
-      />
+      <View testID="calculator-keypad" style={styles.keypad}>
+        <CalculatorKeypad
+          decimalSeparator={decimalSeparator}
+          expression={expression}
+          hasError={hasError}
+          onPressKey={pressKey}
+        />
+      </View>
 
       <ModalFooter
         cancelLabel={labels.calc_cancel}
@@ -73,5 +75,8 @@ export default function CalculatorModal({
 const styles = StyleSheet.create({
   header: {
     marginBottom: 4,
+  },
+  keypad: {
+    marginBottom: MODAL_FOOTER_TOP_MARGIN,
   },
 });
