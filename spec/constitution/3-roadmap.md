@@ -2397,6 +2397,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Calculator key button component
+
+Status: done.
+
+- Extracted the calculator keypad button rendering into `CalculatorKeyButton` with the existing key presentation/color mapping, disabled equals rules, pressed opacity, geometry, backspace icon and accessibility labels; `CalculatorKeypad` keeps the grid, row styles, blank-cell placeholders and props unchanged.
+- Tests: new `CalculatorKeyButton.test.tsx` with 5 cases; existing CalculatorKeypad, CalculatorModal, CalculatorDisplay and calculatorKeys suites stay integration gates. Gate: `npm run test:all` green (256 files / 1794 tests), harness baseline updated. Phone: Mercadona Tomates edit modal opened the calculator modal showing digits/operators/backspace/equals; cancelling calculator and item modal returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
