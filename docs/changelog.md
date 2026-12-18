@@ -2521,3 +2521,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/PhotoSectionAddTile.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSectionAddTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract PhotoSectionAddTile for the dashed add-photo tile with shared rounded tile geometry, passed dimensions/colors, dashed border, pressed feedback, secondary icon and accessibility label; PhotoSection keeps photo thumbnails, remove badges, source/confirm modals and metrics unchanged.
 - Add 5 PhotoSectionAddTile tests and update harness baseline (269 files / 1860 tests). Phone smoke verified the Add photo tile and photo source modal cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/PickerRow.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/tests/components/PickerRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PickerRow and pickerStyles into their own module with selected primary label/tint, destructive red label, optional description/leading/trailing slots, themed bottom border and pressed opacity; PickerModal keeps modal shell/header/scroll body and re-exports PickerRow/pickerStyles.
+- Add 5 PickerRow tests and update harness baseline (270 files / 1865 tests). Phone smoke verified the Move to collection picker rows and Cancel with unchanged data.
