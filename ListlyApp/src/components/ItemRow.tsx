@@ -1,21 +1,19 @@
 import { memo } from 'react';
 import { Text, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useItemRow } from '../hooks/useItemRow';
 import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY } from './componentStyles';
 import type { Item } from '../database/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
 import { withAlpha } from '../utils/color';
 import type { AmountFormatOptions } from '../utils/numeric';
 import SortablePressable from './SortablePressable';
-import SelectionCheckbox from './SelectionCheckbox';
 import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import ItemRowNumericDetails from './ItemRowNumericDetails';
 import ItemRowPreviews from './ItemRowPreviews';
 import ItemRowEditButton from './ItemRowEditButton';
+import ItemRowCheckSlot from './ItemRowCheckSlot';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
@@ -47,17 +45,6 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
     setNoteViewerVisible,
   } = useItemRow({ item, numeric, amountFormat });
 
-  const checkbox = selectMode ? (
-    <SelectionCheckbox selected={selected} />
-  ) : (
-    <Ionicons
-      name={isDone ? ICONS.checkmarkCircle : ICONS.ellipseOutline}
-      size={ICON_SIZES.xl}
-      color={isDone ? c.green : c.border}
-      style={styles.checkbox}
-    />
-  );
-
   return (
     <SortablePressable
       style={[
@@ -71,7 +58,7 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
       accessibilityState={selectMode ? { checked: selected } : { checked: isDone }}
       accessibilityLabel={item.name}
     >
-      {checkbox}
+      <ItemRowCheckSlot selectMode={selectMode} selected={selected} isDone={isDone} />
       <View style={styles.content}>
         <View style={styles.topRow}>
           <Text
@@ -133,9 +120,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: BUTTON_BORDER_RADIUS,
     marginBottom: 8,
-  },
-  checkbox: {
-    marginRight: 2,
   },
   content: {
     flex: 1,
