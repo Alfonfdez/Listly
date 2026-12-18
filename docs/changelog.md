@@ -2581,3 +2581,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/EntityTileCardContent.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTileCardContent.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract EntityTileCardContent for the card-layout tile body with badge cluster, entity badge, name typography, optional collection pill, progress node and TileEntity re-export; EntityTile keeps shell/styles, accent stripe, row layout, progress/accessibility actions and props unchanged.
 - Add 5 EntityTileCardContent tests and update harness baseline (284 files / 1935 tests). Phone smoke verified Home collection/list tiles and progress counts with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityTileRowContent.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTileRowContent.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityTileRowContent for the row-layout tile body with selection checkbox, badge wrap, name/collection column, badge cluster, progress slot width and row styles; EntityTile keeps shell/styles, accent stripes, card content, progress/accessibility actions and props unchanged.
+- Add 5 EntityTileRowContent tests and update harness baseline (285 files / 1940 tests). Phone smoke verified Home collection/list row tiles and progress counts with unchanged data.
