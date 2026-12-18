@@ -1,13 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ICONS } from '../constants/icons';
-import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import { COPY_ACTIONS, type CopyAction, type IconName } from '../constants/types';
-import { resolveCopyFeedbackText } from '../utils/copyFeedback';
 import ListHeaderActionButton from './ListHeaderActionButton';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 const ACTION_GAP = 8;
 
@@ -20,13 +16,6 @@ interface ActionsProps {
   onLock: () => void;
   /** Opens the secondary actions menu (copy to / move / merge / duplicate / delete). */
   onMore?: () => void;
-}
-
-interface CopyFeedbackProps {
-  copiedAction: CopyAction | null;
-  copiedToName: string | null;
-  /** Transient non-copy message (e.g. after moving the list); takes precedence. */
-  notice?: string;
 }
 
 interface CopyActionSpec {
@@ -92,26 +81,7 @@ export function CopyActions({
   );
 }
 
-/** The reserved confirmation line under the actions (empty when there is no message). */
-export function CopyFeedback({ copiedAction, copiedToName, notice }: CopyFeedbackProps) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const labels = useLabels();
-
-  if (!notice && !copiedAction) return null;
-
-  const text = resolveCopyFeedbackText({ copiedAction, copiedToName, notice, labels });
-
-  return (
-    <Text
-      numberOfLines={1}
-      accessibilityLiveRegion="polite"
-      style={[styles.feedback, { color: c.green, fontSize: fs(TYPE_SCALE.caption), lineHeight: fs(FEEDBACK_LINE_HEIGHT) }]}
-    >
-      {text}
-    </Text>
-  );
-}
+export { CopyFeedback, type CopyFeedbackProps } from './CopyFeedback';
 
 const styles = StyleSheet.create({
   group: {
@@ -120,9 +90,5 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     flexShrink: 1,
     gap: ACTION_GAP,
-  },
-  feedback: {
-    flexShrink: 1,
-    fontWeight: FONT_WEIGHT.semibold,
   },
 });

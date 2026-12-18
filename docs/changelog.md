@@ -2629,3 +2629,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/src/components/ListsSections.tsx, spec/constitution/3-roadmap.md
 - Remove the empty ListsSectionTiles re-export barrel after the section tile extractions; ListsSections.tsx imports ListSectionTile and CollectionSectionTile directly from their own modules with behavior unchanged.
 - No behavior or test-count change (294 files / 1985 tests); phone smoke verified Home tiles and opening the Deuda list detail unchanged.
+
+[2026-12-18] refactor | ListlyApp/src/components/CopyFeedback.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/components/CopyFeedback.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CopyFeedback and CopyFeedbackProps into their own module with shared empty-state guard, copy-feedback text resolution, green semibold single-line live-region styling and scaled caption/line-height; ListHeaderActions re-exports the component so existing imports stay unchanged.
+- Add 5 CopyFeedback tests and update harness baseline (295 files / 1990 tests). Phone smoke verified the Deuda list detail header copy/lock controls with unchanged data.
