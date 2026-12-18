@@ -2445,3 +2445,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListHeaderActionButton.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/components/ListHeaderActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListHeaderActionButton for the header copy/lock/more icon buttons with shared 20px icon size, 4px padding, hit slop, color prop and accessibility wiring; ListHeaderActions keeps copy/lock/more logic, active copied state, feedback line and labels unchanged.
 - Add 5 ListHeaderActionButton tests and update harness baseline (251 files / 1769 tests). Phone smoke verified the Mercadona header action buttons and More actions menu dismiss with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityFormOutlineButton.tsx, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/tests/components/EntityFormOutlineButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityFormOutlineButton for the outlined delete/secondary form actions with shared outlined geometry, tone colors, margin spacing, pressed state, semibold typography and accessibility wiring; EntityFormActions keeps the conditional mapping and filled submit button unchanged.
+- Add 5 EntityFormOutlineButton tests and update harness baseline (252 files / 1774 tests). Phone smoke verified the Edit collection Delete collection and Save buttons and back navigation with unchanged data.

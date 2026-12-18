@@ -2361,6 +2361,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity form outline button component
+
+Status: done.
+
+- Extracted the outlined delete/secondary form buttons into `EntityFormOutlineButton` with shared outlined geometry, tone colors, margin spacing, pressed state, semibold typography and accessibility wiring; `EntityFormActions` keeps the conditional delete/secondary mapping and filled submit button unchanged.
+- Tests: new `EntityFormOutlineButton.test.tsx` with 5 cases; existing EntityFormActions and Create/Edit list/collection screen suites stay integration gates. Gate: `npm run test:all` green (252 files / 1774 tests), harness baseline updated. Phone: Collections -> Develop -> Edit collection showed the outlined Delete collection button and filled Save button; navigated back without saving leaving Develop intact with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
