@@ -2489,3 +2489,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/AddItemSubmitButton.tsx, ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/tests/components/AddItemSubmitButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract AddItemSubmitButton for the inline add-item submit button with shared filled-button geometry, primary fill, passed height, plus icon/label styles, pressed/disabled feedback and accessibility wiring; AddItemInputRow keeps the name input, details toggle, row layout and callbacks unchanged.
 - Add 5 AddItemSubmitButton tests and update harness baseline (261 files / 1820 tests). Phone smoke verified the Mercadona add bar Add button and Toggle details control with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddItemDetailsToggle.tsx, ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/tests/components/AddItemDetailsToggle.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemDetailsToggle for the inline add-item details toggle with shared surface/border geometry, passed height, rotating chevron, secondary icon color and accessibility label; AddItemInputRow keeps the name field, Add submit button, layout and callbacks unchanged.
+- Add 5 AddItemDetailsToggle tests and update harness baseline (262 files / 1825 tests). Phone smoke verified the Mercadona details toggle expand/collapse with unchanged data.

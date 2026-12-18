@@ -1,12 +1,11 @@
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { ItemNameField } from './ItemFields';
-import { BUTTON_BORDER_RADIUS, fieldSurface } from './componentStyles';
+import { fieldSurface } from './componentStyles';
+import AddItemDetailsToggle from './AddItemDetailsToggle';
 import AddItemSubmitButton from './AddItemSubmitButton';
-import { ICONS, ICON_SIZES } from '../constants/icons';
 
 interface Props {
   draft: Pick<ReturnType<typeof useItemDraft>, 'name' | 'onNameChange' | 'error'>;
@@ -49,19 +48,11 @@ export default function AddItemInputRow({
         />
       </View>
       {canAddDetails ? (
-        <TouchableOpacity
+        <AddItemDetailsToggle
+          expanded={noteExpanded}
+          height={controlHeight}
           onPress={onToggleNoteExpanded}
-          style={[styles.noteToggle, fieldSurface(c), { height: controlHeight }]}
-          accessibilityRole="button"
-          accessibilityLabel={labels.item_add_note_toggle}
-        >
-          <Ionicons
-            name={ICONS.chevronDown}
-            size={ICON_SIZES.sm}
-            color={c.textSecondary}
-            style={noteExpanded ? styles.chevronOpen : undefined}
-          />
-        </TouchableOpacity>
+        />
       ) : null}
       <AddItemSubmitButton
         label={labels.item_add}
@@ -85,15 +76,5 @@ const styles = StyleSheet.create({
   },
   input: {
     textAlignVertical: 'center',
-  },
-  noteToggle: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 10,
-  },
-  chevronOpen: {
-    transform: [{ rotate: '180deg' }],
   },
 });
