@@ -2784,6 +2784,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Copy actions component
+
+Status: done.
+
+- Extracted `CopyActions` and `CopyActionsProps` into their own module with shared copy/lock/more button specs, locked/empty visibility rules, copied-state icon/color feedback and right-aligned group layout; `ListHeaderActions` re-exports both header action components so existing imports stay unchanged.
+- Tests: new `CopyActions.test.tsx` with 5 cases; existing CopyFeedback, ListHeaderActionButton, ListDetailScreen, ListsView and HomeScreen suites stay integration gates. Gate: `npm run test:all` green (296 files / 1995 tests), harness baseline updated. Phone: opening the Deuda list detail showed the header copy/lock controls intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
