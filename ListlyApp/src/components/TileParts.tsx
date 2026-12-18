@@ -4,42 +4,13 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { useLabels } from '../hooks/useLabels';
-import { ICONS } from '../constants/icons';
-import { isOn } from '../utils/flags';
-import type { EntityKind } from '../constants/types';
-import NumericBadge from './NumericBadge';
-import SelectionChip from './SelectionChip';
-import TypeBadge from './TypeBadge';
-import type { Flag } from '../utils/flags';
 import { tileStyles } from './tileStyles';
 
 // Tile names wrap to two lines; the row always reserves two lines of height so
 // cards and list rows stay the same height whether a name is 1 or 2 lines.
 const TILE_NAME_MAX_LINES = 2;
 const TILE_NAME_LINE_HEIGHT_RATIO = 1.25;
-
-interface TilePinProps {
-  pinned: Flag;
-  size?: number;
-  style?: StyleProp<ViewStyle>;
-}
-
-/** Fixed-width pin slot; the empty slot keeps columns aligned when unpinned. */
-function TilePin({ pinned, size = 14, style }: TilePinProps) {
-  const { activeColors: c } = useConfig();
-  const labels = useLabels();
-
-  return (
-    <View testID="tile-pin-slot" style={[tileStyles.pinSlot, style]}>
-      {isOn(pinned) ? (
-        <Ionicons name={ICONS.star} size={size} color={c.star} accessibilityLabel={labels.home_pinned} />
-      ) : null}
-    </View>
-  );
-}
 
 interface TileNameProps {
   name: string;
@@ -66,42 +37,7 @@ export function TileName({ name, fontSize, style }: TileNameProps) {
   );
 }
 
-interface TileBadgeClusterProps {
-  kind: EntityKind;
-  numeric: boolean;
-  pinned: Flag;
-  selectMode: boolean;
-  selected: boolean;
-  starSize?: number;
-  /** Cards show the selection chip in the type slot; rows use their leading checkbox. */
-  selectionChip?: boolean;
-  style?: StyleProp<ViewStyle>;
-}
-
-/** Fixed top-right cluster: pin slot, numeric badge slot and type badge slot. */
-export function TileBadgeCluster({
-  kind,
-  numeric,
-  pinned,
-  selectMode,
-  selected,
-  starSize = 14,
-  selectionChip = false,
-  style,
-}: TileBadgeClusterProps) {
-  return (
-    <View testID="tile-badge-cluster" style={[tileStyles.badgeCluster, style]}>
-      <TilePin pinned={pinned} size={starSize} />
-      <View testID="tile-numeric-slot" style={tileStyles.badgeSlot}>
-        {!selectMode && numeric ? <NumericBadge /> : null}
-      </View>
-      <View testID="tile-type-slot" style={tileStyles.badgeSlot}>
-        {!selectMode ? <TypeBadge type={kind} /> : selectionChip ? <SelectionChip selected={selected} /> : null}
-      </View>
-    </View>
-  );
-}
-
 export { TileProgress, type TileProgressProps } from './TileProgress';
 export { TileCollection, type TileCollectionProps } from './TileCollection';
 export { TileBadge } from './TileBadge';
+export { TileBadgeCluster, type TileBadgeClusterProps } from './TileBadgeCluster';
