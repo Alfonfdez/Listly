@@ -2721,6 +2721,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Tile badge cluster component
+
+Status: done.
+
+- Extracted `TileBadgeCluster` and its private pin slot into their own module with shared pin/numeric/type slots, selection chip behavior and `TileBadgeClusterProps`; `TileParts` re-exports the component so existing tile imports stay unchanged.
+- Tests: new `TileBadgeCluster.test.tsx` with 5 cases; existing Tile, TileBadge, TileCollection, TileProgress, EntityTile, EntityTileCardContent, EntityTileRowContent, HomeScreen and ListsView suites stay integration gates. Gate: `npm run test:all` green (291 files / 1970 tests), harness baseline updated. Phone: Home showed collection/list tiles with badges/type slots and progress counts (Compras 76/79, Viajes 9/10, Develop/Hogar 0/2, Deuda 7/8) intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
