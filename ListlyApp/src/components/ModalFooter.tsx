@@ -1,7 +1,6 @@
-import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useStackedLayout } from '../hooks/useStackedLayout';
 import {
   BUTTON_BORDER_RADIUS,
@@ -12,12 +11,10 @@ import {
   MODAL_FOOTER_GAP,
   MODAL_FOOTER_TOP_MARGIN,
   STACKED_COLUMN,
-  STACKED_CONTROL,
-  fieldSurface,
 } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
 import { resolveModalFooterState } from '../utils/modalFooter';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import ModalFooterButton from './ModalFooterButton';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
@@ -63,7 +60,6 @@ export default function ModalFooter({
   destructive = false,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const stacked = useStackedLayout();
 
   const footer = resolveModalFooterState({
@@ -81,41 +77,36 @@ export default function ModalFooter({
   const confirmFg = footer.confirmFg === 'textSecondary' ? c.textSecondary : c.background;
 
   const secondary = footer.secondary === 'close' && closeLabel ? (
-    <TouchableOpacity
-      style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, fieldSurface(c)]}
+    <ModalFooterButton
+      label={closeLabel}
       onPress={onClose}
-      accessibilityRole="button"
-      accessibilityLabel={closeLabel}
-    >
-      <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{closeLabel}</Text>
-    </TouchableOpacity>
+      stacked={stacked}
+      variant="neutral"
+    />
   ) : footer.secondary === 'cancel' && cancelLabel ? (
-    <TouchableOpacity
-      style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, fieldSurface(c), cancelDisabled && DISABLED_STYLE]}
+    <ModalFooterButton
+      label={cancelLabel}
       onPress={onCancel}
+      stacked={stacked}
+      variant="neutral"
       disabled={cancelDisabled}
-      accessibilityRole="button"
-      accessibilityLabel={cancelLabel}
+      dimWhenDisabled
       accessibilityState={{ disabled: cancelDisabled }}
-    >
-      <Text style={[styles.buttonText, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}>{cancelLabel}</Text>
-    </TouchableOpacity>
+    />
   ) : null;
 
   const confirm = footer.showConfirm && confirmLabel !== undefined ? (
-    <TouchableOpacity
-      style={[styles.buttonBase, styles.button, stacked && styles.buttonStacked, { backgroundColor: confirmBg }]}
+    <ModalFooterButton
+      label={confirmLabel}
       onPress={onConfirm}
+      stacked={stacked}
+      variant="confirm"
       disabled={footer.confirmInactive}
-      accessibilityRole="button"
-      accessibilityLabel={confirmLabel}
+      loading={confirmLoading}
+      backgroundColor={confirmBg}
+      textColor={confirmFg}
       accessibilityState={{ disabled: footer.confirmInactive, busy: confirmLoading }}
-    >
-      <View style={styles.confirmContent}>
-        {confirmLoading ? <ActivityIndicator size="small" color={confirmFg} /> : null}
-        <Text style={[styles.buttonText, { color: confirmFg, fontSize: fs(TYPE_SCALE.body) }]}>{confirmLabel}</Text>
-      </View>
-    </TouchableOpacity>
+    />
   ) : null;
 
   return (
@@ -206,21 +197,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: TRANSPARENT,
-  },
-  button: {
-    flex: 1,
-  },
-  buttonStacked: {
-    ...STACKED_CONTROL,
-  },
-  buttonText: {
-    fontWeight: FONT_WEIGHT.semibold,
-    textAlign: 'center',
-  },
-  confirmContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
   },
 });
