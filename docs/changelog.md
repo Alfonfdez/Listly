@@ -2465,3 +2465,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/CalculatorKeyButton.tsx, ListlyApp/src/components/CalculatorKeypad.tsx, ListlyApp/tests/components/CalculatorKeyButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract CalculatorKeyButton for the calculator keypad buttons with existing key presentation/color mapping, disabled equals rules, pressed opacity, geometry, backspace icon and accessibility labels; CalculatorKeypad keeps the grid, row styles, blank-cell placeholders and props unchanged.
 - Add 5 CalculatorKeyButton tests and update harness baseline (256 files / 1794 tests). Phone smoke verified the calculator modal keypad and cancel with unchanged data.
+
+[2026-12-18] fix | ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorModal.test.tsx, docs/harnesses.md, spec/features/039-calculator/1-spec.md, spec/constitution/3-roadmap.md
+- Add MODAL_FOOTER_TOP_MARGIN (16 px) bottom clearance around the calculator keypad so the backspace and equals keys no longer touch the footer divider; modal header/display/keys/footer unchanged.
+- Add CalculatorModal keypad spacing regression test, update harness baseline (256 files / 1795 tests) and calculator spec; phone check confirmed the gap above the divider with unchanged data.

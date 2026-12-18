@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, userEvent } from '@testing-library/react-native';
 import CalculatorModal from '../../src/components/CalculatorModal';
 import { resetStub } from '../helpers/configStub';
+import { flattenStyle } from '../helpers/style';
+import { MODAL_FOOTER_TOP_MARGIN } from '../../src/components/componentStyles';
 
 function renderCalculator(overrides: Partial<React.ComponentProps<typeof CalculatorModal>> = {}) {
   const onAccept = vi.fn();
@@ -73,6 +75,14 @@ describe('CalculatorModal', () => {
 
     expect(modal.getByText('Error')).toBeTruthy();
     expect(modal.getByLabelText('Accept').props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('keeps bottom clearance between the keypad and the footer divider', async () => {
+    const { render: view } = renderCalculator();
+    const modal = await view;
+    const keypad = modal.getByTestId('calculator-keypad');
+
+    expect(flattenStyle(keypad.props.style).marginBottom).toBe(MODAL_FOOTER_TOP_MARGIN);
   });
 
   it('supports clear and backspace', async () => {

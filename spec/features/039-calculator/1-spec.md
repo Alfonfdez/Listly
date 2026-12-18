@@ -19,6 +19,9 @@ and when editing one.
      append, `C` clears.
    - Accepting replaces the amount with the result; cancelling leaves it
      untouched.
+   - The keypad keeps the shared modal footer spacing
+     (`MODAL_FOOTER_TOP_MARGIN`, 16 px) above the footer divider so the bottom
+     key row never touches the line.
 2. **Importe padding**
    - The edit-modal Amount field uses the same 12 px horizontal padding as Name
      and Note (the previous 6 px override is removed).
@@ -33,6 +36,7 @@ and when editing one.
 - [x] The calculator opens prefilled for a non-zero amount and empty for zero/blank; `C` clears.
 - [x] 0 is accepted; negative/over-max/div-by-zero show an error and keep Accept disabled.
 - [x] The edit Amount field has the same 12 px left padding as Name/Note.
+- [x] The keypad bottom row has clearance above the footer divider.
 - [x] `npm run test:all` is green, and the flow is checked on the phone.
 
 Spec: spec/features/039-calculator/.
