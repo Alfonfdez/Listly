@@ -2573,3 +2573,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/AddItemAmountField.tsx, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/tests/components/AddItemAmountField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract AddItemAmountField for the add-bar amount input plus calculator trigger with shared field surface, passed height, flex/min-width geometry, centered text alignment and callback forwarding; AddItemNumericFields keeps quantity, line total and inline/stacked layouts unchanged.
 - Add 5 AddItemAmountField tests and update harness baseline (282 files / 1925 tests). Phone smoke verified the Mercadona add bar Amount/Open calculator and calculator cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddItemLineTotal.tsx, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/tests/components/AddItemLineTotal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemLineTotal for the add-bar line total with shared bold/max-width styling, stacked auto margin, control font size and currency/format forwarding; AddItemNumericFields keeps amount, quantity and inline/stacked rows unchanged.
+- Add 5 AddItemLineTotal tests and update harness baseline (283 files / 1930 tests). Phone smoke verified the Mercadona add bar numeric fields and bold Total with unchanged data.

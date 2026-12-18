@@ -2649,6 +2649,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item line total component
+
+Status: done.
+
+- Extracted the add-bar line total into `AddItemLineTotal` with shared bold/max-width styling, stacked auto margin, control font size and currency/format forwarding; `AddItemNumericFields` keeps amount, quantity and inline/stacked rows unchanged.
+- Tests: new `AddItemLineTotal.test.tsx` with 5 cases; existing AddItemNumericFields, AddItemBar, ItemFields, AddItemAmountField and ItemFormTotalField suites stay integration gates. Gate: `npm run test:all` green (283 files / 1930 tests), harness baseline updated. Phone: Mercadona list detail add bar showed Amount/calculator/Quantity and the bold `0,00 €` Total; leaving left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
