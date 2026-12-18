@@ -2424,6 +2424,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Selector inline option component
+
+Status: done.
+
+- Extracted the inline selector option button rendering into `SelectorInlineOption` with shared option geometry, selected/unselected border/text/background colors, optional 20px icon wrapper, stacked full-width layout and accessibility wiring; `SelectorInline` keeps the generic `Option` type, row layout and selection callback unchanged.
+- Tests: new `SelectorInlineOption.test.tsx` with 5 cases; existing AppearanceScreen, PersonalizationScreen, CreateListScreen and EditListScreen suites stay integration gates. Gate: `npm run test:all` green (258 files / 1805 tests), harness baseline updated. Phone: Mercadona Edit list showed the Standard/Numeric selector options; navigating back left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
