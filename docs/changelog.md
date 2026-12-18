@@ -2481,3 +2481,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/LockPassphraseField.tsx, ListlyApp/src/components/LockListFields.tsx, ListlyApp/tests/components/LockPassphraseField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract LockPassphraseField for the secure passphrase inputs with shared FormField wrapper, invalid border mapping, optional placeholder and secure input props; LockListFields keeps its mode conditional, error mapping, acknowledgement checkbox and callbacks unchanged.
 - Add 5 LockPassphraseField tests and update harness baseline (259 files / 1810 tests). Phone smoke verified the Lock list modal passphrase fields and Cancel returning with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/NumericFormatTrigger.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/components/NumericFormatTrigger.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract NumericFormatTrigger for the numeric list format picker triggers with shared field box geometry, surface colors, pressed state, single-line label, trailing chevron and accessibility label; NumericListFormatFields keeps its FormFields, option builders, pickers and callbacks unchanged.
+- Add 5 NumericFormatTrigger tests and update harness baseline (260 files / 1815 tests). Phone smoke verified the Edit list Currency/Decimal separator triggers and picker cancel with unchanged data.
