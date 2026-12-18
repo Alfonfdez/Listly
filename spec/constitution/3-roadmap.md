@@ -2532,6 +2532,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Picker row component
+
+Status: done.
+
+- Extracted `PickerRow` and `pickerStyles` into their own module with selected primary label/tint, destructive red label, optional description/leading/trailing slots, themed bottom border and pressed opacity; `PickerModal` retains the modal shell/header/scroll body and re-exports `PickerRow`/`pickerStyles` so existing imports stay unchanged.
+- Tests: new `PickerRow.test.tsx` with 5 cases; existing PickerModal, EntityPickerOptionRow, OptionPickerOptionRow, ListPickerModal and CollectionPickerModal suites stay integration gates. Gate: `npm run test:all` green (270 files / 1865 tests), harness baseline updated. Phone: Mercadona Move to collection picker showed Standalone / No collection, Develop and Viajes rows; Cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
