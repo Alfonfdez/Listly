@@ -19,7 +19,6 @@ import SelectionChip from './SelectionChip';
 import TypeBadge from './TypeBadge';
 import type { Flag } from '../utils/flags';
 import { TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from './textStyles';
 import { TILE_BADGE_SIZE, tileStyles } from './tileStyles';
 
 // Tile names wrap to two lines; the row always reserves two lines of height so
@@ -166,36 +165,4 @@ export function TileBadge({ icon, color, locked = false }: { icon: string; color
   );
 }
 
-interface TileProgressProps {
-  completed: number;
-  total: number;
-  fontSize: number;
-  /** Keeps the line's height while hiding the numbers (locked lists). */
-  hidden?: boolean;
-}
-
-export function TileProgress({ completed, total, fontSize, hidden = false }: TileProgressProps) {
-  const { activeColors: c } = useConfig();
-  const labels = useLabels();
-
-  return (
-    <Text
-      testID="tile-progress"
-      style={[
-        textWeightStyles.medium,
-        {
-          color: c.textSecondary,
-          fontSize,
-          opacity: hidden ? 0 : 1,
-          alignSelf: 'stretch',
-          textAlign: 'right',
-          fontVariant: ['tabular-nums'],
-        },
-      ]}
-      accessibilityElementsHidden={hidden}
-      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
-    >
-      {hidden ? NBSP : labels.home_progress(completed, total)}
-    </Text>
-  );
-}
+export { TileProgress, type TileProgressProps } from './TileProgress';

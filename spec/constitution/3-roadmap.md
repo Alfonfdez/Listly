@@ -2694,6 +2694,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Tile progress component
+
+Status: done.
+
+- Extracted `TileProgress` into its own module with shared localized progress label, secondary medium typography, right/stretch alignment/tabular numerals and hidden NBSP/opacity/accessibility behavior; `TileParts` and `Tile` re-export the component so existing tile imports stay unchanged.
+- Tests: new `TileProgress.test.tsx` with 5 cases; existing Tile, EntityTile, EntityTileCardContent, EntityTileRowContent, HomeScreen and ListsView suites stay integration gates. Gate: `npm run test:all` green (288 files / 1955 tests), harness baseline updated. Phone: Home showed collection/list tiles with progress counts (Compras 76/79, Viajes 9/10, Develop/Hogar 0/2, etc.); closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

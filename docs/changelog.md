@@ -2593,3 +2593,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ItemRowTitle.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowTitle.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemRowTitle for the item-row top line with shared two-line title typography, done-state secondary color, select-mode edit-button hiding and edit callback; ItemRow keeps row shell, check slot, numeric details, previews, viewers and toggle/select behavior unchanged.
 - Add 5 ItemRowTitle tests and update harness baseline (287 files / 1950 tests). Phone smoke verified the Mercadona detail item title/edit icon opening the edit modal and returning unchanged.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileProgress.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/TileProgress.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileProgress into its own module with shared localized progress label, secondary medium typography, right/stretch alignment/tabular numerals and hidden NBSP/opacity/accessibility behavior; TileParts and Tile re-export the component so existing tile imports stay unchanged.
+- Add 5 TileProgress tests and update harness baseline (288 files / 1955 tests). Phone smoke verified Home tile progress counts with unchanged data.
