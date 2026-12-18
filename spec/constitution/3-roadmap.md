@@ -2676,6 +2676,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Confirm text field component
+
+Status: done.
+
+- Extracted the typed confirmation hint/input block into `ConfirmTextField` with shared field spacing, centered medium hint, field-surface input geometry, uppercase confirmation formatting, editable state and change forwarding; `ConfirmWithTextModal` keeps typed reset-on-visible, text matching, ConfirmModal state/callbacks unchanged.
+- Tests: new `ConfirmTextField.test.tsx` with 5 cases; existing DataScreen, SettingsScreen and confirm-modal suites stay integration gates. Gate: `npm run test:all` green (286 files / 1945 tests), harness baseline updated. Phone: Settings -> Data -> Factory reset -> two-step confirmation showed the `Type DELETE to confirm` hint and DELETE field; cancelling returned to Data with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
