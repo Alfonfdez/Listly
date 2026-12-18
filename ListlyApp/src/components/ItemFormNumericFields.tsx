@@ -1,11 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import type { CurrencyId } from '../constants/currencies';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { ItemQuantityField } from './ItemFields';
-import FormField from './FormField';
 import ItemFormAmountField from './ItemFormAmountField';
+import ItemFormQuantityField from './ItemFormQuantityField';
 import ItemFormTotalField from './ItemFormTotalField';
 
 interface Props {
@@ -39,8 +37,6 @@ export default function ItemFormNumericFields({
   onOpenCalculator,
   draft,
 }: Props) {
-  const labels = useLabels();
-
   if (!numeric) return null;
 
   const amountField = (
@@ -55,9 +51,10 @@ export default function ItemFormNumericFields({
   );
 
   const quantityField = (
-    <FormField label={labels.item_quantity_label}>
-      <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} compact />
-    </FormField>
+    <ItemFormQuantityField
+      value={draft.quantity}
+      onChange={draft.setQuantity}
+    />
   );
 
   const totalField = (

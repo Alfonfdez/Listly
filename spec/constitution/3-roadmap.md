@@ -2631,6 +2631,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form quantity field component
+
+Status: done.
+
+- Extracted the quantity field into `ItemFormQuantityField` with shared FormField label and compact quantity stepper/change forwarding; `ItemFormNumericFields` is now a thin layout composing the Amount, Quantity and Total field components.
+- Tests: new `ItemFormQuantityField.test.tsx` with 5 cases; existing ItemFormNumericFields, ItemFormAmountField, ItemFormTotalField, ItemFields and ItemFormModal suites stay integration gates. Gate: `npm run test:all` green (281 files / 1920 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed Quantity 1 and tapping Quantity + changed the draft to 2; cancelling left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

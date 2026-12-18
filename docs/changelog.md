@@ -2565,3 +2565,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ItemFormAmountField.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/tests/components/ItemFormAmountField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemFormAmountField for the amount field with shared FormField label/inline calculator trigger, amount input surface/geometry/callbacks and inline vs stacked field wrapper styling; ItemFormNumericFields keeps quantity and total fields, layout branches and props unchanged.
 - Add 5 ItemFormAmountField tests and update harness baseline (280 files / 1915 tests). Phone smoke verified the Tomates edit modal Amount field and calculator trigger with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemFormQuantityField.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/tests/components/ItemFormQuantityField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormQuantityField for the quantity field with shared FormField label and compact quantity stepper/change forwarding; ItemFormNumericFields is now a thin layout composing the Amount, Quantity and Total field components.
+- Add 5 ItemFormQuantityField tests and update harness baseline (281 files / 1920 tests). Phone smoke verified the Tomates edit modal Quantity stepper draft increment and cancel with unchanged data.
