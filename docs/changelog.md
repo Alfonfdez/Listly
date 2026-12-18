@@ -2453,3 +2453,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ModalFooterButton.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooterButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ModalFooterButton for the shared close/cancel/confirm footer buttons with neutral surface and filled confirm variants, disabled opacity, busy spinner, accessibility state and stacked full-width layout; ModalFooter keeps footer state mapping, outer row, danger action and actions-group wrapper unchanged.
 - Add 5 ModalFooterButton tests and update harness baseline (253 files / 1779 tests). Phone smoke verified the Tomates edit modal Cancel and Save footer buttons and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/CollectionDeleteOption.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/tests/components/CollectionDeleteOption.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CollectionDeleteOption for the collection delete modal option rows with shared neutral surface, option row geometry, circular icon badge, tone colors, press styling and accessibility wiring; CollectionDeleteModal keeps the header/message, collection list rows, option stack and footer unchanged.
+- Add 5 CollectionDeleteOption tests and update harness baseline (254 files / 1784 tests). Phone smoke verified the Delete collection option rows and Cancel returning with unchanged data.
