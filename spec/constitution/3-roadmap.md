@@ -2712,6 +2712,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Tile badge component
+
+Status: done.
+
+- Extracted `TileBadge` into its own module with shared entity icon badge size/contrast ink and locked overlay surface/border/icon/accessibility; `TileParts` re-exports the component so existing tile imports stay unchanged.
+- Tests: new `TileBadge.test.tsx` with 5 cases; existing Tile, EntityTile, EntityTileCardContent, EntityTileRowContent, TileCollection, TileProgress, HomeScreen and ListsView suites stay integration gates. Gate: `npm run test:all` green (290 files / 1965 tests), harness baseline updated. Phone: Home showed collection/list tiles with entity badges and progress counts intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
