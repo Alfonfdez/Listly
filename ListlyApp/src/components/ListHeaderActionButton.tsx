@@ -1,0 +1,40 @@
+import { StyleSheet, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { HIT_SLOP } from './componentStyles';
+import type { IconName } from '../constants/types';
+
+const ACTION_ICON_SIZE = 20;
+const ACTION_PADDING = 4;
+
+interface Props {
+  icon: IconName;
+  accessibilityLabel: string;
+  color: string;
+  onPress: () => void;
+}
+
+/** Icon-only action button used by the list-detail header controls. */
+export default function ListHeaderActionButton({
+  icon,
+  accessibilityLabel,
+  color,
+  onPress,
+}: Props) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={styles.button}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      hitSlop={HIT_SLOP}
+    >
+      <Ionicons name={icon} size={ACTION_ICON_SIZE} color={color} />
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    padding: ACTION_PADDING,
+  },
+});

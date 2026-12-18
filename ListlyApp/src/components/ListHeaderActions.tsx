@@ -1,5 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
@@ -7,12 +6,10 @@ import { ICONS } from '../constants/icons';
 import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 import { COPY_ACTIONS, type CopyAction, type IconName } from '../constants/types';
 import { resolveCopyFeedbackText } from '../utils/copyFeedback';
-import { HIT_SLOP } from './componentStyles';
+import ListHeaderActionButton from './ListHeaderActionButton';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
-const ACTION_ICON_SIZE = 20;
 const ACTION_GAP = 8;
-const ACTION_PADDING = 4;
 
 interface ActionsProps {
   locked: boolean;
@@ -68,41 +65,28 @@ export function CopyActions({
     <View style={styles.group}>
       {canCopy
         ? actions.map(action => (
-          <TouchableOpacity
+          <ListHeaderActionButton
             key={action.key}
-            onPress={action.onPress}
-            style={styles.button}
-            accessibilityRole="button"
+            icon={copiedAction === action.key ? ICONS.copied : action.icon}
             accessibilityLabel={action.label}
-            hitSlop={HIT_SLOP}
-          >
-            <Ionicons
-              name={copiedAction === action.key ? ICONS.copied : action.icon}
-              size={ACTION_ICON_SIZE}
-              color={copiedAction === action.key ? c.green : c.text}
-            />
-          </TouchableOpacity>
+            color={copiedAction === action.key ? c.green : c.text}
+            onPress={action.onPress}
+          />
         ))
         : null}
-      <TouchableOpacity
-        onPress={onLock}
-        style={styles.button}
-        accessibilityRole="button"
+      <ListHeaderActionButton
+        icon={locked ? ICONS.key : ICONS.lock}
         accessibilityLabel={locked ? labels.list_change_passphrase : labels.list_lock_action}
-        hitSlop={HIT_SLOP}
-      >
-        <Ionicons name={locked ? ICONS.key : ICONS.lock} size={ACTION_ICON_SIZE} color={c.text} />
-      </TouchableOpacity>
+        color={c.text}
+        onPress={onLock}
+      />
       {onMore ? (
-        <TouchableOpacity
-          onPress={onMore}
-          style={styles.button}
-          accessibilityRole="button"
+        <ListHeaderActionButton
+          icon={ICONS.more}
           accessibilityLabel={labels.list_more_actions}
-          hitSlop={HIT_SLOP}
-        >
-          <Ionicons name={ICONS.more} size={ACTION_ICON_SIZE} color={c.text} />
-        </TouchableOpacity>
+          color={c.text}
+          onPress={onMore}
+        />
       ) : null}
     </View>
   );
@@ -136,9 +120,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     flexShrink: 1,
     gap: ACTION_GAP,
-  },
-  button: {
-    padding: ACTION_PADDING,
   },
   feedback: {
     flexShrink: 1,
