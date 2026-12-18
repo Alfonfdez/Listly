@@ -2523,6 +2523,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo section add tile component
+
+Status: done.
+
+- Extracted the dashed add-photo tile into `PhotoSectionAddTile` with shared rounded tile geometry, passed dimensions/colors, dashed border, pressed feedback, secondary icon and accessibility label; `PhotoSection` keeps photo thumbnails, remove badges, source/confirm modals and metrics unchanged.
+- Tests: new `PhotoSectionAddTile.test.tsx` with 5 cases; existing PhotoSection, AddItemDetails, AddItemBar and ItemFormModal suites stay integration gates. Gate: `npm run test:all` green (269 files / 1860 tests), harness baseline updated. Phone: Mercadona Tomates edit modal scrolled to Photos showing the dashed Add photo tile; tapping opened the photo source modal (Take photo / Add from gallery), then cancelling both returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
