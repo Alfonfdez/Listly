@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { TileShell } from '../../src/components/TileShell';
 import {
   TileBadge,
   TileBadgeCluster,
   TileCollection,
   TileName,
   TileProgress,
-} from '../../src/components/TileParts';
+  TileShell,
+} from '../../src/components/Tile';
 import { resetStub } from '../helpers/configStub';
 import { flattenStyle } from '../helpers/style';
 import { contrastInk } from '../../src/utils/color';
