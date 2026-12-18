@@ -1,21 +1,14 @@
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useStackedLayout } from '../hooks/useStackedLayout';
 import {
-  BUTTON_BORDER_RADIUS,
-  BUTTON_PADDING_VERTICAL,
-  DANGER_BUTTON_SIZE,
-  DISABLED_STYLE,
-  MIN_TAP_TARGET,
   MODAL_FOOTER_GAP,
   MODAL_FOOTER_TOP_MARGIN,
   STACKED_COLUMN,
 } from './componentStyles';
-import { TRANSPARENT } from '../constants/themes';
 import { resolveModalFooterState } from '../utils/modalFooter';
 import ModalFooterButton from './ModalFooterButton';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import ModalFooterDangerAction from './ModalFooterDangerAction';
 import type { IconName } from '../constants/types';
 
 interface DangerAction {
@@ -120,22 +113,13 @@ export default function ModalFooter({
       ]}
     >
       {dangerAction ? (
-        <TouchableOpacity
-          style={[
-            styles.buttonBase,
-            styles.dangerButton,
-            stacked && styles.dangerButtonStacked,
-            { borderColor: c.red },
-            dangerAction.disabled && DISABLED_STYLE,
-          ]}
-          onPress={dangerAction.onPress}
+        <ModalFooterDangerAction
+          label={dangerAction.label}
+          icon={dangerAction.icon}
           disabled={dangerAction.disabled}
-          accessibilityRole="button"
-          accessibilityLabel={dangerAction.label}
-          accessibilityState={{ disabled: dangerAction.disabled }}
-        >
-          <Ionicons name={dangerAction.icon ?? ICONS.delete} size={ICON_SIZES.md} color={c.red} />
-        </TouchableOpacity>
+          stacked={stacked}
+          onPress={dangerAction.onPress}
+        />
       ) : null}
       {dangerAction ? (
         <View testID="modal-footer-actions" style={[styles.actionsGroup, stacked && styles.actionsGroupStacked]}>
@@ -175,27 +159,9 @@ const styles = StyleSheet.create({
     ...STACKED_COLUMN,
     flex: 0,
   },
-  dangerButton: {
-    width: DANGER_BUTTON_SIZE,
-    minHeight: MIN_TAP_TARGET,
-    alignSelf: 'stretch',
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-  },
-  dangerButtonStacked: {
-    width: '100%',
-  },
   borderTop: {
     borderTopWidth: 1,
     paddingTop: MODAL_FOOTER_TOP_MARGIN,
     marginTop: 0,
-  },
-  buttonBase: {
-    paddingVertical: BUTTON_PADDING_VERTICAL,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: TRANSPARENT,
   },
 });

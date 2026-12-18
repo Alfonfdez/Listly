@@ -2487,6 +2487,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Modal footer danger action component
+
+Status: done.
+
+- Extracted the icon-only destructive footer trigger into `ModalFooterDangerAction` with shared 46px/min-tap geometry, red border/icon, medium icon, stacked full width, disabled opacity and accessibility state; `ModalFooter` keeps the close/cancel/confirm buttons, footer state mapping, row/actions group and border-top behavior unchanged.
+- Tests: new `ModalFooterDangerAction.test.tsx` with 5 cases; existing ModalFooter, ModalFooterButton, ItemFormFooter, LockListModal and modal screen suites stay integration gates. Gate: `npm run test:all` green (265 files / 1840 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed the Delete danger action left of Cancel/Save; cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -2501,3 +2501,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ItemRowCheckSlot.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowCheckSlot.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemRowCheckSlot for the leading item-row selection/completion slot with shared select-mode checkbox choice, checked/unchecked completion icon, colors, xl icon size and right margin; ItemRow keeps row press/selection styling, name, edit button, details, previews, viewers and select-mode behavior unchanged.
 - Add 5 ItemRowCheckSlot tests and update harness baseline (264 files / 1835 tests). Phone smoke verified list detail rows and select mode enter/exit with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ModalFooterDangerAction.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooterDangerAction.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ModalFooterDangerAction for the icon-only destructive footer trigger with shared 46px/min-tap geometry, red border/icon, medium icon, stacked full width, disabled opacity and accessibility state; ModalFooter keeps close/cancel/confirm buttons, state mapping, row/actions group and border-top unchanged.
+- Add 5 ModalFooterDangerAction tests and update harness baseline (265 files / 1840 tests). Phone smoke verified the Tomates edit modal Delete danger action and cancel with unchanged data.
