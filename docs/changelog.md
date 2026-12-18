@@ -2625,3 +2625,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/CollectionSectionTile.tsx, ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/tests/components/CollectionSectionTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract CollectionSectionTile into its own module with shared collection entity mapping, card/row layout switch, Sortable.BaseZone activation distance, zone callback forwarding, selection/drop-target states and move actions; ListsSectionTiles re-exports both section tile components so existing imports stay unchanged.
 - Add 5 CollectionSectionTile tests and update harness baseline (294 files / 1985 tests). Phone smoke verified Home tiles and opening the Compras collection detail with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/src/components/ListsSections.tsx, spec/constitution/3-roadmap.md
+- Remove the empty ListsSectionTiles re-export barrel after the section tile extractions; ListsSections.tsx imports ListSectionTile and CollectionSectionTile directly from their own modules with behavior unchanged.
+- No behavior or test-count change (294 files / 1985 tests); phone smoke verified Home tiles and opening the Deuda list detail unchanged.
