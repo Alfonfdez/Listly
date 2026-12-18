@@ -2589,3 +2589,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/settings/ConfirmTextField.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/tests/components/ConfirmTextField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ConfirmTextField for the typed confirmation hint/input block with shared field spacing, centered medium hint, field-surface input geometry, uppercase confirmation formatting, editable state and change forwarding; ConfirmWithTextModal keeps reset-on-visible, text matching and ConfirmModal state/callbacks unchanged.
 - Add 5 ConfirmTextField tests and update harness baseline (286 files / 1945 tests). Phone smoke verified the Factory reset typed confirmation field and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemRowTitle.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowTitle.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowTitle for the item-row top line with shared two-line title typography, done-state secondary color, select-mode edit-button hiding and edit callback; ItemRow keeps row shell, check slot, numeric details, previews, viewers and toggle/select behavior unchanged.
+- Add 5 ItemRowTitle tests and update harness baseline (287 files / 1950 tests). Phone smoke verified the Mercadona detail item title/edit icon opening the edit modal and returning unchanged.

@@ -2685,6 +2685,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item row title component
+
+Status: done.
+
+- Extracted the item-row top line into `ItemRowTitle` with shared two-line title typography, done-state secondary color, select-mode edit-button hiding and edit callback; `ItemRow` keeps the row shell, check slot, numeric details, previews, viewers and toggle/select behavior unchanged.
+- Tests: new `ItemRowTitle.test.tsx` with 5 cases; existing ItemRow, ItemRow.perKind, ItemRowCheckSlot, ItemRowEditButton, ListDetailItemRow and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (287 files / 1950 tests), harness baseline updated. Phone: Mercadona list detail showed item titles including Tomates; tapping its edit icon opened the edit modal and back returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

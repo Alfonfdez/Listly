@@ -1,7 +1,6 @@
 import { memo } from 'react';
-import { Text, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useItemRow } from '../hooks/useItemRow';
 import { BUTTON_BORDER_RADIUS, ALPHA_SELECTED, ALPHA_SUBTLE, PRESSED_OPACITY } from './componentStyles';
 import type { Item } from '../database/types';
@@ -12,11 +11,8 @@ import NoteViewer from './NoteViewer';
 import PhotoViewer from './PhotoViewer';
 import ItemRowNumericDetails from './ItemRowNumericDetails';
 import ItemRowPreviews from './ItemRowPreviews';
-import ItemRowEditButton from './ItemRowEditButton';
 import ItemRowCheckSlot from './ItemRowCheckSlot';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-
-const ITEM_NAME_LINE_HEIGHT = 20;
+import ItemRowTitle from './ItemRowTitle';
 
 interface Props {
   item: Item;
@@ -31,7 +27,6 @@ interface Props {
 
 function ItemRowInner({ item, selectMode, selected, numeric = false, amountFormat, onToggle, onEdit }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const {
     isDone,
     photos,
@@ -60,22 +55,12 @@ function ItemRowInner({ item, selectMode, selected, numeric = false, amountForma
     >
       <ItemRowCheckSlot selectMode={selectMode} selected={selected} isDone={isDone} />
       <View style={styles.content}>
-        <View style={styles.topRow}>
-          <Text
-            style={[
-              styles.name,
-              {
-                color: isDone ? c.textSecondary : c.text,
-                fontSize: fs(TYPE_SCALE.subtitle),
-                lineHeight: fs(ITEM_NAME_LINE_HEIGHT),
-              },
-            ]}
-            numberOfLines={2}
-          >
-            {item.name}
-          </Text>
-          {!selectMode ? <ItemRowEditButton onPress={onEdit} /> : null}
-        </View>
+        <ItemRowTitle
+          name={item.name}
+          isDone={isDone}
+          selectMode={selectMode}
+          onEdit={onEdit}
+        />
         {numeric && !selectMode ? (
           <ItemRowNumericDetails
             item={item}
@@ -123,14 +108,5 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  name: {
-    flex: 1,
-    fontWeight: FONT_WEIGHT.medium,
   },
 });
