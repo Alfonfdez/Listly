@@ -2370,6 +2370,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Modal footer button component
+
+Status: done.
+
+- Extracted the shared close/cancel/confirm footer buttons into `ModalFooterButton` with neutral surface and filled confirm variants, disabled opacity, busy spinner, accessibility state and stacked full-width layout; `ModalFooter` keeps the footer state mapping, outer row, danger icon action and actions-group wrapper unchanged.
+- Tests: new `ModalFooterButton.test.tsx` with 5 cases; existing ModalFooter, ItemFormFooter, LockListModal, ListDetailModals and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (253 files / 1779 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed neutral Cancel and filled Save footer buttons; Cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

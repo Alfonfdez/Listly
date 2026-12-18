@@ -2449,3 +2449,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/EntityFormOutlineButton.tsx, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/tests/components/EntityFormOutlineButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract EntityFormOutlineButton for the outlined delete/secondary form actions with shared outlined geometry, tone colors, margin spacing, pressed state, semibold typography and accessibility wiring; EntityFormActions keeps the conditional mapping and filled submit button unchanged.
 - Add 5 EntityFormOutlineButton tests and update harness baseline (252 files / 1774 tests). Phone smoke verified the Edit collection Delete collection and Save buttons and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ModalFooterButton.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooterButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ModalFooterButton for the shared close/cancel/confirm footer buttons with neutral surface and filled confirm variants, disabled opacity, busy spinner, accessibility state and stacked full-width layout; ModalFooter keeps footer state mapping, outer row, danger action and actions-group wrapper unchanged.
+- Add 5 ModalFooterButton tests and update harness baseline (253 files / 1779 tests). Phone smoke verified the Tomates edit modal Cancel and Save footer buttons and cancel with unchanged data.
