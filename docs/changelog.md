@@ -2525,3 +2525,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/PickerRow.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/tests/components/PickerRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract PickerRow and pickerStyles into their own module with selected primary label/tint, destructive red label, optional description/leading/trailing slots, themed bottom border and pressed opacity; PickerModal keeps modal shell/header/scroll body and re-exports PickerRow/pickerStyles.
 - Add 5 PickerRow tests and update harness baseline (270 files / 1865 tests). Phone smoke verified the Move to collection picker rows and Cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/settings/SettingsPickerTrigger.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/tests/components/SettingsPickerTrigger.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract SettingsPickerTrigger for the settings picker value/chevron trigger with shared FIELD_BOX geometry, space-between alignment, medium value text, small secondary chevron-down, pressed opacity and accessibility label; SettingsPickerRow keeps wrapper/label and props unchanged.
+- Add 5 SettingsPickerTrigger tests and update harness baseline (271 files / 1870 tests). Phone smoke verified the Settings Regional triggers and Currency picker cancel with unchanged settings.

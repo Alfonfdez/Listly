@@ -2541,6 +2541,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Settings picker trigger component
+
+Status: done.
+
+- Extracted the settings picker value/chevron trigger into `SettingsPickerTrigger` with shared FIELD_BOX geometry, space-between alignment, medium value text, small secondary chevron-down, pressed opacity and accessibility label; `SettingsPickerRow` keeps the wrapper/label and props unchanged.
+- Tests: new `SettingsPickerTrigger.test.tsx` with 5 cases; existing RegionalScreen, SettingsScreen and option picker suites stay integration gates. Gate: `npm run test:all` green (271 files / 1870 tests), harness baseline updated. Phone: Settings -> Regional showed Language/Currency/Decimal separator triggers with values; opening Currency picker and cancelling left English/Euro/Comma values unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
