@@ -2505,6 +2505,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail lock modals component
+
+Status: done.
+
+- Extracted the lock/change-passphrase modal and vault-unsupported info modal into `ListDetailLockModals` with exact visible/hasPhotos/mode mapping and localized info labels/icon; `ListDetailListModals` keeps pickers, actions menu, confirmations and re-exports `LockState`.
+- Tests: new `ListDetailLockModals.test.tsx` with 5 cases; existing ListDetailModals, ListDetailScreen, LockListModal and info suites stay integration gates. Gate: `npm run test:all` green (267 files / 1850 tests), harness baseline updated. Phone: Mercadona Lock list modal showed passphrase/confirm fields and acknowledgement checkbox; Cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

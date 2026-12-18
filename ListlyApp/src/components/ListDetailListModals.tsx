@@ -1,7 +1,5 @@
-import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import type { ConfirmState } from './ListDetailItemModals';
-import InfoModal from './InfoModal';
 import ListDetailPickerModals, {
   type CopyPickerState,
   type MergePickerState,
@@ -10,12 +8,14 @@ import ListDetailPickerModals, {
 import ListDetailListConfirmModals, {
   type MergeConfirmState,
 } from './ListDetailListConfirmModals';
+import ListDetailLockModals, {
+  type LockState,
+} from './ListDetailLockModals';
 import ListActionsModal from './ListActionsModal';
-import LockListModal from './LockListModal';
-import { ICONS } from '../constants/icons';
 
 export type { CopyPickerState, MergePickerState, MovePickerState } from './ListDetailPickerModals';
 export type { MergeConfirmState } from './ListDetailListConfirmModals';
+export type { LockState } from './ListDetailLockModals';
 
 export interface ActionsMenuState {
   visible: boolean;
@@ -29,12 +29,6 @@ export interface ActionsMenuState {
   onDuplicate: () => void;
   onDelete: () => void;
   onClose: () => void;
-}
-
-export interface LockState {
-  visible: boolean;
-  onClose: () => void;
-  onConfirm: (passphrase: string, currentPassphrase: string) => Promise<void>;
 }
 
 export interface ListDetailListModalsProps {
@@ -70,8 +64,6 @@ export default function ListDetailListModals({
   lock,
   info,
 }: ListDetailListModalsProps) {
-  const labels = useLabels();
-
   return (
     <>
       <ListDetailPickerModals
@@ -103,21 +95,11 @@ export default function ListDetailListModals({
         deleteConfirm={deleteConfirm}
       />
 
-      <LockListModal
-        visible={lock.visible}
+      <ListDetailLockModals
+        locked={locked}
         hasPhotos={hasPhotos}
-        mode={locked ? 'change' : 'lock'}
-        onCancel={lock.onClose}
-        onConfirm={lock.onConfirm}
-      />
-
-      <InfoModal
-        visible={info.visible}
-        title={labels.vault_unsupported_title}
-        message={labels.vault_unsupported_message}
-        icon={ICONS.lock}
-        closeLabel={labels.common_close}
-        onClose={info.onClose}
+        lock={lock}
+        info={info}
       />
     </>
   );
