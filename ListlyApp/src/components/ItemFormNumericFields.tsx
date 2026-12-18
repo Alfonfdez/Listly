@@ -1,17 +1,11 @@
 import { StyleSheet, View } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
-import { FIELD_HEIGHT } from '../constants/layout';
 import type { CurrencyId } from '../constants/currencies';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { fieldSurface } from './componentStyles';
-import {
-  ItemAmountField,
-  ItemQuantityField,
-} from './ItemFields';
-import CalculatorTrigger from './CalculatorTrigger';
+import { ItemQuantityField } from './ItemFields';
 import FormField from './FormField';
+import ItemFormAmountField from './ItemFormAmountField';
 import ItemFormTotalField from './ItemFormTotalField';
 
 interface Props {
@@ -45,27 +39,19 @@ export default function ItemFormNumericFields({
   onOpenCalculator,
   draft,
 }: Props) {
-  const { activeColors: c } = useConfig();
   const labels = useLabels();
 
   if (!numeric) return null;
 
   const amountField = (
-    <FormField
-      label={labels.item_amount_label}
-      style={stacked ? undefined : styles.amountField}
-      right={(
-        <CalculatorTrigger variant="inline" onPress={onOpenCalculator} />
-      )}
-    >
-      <ItemAmountField
-        value={draft.amountDisplay}
-        onChangeText={draft.onAmountChange}
-        onFocus={draft.onAmountFocus}
-        onBlur={draft.onAmountBlur}
-        style={[styles.input, styles.amountInput, fieldSurface(c)]}
-      />
-    </FormField>
+    <ItemFormAmountField
+      stacked={stacked}
+      amountDisplay={draft.amountDisplay}
+      onChangeText={draft.onAmountChange}
+      onFocus={draft.onAmountFocus}
+      onBlur={draft.onAmountBlur}
+      onOpenCalculator={onOpenCalculator}
+    />
   );
 
   const quantityField = (
@@ -118,9 +104,6 @@ export default function ItemFormNumericFields({
 }
 
 const styles = StyleSheet.create({
-  input: {
-    paddingVertical: 10,
-  },
   numericRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -131,15 +114,5 @@ const styles = StyleSheet.create({
   },
   numericSpacer: {
     flex: 1,
-  },
-  amountField: {
-    flex: 1,
-    minWidth: 0,
-  },
-  amountInput: {
-    minWidth: 0,
-    height: FIELD_HEIGHT,
-    paddingVertical: 0,
-    textAlignVertical: 'center',
   },
 });

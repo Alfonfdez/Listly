@@ -2622,6 +2622,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form amount field component
+
+Status: done.
+
+- Extracted the amount field into `ItemFormAmountField` with shared FormField label/inline calculator trigger, amount input surface/geometry/callbacks and inline vs stacked field wrapper styling; `ItemFormNumericFields` keeps quantity and total fields, layout branches and props unchanged.
+- Tests: new `ItemFormAmountField.test.tsx` with 5 cases; existing ItemFormNumericFields, ItemFormTotalField, ItemFormModal, ItemFields and AddItemBar suites stay integration gates. Gate: `npm run test:all` green (280 files / 1915 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed Amount `4,50` and the Open calculator trigger; cancelling left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
