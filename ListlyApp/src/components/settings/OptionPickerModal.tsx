@@ -6,10 +6,11 @@ import { useLabels } from '../../hooks/useLabels';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useResetOnOpen } from '../../hooks/useResetOnOpen';
 import { filterOptionsByQuery } from '../../utils/optionFilter';
-import { PickerModal, PickerRow, pickerStyles } from '../PickerModal';
+import { PickerModal } from '../PickerModal';
 import ModalFooter from '../ModalFooter';
 import { BUTTON_BORDER_RADIUS } from '../componentStyles';
 import type { Option } from './SelectorInline';
+import OptionPickerOptionRow from './OptionPickerOptionRow';
 import type { IconName } from '../../constants/types';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import type { ModalTone } from '../ModalHeader';
@@ -93,28 +94,15 @@ export default function OptionPickerModal<T extends string>({
           />
         </View>
       ) : null}
-      {visibleOptions.map(option => {
-        const isSelected = option.value === temp;
-        return (
-          <PickerRow
-            key={option.value}
-            label={option.label}
-            selected={isSelected}
-            onPress={() => setTemp(option.value)}
-            accessibilityLabel={option.label}
-            leading={
-              <View style={pickerStyles.leading}>
-                <Ionicons
-                  name={isSelected ? ICONS.radioSelected : ICONS.radioUnselected}
-                  size={ICON_SIZES.lg}
-                  color={isSelected ? c.primary : c.textSecondary}
-                />
-                {option.icon ? <View style={pickerStyles.leadingIconWrap}>{option.icon}</View> : null}
-              </View>
-            }
-          />
-        );
-      })}
+      {visibleOptions.map(option => (
+        <OptionPickerOptionRow
+          key={option.value}
+          label={option.label}
+          selected={option.value === temp}
+          onPress={() => setTemp(option.value)}
+          icon={option.icon}
+        />
+      ))}
     </PickerModal>
   );
 }
