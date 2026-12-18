@@ -2577,6 +2577,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Detail edit button component
+
+Status: done.
+
+- Extracted the header edit button into `DetailEditButton` with shared 6px padding, hit slop, medium theme-colored edit icon, accessibility label and press callback; `DetailTitleRow` keeps the entity badge, two-line title and row styles unchanged.
+- Tests: new `DetailEditButton.test.tsx` with 5 cases; existing DetailTitleRow, DetailHeader, EditListScreen, EditCollectionScreen and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (275 files / 1890 tests), harness baseline updated. Phone: Mercadona header Edit list icon opened the Edit list screen; navigating back left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

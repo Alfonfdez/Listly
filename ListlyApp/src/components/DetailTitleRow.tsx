@@ -1,10 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { HIT_SLOP } from './componentStyles';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICON_SIZES } from '../constants/icons';
 import EntityIconBadge from './EntityIconBadge';
+import DetailEditButton from './DetailEditButton';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
@@ -37,15 +36,10 @@ export default function DetailTitleRow({
       >
         {name}
       </Text>
-      <Pressable
-        onPress={onEdit}
-        style={styles.editButton}
-        accessibilityRole="button"
+      <DetailEditButton
         accessibilityLabel={editAccessibilityLabel}
-        hitSlop={HIT_SLOP}
-      >
-        <Ionicons name={ICONS.edit} size={ICON_SIZES.md} color={c.text} />
-      </Pressable>
+        onPress={onEdit}
+      />
     </View>
   );
 }
@@ -61,8 +55,5 @@ const styles = StyleSheet.create({
   name: {
     flex: 1,
     fontWeight: FONT_WEIGHT.bold,
-  },
-  editButton: {
-    padding: 6,
   },
 });
