@@ -2457,3 +2457,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/CollectionDeleteOption.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/tests/components/CollectionDeleteOption.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract CollectionDeleteOption for the collection delete modal option rows with shared neutral surface, option row geometry, circular icon badge, tone colors, press styling and accessibility wiring; CollectionDeleteModal keeps the header/message, collection list rows, option stack and footer unchanged.
 - Add 5 CollectionDeleteOption tests and update harness baseline (254 files / 1784 tests). Phone smoke verified the Delete collection option rows and Cancel returning with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddChooserOptionRow.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/tests/components/AddChooserOptionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddChooserOptionRow for the add chooser option rows with shared option row geometry, primary icon circle, label/chevron styling, pressed state and accessibility wiring; AddChooserModal keeps the modal shell, header, stack, footer and add callbacks unchanged.
+- Add 5 AddChooserOptionRow tests and update harness baseline (255 files / 1789 tests). Phone smoke verified the Home add chooser rows and Close returning with unchanged data.

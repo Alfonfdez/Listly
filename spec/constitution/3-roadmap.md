@@ -2388,6 +2388,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add chooser option row component
+
+Status: done.
+
+- Extracted the add chooser option row renderer into `AddChooserOptionRow` with shared option row geometry, primary icon circle, label/chevron styling, pressed state and accessibility wiring; `AddChooserModal` keeps the modal shell, header, stack, footer and add callbacks unchanged.
+- Tests: new `AddChooserOptionRow.test.tsx` with 5 cases; existing HomeScreen, ListsView and HomeSelectionFlow suites stay integration gates. Gate: `npm run test:all` green (255 files / 1789 tests), harness baseline updated. Phone: Home add FAB opened the chooser showing both Add collection/Add list rows with icons and chevrons; Close returned to Home with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
