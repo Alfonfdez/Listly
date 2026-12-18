@@ -2568,6 +2568,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity form submit button component
+
+Status: done.
+
+- Extracted the filled form submit button into `EntityFormSubmitButton` with shared submit geometry, primary background/background label, pressed/disabled feedback, async submit wiring and disabled accessibility state; `EntityFormActions` now composes only the outline buttons and submit button.
+- Tests: new `EntityFormSubmitButton.test.tsx` with 5 cases; existing EntityFormActions and Create/Edit list/collection screen suites stay integration gates. Gate: `npm run test:all` green (274 files / 1885 tests), harness baseline updated. Phone: Mercadona Edit list showed the filled Save button; navigating back left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

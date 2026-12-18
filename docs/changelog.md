@@ -2537,3 +2537,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/EntityTimestampRow.tsx, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/tests/components/EntityTimestampRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract EntityTimestampRow for the timestamp icon/text rows with centered row layout, decorative meta icon accessibility/size/color, flexible medium timestamp text and testID forwarding; EntityTimestamps keeps timestamp formatting, month-case handling, Updated visibility and wrap/compact spacing unchanged.
 - Add 5 EntityTimestampRow tests and update harness baseline (273 files / 1880 tests). Phone smoke verified the Tomates edit modal Created/Updated timestamp rows and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityFormSubmitButton.tsx, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/tests/components/EntityFormSubmitButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityFormSubmitButton for the filled form submit button with shared submit geometry, primary background/background label, pressed/disabled feedback, async submit wiring and disabled accessibility state; EntityFormActions now composes only the outline buttons and submit button.
+- Add 5 EntityFormSubmitButton tests and update harness baseline (274 files / 1885 tests). Phone smoke verified the Edit list Save button and back navigation with unchanged data.
