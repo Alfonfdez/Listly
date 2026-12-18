@@ -17,30 +17,16 @@ import {
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import type { Flag } from '../utils/flags';
 import {
   ENTITY_KINDS,
   LIST_KINDS,
   TILE_LAYOUTS,
-  type EntityKind,
-  type ListKind,
   type TileLayout,
 } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
+import EntityTileCardContent, { type TileEntity } from './EntityTileCardContent';
 
-export interface TileEntity {
-  id: number;
-  kind: EntityKind;
-  name: string;
-  color: string;
-  icon: string;
-  pinned: Flag;
-  completed: number;
-  total: number;
-  locked?: boolean;
-  listKind?: ListKind;
-  collection?: { name: string; color: string };
-}
+export type { TileEntity } from './EntityTileCardContent';
 
 interface Props {
   entity: TileEntity;
@@ -128,19 +114,13 @@ export default function EntityTile({
         <View style={[isCard ? styles.accentTop : styles.accentLeft, { backgroundColor: entity.color }]} />
       ) : null}
       {isCard ? (
-        <>
-          <TileBadgeCluster
-            {...badgeClusterProps}
-            selectionChip
-            style={tileStyles.cardBadgeCluster}
-          />
-          <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
-          <TileName name={entity.name} fontSize={fs(TYPE_SCALE.body)} />
-          {showCollection ? (
-            <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
-          ) : null}
-          {progress}
-        </>
+        <EntityTileCardContent
+          entity={entity}
+          selectMode={selectMode}
+          selected={selected}
+          reserveCollectionLine={reserveCollectionLine}
+          progress={progress}
+        />
       ) : (
         <>
           {selectMode ? <SelectionCheckbox selected={selected} /> : null}

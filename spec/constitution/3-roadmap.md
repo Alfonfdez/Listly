@@ -2658,6 +2658,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity tile card content component
+
+Status: done.
+
+- Extracted the card-layout tile body into `EntityTileCardContent` with shared badge cluster, entity badge, name typography, optional collection pill, progress node and `TileEntity` type re-export; `EntityTile` keeps shell/styles, accent stripe, row layout, progress/accessibility actions and props unchanged.
+- Tests: new `EntityTileCardContent.test.tsx` with 5 cases; existing EntityTile, Tile, HomeScreen, ListsView and CollectionsScreen suites stay integration gates. Gate: `npm run test:all` green (284 files / 1935 tests), harness baseline updated. Phone: Home rendered Develop 0/2, Viajes 9/10, Kfkkt and Mercadona tiles correctly; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
