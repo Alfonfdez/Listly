@@ -2460,6 +2460,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item details toggle component
+
+Status: done.
+
+- Extracted the inline add-item details toggle into `AddItemDetailsToggle` with shared surface/border geometry, passed height, rotating chevron, secondary icon color and accessibility label; `AddItemInputRow` keeps the name field, Add submit button, conditional visibility, layout and callbacks unchanged.
+- Tests: new `AddItemDetailsToggle.test.tsx` with 5 cases; existing AddItemInputRow, AddItemBar, AddItemSubmitButton and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (262 files / 1825 tests), harness baseline updated. Phone: Mercadona list detail details toggle expanded Note/Add photo and collapsed back; leaving left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
