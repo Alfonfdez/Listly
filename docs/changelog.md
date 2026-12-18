@@ -2545,3 +2545,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/DetailEditButton.tsx, ListlyApp/src/components/DetailTitleRow.tsx, ListlyApp/tests/components/DetailEditButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract DetailEditButton for the header edit button with shared 6px padding, hit slop, medium theme-colored edit icon, accessibility label and press callback; DetailTitleRow keeps entity badge, two-line title and row styles unchanged.
 - Add 5 DetailEditButton tests and update harness baseline (275 files / 1890 tests). Phone smoke verified the Edit list header icon and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/PhotoSourceOption.tsx, ListlyApp/src/components/PhotoSourceModal.tsx, ListlyApp/tests/components/PhotoSourceOption.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoSourceOption for the camera/gallery option rows with shared modal option geometry, surface background, primary xl icon, medium themed label, pressed feedback and accessibility label; PhotoSourceModal keeps modal shell/header/footer and native camera gating unchanged.
+- Add 5 PhotoSourceOption tests and update harness baseline (276 files / 1895 tests). Phone smoke verified the Add photo source modal options and cancel with unchanged data.

@@ -1,16 +1,12 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { isNative } from '../utils/platform';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_STYLE } from './componentStyles';
-import { TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from './textStyles';
+import PhotoSourceOption from './PhotoSourceOption';
+import { ICONS } from '../constants/icons';
 
 interface Props {
   visible: boolean;
@@ -27,7 +23,6 @@ export default function PhotoSourceModal({
   onPickFromGallery,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
 
   return (
@@ -42,29 +37,17 @@ export default function PhotoSourceModal({
         style={styles.sourceHeader}
       />
       {isNative && (
-        <Pressable
-          style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && PRESSED_STYLE]}
+        <PhotoSourceOption
+          icon={ICONS.camera}
+          label={labels.item_photos_take}
           onPress={onTakePhoto}
-          accessibilityRole="button"
-          accessibilityLabel={labels.item_photos_take}
-        >
-          <Ionicons name={ICONS.camera} size={ICON_SIZES.xl} color={c.primary} />
-          <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
-            {labels.item_photos_take}
-          </Text>
-        </Pressable>
+        />
       )}
-      <Pressable
-        style={({ pressed }) => [styles.modalOption, { backgroundColor: c.surface }, pressed && PRESSED_STYLE]}
+      <PhotoSourceOption
+        icon={ICONS.images}
+        label={labels.item_photos_gallery}
         onPress={onPickFromGallery}
-        accessibilityRole="button"
-        accessibilityLabel={labels.item_photos_gallery}
-      >
-        <Ionicons name={ICONS.images} size={ICON_SIZES.xl} color={c.primary} />
-        <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
-          {labels.item_photos_gallery}
-        </Text>
-      </Pressable>
+      />
       <ModalFooter closeLabel={labels.common_cancel} onClose={onClose} />
     </ModalShell>
   );
@@ -73,10 +56,5 @@ export default function PhotoSourceModal({
 const styles = StyleSheet.create({
   sourceHeader: {
     marginBottom: 12,
-  },
-  modalOption: {
-    ...MODAL_OPTION_ROW,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    marginBottom: 8,
   },
 });
