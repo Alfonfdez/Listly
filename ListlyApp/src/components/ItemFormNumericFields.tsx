@@ -1,21 +1,18 @@
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { FIELD_HEIGHT } from '../constants/layout';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import type { CurrencyId } from '../constants/currencies';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { fieldSurface } from './componentStyles';
 import {
   ItemAmountField,
-  ItemLineTotal,
   ItemQuantityField,
-  lineTotalSlotWidth,
 } from './ItemFields';
 import CalculatorTrigger from './CalculatorTrigger';
 import FormField from './FormField';
+import ItemFormTotalField from './ItemFormTotalField';
 
 interface Props {
   numeric: boolean;
@@ -49,8 +46,6 @@ export default function ItemFormNumericFields({
   draft,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const { fontScale } = useWindowDimensions();
   const labels = useLabels();
 
   if (!numeric) return null;
@@ -80,26 +75,14 @@ export default function ItemFormNumericFields({
   );
 
   const totalField = (
-    <FormField
+    <ItemFormTotalField
       label={totalLabel}
-      style={wideTotal
-        ? styles.totalFieldWide
-        : {
-          width: lineTotalSlotWidth(totalCurrency, fs, fontScale),
-          flexShrink: 0,
-        }}
-    >
-      <View style={styles.totalValueBox}>
-        <ItemLineTotal
-          amountMinor={draft.amountMinor}
-          quantity={draft.quantity}
-          fontSize={fs(TYPE_SCALE.control)}
-          currency={totalCurrency}
-          amountFormat={format.amountFormat}
-          style={styles.totalValue}
-        />
-      </View>
-    </FormField>
+      wideTotal={wideTotal}
+      amountMinor={draft.amountMinor}
+      quantity={draft.quantity}
+      currency={totalCurrency}
+      amountFormat={format.amountFormat}
+    />
   );
 
   if (wideTotal) {
@@ -158,16 +141,5 @@ const styles = StyleSheet.create({
     height: FIELD_HEIGHT,
     paddingVertical: 0,
     textAlignVertical: 'center',
-  },
-  totalFieldWide: {
-    alignSelf: 'stretch',
-  },
-  totalValueBox: {
-    height: FIELD_HEIGHT,
-    justifyContent: 'center',
-  },
-  totalValue: {
-    width: '100%',
-    fontWeight: FONT_WEIGHT.bold,
   },
 });
