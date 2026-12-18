@@ -2637,3 +2637,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/CopyActions.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/components/CopyActions.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract CopyActions and CopyActionsProps into their own module with shared copy/lock/more button specs, locked/empty visibility rules, copied-state icon/color feedback and right-aligned group layout; ListHeaderActions re-exports both header action components so existing imports stay unchanged.
 - Add 5 CopyActions tests and update harness baseline (296 files / 1995 tests). Phone smoke verified the Deuda list detail header copy/lock controls with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/ListDetailHeader.tsx, spec/constitution/3-roadmap.md
+- Remove the empty ListHeaderActions re-export barrel after the copy action/feedback extractions; ListDetailHeader.tsx imports CopyActions and CopyFeedback directly from their own modules with behavior unchanged.
+- No behavior or test-count change (296 files / 1995 tests); phone smoke verified the Deuda list detail header copy/lock/more controls unchanged.

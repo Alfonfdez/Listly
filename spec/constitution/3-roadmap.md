@@ -2793,6 +2793,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Remove list header actions barrel
+
+Status: done.
+
+- Removed the empty `ListHeaderActions` re-export barrel after the copy action/feedback extractions; `ListDetailHeader.tsx` imports `CopyActions` and `CopyFeedback` directly from their own modules with behavior unchanged.
+- Existing CopyActions, CopyFeedback, ListHeaderActionButton, ListDetailScreen, ListsView and HomeScreen suites stay green. Gate: `npm run test:all` green (296 files / 1995 tests). Phone: opening the Deuda list detail showed the header copy/lock/more controls (Copiar lista, Copiar lista con notas, Bloquear lista, Más acciones) intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
