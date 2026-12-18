@@ -2415,6 +2415,15 @@ Status: done.
 
 Spec: spec/features/039-calculator/.
 
+## Entity picker option row component
+
+Status: done.
+
+- Extracted the entity badge + name row rendering into `EntityPickerOptionRow` with navigating chevron and selecting checkmark/tint modes, 36px entity icon badge, contrast ink and accessibility wiring; `EntityPickerModal` keeps pick/close, exclusion filtering, empty state, standalone row and footer unchanged and re-exports `EntityOption`.
+- Tests: new `EntityPickerOptionRow.test.tsx` with 5 cases; existing ListPickerModal, CollectionPickerModal, ListDetailPickerModals, ListDetailModals and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (257 files / 1800 tests), harness baseline updated. Phone: Mercadona More actions -> Move to collection showed Standalone / No collection, Develop and Viajes rows; Cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -5,19 +5,13 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
 import ModalFooter from './ModalFooter';
-import EntityIconBadge from './EntityIconBadge';
+import EntityPickerOptionRow, { type EntityOption } from './EntityPickerOptionRow';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import type { ModalTone } from './ModalHeader';
 import { TYPE_SCALE } from '../constants/typography';
 
-export interface EntityOption {
-  id: number;
-  name: string;
-  /** A stored Ionicon name (validated when picked in the editor). */
-  icon: string;
-  color: string;
-}
+export type { EntityOption } from './EntityPickerOptionRow';
 
 interface StandaloneOption {
   label: string;
@@ -82,30 +76,6 @@ export default function EntityPickerModal({
   const selectedCheck = (isSelected: boolean) =>
     isSelected ? <Ionicons name={ICONS.checkmark} size={ICON_SIZES.md} color={c.primary} /> : null;
 
-  const renderRow = (option: EntityOption) => (
-    <PickerRow
-      key={option.id}
-      label={option.name}
-      selected={selecting && selectedId === option.id}
-      selectedTint={selecting}
-      onPress={() => pick(option.id)}
-      accessibilityLabel={option.name}
-      leading={
-        <EntityIconBadge
-          icon={option.icon}
-          color={option.color}
-          size={pickerStyles.iconBadge.width}
-          iconSize={ICON_SIZES.sm}
-        />
-      }
-      trailing={
-        selecting
-          ? selectedCheck(selectedId === option.id)
-          : <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
-      }
-    />
-  );
-
   return (
     <PickerModal
       visible={visible}
@@ -144,7 +114,15 @@ export default function EntityPickerModal({
           {emptyLabel ?? labels.list_picker_empty}
         </Text>
       ) : (
-        available.map(renderRow)
+        available.map(option => (
+          <EntityPickerOptionRow
+            key={option.id}
+            option={option}
+            selecting={selecting}
+            selected={selecting && selectedId === option.id}
+            onPress={() => pick(option.id)}
+          />
+        ))
       )}
     </PickerModal>
   );

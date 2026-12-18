@@ -2469,3 +2469,7 @@ pm run test:all green.
 [2026-12-18] fix | ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorModal.test.tsx, docs/harnesses.md, spec/features/039-calculator/1-spec.md, spec/constitution/3-roadmap.md
 - Add MODAL_FOOTER_TOP_MARGIN (16 px) bottom clearance around the calculator keypad so the backspace and equals keys no longer touch the footer divider; modal header/display/keys/footer unchanged.
 - Add CalculatorModal keypad spacing regression test, update harness baseline (256 files / 1795 tests) and calculator spec; phone check confirmed the gap above the divider with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityPickerOptionRow.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/tests/components/EntityPickerOptionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityPickerOptionRow for the entity picker badge + name rows with navigating chevron and selecting checkmark/tint modes, 36px entity icon badge, contrast ink and accessibility wiring; EntityPickerModal keeps pick/close, exclusion filtering, empty state, standalone row and footer unchanged and re-exports EntityOption.
+- Add 5 EntityPickerOptionRow tests and update harness baseline (257 files / 1800 tests). Phone smoke verified the Move to collection picker rows and Cancel returning with unchanged data.
