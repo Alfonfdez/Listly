@@ -2379,6 +2379,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Collection delete option component
+
+Status: done.
+
+- Extracted the collection delete modal option rows into `CollectionDeleteOption` with shared neutral surface, option row geometry, circular icon badge, tone colors, press styling and accessibility wiring; `CollectionDeleteModal` keeps the modal header/message, collection list rows, option stack and footer unchanged.
+- Tests: new `CollectionDeleteOption.test.tsx` with 5 cases; existing CollectionDeleteModal, ListsSelectionModals, EditCollectionScreen and CollectionsScreen suites stay integration gates. Gate: `npm run test:all` green (254 files / 1784 tests), harness baseline updated. Phone: Collections -> Develop -> Edit collection -> Delete collection showed both option rows (Move lists to Lists / Delete lists too) and Cancel; cancelling and navigating back left Develop intact with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

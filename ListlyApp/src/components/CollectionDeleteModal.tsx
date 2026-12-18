@@ -1,19 +1,17 @@
-import { useMemo } from 'react';
-import { Pressable, ScrollView, Text, View, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts } from '../database/types';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_STYLE, SMALL_BORDER_RADIUS, fieldSurface } from './componentStyles';
+import { ALPHA_TINT, SMALL_BORDER_RADIUS } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import EntityIconBadge from './EntityIconBadge';
+import CollectionDeleteOption from './CollectionDeleteOption';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from './textStyles';
 
 interface Props {
   visible: boolean;
@@ -28,7 +26,6 @@ interface Props {
 const LIST_VISIBLE_ROWS = 4;
 const LIST_ROW_HEIGHT = 40;
 const LIST_ROW_GAP = 8;
-const OPTION_ICON_SIZE = 28;
 const LIST_MAX_HEIGHT = LIST_VISIBLE_ROWS * LIST_ROW_HEIGHT + (LIST_VISIBLE_ROWS - 1) * LIST_ROW_GAP;
 
 export default function CollectionDeleteModal({
@@ -42,24 +39,6 @@ export default function CollectionDeleteModal({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
-
-  const options = useMemo(
-    () => [
-      {
-        icon: ICONS.move,
-        label: labels.collection_delete_move,
-        color: c.primary,
-        action: onMove,
-      },
-      {
-        icon: ICONS.delete,
-        label: labels.collection_delete_also,
-        color: c.red,
-        action: onDelete,
-      },
-    ],
-    [labels.collection_delete_move, labels.collection_delete_also, c.primary, c.red, onMove, onDelete],
-  );
 
   return (
     <ModalShell visible={visible} onClose={onCancel} padding={20}>
@@ -98,24 +77,18 @@ export default function CollectionDeleteModal({
         </ScrollView>
       ) : null}
       <View style={styles.optionStack}>
-        {options.map(option => (
-          <Pressable
-            key={option.label}
-            onPress={option.action}
-            accessibilityRole="button"
-            accessibilityLabel={option.label}
-            style={({ pressed }) => [
-              styles.option,
-              fieldSurface(c),
-              pressed && PRESSED_STYLE,
-            ]}
-          >
-            <View style={[styles.optionIcon, fieldSurface(c)]}>
-              <Ionicons name={option.icon} size={ICON_SIZES.xs} color={option.color} />
-            </View>
-            <Text style={[textWeightStyles.medium, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{option.label}</Text>
-          </Pressable>
-        ))}
+        <CollectionDeleteOption
+          icon={ICONS.move}
+          color={c.primary}
+          label={labels.collection_delete_move}
+          onPress={onMove}
+        />
+        <CollectionDeleteOption
+          icon={ICONS.delete}
+          color={c.red}
+          label={labels.collection_delete_also}
+          onPress={onDelete}
+        />
       </View>
       <ModalFooter closeLabel={labels.common_cancel} onClose={onCancel} />
     </ModalShell>
@@ -151,18 +124,5 @@ const styles = StyleSheet.create({
   },
   optionStack: {
     gap: 10,
-  },
-  option: {
-    ...MODAL_OPTION_ROW,
-    borderRadius: CARD_BORDER_RADIUS,
-    borderWidth: 1,
-  },
-  optionIcon: {
-    width: OPTION_ICON_SIZE,
-    height: OPTION_ICON_SIZE,
-    borderRadius: OPTION_ICON_SIZE / 2,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
