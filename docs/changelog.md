@@ -2585,3 +2585,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/EntityTileRowContent.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTileRowContent.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract EntityTileRowContent for the row-layout tile body with selection checkbox, badge wrap, name/collection column, badge cluster, progress slot width and row styles; EntityTile keeps shell/styles, accent stripes, card content, progress/accessibility actions and props unchanged.
 - Add 5 EntityTileRowContent tests and update harness baseline (285 files / 1940 tests). Phone smoke verified Home collection/list row tiles and progress counts with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/settings/ConfirmTextField.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/tests/components/ConfirmTextField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ConfirmTextField for the typed confirmation hint/input block with shared field spacing, centered medium hint, field-surface input geometry, uppercase confirmation formatting, editable state and change forwarding; ConfirmWithTextModal keeps reset-on-visible, text matching and ConfirmModal state/callbacks unchanged.
+- Add 5 ConfirmTextField tests and update harness baseline (286 files / 1945 tests). Phone smoke verified the Factory reset typed confirmation field and cancel with unchanged data.
