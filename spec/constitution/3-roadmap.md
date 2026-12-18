@@ -2595,6 +2595,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List action row component
+
+Status: done.
+
+- Extracted the list actions menu rows into `ListActionRow` with shared picker row layout, tinted circular icon badge, description, destructive label color, accessibility label and press callback; `ListActionsModal` keeps action ordering, visibility gates and choose/close wiring unchanged.
+- Tests: new `ListActionRow.test.tsx` with 5 cases; existing ListDetailModals and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (277 files / 1900 tests), harness baseline updated. Phone: Mercadona More actions menu showed Move/Copy/Duplicate/Merge/Delete rows with icons and descriptions; dismissing with Back left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
