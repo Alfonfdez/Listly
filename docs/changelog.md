@@ -2509,3 +2509,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListDetailListConfirmModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailListConfirmModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailListConfirmModals for the merge-target and delete-list confirmations with exact merge message/icon/warning tone/busy disabled mapping and delete labels/callbacks; ListDetailListModals keeps pickers, actions menu, lock/info modals and re-exports MergeConfirmState.
 - Add 5 ListDetailListConfirmModals tests and update harness baseline (266 files / 1845 tests). Phone smoke verified the Delete list confirmation and Cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailLockModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailLockModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailLockModals for the lock/change-passphrase and vault-unsupported info modals with exact visible/hasPhotos/mode mapping and localized info labels/icon; ListDetailListModals keeps pickers, actions menu, confirmations and re-exports LockState.
+- Add 5 ListDetailLockModals tests and update harness baseline (267 files / 1850 tests). Phone smoke verified the Lock list modal and Cancel with unchanged data.
