@@ -2559,6 +2559,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity timestamp row component
+
+Status: done.
+
+- Extracted the repeated timestamp icon/text row into `EntityTimestampRow` with centered row layout, decorative meta icon accessibility/size/color, flexible medium timestamp text and testID forwarding; `EntityTimestamps` keeps timestamp formatting, month-case handling, Updated visibility and wrap/compact spacing unchanged.
+- Tests: new `EntityTimestampRow.test.tsx` with 5 cases; existing EntityTimestamps, EditListScreen, EditCollectionScreen and ItemFormModal suites stay integration gates. Gate: `npm run test:all` green (273 files / 1880 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed Created and Updated timestamp rows with icons; cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
