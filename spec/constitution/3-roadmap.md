@@ -2478,6 +2478,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item row check slot component
+
+Status: done.
+
+- Extracted the leading item-row selection/completion slot into `ItemRowCheckSlot` with shared select-mode checkbox choice, checked/unchecked completion icon, colors, xl icon size and right margin; `ItemRow` keeps the row press/selection styling, name, edit button, details, previews, viewers and select-mode behavior unchanged.
+- Tests: new `ItemRowCheckSlot.test.tsx` with 5 cases; existing ItemRow, ItemRow.perKind, ListDetailItemRow and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (264 files / 1835 tests), harness baseline updated. Phone: Mercadona list detail rows rendered normally; entering and exiting select mode showed the selection row/action bar and returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -2497,3 +2497,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ItemRowEditButton.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowEditButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemRowEditButton for the circular item-row edit button with shared 30px geometry, selected primary tint, primary edit icon, hit slop, pressed opacity and accessibility label; ItemRow keeps checkbox/status icon, name, numeric details, previews, viewers, row styles and select-mode behavior unchanged.
 - Add 5 ItemRowEditButton tests and update harness baseline (263 files / 1830 tests). Phone smoke verified the Tomates edit icon modal and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemRowCheckSlot.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowCheckSlot.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowCheckSlot for the leading item-row selection/completion slot with shared select-mode checkbox choice, checked/unchecked completion icon, colors, xl icon size and right margin; ItemRow keeps row press/selection styling, name, edit button, details, previews, viewers and select-mode behavior unchanged.
+- Add 5 ItemRowCheckSlot tests and update harness baseline (264 files / 1835 tests). Phone smoke verified list detail rows and select mode enter/exit with unchanged data.
