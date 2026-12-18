@@ -5,17 +5,14 @@ import type { Option } from './settings/SelectorInline';
 import ListDetailItemEditModal, {
   type EditState,
 } from './ListDetailItemEditModal';
-import ConfirmModal from './ConfirmModal';
+import ListDetailItemConfirmModals, {
+  type ConfirmState,
+} from './ListDetailItemConfirmModals';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { ICONS } from '../constants/icons';
 
 export type { EditState } from './ListDetailItemEditModal';
-
-export interface ConfirmState {
-  visible: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
-}
+export type { ConfirmState } from './ListDetailItemConfirmModals';
 
 export interface SortState {
   visible: boolean;
@@ -56,26 +53,9 @@ export default function ListDetailItemModals({
         edit={edit}
       />
 
-      <ConfirmModal
-        visible={selection.visible}
-        title={labels.select_delete_items_confirm(selection.count)}
-        message={labels.select_delete_items_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.select_delete}
-        onCancel={selection.onCancel}
-        onConfirm={selection.onConfirm}
-        destructive
-      />
-
-      <ConfirmModal
-        visible={clearCompleted.visible}
-        title={labels.item_clear_completed_confirm(clearCompleted.done)}
-        message={labels.item_clear_completed_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.item_delete}
-        onCancel={clearCompleted.onCancel}
-        onConfirm={clearCompleted.onConfirm}
-        destructive
+      <ListDetailItemConfirmModals
+        selection={selection}
+        clearCompleted={clearCompleted}
       />
 
       <OptionPickerModal

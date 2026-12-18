@@ -2553,3 +2553,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListActionRow.tsx, ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/tests/components/ListActionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListActionRow for the list actions menu rows with shared picker row layout, tinted circular icon badge, description, destructive label color, accessibility label and press callback; ListActionsModal keeps action ordering, visibility gates and choose/close wiring unchanged.
 - Add 5 ListActionRow tests and update harness baseline (277 files / 1900 tests). Phone smoke verified the More actions menu rows and Back dismissal with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailItemConfirmModals.tsx, ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/tests/components/ListDetailItemConfirmModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailItemConfirmModals for the selection-delete and clear-completed confirmations with exact count/done titles, messages, destructive styling and callbacks; ListDetailItemModals keeps edit modal, sort picker and re-exports ConfirmState.
+- Add 5 ListDetailItemConfirmModals tests and update harness baseline (278 files / 1905 tests). Phone smoke verified the selection delete confirmation and cancel with unchanged data.
