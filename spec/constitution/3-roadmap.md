@@ -2514,6 +2514,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Option picker option row component
+
+Status: done.
+
+- Extracted the shared option picker row rendering into `OptionPickerOptionRow` with selected/unselected radio icons and colors, optional leading icon wrapper, label, accessibility wiring and press callback; `OptionPickerModal` keeps search, filtering, temp selection, footer and confirm/cancel behavior unchanged.
+- Tests: new `OptionPickerOptionRow.test.tsx` with 5 cases; existing calculator/format/option picker and list/collection screen suites stay integration gates. Gate: `npm run test:all` green (268 files / 1855 tests), harness baseline updated. Phone: Mercadona Edit list Currency picker showed radio option rows (Use global (Euro), Euro, US Dollar, etc.); cancelling and navigating back left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

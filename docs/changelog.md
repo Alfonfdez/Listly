@@ -2513,3 +2513,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListDetailLockModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailLockModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailLockModals for the lock/change-passphrase and vault-unsupported info modals with exact visible/hasPhotos/mode mapping and localized info labels/icon; ListDetailListModals keeps pickers, actions menu, confirmations and re-exports LockState.
 - Add 5 ListDetailLockModals tests and update harness baseline (267 files / 1850 tests). Phone smoke verified the Lock list modal and Cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/settings/OptionPickerOptionRow.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/components/OptionPickerOptionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract OptionPickerOptionRow for the shared option picker rows with selected/unselected radio icons and colors, optional leading icon wrapper, label, accessibility wiring and press callback; OptionPickerModal keeps search, filtering, temp selection, footer and confirm/cancel behavior unchanged.
+- Add 5 OptionPickerOptionRow tests and update harness baseline (268 files / 1855 tests). Phone smoke verified the Edit list Currency picker option rows and cancel with unchanged data.
