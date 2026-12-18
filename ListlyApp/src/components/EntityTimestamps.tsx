@@ -1,12 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { formatDbTimestamp } from '../utils/formatters';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICONS } from '../constants/icons';
 import { KEEP_MONTH_CASE_LANGUAGES } from '../constants/languages';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { TYPE_SCALE } from '../constants/typography';
+import EntityTimestampRow from './EntityTimestampRow';
 
 interface Props {
   createdAt: string;
@@ -33,33 +33,26 @@ export default function EntityTimestamps({ createdAt, updatedAt, compact = false
 
   if (!created) return null;
 
-  const textStyle = [styles.text, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }];
-  const icon = (name: typeof ICONS.time) => (
-    <Ionicons
-      name={name}
-      size={ICON_SIZES.meta}
-      color={c.textSecondary}
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    />
-  );
+  const fontSize = fs(TYPE_SCALE.caption);
+  const textColor = c.textSecondary;
 
   return (
     <View testID="entity-timestamps" style={[styles.wrap, compact && styles.compact]}>
-      <View style={styles.row}>
-        {icon(ICONS.time)}
-        <Text testID="entity-created" style={textStyle}>
-          {labels.meta_created_value(created)}
-        </Text>
-      </View>
+      <EntityTimestampRow
+        icon={ICONS.time}
+        testID="entity-created"
+        text={labels.meta_created_value(created)}
+        color={textColor}
+        fontSize={fontSize}
+      />
       {updated ? (
-        <View style={styles.row}>
-          {icon(ICONS.refresh)}
-          <Text testID="entity-updated" style={textStyle}>
-            {labels.meta_updated_value(updated)}
-          </Text>
-        </View>
+        <EntityTimestampRow
+          icon={ICONS.refresh}
+          testID="entity-updated"
+          text={labels.meta_updated_value(updated)}
+          color={textColor}
+          fontSize={fontSize}
+        />
       ) : null}
     </View>
   );
@@ -74,14 +67,5 @@ const styles = StyleSheet.create({
   compact: {
     paddingTop: 4,
     paddingBottom: 0,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  text: {
-    flexShrink: 1,
-    fontWeight: FONT_WEIGHT.medium,
   },
 });

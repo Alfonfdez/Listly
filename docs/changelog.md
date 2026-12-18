@@ -2533,3 +2533,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ColorSwatchButton.tsx, ListlyApp/src/components/ColorGrid.tsx, ListlyApp/tests/components/ColorSwatchButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ColorSwatchButton for the quick/custom color circles with shared 36px circle geometry, transparent base border, selected theme border/checkmark with contrast ink, accessibility selected state and press callback; ColorGrid keeps label lookup, row layout and More colors trigger unchanged.
 - Add 5 ColorSwatchButton tests and update harness baseline (272 files / 1875 tests). Phone smoke verified the Edit list color swatches and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityTimestampRow.tsx, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/tests/components/EntityTimestampRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityTimestampRow for the timestamp icon/text rows with centered row layout, decorative meta icon accessibility/size/color, flexible medium timestamp text and testID forwarding; EntityTimestamps keeps timestamp formatting, month-case handling, Updated visibility and wrap/compact spacing unchanged.
+- Add 5 EntityTimestampRow tests and update harness baseline (273 files / 1880 tests). Phone smoke verified the Tomates edit modal Created/Updated timestamp rows and cancel with unchanged data.
