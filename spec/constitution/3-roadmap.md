@@ -2550,6 +2550,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Color swatch button component
+
+Status: done.
+
+- Extracted the repeated quick/custom color circles into `ColorSwatchButton` with shared 36px circle geometry, transparent base border, selected theme border/checkmark with contrast ink, accessibility selected state and press callback; `ColorGrid` keeps label lookup, row layout and More colors trigger unchanged.
+- Tests: new `ColorSwatchButton.test.tsx` with 5 cases; existing ColorGrid, EntityAppearanceFields, ColorPickerModal and list/collection form suites stay integration gates. Gate: `npm run test:all` green (272 files / 1875 tests), harness baseline updated. Phone: Mercadona Edit list showed color swatches (Cyan, Red, Green, Pink, More colors); navigating back left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

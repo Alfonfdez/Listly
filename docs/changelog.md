@@ -2529,3 +2529,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/settings/SettingsPickerTrigger.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/tests/components/SettingsPickerTrigger.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract SettingsPickerTrigger for the settings picker value/chevron trigger with shared FIELD_BOX geometry, space-between alignment, medium value text, small secondary chevron-down, pressed opacity and accessibility label; SettingsPickerRow keeps wrapper/label and props unchanged.
 - Add 5 SettingsPickerTrigger tests and update harness baseline (271 files / 1870 tests). Phone smoke verified the Settings Regional triggers and Currency picker cancel with unchanged settings.
+
+[2026-12-18] refactor | ListlyApp/src/components/ColorSwatchButton.tsx, ListlyApp/src/components/ColorGrid.tsx, ListlyApp/tests/components/ColorSwatchButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ColorSwatchButton for the quick/custom color circles with shared 36px circle geometry, transparent base border, selected theme border/checkmark with contrast ink, accessibility selected state and press callback; ColorGrid keeps label lookup, row layout and More colors trigger unchanged.
+- Add 5 ColorSwatchButton tests and update harness baseline (272 files / 1875 tests). Phone smoke verified the Edit list color swatches and back navigation with unchanged data.
