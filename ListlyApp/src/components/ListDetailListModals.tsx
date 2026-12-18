@@ -7,12 +7,15 @@ import ListDetailPickerModals, {
   type MergePickerState,
   type MovePickerState,
 } from './ListDetailPickerModals';
+import ListDetailListConfirmModals, {
+  type MergeConfirmState,
+} from './ListDetailListConfirmModals';
 import ListActionsModal from './ListActionsModal';
-import ConfirmModal from './ConfirmModal';
 import LockListModal from './LockListModal';
 import { ICONS } from '../constants/icons';
 
 export type { CopyPickerState, MergePickerState, MovePickerState } from './ListDetailPickerModals';
+export type { MergeConfirmState } from './ListDetailListConfirmModals';
 
 export interface ActionsMenuState {
   visible: boolean;
@@ -26,13 +29,6 @@ export interface ActionsMenuState {
   onDuplicate: () => void;
   onDelete: () => void;
   onClose: () => void;
-}
-
-export interface MergeConfirmState {
-  target: ListWithCounts | null;
-  busy: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
 }
 
 export interface LockState {
@@ -101,37 +97,10 @@ export default function ListDetailListModals({
         onClose={actionsMenu.onClose}
       />
 
-      <ConfirmModal
-        visible={mergeConfirm.target !== null}
-        title={labels.list_merge_confirm_title}
-        icon={ICONS.merge}
-        iconTone="warning"
-        message={
-          mergeConfirm.target
-            ? labels.list_merge_confirm_message(
-              list.total,
-              mergeConfirm.target.name,
-              list.name,
-            )
-            : undefined
-        }
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.list_merge_confirm}
-        onCancel={mergeConfirm.onCancel}
-        onConfirm={mergeConfirm.onConfirm}
-        destructive
-        confirmDisabled={mergeConfirm.busy}
-      />
-
-      <ConfirmModal
-        visible={deleteConfirm.visible}
-        title={labels.list_delete_confirm}
-        message={labels.list_delete_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.list_delete_label}
-        onCancel={deleteConfirm.onCancel}
-        onConfirm={deleteConfirm.onConfirm}
-        destructive
+      <ListDetailListConfirmModals
+        list={list}
+        mergeConfirm={mergeConfirm}
+        deleteConfirm={deleteConfirm}
       />
 
       <LockListModal
