@@ -4,6 +4,6 @@ export {
   TileBadgeCluster,
   TileCollection,
   TileBadge,
-  TileProgress,
 } from './TileParts';
+export { TileProgress } from './TileProgress';
 export { tileStyles } from './tileStyles';
