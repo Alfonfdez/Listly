@@ -2352,6 +2352,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List header action button component
+
+Status: done.
+
+- Extracted the repeated header copy/lock/more icon buttons into `ListHeaderActionButton` with shared 20px icon size, 4px padding, hit slop, color prop and accessibility wiring; `ListHeaderActions` keeps copy/lock/more logic, active copied state, feedback line and labels unchanged.
+- Tests: new `ListHeaderActionButton.test.tsx` with 5 cases; existing DetailHeader, ListDetailStickyHeader, ListDetailBottomBar, ListDetailScreen and copyFeedback suites stay integration gates. Gate: `npm run test:all` green (251 files / 1769 tests), harness baseline updated. Phone: Mercadona list detail showed Copy list/Copy list with notes/Lock list/More actions buttons; More actions menu opened and dismissed leaving `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
