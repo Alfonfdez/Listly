@@ -1,14 +1,12 @@
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { ItemNameField } from './ItemFields';
-import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, PRESSED_STYLE, fieldSurface } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, fieldSurface } from './componentStyles';
+import AddItemSubmitButton from './AddItemSubmitButton';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from './textStyles';
 
 interface Props {
   draft: Pick<ReturnType<typeof useItemDraft>, 'name' | 'onNameChange' | 'error'>;
@@ -33,7 +31,6 @@ export default function AddItemInputRow({
   onSubmit,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
 
   return (
@@ -66,22 +63,13 @@ export default function AddItemInputRow({
           />
         </TouchableOpacity>
       ) : null}
-      <Pressable
-        style={({ pressed }) => [
-          styles.addButton,
-          { backgroundColor: c.primary, height: controlHeight },
-          pressed && PRESSED_STYLE,
-          adding && DISABLED_STYLE,
-        ]}
-        onPress={onSubmit}
-        disabled={adding}
-        accessibilityRole="button"
+      <AddItemSubmitButton
+        label={labels.item_add}
         accessibilityLabel={labels.item_add}
-        accessibilityState={{ disabled: adding }}
-      >
-        <Ionicons name={ICONS.plus} size={ICON_SIZES.md} color={c.background} />
-        <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>{labels.item_add}</Text>
-      </Pressable>
+        disabled={adding}
+        height={controlHeight}
+        onPress={onSubmit}
+      />
     </View>
   );
 }
@@ -107,13 +95,5 @@ const styles = StyleSheet.create({
   },
   chevronOpen: {
     transform: [{ rotate: '180deg' }],
-  },
-  addButton: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 14,
   },
 });

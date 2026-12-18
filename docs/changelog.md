@@ -2485,3 +2485,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/NumericFormatTrigger.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/components/NumericFormatTrigger.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract NumericFormatTrigger for the numeric list format picker triggers with shared field box geometry, surface colors, pressed state, single-line label, trailing chevron and accessibility label; NumericListFormatFields keeps its FormFields, option builders, pickers and callbacks unchanged.
 - Add 5 NumericFormatTrigger tests and update harness baseline (260 files / 1815 tests). Phone smoke verified the Edit list Currency/Decimal separator triggers and picker cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddItemSubmitButton.tsx, ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/tests/components/AddItemSubmitButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemSubmitButton for the inline add-item submit button with shared filled-button geometry, primary fill, passed height, plus icon/label styles, pressed/disabled feedback and accessibility wiring; AddItemInputRow keeps the name input, details toggle, row layout and callbacks unchanged.
+- Add 5 AddItemSubmitButton tests and update harness baseline (261 files / 1820 tests). Phone smoke verified the Mercadona add bar Add button and Toggle details control with unchanged data.

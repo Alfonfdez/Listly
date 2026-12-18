@@ -2451,6 +2451,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item submit button component
+
+Status: done.
+
+- Extracted the inline add-item submit button into `AddItemSubmitButton` with shared filled-button geometry, primary fill, passed height, plus icon/label styles, pressed/disabled feedback and accessibility wiring; `AddItemInputRow` keeps the name input, details toggle, row layout and callbacks unchanged.
+- Tests: new `AddItemSubmitButton.test.tsx` with 5 cases; existing AddItemInputRow, AddItemBar, AddItemNumericFields and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (261 files / 1820 tests), harness baseline updated. Phone: Mercadona list detail add bar showed the Add button plus icon/label and Toggle details control; dismissing left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
