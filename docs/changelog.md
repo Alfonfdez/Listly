@@ -2577,3 +2577,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/AddItemLineTotal.tsx, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/tests/components/AddItemLineTotal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract AddItemLineTotal for the add-bar line total with shared bold/max-width styling, stacked auto margin, control font size and currency/format forwarding; AddItemNumericFields keeps amount, quantity and inline/stacked rows unchanged.
 - Add 5 AddItemLineTotal tests and update harness baseline (283 files / 1930 tests). Phone smoke verified the Mercadona add bar numeric fields and bold Total with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityTileCardContent.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTileCardContent.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityTileCardContent for the card-layout tile body with badge cluster, entity badge, name typography, optional collection pill, progress node and TileEntity re-export; EntityTile keeps shell/styles, accent stripe, row layout, progress/accessibility actions and props unchanged.
+- Add 5 EntityTileCardContent tests and update harness baseline (284 files / 1935 tests). Phone smoke verified Home collection/list tiles and progress counts with unchanged data.
