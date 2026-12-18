@@ -2766,6 +2766,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Remove lists section tiles barrel
+
+Status: done.
+
+- Removed the empty `ListsSectionTiles` re-export barrel after the section tile extractions; `ListsSections.tsx` imports `ListSectionTile` and `CollectionSectionTile` directly from their own modules with behavior unchanged.
+- Existing CollectionSectionTile, ListSectionTile, EntityTile, EntityTileCardContent, EntityTileRowContent, ListsSectionGrid, ListsView, HomeScreen and Tile suites stay green. Gate: `npm run test:all` green (294 files / 1985 tests). Phone: Home showed collection/list tiles with names, badges and progress counts intact; opening Deuda displayed its detail rows; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

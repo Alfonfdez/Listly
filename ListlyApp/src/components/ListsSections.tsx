@@ -29,7 +29,8 @@ import SectionTitle from './SectionTitle';
 import RemoveFromCollectionTarget from './RemoveFromCollectionTarget';
 import ListsEmptyState from './ListsEmptyState';
 import ListsSectionGrid from './ListsSectionGrid';
-import { CollectionSectionTile, ListSectionTile } from './ListsSectionTiles';
+import { CollectionSectionTile } from './CollectionSectionTile';
+import { ListSectionTile } from './ListSectionTile';
 import {
   GRID_GAP,
   LIST_ROW_GAP,
