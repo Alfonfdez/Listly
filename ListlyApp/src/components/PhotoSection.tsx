@@ -7,8 +7,9 @@ import { usePhotoSection } from '../hooks/usePhotoSection';
 import { PHOTO_METRICS } from '../constants/layout';
 import ConfirmModal from './ConfirmModal';
 import PhotoSourceModal from './PhotoSourceModal';
+import PhotoSectionAddTile from './PhotoSectionAddTile';
 import { ICONS } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS, PRESSED_STYLE } from './componentStyles';
+import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS } from './componentStyles';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
@@ -84,19 +85,15 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           </View>
         ))}
         {canAddMore && (
-          <Pressable
-            style={({ pressed }) => [
-              styles.photoButton,
-              styles.addButton,
-              { width: metrics.size, height: metrics.size, backgroundColor: tileBackground, borderColor: c.border },
-              pressed && PRESSED_STYLE,
-            ]}
-            onPress={openSourceModal}
-            accessibilityRole="button"
+          <PhotoSectionAddTile
+            size={metrics.size}
+            icon={metrics.addIcon}
+            iconSize={metrics.addIconSize}
+            backgroundColor={tileBackground}
+            borderColor={c.border}
             accessibilityLabel={labels.item_photos_add}
-          >
-            <Ionicons name={metrics.addIcon} size={metrics.addIconSize} color={c.textSecondary} />
-          </Pressable>
+            onPress={openSourceModal}
+          />
         )}
       </View>
 
@@ -134,9 +131,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  addButton: {
-    borderStyle: 'dashed',
   },
   photoThumbnail: {
     width: '100%',

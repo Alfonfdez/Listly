@@ -2517,3 +2517,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/settings/OptionPickerOptionRow.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/components/OptionPickerOptionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract OptionPickerOptionRow for the shared option picker rows with selected/unselected radio icons and colors, optional leading icon wrapper, label, accessibility wiring and press callback; OptionPickerModal keeps search, filtering, temp selection, footer and confirm/cancel behavior unchanged.
 - Add 5 OptionPickerOptionRow tests and update harness baseline (268 files / 1855 tests). Phone smoke verified the Edit list Currency picker option rows and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/PhotoSectionAddTile.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSectionAddTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoSectionAddTile for the dashed add-photo tile with shared rounded tile geometry, passed dimensions/colors, dashed border, pressed feedback, secondary icon and accessibility label; PhotoSection keeps photo thumbnails, remove badges, source/confirm modals and metrics unchanged.
+- Add 5 PhotoSectionAddTile tests and update harness baseline (269 files / 1860 tests). Phone smoke verified the Add photo tile and photo source modal cancel with unchanged data.
