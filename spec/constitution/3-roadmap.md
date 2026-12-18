@@ -2730,6 +2730,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Tile name component
+
+Status: done.
+
+- Extracted `TileName` and its two-line reserved-height constants into their own module with shared `TileNameProps`, line-height rounding and name/row styles; `TileParts` re-exports the component so existing tile imports stay unchanged.
+- Tests: new `TileName.test.tsx` with 5 cases; existing Tile, EntityTile, EntityTileCardContent, EntityTileRowContent, TileBadge, TileCollection, TileProgress, TileBadgeCluster, HomeScreen and ListsView suites stay integration gates. Gate: `npm run test:all` green (292 files / 1975 tests), harness baseline updated. Phone: Home showed collection/list tile names with two-line spacing and progress counts (Compras 76/79, Viajes 9/10, Develop/Hogar 0/2, Deuda 7/8) intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

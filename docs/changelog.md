@@ -2609,3 +2609,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/TileBadgeCluster.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileBadgeCluster.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract TileBadgeCluster and its private pin slot into their own module with shared pin/numeric/type slots, selection chip behavior and TileBadgeClusterProps; TileParts re-exports the component so existing tile imports stay unchanged.
 - Add 5 TileBadgeCluster tests and update harness baseline (291 files / 1970 tests). Phone smoke verified Home collection/list tiles with badges and progress counts intact.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileName.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileName.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileName and its two-line reserved-height constants into their own module with shared TileNameProps, line-height rounding and name/row styles; TileParts re-exports the component so existing tile imports stay unchanged.
+- Add 5 TileName tests and update harness baseline (292 files / 1975 tests). Phone smoke verified Home collection/list tile names and progress counts intact.
