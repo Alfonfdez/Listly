@@ -1,20 +1,17 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useStackedLayout } from '../hooks/useStackedLayout';
 import { ICONS } from '../constants/icons';
 import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
+import BatchActionButton from './BatchActionButton';
 import { withAlpha } from '../utils/color';
 import { SORT_DIRECTIONS, type SortDirection } from '../utils/itemSort';
 import { buildBatchActions } from '../utils/batchActions';
-import { FONT_WEIGHT } from '../constants/typography';
 
 const SORT_ICON_SIZE = 16;
 const SORT_DIRECTION_ICON_SIZE = 14;
-const BULK_ICON_SIZE = 16;
-const BULK_LABEL_FONT_SIZE = 13;
 
 interface Props {
   sortLabel: string;
@@ -44,7 +41,6 @@ export default function BatchToolbar({
   onClearCompleted,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
   const stacked = useStackedLayout();
 
@@ -85,34 +81,18 @@ export default function BatchToolbar({
           ) : null}
           <Ionicons name={ICONS.chevronDown} size={SORT_DIRECTION_ICON_SIZE} color={c.textSecondary} />
         </TouchableOpacity>
-        {bulkActions.map(action => {
-          const color = action.disabled
-            ? c.textSecondary
-            : action.tone === 'danger' ? c.red : c.primary;
-          return (
-            <TouchableOpacity
-              key={action.key}
-              onPress={action.onPress}
-              disabled={action.disabled}
-              style={[
-                styles.button,
-                styles.bulkButton,
-                stacked && styles.bulkButtonStacked,
-                { borderColor: c.border },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={action.accessibilityLabel}
-            >
-              <Ionicons name={action.icon} size={BULK_ICON_SIZE} color={color} />
-              <Text
-                numberOfLines={1}
-                style={[styles.label, { color, fontSize: fs(BULK_LABEL_FONT_SIZE) }]}
-              >
-                {action.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+        {bulkActions.map(action => (
+          <BatchActionButton
+            key={action.key}
+            icon={action.icon}
+            label={action.label}
+            accessibilityLabel={action.accessibilityLabel}
+            disabled={action.disabled}
+            tone={action.tone}
+            stacked={stacked}
+            onPress={action.onPress}
+          />
+        ))}
       </View>
     </View>
   );
@@ -146,19 +126,5 @@ const styles = StyleSheet.create({
   },
   sortChip: {
     paddingHorizontal: 10,
-  },
-  bulkButton: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    minWidth: 0,
-  },
-  bulkButtonStacked: {
-    flexBasis: '42%',
-    flexGrow: 1,
-  },
-  label: {
-    fontWeight: FONT_WEIGHT.semibold,
-    flexShrink: 1,
   },
 });

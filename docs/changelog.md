@@ -2437,3 +2437,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/QuantityStepperButton.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/components/QuantityStepperButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract QuantityStepperButton for the quantity stepper decrement/increment controls with shared 32/24px geometry, hit slop, disabled state and icon colors; QuantityStepper keeps the row/value input, typed-digit sanitization, focus/blur, clamping and labels unchanged.
 - Add 5 QuantityStepperButton tests and update harness baseline (249 files / 1759 tests). Phone smoke verified compact quantity stepper in the Tomates edit modal, draft increment, and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/BatchActionButton.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/tests/components/BatchActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract BatchActionButton for the bulk-action pills with shared pill/bulk geometry, stacked layout, tone/disabled colors and accessibility wiring; BatchToolbar keeps the area wrapper, sort chip, buildBatchActions and labels unchanged.
+- Add 5 BatchActionButton tests and update harness baseline (250 files / 1764 tests). Phone smoke verified the Mercadona batch toolbar and sort picker cancel with unchanged data.
