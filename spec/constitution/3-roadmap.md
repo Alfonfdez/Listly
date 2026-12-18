@@ -2667,6 +2667,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity tile row content component
+
+Status: done.
+
+- Extracted the row-layout tile body into `EntityTileRowContent` with shared selection checkbox, badge wrap, name/collection column, badge cluster, progress slot width and row styles; `EntityTile` keeps shell/styles, accent stripes, card content, progress/accessibility actions and props unchanged.
+- Tests: new `EntityTileRowContent.test.tsx` with 5 cases; existing EntityTileCardContent, EntityTile, Tile, HomeScreen, ListsView, CollectionsScreen and ListsScreen suites stay integration gates. Gate: `npm run test:all` green (285 files / 1940 tests), harness baseline updated. Phone: Home rendered Develop 0/2, Viajes 9/10, Kfkkt and Mercadona tiles correctly; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

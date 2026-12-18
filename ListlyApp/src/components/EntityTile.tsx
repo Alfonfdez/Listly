@@ -1,30 +1,20 @@
 import { useWindowDimensions, View, StyleSheet } from 'react-native';
 import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from './componentStyles';
-import { TILE_META_ROW_GAP } from '../constants/layout';
 import { TRANSPARENT } from '../constants/themes';
 import { withAlpha } from '../utils/color';
 import { buildTileMoveActions, tileProgressSlotWidth } from '../utils/entityTile';
-import SelectionCheckbox from './SelectionCheckbox';
-import {
-  TileShell,
-  TileName,
-  TileBadgeCluster,
-  TileCollection,
-  TileProgress,
-  TileBadge,
-  tileStyles,
-} from './Tile';
+import { TileShell, TileProgress } from './Tile';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import {
   ENTITY_KINDS,
-  LIST_KINDS,
   TILE_LAYOUTS,
   type TileLayout,
 } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
 import EntityTileCardContent, { type TileEntity } from './EntityTileCardContent';
+import EntityTileRowContent from './EntityTileRowContent';
 
 export type { TileEntity } from './EntityTileCardContent';
 
@@ -48,8 +38,6 @@ export interface TileMoveActions {
   down?: () => void;
 }
 
-const ROW_STAR_SIZE = 13;
-
 export default function EntityTile({
   entity,
   layout,
@@ -68,17 +56,8 @@ export default function EntityTile({
 
   const isCard = layout === TILE_LAYOUTS.card;
   const isCollection = entity.kind === ENTITY_KINDS.collection;
-  const showCollection = entity.kind === ENTITY_KINDS.list;
-  const numeric = entity.listKind === LIST_KINDS.numeric;
   const progressFont = isCard ? fs(TYPE_SCALE.caption) : fs(TYPE_SCALE.label);
   const progressSlotWidth = tileProgressSlotWidth(config.textSize, fontScale);
-  const badgeClusterProps = {
-    kind: entity.kind,
-    numeric,
-    pinned: entity.pinned,
-    selectMode,
-    selected,
-  };
   const progress = (
     <TileProgress
       completed={entity.completed}
@@ -122,34 +101,14 @@ export default function EntityTile({
           progress={progress}
         />
       ) : (
-        <>
-          {selectMode ? <SelectionCheckbox selected={selected} /> : null}
-          <View style={tileStyles.badgeWrap}>
-            <TileBadge icon={entity.icon} color={entity.color} locked={entity.locked} />
-          </View>
-          <View style={styles.nameColumn}>
-            <TileName
-              name={entity.name}
-              fontSize={fs(TYPE_SCALE.control)}
-              style={styles.nameRow}
-            />
-            {showCollection ? (
-              <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
-            ) : null}
-          </View>
-          <View testID="tile-meta" style={styles.metaColumn}>
-            <TileBadgeCluster
-              {...badgeClusterProps}
-              starSize={ROW_STAR_SIZE}
-            />
-            <View
-              testID="tile-progress-slot"
-              style={[styles.progressSlot, { width: progressSlotWidth }]}
-            >
-              {progress}
-            </View>
-          </View>
-        </>
+        <EntityTileRowContent
+          entity={entity}
+          selectMode={selectMode}
+          selected={selected}
+          reserveCollectionLine={reserveCollectionLine}
+          progress={progress}
+          progressSlotWidth={progressSlotWidth}
+        />
       )}
     </TileShell>
   );
@@ -191,20 +150,5 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: 4,
-  },
-  nameColumn: {
-    flex: 1,
-  },
-  nameRow: {
-    alignSelf: 'stretch',
-  },
-  metaColumn: {
-    flexShrink: 0,
-    alignItems: 'flex-end',
-    gap: TILE_META_ROW_GAP,
-  },
-  progressSlot: {
-    alignItems: 'flex-end',
-    justifyContent: 'center',
   },
 });
