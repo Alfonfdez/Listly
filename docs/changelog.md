@@ -2473,3 +2473,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/EntityPickerOptionRow.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/tests/components/EntityPickerOptionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract EntityPickerOptionRow for the entity picker badge + name rows with navigating chevron and selecting checkmark/tint modes, 36px entity icon badge, contrast ink and accessibility wiring; EntityPickerModal keeps pick/close, exclusion filtering, empty state, standalone row and footer unchanged and re-exports EntityOption.
 - Add 5 EntityPickerOptionRow tests and update harness baseline (257 files / 1800 tests). Phone smoke verified the Move to collection picker rows and Cancel returning with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/settings/SelectorInlineOption.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/tests/components/SelectorInlineOption.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract SelectorInlineOption for the inline selector option buttons with shared option geometry, selected/unselected border/text/background colors, optional 20px icon wrapper, stacked full-width layout and accessibility wiring; SelectorInline keeps the generic Option type, row layout and selection callback unchanged.
+- Add 5 SelectorInlineOption tests and update harness baseline (258 files / 1805 tests). Phone smoke verified the Edit list Standard/Numeric selector options and back navigation with unchanged data.
