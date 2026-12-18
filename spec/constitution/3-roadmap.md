@@ -2433,6 +2433,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lock passphrase field component
+
+Status: done.
+
+- Extracted the secure passphrase input into `LockPassphraseField` with shared FormField wrapper, invalid border mapping, optional placeholder and secure input props; `LockListFields` keeps its mode conditional, invalid error mapping, acknowledgement checkbox, error message and callbacks unchanged.
+- Tests: new `LockPassphraseField.test.tsx` with 5 cases; existing LockListFields, LockListModal and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (259 files / 1810 tests), harness baseline updated. Phone: Mercadona Lock list modal showed the Passphrase/Confirm passphrase fields and acknowledgement checkbox; Cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

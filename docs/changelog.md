@@ -2477,3 +2477,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/settings/SelectorInlineOption.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/tests/components/SelectorInlineOption.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract SelectorInlineOption for the inline selector option buttons with shared option geometry, selected/unselected border/text/background colors, optional 20px icon wrapper, stacked full-width layout and accessibility wiring; SelectorInline keeps the generic Option type, row layout and selection callback unchanged.
 - Add 5 SelectorInlineOption tests and update harness baseline (258 files / 1805 tests). Phone smoke verified the Edit list Standard/Numeric selector options and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/LockPassphraseField.tsx, ListlyApp/src/components/LockListFields.tsx, ListlyApp/tests/components/LockPassphraseField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract LockPassphraseField for the secure passphrase inputs with shared FormField wrapper, invalid border mapping, optional placeholder and secure input props; LockListFields keeps its mode conditional, error mapping, acknowledgement checkbox and callbacks unchanged.
+- Add 5 LockPassphraseField tests and update harness baseline (259 files / 1810 tests). Phone smoke verified the Lock list modal passphrase fields and Cancel returning with unchanged data.

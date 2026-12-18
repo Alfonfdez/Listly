@@ -1,11 +1,10 @@
-import { StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { VAULT_MODES, type VaultMode } from '../constants/types';
-import { FIELD_BOX, fieldBorderColor } from './componentStyles';
-import FormField from './FormField';
+import LockPassphraseField from './LockPassphraseField';
 import FieldError from './FieldError';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
@@ -40,15 +39,6 @@ export default function LockListFields({
   const fs = useFontSize();
   const labels = useLabels();
 
-  const fieldStyle = (invalid: boolean) => [
-    styles.input,
-    {
-      backgroundColor: c.background,
-      borderColor: fieldBorderColor(c, invalid),
-      color: c.text,
-      fontSize: fs(TYPE_SCALE.control),
-    },
-  ];
   const currentInvalid = error === labels.vault_wrong_current;
   const confirmInvalid = error === labels.vault_passphrase_mismatch;
   const passphraseInvalid = error === labels.vault_passphrase_too_short;
@@ -56,39 +46,26 @@ export default function LockListFields({
   return (
     <>
       {mode === VAULT_MODES.change ? (
-        <FormField label={labels.vault_current_passphrase_label} style={styles.field}>
-          <TextInput
-            style={fieldStyle(currentInvalid)}
-            value={current}
-            onChangeText={onCurrentChange}
-            secureTextEntry
-            autoCapitalize="none"
-            accessibilityLabel={labels.vault_current_passphrase_label}
-          />
-        </FormField>
+        <LockPassphraseField
+          label={labels.vault_current_passphrase_label}
+          value={current}
+          onChangeText={onCurrentChange}
+          invalid={currentInvalid}
+        />
       ) : null}
-      <FormField label={labels.vault_passphrase_label} style={styles.field}>
-        <TextInput
-          style={fieldStyle(passphraseInvalid)}
-          value={passphrase}
-          onChangeText={onPassphraseChange}
-          placeholder={labels.vault_passphrase_hint}
-          placeholderTextColor={c.textSecondary}
-          secureTextEntry
-          autoCapitalize="none"
-          accessibilityLabel={labels.vault_passphrase_label}
-        />
-      </FormField>
-      <FormField label={labels.vault_passphrase_confirm} style={styles.field}>
-        <TextInput
-          style={fieldStyle(confirmInvalid)}
-          value={confirmValue}
-          onChangeText={onConfirmChange}
-          secureTextEntry
-          autoCapitalize="none"
-          accessibilityLabel={labels.vault_passphrase_confirm}
-        />
-      </FormField>
+      <LockPassphraseField
+        label={labels.vault_passphrase_label}
+        value={passphrase}
+        onChangeText={onPassphraseChange}
+        invalid={passphraseInvalid}
+        placeholder={labels.vault_passphrase_hint}
+      />
+      <LockPassphraseField
+        label={labels.vault_passphrase_confirm}
+        value={confirmValue}
+        onChangeText={onConfirmChange}
+        invalid={confirmInvalid}
+      />
       <TouchableOpacity
         style={styles.checkRow}
         onPress={onToggleAcknowledged}
@@ -111,12 +88,6 @@ export default function LockListFields({
 }
 
 const styles = StyleSheet.create({
-  field: {
-    marginTop: 12,
-  },
-  input: {
-    ...FIELD_BOX,
-  },
   checkRow: {
     flexDirection: 'row',
     alignItems: 'center',
