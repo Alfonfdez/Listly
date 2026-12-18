@@ -2541,3 +2541,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/EntityFormSubmitButton.tsx, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/tests/components/EntityFormSubmitButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract EntityFormSubmitButton for the filled form submit button with shared submit geometry, primary background/background label, pressed/disabled feedback, async submit wiring and disabled accessibility state; EntityFormActions now composes only the outline buttons and submit button.
 - Add 5 EntityFormSubmitButton tests and update harness baseline (274 files / 1885 tests). Phone smoke verified the Edit list Save button and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/DetailEditButton.tsx, ListlyApp/src/components/DetailTitleRow.tsx, ListlyApp/tests/components/DetailEditButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract DetailEditButton for the header edit button with shared 6px padding, hit slop, medium theme-colored edit icon, accessibility label and press callback; DetailTitleRow keeps entity badge, two-line title and row styles unchanged.
+- Add 5 DetailEditButton tests and update harness baseline (275 files / 1890 tests). Phone smoke verified the Edit list header icon and back navigation with unchanged data.
