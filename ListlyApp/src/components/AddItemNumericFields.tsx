@@ -1,12 +1,10 @@
 import { StyleSheet, View } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { fieldSurface } from './componentStyles';
-import { ItemAmountField, ItemLineTotal, ItemQuantityField } from './ItemFields';
-import CalculatorTrigger from './CalculatorTrigger';
+import { ItemLineTotal, ItemQuantityField } from './ItemFields';
+import AddItemAmountField from './AddItemAmountField';
 
 interface Props {
   numeric: boolean;
@@ -35,19 +33,18 @@ export default function AddItemNumericFields({
   onOpenCalculator,
   draft,
 }: Props) {
-  const { activeColors: c } = useConfig();
   const fs = useFontSize();
 
   if (!numeric) return null;
 
-  const calculatorButton = <CalculatorTrigger onPress={onOpenCalculator} />;
-  const amountField = (
-    <ItemAmountField
-      value={draft.amountDisplay}
+  const amountWithCalculator = (
+    <AddItemAmountField
+      controlHeight={controlHeight}
+      amountDisplay={draft.amountDisplay}
       onChangeText={draft.onAmountChange}
       onFocus={draft.onAmountFocus}
       onBlur={draft.onAmountBlur}
-      style={[styles.input, styles.amountInput, fieldSurface(c), { height: controlHeight }]}
+      onOpenCalculator={onOpenCalculator}
     />
   );
   const quantityField = <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} />;
@@ -66,8 +63,7 @@ export default function AddItemNumericFields({
     return (
       <View testID="add-item-numeric-fields" style={styles.numericStack}>
         <View style={styles.numericRow}>
-          {amountField}
-          {calculatorButton}
+          {amountWithCalculator}
         </View>
         <View style={[styles.numericRow, styles.numericWrapRow]}>
           {quantityField}
@@ -80,8 +76,7 @@ export default function AddItemNumericFields({
 
   return (
     <View testID="add-item-numeric-fields" style={[styles.numericRow, styles.numericRowTop]}>
-      {amountField}
-      {calculatorButton}
+      {amountWithCalculator}
       {quantityField}
       {lineTotal}
     </View>
@@ -89,9 +84,6 @@ export default function AddItemNumericFields({
 }
 
 const styles = StyleSheet.create({
-  input: {
-    textAlignVertical: 'center',
-  },
   numericRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -110,11 +102,6 @@ const styles = StyleSheet.create({
   },
   numericSpacer: {
     flex: 1,
-  },
-  amountInput: {
-    flex: 1,
-    // Web inputs keep their intrinsic width unless they are allowed to shrink.
-    minWidth: 0,
   },
   lineTotal: {
     fontWeight: FONT_WEIGHT.bold,

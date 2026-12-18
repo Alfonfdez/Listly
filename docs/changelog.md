@@ -2569,3 +2569,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ItemFormQuantityField.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/tests/components/ItemFormQuantityField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ItemFormQuantityField for the quantity field with shared FormField label and compact quantity stepper/change forwarding; ItemFormNumericFields is now a thin layout composing the Amount, Quantity and Total field components.
 - Add 5 ItemFormQuantityField tests and update harness baseline (281 files / 1920 tests). Phone smoke verified the Tomates edit modal Quantity stepper draft increment and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddItemAmountField.tsx, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/tests/components/AddItemAmountField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemAmountField for the add-bar amount input plus calculator trigger with shared field surface, passed height, flex/min-width geometry, centered text alignment and callback forwarding; AddItemNumericFields keeps quantity, line total and inline/stacked layouts unchanged.
+- Add 5 AddItemAmountField tests and update harness baseline (282 files / 1925 tests). Phone smoke verified the Mercadona add bar Amount/Open calculator and calculator cancel with unchanged data.

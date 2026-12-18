@@ -2640,6 +2640,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Add item amount field component
+
+Status: done.
+
+- Extracted the add-bar amount input plus calculator trigger into `AddItemAmountField` with shared field surface, passed height, flex/min-width geometry, centered text alignment and callback forwarding; `AddItemNumericFields` keeps quantity, line total and inline/stacked row layouts unchanged.
+- Tests: new `AddItemAmountField.test.tsx` with 5 cases; existing AddItemNumericFields, AddItemBar, CalculatorTrigger, ItemFormModal and ItemFormAmountField suites stay integration gates. Gate: `npm run test:all` green (282 files / 1925 tests), harness baseline updated. Phone: Mercadona list detail add bar showed Amount + Open calculator; opening the calculator and cancelling left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
