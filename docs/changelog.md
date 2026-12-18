@@ -2557,3 +2557,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListDetailItemConfirmModals.tsx, ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/tests/components/ListDetailItemConfirmModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailItemConfirmModals for the selection-delete and clear-completed confirmations with exact count/done titles, messages, destructive styling and callbacks; ListDetailItemModals keeps edit modal, sort picker and re-exports ConfirmState.
 - Add 5 ListDetailItemConfirmModals tests and update harness baseline (278 files / 1905 tests). Phone smoke verified the selection delete confirmation and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemFormTotalField.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/tests/components/ItemFormTotalField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormTotalField for the line-total field with shared FormField wrapper, fixed-width vs wide stretch layout, line-total slot width calculation, currency/format forwarding and bold total styling; ItemFormNumericFields keeps amount/quantity fields, layout branches and callbacks unchanged.
+- Add 5 ItemFormTotalField tests and update harness baseline (279 files / 1910 tests). Phone smoke verified the Tomates edit modal Total field and unchanged data.

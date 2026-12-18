@@ -2613,6 +2613,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item form total field component
+
+Status: done.
+
+- Extracted the line-total field into `ItemFormTotalField` with shared FormField wrapper, fixed-width vs wide stretch layout, line-total slot width calculation, currency/format forwarding and bold total styling; `ItemFormNumericFields` keeps amount/quantity fields, three layout branches and callbacks unchanged.
+- Tests: new `ItemFormTotalField.test.tsx` with 5 cases; existing ItemFormNumericFields, ItemFields, ItemFormModal, AddItemNumericFields and AddItemBar suites stay integration gates. Gate: `npm run test:all` green (279 files / 1910 tests), harness baseline updated. Phone: Mercadona Tomates edit modal showed the Total field `4,50 €`; closing left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
