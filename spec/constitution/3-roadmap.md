@@ -2775,6 +2775,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Copy feedback component
+
+Status: done.
+
+- Extracted `CopyFeedback` and `CopyFeedbackProps` into its own module with shared empty-state guard, copy-feedback text resolution, green semibold single-line live-region styling and scaled caption/line-height; `ListHeaderActions` re-exports the component so existing imports stay unchanged while `CopyActions` remains there.
+- Tests: new `CopyFeedback.test.tsx` with 5 cases; existing ListHeaderActionButton, ListDetailScreen, ListsView and HomeScreen suites stay integration gates. Gate: `npm run test:all` green (295 files / 1990 tests), harness baseline updated. Phone: opening the Deuda list detail showed the header copy/lock controls (Copiar lista, Copiar lista con notas, Bloquear lista, Más acciones) intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
