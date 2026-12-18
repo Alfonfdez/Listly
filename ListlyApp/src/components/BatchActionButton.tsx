@@ -1,0 +1,86 @@
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useConfig } from '../context/ConfigContext';
+import { useFontSize } from '../hooks/useFontSize';
+import { PILL_RADIUS } from './componentStyles';
+import { FONT_WEIGHT } from '../constants/typography';
+import type { IconName } from '../constants/types';
+
+const ICON_SIZE = 16;
+const LABEL_FONT_SIZE = 13;
+
+interface Props {
+  icon: IconName;
+  label: string;
+  accessibilityLabel: string;
+  disabled: boolean;
+  tone: 'primary' | 'danger';
+  stacked: boolean;
+  onPress: () => void;
+}
+
+/** Bulk-action pill used by the list-detail batch toolbar. */
+export default function BatchActionButton({
+  icon,
+  label,
+  accessibilityLabel,
+  disabled,
+  tone,
+  stacked,
+  onPress,
+}: Props) {
+  const { activeColors: c } = useConfig();
+  const fs = useFontSize();
+  const color = disabled
+    ? c.textSecondary
+    : tone === 'danger' ? c.red : c.primary;
+
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={disabled}
+      style={[
+        styles.button,
+        styles.bulkButton,
+        stacked && styles.bulkButtonStacked,
+        { borderColor: c.border },
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+    >
+      <Ionicons name={icon} size={ICON_SIZE} color={color} />
+      <Text
+        numberOfLines={1}
+        style={[styles.label, { color, fontSize: fs(LABEL_FONT_SIZE) }]}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: PILL_RADIUS,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  bulkButton: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+    minWidth: 0,
+  },
+  bulkButtonStacked: {
+    flexBasis: '42%',
+    flexGrow: 1,
+  },
+  label: {
+    fontWeight: FONT_WEIGHT.semibold,
+    flexShrink: 1,
+  },
+});

@@ -2343,6 +2343,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Batch action button component
+
+Status: done.
+
+- Extracted the repeated bulk-action pill rendering into `BatchActionButton` with shared pill/bulk geometry, stacked layout, tone/disabled colors and accessibility wiring; `BatchToolbar` keeps the area wrapper, sort chip, `buildBatchActions` and labels unchanged.
+- Tests: new `BatchActionButton.test.tsx` with 5 cases; existing BatchToolbar, ListDetailStickyHeader, ListDetailScreen and batchActions utility suites stay integration gates. Gate: `npm run test:all` green (250 files / 1764 tests), harness baseline updated. Phone: Mercadona list detail showed the sort chip and All/None/Clear pills; sort picker opened and cancelled leaving `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
