@@ -2613,3 +2613,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/TileName.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileName.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract TileName and its two-line reserved-height constants into their own module with shared TileNameProps, line-height rounding and name/row styles; TileParts re-exports the component so existing tile imports stay unchanged.
 - Add 5 TileName tests and update harness baseline (292 files / 1975 tests). Phone smoke verified Home collection/list tile names and progress counts intact.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileParts.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/Tile.test.tsx, spec/constitution/3-roadmap.md
+- Remove the empty TileParts re-export barrel after the per-component extractions; Tile.tsx re-exports each tile component and prop type directly from its own module with the ./Tile API unchanged, and Tile.test.tsx imports from ./Tile.
+- No behavior or test-count change (292 files / 1975 tests); phone smoke verified Home tile names, badges and progress counts intact.

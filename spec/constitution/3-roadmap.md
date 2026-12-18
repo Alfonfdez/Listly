@@ -2739,6 +2739,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Remove tile parts barrel
+
+Status: done.
+
+- Removed the empty `TileParts` re-export barrel after the per-component extractions; `Tile.tsx` now re-exports each tile component and prop type directly from its own module while keeping the `./Tile` API unchanged, and `Tile.test.tsx` imports from `./Tile`.
+- Existing Tile, TileName, TileBadge, TileBadgeCluster, TileCollection, TileProgress, EntityTile, EntityTileCardContent, EntityTileRowContent, HomeScreen and ListsView suites stay green. Gate: `npm run test:all` green (292 files / 1975 tests). Phone: Home showed collection/list tile names, badges and progress counts (Compras 76/79, Viajes 9/10, Develop/Hogar 0/2, Deuda 7/8) intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
