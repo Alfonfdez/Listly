@@ -1,10 +1,5 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, DISABLED_STYLE, PRESSED_STYLE } from './componentStyles';
+import EntityFormSubmitButton from './EntityFormSubmitButton';
 import EntityFormOutlineButton from './EntityFormOutlineButton';
-import { TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from './textStyles';
 
 export interface SecondaryAction {
   key: string;
@@ -31,8 +26,6 @@ export default function EntityFormActions({
   onDelete,
   secondaryActions,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const hasDelete = Boolean(deleteLabel && onDelete);
 
   return (
@@ -56,32 +49,11 @@ export default function EntityFormActions({
         />
       ))}
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.createButton,
-          { backgroundColor: c.primary },
-          (!canSubmit || pressed) && PRESSED_STYLE,
-          !canSubmit && DISABLED_STYLE,
-        ]}
-        disabled={!canSubmit}
-        onPress={() => void onSubmit()}
-        accessibilityRole="button"
-        accessibilityLabel={submitLabel}
-        accessibilityState={{ disabled: !canSubmit }}
-      >
-        <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
-          {submitLabel}
-        </Text>
-      </Pressable>
+      <EntityFormSubmitButton
+        label={submitLabel}
+        canSubmit={canSubmit}
+        onSubmit={onSubmit}
+      />
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  createButton: {
-    marginTop: 16,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: BUTTON_PADDING_VERTICAL,
-    alignItems: 'center',
-  },
-});
