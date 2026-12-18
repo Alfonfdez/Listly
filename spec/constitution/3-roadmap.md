@@ -2586,6 +2586,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo source option component
+
+Status: done.
+
+- Extracted the photo source option rows into `PhotoSourceOption` with shared modal option geometry, surface background, primary xl icon, medium themed label, pressed feedback and accessibility label; `PhotoSourceModal` keeps modal shell/header/footer and native camera gating unchanged.
+- Tests: new `PhotoSourceOption.test.tsx` with 5 cases; existing PhotoSourceModal, PhotoSection, PhotoSectionAddTile, ItemFormModal and AddItemBar suites stay integration gates. Gate: `npm run test:all` green (276 files / 1895 tests), harness baseline updated. Phone: Mercadona Tomates edit modal Add photo tile opened the source modal with Take photo/Add from gallery and Cancel; cancelling both returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
