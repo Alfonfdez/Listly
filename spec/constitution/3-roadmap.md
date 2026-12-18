@@ -2496,6 +2496,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail list confirm modals component
+
+Status: done.
+
+- Extracted the merge-target and delete-list confirmations into `ListDetailListConfirmModals` with exact merge message/icon/warning tone/busy disabled mapping and delete labels/callbacks; `ListDetailListModals` keeps pickers, actions menu, lock/info modals and re-exports `MergeConfirmState`.
+- Tests: new `ListDetailListConfirmModals.test.tsx` with 5 cases; existing ListDetailModals, ListDetailPickerModals and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (266 files / 1845 tests), harness baseline updated. Phone: Mercadona More actions -> Delete list showed the delete confirmation title/message and Cancel/Delete list; Cancel returned to the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

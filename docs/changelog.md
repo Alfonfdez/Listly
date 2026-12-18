@@ -2505,3 +2505,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ModalFooterDangerAction.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooterDangerAction.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ModalFooterDangerAction for the icon-only destructive footer trigger with shared 46px/min-tap geometry, red border/icon, medium icon, stacked full width, disabled opacity and accessibility state; ModalFooter keeps close/cancel/confirm buttons, state mapping, row/actions group and border-top unchanged.
 - Add 5 ModalFooterDangerAction tests and update harness baseline (265 files / 1840 tests). Phone smoke verified the Tomates edit modal Delete danger action and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailListConfirmModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailListConfirmModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailListConfirmModals for the merge-target and delete-list confirmations with exact merge message/icon/warning tone/busy disabled mapping and delete labels/callbacks; ListDetailListModals keeps pickers, actions menu, lock/info modals and re-exports MergeConfirmState.
+- Add 5 ListDetailListConfirmModals tests and update harness baseline (266 files / 1845 tests). Phone smoke verified the Delete list confirmation and Cancel with unchanged data.
