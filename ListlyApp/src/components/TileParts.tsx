@@ -6,11 +6,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { NBSP } from '../constants/text';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import { contrastInk } from '../utils/color';
 import { isOn } from '../utils/flags';
 import type { EntityKind } from '../constants/types';
 import EntityIconBadge from './EntityIconBadge';
@@ -18,7 +15,6 @@ import NumericBadge from './NumericBadge';
 import SelectionChip from './SelectionChip';
 import TypeBadge from './TypeBadge';
 import type { Flag } from '../utils/flags';
-import { TYPE_SCALE } from '../constants/typography';
 import { TILE_BADGE_SIZE, tileStyles } from './tileStyles';
 
 // Tile names wrap to two lines; the row always reserves two lines of height so
@@ -107,40 +103,6 @@ export function TileBadgeCluster({
   );
 }
 
-interface TileCollectionProps {
-  collection?: { name: string; color: string };
-  reserveLine?: boolean;
-}
-
-export function TileCollection({ collection, reserveLine = false }: TileCollectionProps) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-
-  if (!collection && !reserveLine) return null;
-
-  // The pill is filled with the collection colour, so the name and the icon use
-  // the WCAG contrast ink instead of the colour itself (unreadable as text over
-  // the list's tinted tile).
-  const ink = collection ? contrastInk(collection.color) : c.textSecondary;
-  return (
-    <View testID="tile-collection" style={[tileStyles.collectionRow, !collection && tileStyles.collectionRowHidden]}>
-      <View
-        testID="tile-collection-pill"
-        style={[
-          tileStyles.collectionPill,
-          collection ? { backgroundColor: collection.color } : null,
-        ]}
-      >
-        <Ionicons name={ICONS.collection} size={COLLECTION_ICON_SIZE} color={ink} />
-        <Text style={[tileStyles.collectionName, { color: ink, fontSize: fs(TYPE_SCALE.caption) }]} numberOfLines={1}>
-          {collection?.name ?? NBSP}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-const COLLECTION_ICON_SIZE = 10;
 const LOCK_ICON_SIZE = 10;
 
 export function TileBadge({ icon, color, locked = false }: { icon: string; color: string; locked?: boolean }) {
@@ -166,3 +128,4 @@ export function TileBadge({ icon, color, locked = false }: { icon: string; color
 }
 
 export { TileProgress, type TileProgressProps } from './TileProgress';
+export { TileCollection, type TileCollectionProps } from './TileCollection';

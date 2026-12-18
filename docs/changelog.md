@@ -2597,3 +2597,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/TileProgress.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/TileProgress.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract TileProgress into its own module with shared localized progress label, secondary medium typography, right/stretch alignment/tabular numerals and hidden NBSP/opacity/accessibility behavior; TileParts and Tile re-export the component so existing tile imports stay unchanged.
 - Add 5 TileProgress tests and update harness baseline (288 files / 1955 tests). Phone smoke verified Home tile progress counts with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileCollection.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileCollection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileCollection into its own module with shared collection pill, icon/name contrast ink, hidden reserved line with NBSP and TileCollectionProps; TileParts re-exports the component so existing tile imports stay unchanged.
+- Add 5 TileCollection tests and update harness baseline (289 files / 1960 tests). Phone smoke verified Home collection/list tiles with unchanged data.
