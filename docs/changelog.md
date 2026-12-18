@@ -2601,3 +2601,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/TileCollection.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileCollection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract TileCollection into its own module with shared collection pill, icon/name contrast ink, hidden reserved line with NBSP and TileCollectionProps; TileParts re-exports the component so existing tile imports stay unchanged.
 - Add 5 TileCollection tests and update harness baseline (289 files / 1960 tests). Phone smoke verified Home collection/list tiles with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileBadge.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileBadge.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileBadge into its own module with shared entity icon badge size/contrast ink and locked overlay surface/border/icon/accessibility; TileParts re-exports the component so existing tile imports stay unchanged.
+- Add 5 TileBadge tests and update harness baseline (290 files / 1965 tests). Phone smoke verified Home collection/list tiles and badges with unchanged data.

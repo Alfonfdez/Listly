@@ -7,15 +7,14 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICONS } from '../constants/icons';
 import { isOn } from '../utils/flags';
 import type { EntityKind } from '../constants/types';
-import EntityIconBadge from './EntityIconBadge';
 import NumericBadge from './NumericBadge';
 import SelectionChip from './SelectionChip';
 import TypeBadge from './TypeBadge';
 import type { Flag } from '../utils/flags';
-import { TILE_BADGE_SIZE, tileStyles } from './tileStyles';
+import { tileStyles } from './tileStyles';
 
 // Tile names wrap to two lines; the row always reserves two lines of height so
 // cards and list rows stay the same height whether a name is 1 or 2 lines.
@@ -103,29 +102,6 @@ export function TileBadgeCluster({
   );
 }
 
-const LOCK_ICON_SIZE = 10;
-
-export function TileBadge({ icon, color, locked = false }: { icon: string; color: string; locked?: boolean }) {
-  const { activeColors: c } = useConfig();
-
-  return (
-    <View style={tileStyles.badgeWrap}>
-      <EntityIconBadge icon={icon} color={color} size={TILE_BADGE_SIZE} iconSize={ICON_SIZES.lg} />
-      {locked ? (
-        <View
-          testID="tile-lock"
-          accessible={false}
-          style={[
-            tileStyles.lockBadge,
-            { backgroundColor: c.surface, borderColor: c.border },
-          ]}
-        >
-          <Ionicons name={ICONS.lockFilled} size={LOCK_ICON_SIZE} color={c.textSecondary} />
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
 export { TileProgress, type TileProgressProps } from './TileProgress';
 export { TileCollection, type TileCollectionProps } from './TileCollection';
+export { TileBadge } from './TileBadge';
