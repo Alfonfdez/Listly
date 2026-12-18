@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
@@ -8,13 +7,13 @@ import { useAmountFormat } from '../hooks/useAmountFormat';
 import type { CurrencyId } from '../constants/currencies';
 import type { AmountFormat } from '../constants/types';
 import { resolveNumericListFormatDisplay } from '../utils/numericListFormat';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import { FIELD_BOX, PRESSED_STYLE } from './componentStyles';
+import { ICONS } from '../constants/icons';
 import FormField from './FormField';
+import NumericFormatTrigger from './NumericFormatTrigger';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { TYPE_SCALE } from '../constants/typography';
 
 const FORMAT_INHERIT = 'inherit' as const;
 
@@ -56,14 +55,14 @@ export default function NumericListFormatFields({
   return (
     <View style={styles.fields}>
       <FormField label={labels.settings_currency}>
-        <Trigger
+        <NumericFormatTrigger
           label={currencyText}
           accessibilityLabel={`${labels.settings_currency}: ${currencyText}`}
           onPress={() => setPicker('currency')}
         />
       </FormField>
       <FormField label={labels.settings_decimal_sep}>
-        <Trigger
+        <NumericFormatTrigger
           label={formatText}
           accessibilityLabel={`${labels.settings_decimal_sep}: ${formatText}`}
           onPress={() => setPicker('format')}
@@ -97,53 +96,9 @@ export default function NumericListFormatFields({
   );
 }
 
-function Trigger({
-  label,
-  accessibilityLabel,
-  onPress,
-}: {
-  label: string;
-  accessibilityLabel: string;
-  onPress: () => void;
-}) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.trigger,
-        { backgroundColor: c.surface, borderColor: c.border },
-        pressed && PRESSED_STYLE,
-      ]}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-    >
-      <Text
-        numberOfLines={1}
-        style={[styles.triggerText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
-      >
-        {label}
-      </Text>
-      <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   fields: {
     gap: 16,
     marginTop: 16,
-  },
-  trigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    ...FIELD_BOX,
-  },
-  triggerText: {
-    flex: 1,
-    fontWeight: FONT_WEIGHT.medium,
   },
 });

@@ -2442,6 +2442,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Numeric format trigger component
+
+Status: done.
+
+- Extracted the numeric list format picker trigger into `NumericFormatTrigger` with shared field box geometry, surface colors, pressed state, single-line label, trailing chevron and accessibility label; `NumericListFormatFields` keeps its FormFields, option builders, pickers and callbacks unchanged.
+- Tests: new `NumericFormatTrigger.test.tsx` with 5 cases; existing EditListScreen, CreateListScreen and option picker suites stay integration gates. Gate: `npm run test:all` green (260 files / 1815 tests), harness baseline updated. Phone: Mercadona Edit list showed the Currency and Decimal separator triggers; opening the currency picker and cancelling plus navigating back left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
