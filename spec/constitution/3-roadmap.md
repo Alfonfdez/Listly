@@ -2604,6 +2604,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail item confirm modals component
+
+Status: done.
+
+- Extracted the selection-delete and clear-completed confirmations into `ListDetailItemConfirmModals` with exact count/done titles, messages, destructive styling and callbacks; `ListDetailItemModals` keeps the edit modal, sort picker and re-exports `ConfirmState`.
+- Tests: new `ListDetailItemConfirmModals.test.tsx` with 5 cases; existing ListDetailModals, ListDetailScreen, ListDetailItemEditModal and picker suites stay integration gates. Gate: `npm run test:all` green (278 files / 1905 tests), harness baseline updated. Phone: Mercadona list detail select mode selected one item and Delete opened the selection confirmation (Delete 1 item?); cancelling and exiting select mode left the list at `17/17` with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
