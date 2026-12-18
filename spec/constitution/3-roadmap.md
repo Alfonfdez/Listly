@@ -2703,6 +2703,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Tile collection component
+
+Status: done.
+
+- Extracted `TileCollection` into its own module with shared collection pill, icon/name contrast ink, hidden reserved line with NBSP and `TileCollectionProps`; `TileParts` re-exports the component so existing tile imports stay unchanged.
+- Tests: new `TileCollection.test.tsx` with 5 cases; existing Tile, EntityTile, EntityTileCardContent, EntityTileRowContent, TileProgress, HomeScreen and ListsView suites stay integration gates. Gate: `npm run test:all` green (289 files / 1960 tests), harness baseline updated. Phone: Home showed collection/list tiles with names, icons and progress counts intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
