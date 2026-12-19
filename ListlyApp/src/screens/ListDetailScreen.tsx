@@ -1,18 +1,10 @@
 import { useCallback, useMemo } from 'react';
-import type { ScrollView } from 'react-native';
-import { useAnimatedRef } from 'react-native-reanimated';
-import type { SortableGridRenderItem } from 'react-native-sortables';
 import { CommonActions, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { LIST_KINDS, MERGE_NOTICE, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
-import type { Item, ListWithCounts } from '../database/types';
+import { MERGE_NOTICE, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
+import type { ListWithCounts } from '../database/types';
 import { useApp } from '../context/AppContext';
-import { useScreenSearch } from '../hooks/useScreenSearch';
-import { useSelectMode } from '../hooks/useSelectMode';
-import { useDragOrder } from '../hooks/useDragOrder';
 import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
-import { uniqueNormalizedNames } from '../utils/validation';
-import { filterItemsByQuery, searchHidesItem } from '../utils/search';
 import { otherUnlockedLists } from '../utils/listFilters';
 import { resolveListDetailActions, resolveListDetailFeedback } from '../utils/listDetailState';
 import { parseItemPhotos } from '../utils/itemPhotos';
@@ -22,25 +14,17 @@ import NotFoundScreen from '../components/NotFoundScreen';
 import ListDetailBody from '../components/ListDetailBody';
 import { buildListDetailBodyProps } from '../hooks/listDetailBodyProps';
 import ListDetailHeader from '../components/ListDetailHeader';
-import ListDetailItemRow from '../components/ListDetailItemRow';
 import ListDetailModals from '../components/ListDetailModals';
 import LoadingIndicator from '../components/LoadingIndicator';
 import ListDetailLockGate from '../components/ListDetailLockGate';
-import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { buildListDetailModalProps } from '../hooks/listDetailModalProps';
 import { useListDetailLockSubmit } from '../hooks/useListDetailLockSubmit';
-import { useItemSort } from '../hooks/useItemSort';
-import { useClipboardCopy } from '../hooks/useClipboardCopy';
-import { useMergeNotice } from '../hooks/useMergeNotice';
+import { useListDetailItemControls } from '../hooks/useListDetailItemControls';
 import { useMergeFlow } from '../hooks/useMergeFlow';
-import { useItemEditing } from '../hooks/useItemEditing';
-import { useBatchItemActions } from '../hooks/useBatchItemActions';
 import { useListDetailActions } from '../hooks/useListDetailActions';
 import { useListDetailVault } from '../hooks/useListDetailVault';
-import { useListDetailProgress } from '../hooks/useListDetailProgress';
 import { useListDetailItems } from '../hooks/useListDetailItems';
 import { useItemStore } from '../hooks/useItemStore';
-import { useItemScroll } from '../hooks/useItemScroll';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 
 export default function ListDetailScreen() {
@@ -53,9 +37,6 @@ export default function ListDetailScreen() {
   const labels = useLabels();
   const keyboardHeight = useKeyboardHeight();
   const keyboardOpen = keyboardHeight > 0;
-  // Animated ref to the items scroll container so the sortable grid can
-  // auto-scroll while an item is dragged near the top/bottom edge.
-  const itemsScrollRef = useAnimatedRef<ScrollView>();
 
   const list = useMemo(() => lists.find(l => l.id === listId), [lists, listId]);
   const listFormat = useMemo(
@@ -81,7 +62,6 @@ export default function ListDetailScreen() {
     dataVersion,
   });
   const store = useItemStore({ listId, repoItems, refresh, vault });
-  const { reorder, toggle } = store;
   const items = store.items;
   const hasPhotos = useMemo(() => items.some(i => parseItemPhotos(i.pictures).length > 0), [items]);
   const unlockedLists = useMemo(
@@ -109,92 +89,60 @@ export default function ListDetailScreen() {
     ),
   });
 
-  const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
-
-  const select = useSelectMode({
-    deleteMany: store.removeMany,
-    afterDelete: refresh,
-  });
   const {
+    searchActive,
+    query,
+    setQuery,
+    closeSearch,
+    select,
     selectMode,
     selectedIds,
-    toggleItem,
-    toggleSelectMode,
     toggleSelectAll,
     exitSelectMode,
     openDeleteConfirm,
-  } = select;
-
-  useSelectSearchHeader({
-    navigation,
-    searchActive,
-    onSearchClose: closeSearch,
-    onSearchToggle: openSearch,
-    selectMode,
-    visible: items.length > 0,
-    showSelect: items.length > 0,
-    showSearch: items.length > 0,
-    onToggleSelect: toggleSelectMode,
-  });
-
-  const existingNames = useMemo(() => uniqueNormalizedNames(items.map(i => i.name)), [items]);
-  const filteredItems = useMemo(() => filterItemsByQuery(items, query), [items, query]);
-
-  const { display: dragItems, onDragEnd: handleDragEnd } = useDragOrder(
-    filteredItems,
-    useCallback((ids: number[]) => {
-      void reorder(ids);
-    }, [reorder]),
-  );
-
-  const sort = useItemSort({ filteredItems, dragItems });
-  const {
+    existingNames,
+    handleDragEnd,
+    sort,
+    sortLabel,
+    sortActive,
     sortDirection,
     openSortModal,
-    sortActive,
     displayItems,
-    sortLabel,
-  } = sort;
-
-  const selectableItemIds = useMemo(() => displayItems.map(item => item.id), [displayItems]);
-
-  const {
-    registerRow,
-    requestReveal,
-    onScroll: handleItemsScroll,
-    onLayout: handleItemsLayout,
-    onContentSizeChange: handleItemsContentSize,
-  } = useItemScroll({ scrollRef: itemsScrollRef, keyboardOpen });
-  const clipboard = useClipboardCopy({ list, items, refresh });
-  const { copiedAction, copiedToName, copyList } = clipboard;
-
-  const mergeNoticeVisible = useMergeNotice(notice);
-
-  const editing = useItemEditing({
+    selectableItemIds,
+    itemsScrollRef,
+    handleItemsScroll,
+    handleItemsLayout,
+    handleItemsContentSize,
+    clipboard,
+    copiedAction,
+    copiedToName,
+    copyList,
+    mergeNoticeVisible,
+    editing,
+    batch,
+    openClearCompleted,
+    completeAll,
+    uncompleteAll,
+    numeric,
+    done,
+    total,
+    pct,
+    countPercentText,
+    valueProgress,
+    handleAdded,
+    renderItem,
+    noResults,
+  } = useListDetailItemControls({
+    list,
     items,
-    update: store.update,
-    remove: store.remove,
+    store,
+    refresh,
+    navigation,
+    listFormat,
+    locked,
+    keyboardOpen,
+    notice,
   });
-  const { setEditing } = editing;
-
-  const batch = useBatchItemActions({
-    setAllChecked: store.setAllChecked,
-    deleteCompleted: store.deleteCompleted,
-  });
-  const { openClearCompleted, completeAll, uncompleteAll } = batch;
-
-  const numeric = list?.kind === LIST_KINDS.numeric;
-  const { done, total, pct, countPercentText, valueProgress } = useListDetailProgress(items, numeric, listFormat);
-
-  const handleAdded = useCallback((item: Item | null) => {
-    if (!item) return;
-    // A search that hides the item you just wrote is worse than losing the
-    // filter: clear it so the new row can actually be shown.
-    if (query.trim() !== '' && searchHidesItem(query, item)) {
-      closeSearch();
-    }
-    requestReveal(item.id);
-  }, [query, closeSearch, requestReveal]);
 
   const submitLock = useListDetailLockSubmit({
     locked,
@@ -204,23 +152,6 @@ export default function ListDetailScreen() {
     markPassphraseChanged,
     refresh,
   });
-
-  const renderItem = useCallback<SortableGridRenderItem<Item>>(
-    ({ item }) => (
-      <ListDetailItemRow
-        item={item}
-        selectMode={selectMode}
-        selected={selectedIds.has(item.id)}
-        numeric={numeric}
-        amountFormat={listFormat}
-        registerRow={registerRow}
-        onToggleItem={toggleItem}
-        onToggle={toggle}
-        onEditItem={setEditing}
-      />
-    ),
-    [selectMode, selectedIds, toggleItem, toggle, setEditing, numeric, listFormat, registerRow],
-  );
 
   if (!list) {
     return <NotFoundScreen />;
@@ -301,7 +232,6 @@ export default function ListDetailScreen() {
     />
   );
 
-  const noResults = searchActive && items.length > 0 && filteredItems.length === 0;
   const bodyProps = buildListDetailBodyProps({
     keyboardOpen,
     keyboardHeight,

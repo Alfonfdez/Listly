@@ -3018,6 +3018,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail item controls hook
+
+Status: done.
+
+- Extracted the item-facing hook orchestration from `ListDetailScreen` into `useListDetailItemControls`: search state, select mode/header wiring, normalized names/filtering, drag/sort ordering, selectable ids, item scroll ref/handlers, clipboard copy/feedback, merge notice, editing, batch actions, numeric detection/progress, `handleAdded`, `renderItem` and `noResults`; the screen keeps vault/actions/items/store/merge setup, early states, header/body/modal composition and `submitLock`.
+- Tests: new `useListDetailItemControls.test.tsx` with 5 cases; existing ListDetailScreen, ListDetailBody, listDetailBodyProps, ListDetailModals and list-detail component/hook suites stay integration gates. Gate: `npm run test:all` green (326 files / 2145 tests), harness baseline and hooks inventory updated. Phone: Deuda list detail showed 8/9, 380,26 € progress, header controls, Todo/Nada/Limpiar toolbar, item rows and Añade un elemento add bar; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
