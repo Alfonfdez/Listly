@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { useLabels } from '../hooks/useLabels';
 import { ROUTES, type ListViewMode, type NavigationProp } from '../constants/types';
 import ListsFab from './ListsFab';
 import ListsSelectionBar from './ListsSelectionBar';
-import AddChooserModal from './AddChooserModal';
-import ConfirmModal from './ConfirmModal';
+import ListsActionsDialogs from './ListsActionsDialogs';
 
 interface Props {
   mode: ListViewMode;
@@ -39,7 +37,6 @@ export default function ListsActions({
   onConfirmDelete,
 }: Props) {
   const navigation = useNavigation<NavigationProp<'Home'>>();
-  const labels = useLabels();
   const [chooserVisible, setChooserVisible] = useState(false);
 
   return (
@@ -60,9 +57,9 @@ export default function ListsActions({
         />
       )}
 
-      <AddChooserModal
-        visible={chooserVisible}
-        onClose={() => setChooserVisible(false)}
+      <ListsActionsDialogs
+        chooserVisible={chooserVisible}
+        onCloseChooser={() => setChooserVisible(false)}
         onAddList={() => {
           setChooserVisible(false);
           navigation.navigate(ROUTES.CreateList);
@@ -71,17 +68,10 @@ export default function ListsActions({
           setChooserVisible(false);
           navigation.navigate(ROUTES.CreateCollection);
         }}
-      />
-
-      <ConfirmModal
-        visible={deleteConfirmVisible}
-        title={labels.select_delete_lists_confirm(selectedCount)}
-        message={labels.select_delete_lists_message}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.select_delete}
-        onCancel={onCancelDeleteConfirm}
-        onConfirm={onConfirmDelete}
-        destructive
+        deleteConfirmVisible={deleteConfirmVisible}
+        selectedCount={selectedCount}
+        onCancelDeleteConfirm={onCancelDeleteConfirm}
+        onConfirmDelete={onConfirmDelete}
       />
     </>
   );
