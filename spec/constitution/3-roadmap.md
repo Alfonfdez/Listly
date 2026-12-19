@@ -2820,6 +2820,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity picker standalone row component
+
+Status: done.
+
+- Extracted the optional standalone collection row from `EntityPickerModal` into `EntityPickerStandaloneRow` with shared selected tint/checkmark, collection icon badge, theme colors and press callback; `EntityPickerModal` keeps the picker shell, option filtering, empty state and close-on-pick unchanged.
+- Tests: new `EntityPickerStandaloneRow.test.tsx` with 5 cases; existing ListPickerModal, CollectionPickerModal, ListDetailPickerModals, ListDetailModals, PickerRow and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (299 files / 2010 tests), harness baseline updated. Phone: Deuda More actions opened the move-to-collection picker listing Compras/Viajes/Develop/Hogar; dismissed without selecting and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

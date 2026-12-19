@@ -2649,3 +2649,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/CollectionDeleteRow.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/tests/components/CollectionDeleteRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the inline collection row from CollectionDeleteModal into CollectionDeleteRow with shared tinted surface, 28px entity icon badge/xs contrast glyph, semibold single-line name and row layout; CollectionDeleteModal keeps the scroll sizing, message, options and footer unchanged.
 - Add 5 CollectionDeleteRow tests and update harness baseline (298 files / 2005 tests). Phone smoke verified the Compras/Viajes delete-many modal rows and cancelled with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/EntityPickerStandaloneRow.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/tests/components/EntityPickerStandaloneRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the optional standalone collection row from EntityPickerModal into EntityPickerStandaloneRow with shared selected tint/checkmark, collection icon badge, theme colors and press callback; EntityPickerModal keeps the picker shell, option filtering, empty state and close-on-pick unchanged.
+- Add 5 EntityPickerStandaloneRow tests and update harness baseline (299 files / 2010 tests). Phone smoke opened the move-to-collection picker from Deuda More actions and dismissed it with unchanged data.

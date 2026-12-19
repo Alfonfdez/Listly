@@ -1,12 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { PickerModal, PickerRow, pickerStyles } from './PickerModal';
+import { PickerModal } from './PickerModal';
 import ModalFooter from './ModalFooter';
+import EntityPickerStandaloneRow from './EntityPickerStandaloneRow';
 import EntityPickerOptionRow, { type EntityOption } from './EntityPickerOptionRow';
-import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import type { ModalTone } from './ModalHeader';
 import { TYPE_SCALE } from '../constants/typography';
@@ -73,9 +72,6 @@ export default function EntityPickerModal({
     onClose();
   };
 
-  const selectedCheck = (isSelected: boolean) =>
-    isSelected ? <Ionicons name={ICONS.checkmark} size={ICON_SIZES.md} color={c.primary} /> : null;
-
   return (
     <PickerModal
       visible={visible}
@@ -87,26 +83,13 @@ export default function EntityPickerModal({
       footer={<ModalFooter closeLabel={cancelLabel} onClose={onClose} />}
     >
       {standalone ? (
-        <PickerRow
+        <EntityPickerStandaloneRow
           label={standalone.label}
           selected={standalone.selected}
-          selectedTint
           onPress={() => {
             standalone.onPress();
             onClose();
           }}
-          accessibilityLabel={standalone.label}
-          leading={
-            <View
-              style={[
-                pickerStyles.iconBadge,
-                { backgroundColor: c.background, borderWidth: 1, borderColor: c.border },
-              ]}
-            >
-              <Ionicons name={ICONS.collection} size={ICON_SIZES.sm} color={c.textSecondary} />
-            </View>
-          }
-          trailing={selectedCheck(standalone.selected)}
         />
       ) : null}
       {showEmpty ? (
