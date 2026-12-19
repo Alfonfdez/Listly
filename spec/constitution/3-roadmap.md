@@ -2964,6 +2964,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item list grid component
+
+Status: done.
+
+- Extracted the single-column `Sortable.Grid` configuration from `ItemList` into `ItemListGrid` with shared id string keys, renderer/columns/sort state/row gap, disabled enter/exit animations, scroll ref, vertical auto-scroll tuning and drag-end callback; `ItemList` keeps the scroll container, empty state, padding/select-mode styles and layout/scroll handlers unchanged.
+- Tests: new `ItemListGrid.test.tsx` with 5 cases; existing ItemListEmpty, ListDetailScreen, ListDetailModals, ListDetailItemRow, ListDetailBottomBar, ListsGridSection and ListsSectionGrid suites stay integration gates. Gate: `npm run test:all` green (315 files / 2090 tests), harness baseline updated. Phone: Deuda list detail opened with 8/9, 380,26 € progress and item rows plus edit controls intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
