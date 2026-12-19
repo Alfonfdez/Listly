@@ -3000,6 +3000,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail body component
+
+Status: done.
+
+- Extracted the list-detail body JSX (search bar, sticky header/batch toolbar, select-all row, item list, bottom bar and body keyboard padding) from `ListDetailScreen` into `ListDetailBody` with grouped component props and local body/top-pad/header-surface styles; removed the now-unused `screens/listDetailStyles.ts`. `ListDetailScreen` keeps its hooks, early lock/loading/not-found states, header/modal builders and callbacks unchanged.
+- Tests: new `ListDetailBody.test.tsx` with 5 cases; existing ListDetailScreen, ListDetailHeader, ListDetailStickyHeader, ListDetailSelectAllRow, ListDetailBottomBar, ListDetailSearchBar, ItemListGrid and ItemListEmpty suites stay integration gates. Gate: `npm run test:all` green (324 files / 2135 tests), harness baseline updated. Phone: Deuda list detail showed 8/9, 380,26 € progress, header controls, todo/none/clear toolbar, item rows and the add-item bar; back to Home with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
