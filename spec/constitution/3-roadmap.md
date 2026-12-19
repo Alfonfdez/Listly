@@ -2892,6 +2892,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists grid section component
+
+Status: done.
+
+- Extracted the repeated section-title + sortable-grid block from `ListsSections` into generic `ListsGridSection` with shared optional title, optional grid, gridKey/data/renderItem/columns/gaps/sortEnabled forwarding, scrollRef and drag callbacks including optional active-item-dropped.
+- Tests: new `ListsGridSection.test.tsx` with 5 cases; existing ListsSectionGrid, ListsView, HomeScreen, ListsScreen, CollectionsScreen and CollectionDetailScreen suites stay integration gates. Gate: `npm run test:all` green (307 files / 2050 tests), harness baseline updated. Phone: Home still showed collections/lists (Compras 76/79, Viajes 9/10, Deuda) and opening Compras listed Mercadona/Eink/Ametller rows; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
