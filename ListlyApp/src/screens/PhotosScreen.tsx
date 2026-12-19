@@ -16,7 +16,7 @@ import { PHOTO_CARD_METRICS } from '../constants/layout';
 import ScreenShell from '../components/ScreenShell';
 import LoadingIndicator from '../components/LoadingIndicator';
 import SelectAllRow from '../components/SelectAllRow';
-import SelectionActionBar from '../components/SelectionActionBar';
+import PhotosSelectionBar from '../components/PhotosSelectionBar';
 import PhotosEmptyState from '../components/photos/PhotosEmptyState';
 import PhotosHeader from '../components/photos/PhotosHeader';
 import PhotosScreenModals from '../components/photos/PhotosScreenModals';
@@ -164,14 +164,10 @@ export default function PhotosScreen() {
       />
 
       {selectMode ? (
-        <SelectionActionBar
+        <PhotosSelectionBar
           selectedCount={selectedIds.size}
-          countLabel={labels.select_selected(selectedIds.size)}
-          deleteLabel={labels.select_delete}
-          cancelLabel={labels.common_cancel}
           onDelete={openDeleteConfirm}
           onCancel={exitSelectMode}
-          deleteAccessibilityLabel={labels.select_delete}
         />
       ) : null}
 

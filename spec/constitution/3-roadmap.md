@@ -2928,6 +2928,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photos selection bar component
+
+Status: done.
+
+- Extracted the Photos selection bar wiring from `PhotosScreen` into `PhotosSelectionBar` with shared count label, Delete/Cancel labels, delete accessibility label and callbacks; `PhotosScreen` keeps the select-all row, photo list, header/modals and selection hooks unchanged.
+- Tests: new `PhotosSelectionBar.test.tsx` with 5 cases; existing SelectionActionBar, ListsSelectionBar, SelectAllRow, PhotosHeader, PhotosScreenModals and PhotosScreen suites stay integration gates. Gate: `npm run test:all` green (311 files / 2070 tests), harness baseline updated. Phone: drawer -> Fotos showed 1 photo/3 missing; select mode then showed `0 seleccionados` with Eliminar and Cancelar; closed the app without selecting or changing data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
