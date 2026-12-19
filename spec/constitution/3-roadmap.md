@@ -2847,6 +2847,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Detail progress counter row component
+
+Status: done.
+
+- Extracted the repeated caption counter row from `DetailProgressSection` into `DetailProgressCounterRow` with shared left/right text, optional percentage, row layout, medium secondary caption typography, optional testID/accessibility label and scaled font size; `DetailProgressSection` keeps bars, contrast/track colors, value slot and conditionals unchanged.
+- Tests: new `DetailProgressCounterRow.test.tsx` with 5 cases; existing DetailProgressSection, DetailHeader, ProgressBar, ListDetailScreen and CollectionDetailScreen suites stay integration gates. Gate: `npm run test:all` green (302 files / 2025 tests), harness baseline updated. Phone: Deuda detail header showed 8/9, 88,89 % and 380,26 € / 380,26 € progress rows intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
