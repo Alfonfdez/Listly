@@ -1,14 +1,10 @@
-import { StyleSheet, Text } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
-import { useLabels } from '../hooks/useLabels';
 import { PickerModal } from './PickerModal';
 import ModalFooter from './ModalFooter';
 import EntityPickerStandaloneRow from './EntityPickerStandaloneRow';
-import EntityPickerOptionRow, { type EntityOption } from './EntityPickerOptionRow';
+import EntityPickerOptionList from './EntityPickerOptionList';
+import type { EntityOption } from './EntityPickerOptionRow';
 import type { IconName } from '../constants/types';
 import type { ModalTone } from './ModalHeader';
-import { TYPE_SCALE } from '../constants/typography';
 
 export type { EntityOption } from './EntityPickerOptionRow';
 
@@ -57,16 +53,7 @@ export default function EntityPickerModal({
   standalone,
   emptyLabel,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const labels = useLabels();
-
   const selecting = selectedId !== undefined;
-  const available = excludeId === undefined
-    ? options
-    : options.filter(option => option.id !== excludeId);
-  const showEmpty = !standalone && available.length === 0;
-
   const pick = (id: number) => {
     onSelect(id);
     onClose();
@@ -92,28 +79,15 @@ export default function EntityPickerModal({
           }}
         />
       ) : null}
-      {showEmpty ? (
-        <Text style={[styles.empty, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
-          {emptyLabel ?? labels.list_picker_empty}
-        </Text>
-      ) : (
-        available.map(option => (
-          <EntityPickerOptionRow
-            key={option.id}
-            option={option}
-            selecting={selecting}
-            selected={selecting && selectedId === option.id}
-            onPress={() => pick(option.id)}
-          />
-        ))
-      )}
+      <EntityPickerOptionList
+        options={options}
+        selecting={selecting}
+        selectedId={selectedId}
+        excludeId={excludeId}
+        hideEmpty={Boolean(standalone)}
+        emptyLabel={emptyLabel}
+        onPick={pick}
+      />
     </PickerModal>
   );
 }
-
-const styles = StyleSheet.create({
-  empty: {
-    textAlign: 'center',
-    paddingVertical: 20,
-  },
-});
