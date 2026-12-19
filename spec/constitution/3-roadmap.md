@@ -2919,6 +2919,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Entity picker option list component
+
+Status: done.
+
+- Extracted the filtered option rows and empty-message branch from `EntityPickerModal` into `EntityPickerOptionList` with shared excluded-id filtering, selecting-mode selection/checkmark logic, default/overridden empty label, hide-empty behavior for standalone rows and pick callback; `EntityPickerModal` keeps the modal shell, standalone row, close-on-pick and exported `EntityOption` type unchanged.
+- Tests: new `EntityPickerOptionList.test.tsx` with 5 cases; existing EntityPickerStandaloneRow, EntityPickerOptionRow, ListPickerModal, CollectionPickerModal, ListDetailPickerModals, ListDetailModals and PickerRow suites stay integration gates. Gate: `npm run test:all` green (310 files / 2065 tests), harness baseline updated. Phone: Deuda More actions -> Mover a una colección showed Compras/Viajes/Develop/Hogar option rows in the picker; backed out without selecting and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
