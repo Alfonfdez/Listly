@@ -2874,6 +2874,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists selection bar component
+
+Status: done.
+
+- Extracted the selection-mode bar wiring from `ListsActions` into `ListsSelectionBar` with shared count/Delete/Cancel labels, delete/exit accessibility labels, pin/unpin labels and icons, callbacks and `SelectionActionBar` props; `ListsActions` keeps the FAB branch, add chooser and delete confirmation unchanged.
+- Tests: new `ListsSelectionBar.test.tsx` with 5 cases; existing SelectionActionBar, ListsView, ListsViewHeader, ListsFab, HomeScreen, ListsScreen, CollectionsScreen and ListsSelectionModals suites stay integration gates. Gate: `npm run test:all` green (305 files / 2040 tests), harness baseline updated. Phone: Home select mode selected one collection and showed `1 seleccionado` with Eliminar, Fijar, Cancelar; tapping Cancelar restored the grid with Compras 76/79 unchanged and closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

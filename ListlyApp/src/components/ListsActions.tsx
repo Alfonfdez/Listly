@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useLabels } from '../hooks/useLabels';
 import { ROUTES, type ListViewMode, type NavigationProp } from '../constants/types';
-import { ICONS } from '../constants/icons';
 import ListsFab from './ListsFab';
-import SelectionActionBar from './SelectionActionBar';
+import ListsSelectionBar from './ListsSelectionBar';
 import AddChooserModal from './AddChooserModal';
 import ConfirmModal from './ConfirmModal';
 
@@ -52,19 +51,12 @@ export default function ListsActions({
           onOpenChooser={() => setChooserVisible(true)}
         />
       ) : (
-        <SelectionActionBar
+        <ListsSelectionBar
           selectedCount={selectedCount}
-          countLabel={labels.select_selected(selectedCount)}
-          deleteLabel={labels.select_delete}
-          cancelLabel={labels.common_cancel}
-          onDelete={onOpenDeleteConfirm}
-          onCancel={onExitSelectMode}
-          deleteAccessibilityLabel={labels.select_delete}
-          cancelAccessibilityLabel={labels.select_exit_mode}
-          onPin={onPinPress}
-          pinLabel={allSelectedPinned ? labels.select_unpin : labels.select_pin}
-          pinIcon={allSelectedPinned ? ICONS.starOutline : ICONS.star}
-          pinAccessibilityLabel={allSelectedPinned ? labels.select_unpin : labels.select_pin}
+          allSelectedPinned={allSelectedPinned}
+          onPinPress={onPinPress}
+          onOpenDeleteConfirm={onOpenDeleteConfirm}
+          onExitSelectMode={onExitSelectMode}
         />
       )}
 
