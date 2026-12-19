@@ -2697,3 +2697,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/EntityPickerOptionList.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/tests/components/EntityPickerOptionList.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the filtered option rows and empty-message branch from EntityPickerModal into EntityPickerOptionList with shared excluded-id filtering, selecting-mode selection/checkmark logic, default/overridden empty label, hide-empty behavior for standalone rows and pick callback; EntityPickerModal keeps the modal shell, standalone row, close-on-pick and exported EntityOption type unchanged.
 - Add 5 EntityPickerOptionList tests and update harness baseline (310 files / 2065 tests). Phone smoke verified the Deuda move-to-collection picker rows and dismissed with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/PhotosSelectionBar.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/PhotosSelectionBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the Photos selection bar wiring from PhotosScreen into PhotosSelectionBar with shared count label, Delete/Cancel labels, delete accessibility label and callbacks; PhotosScreen keeps the select-all row, photo list, header/modals and selection hooks unchanged.
+- Add 5 PhotosSelectionBar tests and update harness baseline (311 files / 2070 tests). Phone smoke verified the Fotos screen and select-mode 0 seleccionados bar with Eliminar/Cancelar and unchanged data.
