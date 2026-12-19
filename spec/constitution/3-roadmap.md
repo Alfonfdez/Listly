@@ -2865,6 +2865,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists fab component
+
+Status: done.
+
+- Extracted the mode-aware floating add button from `ListsActions` into `ListsFab` with shared Home chooser callback, Collections create-collection navigation, Collection-detail create-list navigation with collectionId, default create-list navigation and label selection; `ListsActions` keeps selection bar, add chooser and delete confirmation unchanged.
+- Tests: new `ListsFab.test.tsx` with 5 cases; existing ListsView, ListsViewHeader, ListsSectionGrid, HomeScreen, ListsScreen, CollectionsScreen and CollectionDetailScreen suites stay integration gates. Gate: `npm run test:all` green (304 files / 2035 tests), harness baseline updated. Phone: Home add FAB opened the Añadir chooser; closing it and opening Compras then its Añadir lista FAB reached Crear lista, backed out without saving and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

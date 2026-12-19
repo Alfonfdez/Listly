@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useLabels } from '../hooks/useLabels';
-import { LIST_VIEW_MODES, ROUTES, type ListViewMode, type NavigationProp } from '../constants/types';
+import { ROUTES, type ListViewMode, type NavigationProp } from '../constants/types';
 import { ICONS } from '../constants/icons';
-import Fab from './Fab';
+import ListsFab from './ListsFab';
 import SelectionActionBar from './SelectionActionBar';
 import AddChooserModal from './AddChooserModal';
 import ConfirmModal from './ConfirmModal';
@@ -43,26 +43,13 @@ export default function ListsActions({
   const labels = useLabels();
   const [chooserVisible, setChooserVisible] = useState(false);
 
-  const inHome = mode === LIST_VIEW_MODES.home;
-  const inCollections = mode === LIST_VIEW_MODES.collections;
-  const inCollectionDetail = mode === LIST_VIEW_MODES.collection;
-
   return (
     <>
       {!selectMode ? (
-        <Fab
-          onPress={() => {
-            if (inHome) {
-              setChooserVisible(true);
-            } else if (inCollectionDetail) {
-              navigation.navigate(ROUTES.CreateList, { collectionId });
-            } else if (inCollections) {
-              navigation.navigate(ROUTES.CreateCollection);
-            } else {
-              navigation.navigate(ROUTES.CreateList);
-            }
-          }}
-          accessibilityLabel={inCollections ? labels.home_add_collection_fab : labels.home_add}
+        <ListsFab
+          mode={mode}
+          collectionId={collectionId}
+          onOpenChooser={() => setChooserVisible(true)}
         />
       ) : (
         <SelectionActionBar
