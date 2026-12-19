@@ -1,26 +1,17 @@
-import { useCallback, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, type ScrollView } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
-import Sortable, {
-  type SortableGridDragEndParams,
-  type SortableGridRenderItem,
-} from 'react-native-sortables';
-import type { CollectionWithCounts, ListWithCounts } from '../database/types';
+import Sortable, { type SortableGridDragEndParams } from 'react-native-sortables';
+import type { CollectionWithCounts } from '../database/types';
 import { useLabels } from '../hooks/useLabels';
 import { useFrozenKey } from '../hooks/useFrozenKey';
+import { useListsSectionTiles } from '../hooks/useListsSectionTiles';
 import type { ListsDragHandlers } from '../hooks/useListsDrag';
-import { shouldShowPinHint } from '../utils/pinDrop';
 import {
   columnCount,
-  moveActionsForIndex,
   resolveListsSectionState,
 } from '../utils/listsSection';
 import {
-  LIST_VIEW_MODES,
   LIST_LAYOUTS,
-  ROUTES,
-  type NavigationProp,
   type ListViewMode,
   type ListLayout,
 } from '../constants/types';
@@ -28,8 +19,6 @@ import { ICONS } from '../constants/icons';
 import RemoveFromCollectionTarget from './RemoveFromCollectionTarget';
 import ListsEmptyState from './ListsEmptyState';
 import ListsGridSection from './ListsGridSection';
-import { CollectionSectionTile } from './CollectionSectionTile';
-import { ListSectionTile } from './ListSectionTile';
 import {
   GRID_GAP,
   LIST_ROW_GAP,
@@ -76,7 +65,6 @@ export default function ListsSections({
   handleCollectionsDragEnd,
   drag,
 }: Props) {
-  const navigation = useNavigation<NavigationProp<'Home'>>();
   const labels = useLabels();
   const scrollRef = useAnimatedRef<ScrollView>();
   const { width } = useWindowDimensions();
@@ -134,125 +122,30 @@ export default function ListsSections({
     isDragging,
   );
 
-  const handleTilePress = useCallback(
-    (item: ListWithCounts) => {
-      if (selectMode) {
-        onToggleItem(item.id);
-      } else {
-        navigation.navigate(ROUTES.ListDetail, { listId: item.id });
-      }
-    },
-    [selectMode, onToggleItem, navigation],
-  );
-
-  const handleCollectionPress = useCallback(
-    (collection: CollectionWithCounts) => {
-      if (selectMode) {
-        onToggleCollection(collection.id);
-      } else {
-        navigation.navigate(ROUTES.CollectionDetail, { collectionId: collection.id });
-      }
-    },
-    [selectMode, onToggleCollection, navigation],
-  );
-
-  // Screen-reader reordering needs the sorted position of each tile to know
-  // which actions to expose; the maps avoid an O(n) find per tile render.
-  const listIndexById = useMemo(
-    () => new Map(displayLists.map((list, index) => [list.id, index])),
-    [displayLists],
-  );
-  const collectionIndexById = useMemo(
-    () => new Map(displayCollections.map((collection, index) => [collection.id, index])),
-    [displayCollections],
-  );
-  const collectionMoveActions = useCallback(
-    (id: number) => moveActionsForIndex(
-      collectionIndexById.get(id),
-      displayCollections.length,
-      canReorderCollections,
-      delta => moveCollectionBy(id, delta),
-    ),
-    [canReorderCollections, collectionIndexById, displayCollections.length, moveCollectionBy],
-  );
-
-  const renderItem = useCallback<SortableGridRenderItem<ListWithCounts>>(
-    ({ item }) => {
-      const collection =
-        mode === LIST_VIEW_MODES.lists && item.collection_id != null
-          ? collections.find(col => col.id === item.collection_id)
-          : undefined;
-      // While dragging a NON-pinned list, tint the pinned block as a hint that
-      // dropping there pins it (spec 021 §5, A2).
-      const pinZoneHint = shouldShowPinHint(item, {
-        isDragging,
-        draggingId,
-        items: displayLists,
-      });
-      return (
-        <ListSectionTile
-          item={item}
-          mode={mode}
-          selectMode={selectMode}
-          selected={selectedIds.has(item.id)}
-          grid={isGrid}
-          locked={lockedListIds.has(item.id)}
-          collection={collection}
-          pinZoneHint={pinZoneHint}
-          moveActions={moveActionsForIndex(
-            listIndexById.get(item.id),
-            displayLists.length,
-            canReorderLists,
-            delta => handleListMove(item.id, delta),
-          )}
-          onPress={handleTilePress}
-        />
-      );
-    },
-    [
-      isGrid,
-      selectMode,
-      selectedIds,
-      handleTilePress,
-      mode,
-      collections,
-      lockedListIds,
-      isDragging,
-      draggingId,
-      handleListMove,
-      displayLists,
-      canReorderLists,
-      listIndexById,
-    ],
-  );
-
-  const renderCollection = useCallback<SortableGridRenderItem<CollectionWithCounts>>(
-    ({ item }) => (
-      <CollectionSectionTile
-        item={item}
-        selectMode={selectMode}
-        selected={selectedCollectionIds.has(item.id)}
-        grid={isCollectionsGrid}
-        dropTarget={hoverCollectionId === item.id}
-        moveActions={collectionMoveActions(item.id)}
-        onPress={handleCollectionPress}
-        onZoneEnter={handleZoneEnter}
-        onZoneLeave={handleZoneLeave}
-        onZoneDrop={handleZoneDrop}
-      />
-    ),
-    [
-      isCollectionsGrid,
-      selectMode,
-      selectedCollectionIds,
-      handleCollectionPress,
-      handleZoneEnter,
-      handleZoneLeave,
-      handleZoneDrop,
-      hoverCollectionId,
-      collectionMoveActions,
-    ],
-  );
+  const { renderItem, renderCollection } = useListsSectionTiles({
+    mode,
+    isGrid,
+    isCollectionsGrid,
+    selectMode,
+    selectedIds,
+    selectedCollectionIds,
+    onToggleItem,
+    onToggleCollection,
+    collections,
+    displayLists,
+    displayCollections,
+    lockedListIds,
+    isDragging,
+    draggingId,
+    hoverCollectionId,
+    canReorderLists,
+    canReorderCollections,
+    handleListMove,
+    moveCollectionBy,
+    handleZoneEnter,
+    handleZoneLeave,
+    handleZoneDrop,
+  });
 
   return (
     <Sortable.MultiZoneProvider>
