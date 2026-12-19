@@ -2681,3 +2681,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/ListsActionsDialogs.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/tests/components/ListsActionsDialogs.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the add chooser and list delete confirmation wiring from ListsActions into ListsActionsDialogs with controlled chooser/delete visibility, close/add callbacks, selected count and confirm/cancel callbacks; ListsActions keeps the FAB/selection bar branch, chooser state and navigation callbacks unchanged.
 - Add 5 ListsActionsDialogs tests and update harness baseline (306 files / 2045 tests). Phone smoke verified the Home add chooser close and Deuda list-delete confirmation cancel with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ListsGridSection.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsGridSection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the repeated section-title + sortable-grid block from ListsSections into generic ListsGridSection with shared optional title, optional grid, gridKey/data/renderItem/columns/gaps/sortEnabled forwarding, scrollRef and drag callbacks including optional active-item-dropped.
+- Add 5 ListsGridSection tests and update harness baseline (307 files / 2050 tests). Phone smoke verified Home collections/lists and opening Compras with unchanged data.

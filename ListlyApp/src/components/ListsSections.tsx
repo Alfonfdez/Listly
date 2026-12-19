@@ -25,10 +25,9 @@ import {
   type ListLayout,
 } from '../constants/types';
 import { ICONS } from '../constants/icons';
-import SectionTitle from './SectionTitle';
 import RemoveFromCollectionTarget from './RemoveFromCollectionTarget';
 import ListsEmptyState from './ListsEmptyState';
-import ListsSectionGrid from './ListsSectionGrid';
+import ListsGridSection from './ListsGridSection';
 import { CollectionSectionTile } from './CollectionSectionTile';
 import { ListSectionTile } from './ListSectionTile';
 import {
@@ -265,41 +264,39 @@ export default function ListsSections({
           showsVerticalScrollIndicator={false}
           onScrollBeginDrag={resetDragState}
         >
-          {showCollectionsTitle && (
-            <SectionTitle icon={ICONS.collection} label={labels.collection_section_title} />
-          )}
-          {showCollectionsSection && (
-            <ListsSectionGrid
-              gridKey={(isCollectionsGrid ? `collections-${columns}` : 'collections-list') + `-${collectionsKey}`}
-              data={displayCollections}
-              renderItem={renderCollection}
-              columns={isCollectionsGrid ? columns : 1}
-              sortEnabled={canReorderCollections}
-              columnGap={isCollectionsGrid ? GRID_GAP : 0}
-              rowGap={isCollectionsGrid ? GRID_GAP : LIST_ROW_GAP}
-              scrollRef={scrollRef}
-              onDragEnd={handleCollectionsDragEnd}
-              onDragStart={handleCollectionsDragStart}
-            />
-          )}
-          {showListsTitle && (
-            <SectionTitle icon={ICONS.list} label={labels.home_section_lists} />
-          )}
-          {showListsSection && (
-            <ListsSectionGrid
-              gridKey={(isGrid ? `grid-${columns}` : LIST_LAYOUTS.list) + `-${listsKey}`}
-              data={displayLists}
-              renderItem={renderItem}
-              columns={isGrid ? columns : 1}
-              sortEnabled={sortEnabled}
-              columnGap={isGrid ? GRID_GAP : 0}
-              rowGap={isGrid ? GRID_GAP : LIST_ROW_GAP}
-              scrollRef={scrollRef}
-              onDragEnd={handleDragEnd}
-              onDragStart={handleListsDragStart}
-              onActiveItemDropped={handleActiveItemDropped}
-            />
-          )}
+          <ListsGridSection
+            showTitle={showCollectionsTitle}
+            titleIcon={ICONS.collection}
+            titleLabel={labels.collection_section_title}
+            showGrid={showCollectionsSection}
+            gridKey={(isCollectionsGrid ? `collections-${columns}` : 'collections-list') + `-${collectionsKey}`}
+            data={displayCollections}
+            renderItem={renderCollection}
+            columns={isCollectionsGrid ? columns : 1}
+            sortEnabled={canReorderCollections}
+            columnGap={isCollectionsGrid ? GRID_GAP : 0}
+            rowGap={isCollectionsGrid ? GRID_GAP : LIST_ROW_GAP}
+            scrollRef={scrollRef}
+            onDragEnd={handleCollectionsDragEnd}
+            onDragStart={handleCollectionsDragStart}
+          />
+          <ListsGridSection
+            showTitle={showListsTitle}
+            titleIcon={ICONS.list}
+            titleLabel={labels.home_section_lists}
+            showGrid={showListsSection}
+            gridKey={(isGrid ? `grid-${columns}` : LIST_LAYOUTS.list) + `-${listsKey}`}
+            data={displayLists}
+            renderItem={renderItem}
+            columns={isGrid ? columns : 1}
+            sortEnabled={sortEnabled}
+            columnGap={isGrid ? GRID_GAP : 0}
+            rowGap={isGrid ? GRID_GAP : LIST_ROW_GAP}
+            scrollRef={scrollRef}
+            onDragEnd={handleDragEnd}
+            onDragStart={handleListsDragStart}
+            onActiveItemDropped={handleActiveItemDropped}
+          />
         </Animated.ScrollView>
       ) : (
         <ListsEmptyState mode={mode} searching={searching} />
