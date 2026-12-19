@@ -3,13 +3,14 @@ import { StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { clampQuantity } from '../utils/numeric';
-import { QUANTITY_MAX_DIGITS, quantityFromDigits, sanitizeQuantityDigits } from '../utils/quantityInput';
+import { quantityFromDigits, sanitizeQuantityDigits } from '../utils/quantityInput';
 import { BUTTON_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import QuantityStepperButton from './QuantityStepperButton';
+import QuantityStepperValue from './QuantityStepperValue';
 import { MAX_QUANTITY } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import { FIELD_HEIGHT } from '../constants/layout';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { TYPE_SCALE } from '../constants/typography';
 import { scaledControlHeight } from '../utils/formatters';
 
 interface Props {
@@ -80,9 +81,12 @@ export default function QuantityStepper({
         compact={compact}
         onPress={() => apply(value - 1)}
       />
-      <TextInput
-        ref={inputRef}
+      <QuantityStepperValue
+        inputRef={inputRef}
         value={text}
+        label={label}
+        width={fs(STEPPER_METRICS.valueWidth) * fontScale}
+        height={valueHeight}
         onChangeText={changeText}
         onFocus={() => { focused.current = true; }}
         onBlur={() => {
@@ -90,22 +94,6 @@ export default function QuantityStepper({
           setText(String(value));
         }}
         onSubmitEditing={blur}
-        keyboardType="number-pad"
-        inputMode="numeric"
-        maxLength={QUANTITY_MAX_DIGITS}
-        selectTextOnFocus
-        returnKeyType="done"
-        accessibilityLabel={label}
-        accessibilityValue={{ text: String(value) }}
-        style={[
-          styles.value,
-          {
-            color: c.text,
-            fontSize: fs(TYPE_SCALE.control),
-            width: fs(STEPPER_METRICS.valueWidth) * fontScale,
-            height: valueHeight,
-          },
-        ]}
       />
       <QuantityStepperButton
         icon={ICONS.plus}
@@ -128,13 +116,5 @@ const styles = StyleSheet.create({
   },
   rowCompact: {
     paddingHorizontal: STEPPER_METRICS.compactRowPadding,
-  },
-  value: {
-    textAlign: 'center',
-    fontWeight: FONT_WEIGHT.semibold,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    textAlignVertical: 'center',
-    fontVariant: ['tabular-nums'],
   },
 });

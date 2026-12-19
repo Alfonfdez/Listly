@@ -2829,6 +2829,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Quantity stepper value component
+
+Status: done.
+
+- Extracted the quantity value `TextInput` into `QuantityStepperValue` with shared input configuration, ref forwarding, centered semibold tabular styling, theme color, scaled font/geometry and callback wiring; `QuantityStepper` keeps stepper state, clamping, typing sanitization, blur normalization and increment/decrement buttons unchanged.
+- Tests: new `QuantityStepperValue.test.tsx` with 5 cases; existing ItemFormQuantityField, AddItemBar, ItemFormModal, QuantityStepperButton and ItemFields suites stay integration gates. Gate: `npm run test:all` green (300 files / 2015 tests), harness baseline updated. Phone: opening the first Deuda item edit showed Quantity 0; tapping Cantidad + updated the value to 1; cancelled without saving and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
