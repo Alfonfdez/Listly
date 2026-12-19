@@ -2838,6 +2838,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Vault action button component
+
+Status: done.
+
+- Extracted the unlock primary button and remove-lock link from `VaultUnlockView` into `VaultActionButton` with shared primary/link variants, icon/text sizes and weights, theme colors, disabled style/state guard, press callbacks and layout geometry; `VaultUnlockView` keeps passphrase state, validation, wrong-passphrase error and async run semantics unchanged.
+- Tests: new `VaultActionButton.test.tsx` with 5 cases; existing VaultUnlockView, LockListFields, LockListModal, ListDetailLockGate, ListDetailLockModals and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (301 files / 2020 tests), harness baseline updated. Phone: Home and the Deuda list detail opened normally with the lock action visible; no locked list was present on the device, closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
