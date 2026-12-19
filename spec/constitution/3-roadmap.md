@@ -2802,6 +2802,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo section tile component
+
+Status: done.
+
+- Extracted the inline photo preview/remove tile from `PhotoSection` into `PhotoSectionTile` with shared image uri, tile size/background, remove-badge geometry/icon and remove callback; `PhotoSection` keeps the title, photo row, add tile, source picker and delete confirmation unchanged.
+- Tests: new `PhotoSectionTile.test.tsx` with 5 cases; existing PhotoSection, PhotoSectionAddTile, AddItemDetails, ItemFormFields, ItemFormModal and PhotosScreenModals suites stay integration gates. Gate: `npm run test:all` green (297 files / 2000 tests), harness baseline updated. Phone: opening the first Deuda item edit showed the Fotos section and Añadir foto tile; cancelled without saving and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
