@@ -2,7 +2,6 @@ import { useCallback, useEffect } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
-import { useLabels } from '../hooks/useLabels';
 import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { usePhotoLibrary } from '../hooks/usePhotoLibrary';
@@ -15,7 +14,7 @@ import type { NavigationProp } from '../constants/types';
 import { PHOTO_CARD_METRICS } from '../constants/layout';
 import ScreenShell from '../components/ScreenShell';
 import LoadingIndicator from '../components/LoadingIndicator';
-import SelectAllRow from '../components/SelectAllRow';
+import PhotosSelectAllRow from '../components/PhotosSelectAllRow';
 import PhotosSelectionBar from '../components/PhotosSelectionBar';
 import PhotosEmptyState from '../components/photos/PhotosEmptyState';
 import PhotosHeader from '../components/photos/PhotosHeader';
@@ -27,7 +26,6 @@ const photoCardKey = (card: PhotoCard) => card.key;
 
 export default function PhotosScreen() {
   const navigation = useNavigation<NavigationProp<'Photos'>>();
-  const labels = useLabels();
   const { collections, clearListItemsCache, refresh } = useApp();
   const { library, loading, error, reload } = usePhotoLibrary();
   const {
@@ -138,11 +136,9 @@ export default function PhotosScreen() {
   return (
     <ScreenShell>
       {selectMode && visibleKeys.length > 0 ? (
-        <SelectAllRow
+        <PhotosSelectAllRow
+          visibleCount={visibleKeys.length}
           allSelected={allSelected(visibleKeys)}
-          countLabel={labels.photos_count(visibleKeys.length)}
-          selectAllLabel={labels.photos_select_all}
-          deselectAllLabel={labels.photos_deselect_all}
           onToggle={() => toggleSelectAll(visibleKeys)}
         />
       ) : null}

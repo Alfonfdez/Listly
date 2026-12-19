@@ -2705,3 +2705,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/VaultUnlockFields.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/tests/components/VaultUnlockFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the lock badge, unlock title/hint, passphrase input and wrong-passphrase error from VaultUnlockView into VaultUnlockFields with shared theme colors, text scaling, secure input props, field box/error border and error display; VaultUnlockView keeps passphrase/busy state, async run flow, wrapper layout and both action buttons unchanged.
 - Add 5 VaultUnlockFields tests and update harness baseline (312 files / 2075 tests). Phone smoke verified Home and Deuda list detail opened normally; no locked list present, closed with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/PhotosSelectAllRow.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/PhotosSelectAllRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the Photos select-all row wiring from PhotosScreen into PhotosSelectAllRow with shared localized photo count, select-all/deselect-all labels, allSelected state and toggle callback; PhotosScreen keeps the visible-keys guard, FlatList, header/empty state, selection bar, modals and selection hooks unchanged.
+- Add 5 PhotosSelectAllRow tests and update harness baseline (313 files / 2080 tests). Phone smoke verified the Fotos select-mode row showed Seleccionar todas las fotos with 1 foto and cancelled with unchanged data.
