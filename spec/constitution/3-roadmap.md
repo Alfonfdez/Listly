@@ -2982,6 +2982,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail header component tests
+
+Status: done.
+
+- Added direct `ListDetailHeader` coverage for title/badge/progress + edit action, copy/lock/more controls and callbacks, keyboard-open hiding of actions/feedback, value-progress numbers and notice precedence over copy feedback, and rerender updates of list/progress/locked/empty-items state/callbacks.
+- Existing DetailHeader, DetailProgressSection, CopyActions, CopyFeedback, ListHeaderActionButton, ListDetailScreen, ListsView and HomeScreen suites stay integration gates. Gate: `npm run test:all` green (317 files / 2100 tests), harness baseline updated. Phone: Deuda list detail showed 8/9, 88,89 %, 380,26 € / 380,26 € with edit/copy/lock controls intact; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

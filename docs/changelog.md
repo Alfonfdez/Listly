@@ -2721,3 +2721,7 @@ pm run test:all green.
 [2026-12-19] test | ListlyApp/tests/components/QuantityStepper.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add 5 direct QuantityStepper component tests covering bounds-disabled controls, clamped increment/decrement callbacks, typed digit sanitization/truncation, external value sync with focus/blur normalization, and compact layout/field surface styling with callback swapping.
 - Update harness baseline (316 files / 2095 tests). Phone smoke verified Quantity 0 -> 1 via Cantidad + in the Deuda item edit modal and cancelled with unchanged data.
+
+[2026-12-19] test | ListlyApp/tests/components/ListDetailHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add 5 direct ListDetailHeader tests covering title/badge/progress/edit rendering, copy/lock/more callbacks, keyboard-open hiding, value-progress and notice precedence, and rerender state/callback updates.
+- Update harness baseline (317 files / 2100 tests). Phone smoke verified the Deuda detail header progress counts and controls with unchanged data.
