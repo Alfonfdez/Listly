@@ -1,12 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ensureContrast, withAlpha } from '../utils/color';
 import { ALPHA_TRACK, ALPHA_TRACK_BORDER } from './componentStyles';
+import DetailProgressCounterRow from './DetailProgressCounterRow';
 import ProgressBar, { PROGRESS_BAR_HEIGHT } from './ProgressBar';
-import { TYPE_SCALE } from '../constants/typography';
-import { textWeightStyles } from './textStyles';
 
 export interface DetailValueProgress {
   percent: number;
@@ -33,7 +31,6 @@ export default function DetailProgressSection({
   valueProgress,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
   // The bar keeps the list colour but, if that colour is too close to the
   // surface, moves its lightness just enough to stay readable (>= 3:1).
@@ -45,16 +42,11 @@ export default function DetailProgressSection({
     <>
       {progressLabel ? (
         <View style={styles.counterBlock}>
-          <View testID="header-count-row" style={styles.counterRow}>
-            <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-              {progressLabel}
-            </Text>
-            {progressPercentText ? (
-              <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-                {progressPercentText} %
-              </Text>
-            ) : null}
-          </View>
+          <DetailProgressCounterRow
+            testID="header-count-row"
+            left={progressLabel}
+            right={progressPercentText ? `${progressPercentText} %` : undefined}
+          />
           {progressPercent !== undefined ? (
             <ProgressBar
               trackTestID="progress-track"
@@ -69,17 +61,11 @@ export default function DetailProgressSection({
       ) : null}
       {valueProgress ? (
         <View testID="value-bar-slot" style={styles.valueBarSlot}>
-          <View
-            style={styles.counterRow}
+          <DetailProgressCounterRow
+            left={`${valueProgress.doneText} / ${valueProgress.totalText}`}
+            right={`${valueProgress.percentText} %`}
             accessibilityLabel={`${labels.list_value_progress_label}: ${valueProgress.doneText} / ${valueProgress.totalText}, ${valueProgress.percentText} %`}
-          >
-            <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-              {valueProgress.doneText} / {valueProgress.totalText}
-            </Text>
-            <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
-              {valueProgress.percentText} %
-            </Text>
-          </View>
+          />
           <ProgressBar
             trackTestID="value-progress-track"
             fillTestID="value-progress-fill"
@@ -101,12 +87,6 @@ const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + 4 + PROGRESS_BAR_HEIGHT;
 const styles = StyleSheet.create({
   counterBlock: {
     gap: 4,
-  },
-  counterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
   },
   valueBarSlot: {
     minHeight: VALUE_BAR_SLOT_HEIGHT,
