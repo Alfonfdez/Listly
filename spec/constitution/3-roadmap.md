@@ -2901,6 +2901,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Numeric format picker component
+
+Status: done.
+
+- Extracted the shared currency/decimal-separator `OptionPickerModal` wrapper from `NumericListFormatFields` into generic `NumericFormatPicker` owning the localized cancel/select labels and optional searchable forwarding; `NumericListFormatFields` keeps option builders, picker state and format mapping unchanged.
+- Tests: new `NumericFormatPicker.test.tsx` with 5 cases; existing NumericFormatField, OptionPickerModal consumers, CreateListScreen, EditListScreen, SettingsScreen and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (308 files / 2055 tests), harness baseline updated. Phone: Home -> Crear lista -> Numérica -> Divisa trigger opened the currency picker with Buscar and options (Usar global (Euro), Euro, Dólar estadounidense, etc.); backed out without selecting and closed the app with Compras 76/79 unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
