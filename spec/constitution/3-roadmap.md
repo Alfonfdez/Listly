@@ -2955,6 +2955,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item list empty component
+
+Status: done.
+
+- Extracted the empty/no-results `EmptyState` selection from `ItemList` into `ItemListEmpty` with shared search-icon no-results message, passed empty icon with item-empty message/hint and labels hook; `ItemList` keeps the scroll container, sortable grid, auto-scroll/drag/enter-exit settings and content padding unchanged.
+- Tests: new `ItemListEmpty.test.tsx` with 5 cases; existing ListDetailScreen, ListDetailModals, ListsView/ListsGridSection and EmptyState consumer suites stay integration gates. Gate: `npm run test:all` green (314 files / 2085 tests), harness baseline updated. Phone: Deuda list detail showed items 8/9; searching `zzzz` displayed `Sin resultados`; closing search returned the list with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
