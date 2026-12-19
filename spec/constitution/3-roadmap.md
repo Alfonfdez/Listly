@@ -3009,6 +3009,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail body prop builder
+
+Status: done.
+
+- Added pure `buildListDetailBodyProps` hook helper to build `ListDetailBody` groups (search bar visibility/query callbacks, sticky header/batch toolbar visibility and sort/bulk callbacks, select-all/item-list sort/padding conditionals, bottom bar add-item and selection labels/callbacks) from raw list-detail screen state; `ListDetailScreen` now calls the builder and spreads the result into `ListDetailBody`, removing its inline prop-group construction.
+- Tests: new `listDetailBodyProps.test.ts` with 5 cases; existing ListDetailBody, ListDetailScreen, ListDetailBottomBar, ListDetailSearchBar, ListDetailStickyHeader, ListDetailSelectAllRow, ListDetailModals and ItemList suites stay integration gates. Gate: `npm run test:all` green (325 files / 2140 tests), harness baseline and hooks inventory updated. Phone: Deuda list detail showed 8/9, 380,26 € progress, header controls, Todo/Nada/Limpiar toolbar, item rows and the Añade un elemento add bar; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

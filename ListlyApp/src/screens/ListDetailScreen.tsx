@@ -20,6 +20,7 @@ import { resolveListAmountFormat } from '../utils/numeric';
 import ScreenShell from '../components/ScreenShell';
 import NotFoundScreen from '../components/NotFoundScreen';
 import ListDetailBody from '../components/ListDetailBody';
+import { buildListDetailBodyProps } from '../hooks/listDetailBodyProps';
 import ListDetailHeader from '../components/ListDetailHeader';
 import ListDetailItemRow from '../components/ListDetailItemRow';
 import ListDetailModals from '../components/ListDetailModals';
@@ -41,7 +42,6 @@ import { useListDetailItems } from '../hooks/useListDetailItems';
 import { useItemStore } from '../hooks/useItemStore';
 import { useItemScroll } from '../hooks/useItemScroll';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
-import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
 
 export default function ListDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'ListDetail'>>();
@@ -302,76 +302,52 @@ export default function ListDetailScreen() {
   );
 
   const noResults = searchActive && items.length > 0 && filteredItems.length === 0;
+  const bodyProps = buildListDetailBodyProps({
+    keyboardOpen,
+    keyboardHeight,
+    searchActive,
+    selectMode,
+    query,
+    setQuery,
+    closeSearch,
+    header,
+    itemCount: items.length,
+    noResults,
+    sortLabel,
+    sortActive,
+    sortDirection,
+    done,
+    total,
+    openSortModal,
+    completeAll,
+    uncompleteAll,
+    openClearCompleted,
+    selectableItemIds,
+    selectedIds,
+    toggleSelectAll,
+    displayItems,
+    renderItem,
+    onDragEnd: handleDragEnd,
+    listIcon: list.icon as IconName,
+    scrollRef: itemsScrollRef,
+    onContentSizeChange: handleItemsContentSize,
+    onScroll: handleItemsScroll,
+    onLayout: handleItemsLayout,
+    listId,
+    existingNames,
+    numeric,
+    locked,
+    listFormat,
+    onAdded: handleAdded,
+    onSubmitOverride: store.add,
+    onOpenDeleteConfirm: openDeleteConfirm,
+    onExitSelectMode: exitSelectMode,
+    labels,
+  });
 
   return (
     <ScreenShell>
-      <ListDetailBody
-        keyboardOpen={keyboardOpen}
-        keyboardHeight={keyboardHeight}
-        searchBar={{
-          visible: searchActive && !selectMode,
-          query,
-          onQueryChange: setQuery,
-          onClose: closeSearch,
-        }}
-        stickyHeader={{
-          header,
-          showBatchToolbar: items.length > 0 && !selectMode && !searchActive && !keyboardOpen,
-          batch: {
-            sortLabel,
-            sortActive,
-            sortDirection,
-            done,
-            total,
-            onOpenSort: openSortModal,
-            onCompleteAll: () => void completeAll(),
-            onUncompleteAll: () => void uncompleteAll(),
-            onClearCompleted: openClearCompleted,
-          },
-        }}
-        selectAll={{
-          visible: selectMode,
-          itemIds: selectableItemIds,
-          selectedIds,
-          onToggleSelectAll: toggleSelectAll,
-        }}
-        itemList={{
-          displayItems,
-          renderItem,
-          sortEnabled: !selectMode && query === '' && items.length > 1 && !sortActive,
-          onDragEnd: handleDragEnd,
-          noResults,
-          emptyIcon: list.icon as IconName,
-          scrollRef: itemsScrollRef,
-          onContentSizeChange: handleItemsContentSize,
-          onScroll: handleItemsScroll,
-          onLayout: handleItemsLayout,
-          contentPaddingTop: keyboardOpen && !selectMode ? ITEM_LIST_EDGE_GAP : 0,
-          selectMode,
-        }}
-        bottomBar={{
-          selectMode,
-          addItem: {
-            listId,
-            existingNames,
-            numeric,
-            photosAllowed: !locked,
-            amountFormat: listFormat,
-            onAdded: handleAdded,
-            onSubmitOverride: store.add,
-          },
-          selection: {
-            selectedCount: selectedIds.size,
-            countLabel: labels.select_selected(selectedIds.size),
-            deleteLabel: labels.select_delete,
-            cancelLabel: labels.common_cancel,
-            onDelete: openDeleteConfirm,
-            onCancel: exitSelectMode,
-            deleteAccessibilityLabel: labels.select_delete,
-            cancelAccessibilityLabel: labels.select_exit_mode,
-          },
-        }}
-      />
+      <ListDetailBody {...bodyProps} />
 
       <ListDetailModals {...modalProps} />
     </ScreenShell>
