@@ -2946,6 +2946,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photos select all row component
+
+Status: done.
+
+- Extracted the Photos select-all row wiring from `PhotosScreen` into `PhotosSelectAllRow` with shared localized photo count, select-all/deselect-all labels, `allSelected` state and toggle callback; `PhotosScreen` keeps the visible-keys guard, FlatList, header/empty state, selection bar, modals and selection hooks unchanged.
+- Tests: new `PhotosSelectAllRow.test.tsx` with 5 cases; existing SelectAllRow, PhotosScreen, PhotosHeader, PhotosScreenModals, PhotosSelectionBar, PhotosEmptyState and PhotoCell suites stay integration gates. Gate: `npm run test:all` green (313 files / 2080 tests), harness baseline updated. Phone: drawer -> Fotos -> select mode showed `Seleccionar todas las fotos` with `1 foto`, then Cancelar exited without selecting or changing data; closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
