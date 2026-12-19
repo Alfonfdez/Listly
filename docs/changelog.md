@@ -2717,3 +2717,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/ItemListGrid.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/components/ItemListGrid.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the single-column Sortable.Grid configuration from ItemList into ItemListGrid with shared id string keys, renderer/columns/sort state/row gap, disabled enter/exit animations, scroll ref, vertical auto-scroll tuning and drag-end callback; ItemList keeps the scroll container, empty state, padding/select-mode styles and layout/scroll handlers unchanged.
 - Add 5 ItemListGrid tests and update harness baseline (315 files / 2090 tests). Phone smoke verified the Deuda list detail items and edit controls with unchanged data.
+
+[2026-12-19] test | ListlyApp/tests/components/QuantityStepper.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add 5 direct QuantityStepper component tests covering bounds-disabled controls, clamped increment/decrement callbacks, typed digit sanitization/truncation, external value sync with focus/blur normalization, and compact layout/field surface styling with callback swapping.
+- Update harness baseline (316 files / 2095 tests). Phone smoke verified Quantity 0 -> 1 via Cantidad + in the Deuda item edit modal and cancelled with unchanged data.
