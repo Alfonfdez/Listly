@@ -2811,6 +2811,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Collection delete row component
+
+Status: done.
+
+- Extracted the inline collection row from `CollectionDeleteModal` into `CollectionDeleteRow` with shared tinted surface, 28px entity icon badge/xs contrast glyph, semibold single-line name and row layout; `CollectionDeleteModal` keeps the scroll sizing, message, options and footer unchanged.
+- Tests: new `CollectionDeleteRow.test.tsx` with 5 cases; existing CollectionDeleteModal, CollectionDeleteOption, ListsView and HomeScreen suites stay integration gates. Gate: `npm run test:all` green (298 files / 2005 tests), harness baseline updated. Phone: Home select mode selected Compras and Viajes, the delete-many modal listed both tinted collection rows, then cancelled back to Home with unchanged counts and closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
