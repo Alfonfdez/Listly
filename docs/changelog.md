@@ -2725,3 +2725,7 @@ pm run test:all green.
 [2026-12-19] test | ListlyApp/tests/components/ListDetailHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Add 5 direct ListDetailHeader tests covering title/badge/progress/edit rendering, copy/lock/more callbacks, keyboard-open hiding, value-progress and notice precedence, and rerender state/callback updates.
 - Update harness baseline (317 files / 2100 tests). Phone smoke verified the Deuda detail header progress counts and controls with unchanged data.
+
+[2026-12-19] test | ListlyApp/tests/components/EntityIconBadge.test.tsx, ListlyApp/tests/components/NumericBadge.test.tsx, ListlyApp/tests/components/SectionTitle.test.tsx, ListlyApp/tests/components/EmptyState.test.tsx, ListlyApp/tests/components/ListsEmptyState.test.tsx, ListlyApp/tests/components/SearchBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add batched 5-case test suites for EntityIconBadge, NumericBadge, SectionTitle, EmptyState, ListsEmptyState and SearchBar covering geometry/styles, theme and text-size scaling, accessibility labels, press/callback forwarding and rerender updates.
+- Update harness baseline (323 files / 2130 tests) and tests/components inventory. Phone smoke verified Home tiles and the Deuda detail header/items with unchanged data.

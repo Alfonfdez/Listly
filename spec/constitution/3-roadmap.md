@@ -2991,6 +2991,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared display component tests
+
+Status: done.
+
+- Added batched direct coverage for six shared display primitives: `EntityIconBadge` (default/custom geometry, contrast ink, hairline/theme, style merge, rerender), `NumericBadge` (surface colors/icon, accessibility label, style merge, theme/rerender), `SectionTitle` (icon/label, row layout, uppercase caption typography, theme/text-size, rerender), `EmptyState` (message-only/icon/hint rendering, centered layout, scaled typography, rerender), `ListsEmptyState` (search override, per-mode copy/icons, rerender) and `SearchBar` (input props/callback, icons/close, layout, input styles, theme/rerender).
+- Existing consumer suites (EntityPickerOptionRow, TileBadge, CollectionDeleteRow, ListsSections, ListsView, PhotosScreen, ListDetailSearchBar, AddItemBar, etc.) stay integration gates. Gate: `npm run test:all` green (323 files / 2130 tests), harness baseline and inventory updated. Phone: Home rendered Compras 76/79, Viajes 9/10 and Deuda tiles; Deuda detail opened with 8/9, 380,26 € progress, Bloquear lista and item edit controls; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
