@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
-import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, FIELD_BOX, PRESSED_OPACITY, fieldBorderColor } from './componentStyles';
+import { FIELD_BOX, fieldBorderColor } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import FieldError from './FieldError';
+import VaultActionButton from './VaultActionButton';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
 
@@ -67,32 +68,19 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
       {wrongPassphrase ? (
         <FieldError message={labels.vault_wrong_passphrase} style={textWeightStyles.semibold} />
       ) : null}
-      <TouchableOpacity
-        style={[styles.button, { backgroundColor: c.primary }, !canSubmit && DISABLED_STYLE]}
+      <VaultActionButton
+        label={labels.list_unlock_action}
+        icon={ICONS.unlock}
+        disabled={!canSubmit}
         onPress={() => void run(onUnlock)}
+      />
+      <VaultActionButton
+        label={labels.list_remove_lock}
+        icon={ICONS.removeLock}
         disabled={!canSubmit}
-        accessibilityRole="button"
-        accessibilityLabel={labels.list_unlock_action}
-        accessibilityState={{ disabled: !canSubmit }}
-      >
-        <Ionicons name={ICONS.unlock} size={ICON_SIZES.sm} color={c.background} />
-        <Text style={[textWeightStyles.semibold, { color: c.background, fontSize: fs(TYPE_SCALE.control) }]}>
-          {labels.list_unlock_action}
-        </Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={[styles.removeLink, !canSubmit && DISABLED_STYLE]}
+        variant="link"
         onPress={() => void run(onRemoveLock)}
-        disabled={!canSubmit}
-        accessibilityRole="button"
-        accessibilityLabel={labels.list_remove_lock}
-        accessibilityState={{ disabled: !canSubmit }}
-      >
-        <Ionicons name={ICONS.removeLock} size={ICON_SIZES.xs} color={c.textSecondary} />
-        <Text style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}>
-          {labels.list_remove_lock}
-        </Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 }
@@ -119,22 +107,5 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     ...FIELD_BOX,
     marginTop: 4,
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    alignSelf: 'stretch',
-    paddingVertical: 12,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    marginTop: 4,
-  },
-  removeLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-    opacity: PRESSED_OPACITY,
   },
 });
