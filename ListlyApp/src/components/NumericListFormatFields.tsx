@@ -9,7 +9,7 @@ import type { AmountFormat } from '../constants/types';
 import { resolveNumericListFormatDisplay } from '../utils/numericListFormat';
 import { ICONS } from '../constants/icons';
 import NumericFormatField from './NumericFormatField';
-import OptionPickerModal from './settings/OptionPickerModal';
+import NumericFormatPicker from './NumericFormatPicker';
 import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
 import { TYPE_SCALE } from '../constants/typography';
@@ -66,26 +66,22 @@ export default function NumericListFormatFields({
         onPress={() => setPicker('format')}
       />
 
-      <OptionPickerModal
+      <NumericFormatPicker
         visible={picker === 'currency'}
         title={labels.settings_currency}
         icon={ICONS.cash}
         options={currencyOptions}
         selected={currency ?? FORMAT_INHERIT}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.common_select}
         onSelect={value => onChangeCurrency(value === FORMAT_INHERIT ? null : value)}
         onClose={() => setPicker(null)}
         searchable
       />
-      <OptionPickerModal
+      <NumericFormatPicker
         visible={picker === 'format'}
         title={labels.settings_decimal_sep}
         icon={ICONS.numeric}
         options={formatOptions}
         selected={amountFormat ?? FORMAT_INHERIT}
-        cancelLabel={labels.common_cancel}
-        confirmLabel={labels.common_select}
         onSelect={value => onChangeAmountFormat(value === FORMAT_INHERIT ? null : value)}
         onClose={() => setPicker(null)}
       />

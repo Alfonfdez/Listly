@@ -2685,3 +2685,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/ListsGridSection.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsGridSection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the repeated section-title + sortable-grid block from ListsSections into generic ListsGridSection with shared optional title, optional grid, gridKey/data/renderItem/columns/gaps/sortEnabled forwarding, scrollRef and drag callbacks including optional active-item-dropped.
 - Add 5 ListsGridSection tests and update harness baseline (307 files / 2050 tests). Phone smoke verified Home collections/lists and opening Compras with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/NumericFormatPicker.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/components/NumericFormatPicker.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the shared currency/decimal-separator OptionPickerModal wrapper from NumericListFormatFields into generic NumericFormatPicker owning the localized cancel/select labels and optional searchable forwarding; NumericListFormatFields keeps option builders, picker state and format mapping unchanged.
+- Add 5 NumericFormatPicker tests and update harness baseline (308 files / 2055 tests). Phone smoke verified the numeric Create list currency picker opened and cancelled with unchanged data.
