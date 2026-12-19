@@ -2669,3 +2669,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/NumericFormatField.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/components/NumericFormatField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the repeated labeled FormField + NumericFormatTrigger composition from NumericListFormatFields into NumericFormatField with shared label/valueLabel/accessibilityLabel/onPress forwarding; NumericListFormatFields keeps option builders, picker state, OptionPickerModal instances and field spacing unchanged.
 - Add 5 NumericFormatField tests and update harness baseline (303 files / 2030 tests). Phone smoke verified the Create list numeric kind showed the currency and decimal separator fields, then backed out with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ListsFab.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/tests/components/ListsFab.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the mode-aware floating add button from ListsActions into ListsFab with shared Home chooser callback, Collections create-collection navigation, Collection-detail create-list navigation with collectionId, default create-list navigation and label selection; ListsActions keeps selection bar, add chooser and delete confirmation unchanged.
+- Add 5 ListsFab tests and update harness baseline (304 files / 2035 tests). Phone smoke verified the Home add chooser and Compras FAB to Create list screen, backed out with unchanged data.
