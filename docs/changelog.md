@@ -2653,3 +2653,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/EntityPickerStandaloneRow.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/tests/components/EntityPickerStandaloneRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the optional standalone collection row from EntityPickerModal into EntityPickerStandaloneRow with shared selected tint/checkmark, collection icon badge, theme colors and press callback; EntityPickerModal keeps the picker shell, option filtering, empty state and close-on-pick unchanged.
 - Add 5 EntityPickerStandaloneRow tests and update harness baseline (299 files / 2010 tests). Phone smoke opened the move-to-collection picker from Deuda More actions and dismissed it with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/QuantityStepperValue.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/components/QuantityStepperValue.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the quantity value TextInput into QuantityStepperValue with shared input configuration, ref forwarding, centered semibold tabular styling, theme color, scaled font/geometry and callback wiring; QuantityStepper keeps stepper state, clamping, typing sanitization, blur normalization and increment/decrement buttons unchanged.
+- Add 5 QuantityStepperValue tests and update harness baseline (300 files / 2015 tests). Phone smoke verified the item edit Quantity value updated 0 -> 1 via Cantidad + and cancelled with unchanged data.
