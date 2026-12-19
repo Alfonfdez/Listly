@@ -2641,3 +2641,7 @@ pm run test:all green.
 [2026-12-18] refactor | ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/ListDetailHeader.tsx, spec/constitution/3-roadmap.md
 - Remove the empty ListHeaderActions re-export barrel after the copy action/feedback extractions; ListDetailHeader.tsx imports CopyActions and CopyFeedback directly from their own modules with behavior unchanged.
 - No behavior or test-count change (296 files / 1995 tests); phone smoke verified the Deuda list detail header copy/lock/more controls unchanged.
+
+[2026-12-19] refactor | ListlyApp/src/components/PhotoSectionTile.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSectionTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the inline photo preview/remove tile from PhotoSection into PhotoSectionTile with shared image uri, tile size/background, remove-badge geometry/icon and remove callback; PhotoSection keeps the title, photo row, add tile, source picker and delete confirmation unchanged.
+- Add 5 PhotoSectionTile tests and update harness baseline (297 files / 2000 tests). Phone smoke verified the Fotos section and add photo tile in the item edit modal with unchanged data.

@@ -1,5 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
@@ -8,8 +7,7 @@ import { PHOTO_METRICS } from '../constants/layout';
 import ConfirmModal from './ConfirmModal';
 import PhotoSourceModal from './PhotoSourceModal';
 import PhotoSectionAddTile from './PhotoSectionAddTile';
-import { ICONS } from '../constants/icons';
-import { BUTTON_BORDER_RADIUS, CARD_BORDER_RADIUS } from './componentStyles';
+import PhotoSectionTile from './PhotoSectionTile';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
@@ -55,34 +53,17 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
       )}
       <View style={[styles.photoRow, { gap: metrics.rowGap }]}>
         {photos.map((uri, index) => (
-          <View key={`${uri}-${index}`} style={styles.photoWrapper}>
-            <View
-              style={[
-                styles.photoButton,
-                { width: metrics.size, height: metrics.size, backgroundColor: tileBackground },
-              ]}
-            >
-              <Image source={{ uri }} style={styles.photoThumbnail} />
-            </View>
-            <Pressable
-              style={[
-                styles.removeButton,
-                {
-                  top: metrics.badgeOffset,
-                  right: metrics.badgeOffset,
-                  width: metrics.removeBadgeSize,
-                  height: metrics.removeBadgeSize,
-                  borderRadius: metrics.removeBadgeSize / 2,
-                  backgroundColor: c.red,
-                },
-              ]}
-              onPress={() => requestPhotoDelete(uri)}
-              accessibilityRole="button"
-              accessibilityLabel={labels.item_photos_remove}
-            >
-              <Ionicons name={ICONS.closeFilled} size={metrics.removeIconSize} color={c.background} />
-            </Pressable>
-          </View>
+          <PhotoSectionTile
+            key={`${uri}-${index}`}
+            uri={uri}
+            size={metrics.size}
+            backgroundColor={tileBackground}
+            removeBadgeSize={metrics.removeBadgeSize}
+            removeIconSize={metrics.removeIconSize}
+            badgeOffset={metrics.badgeOffset}
+            removeLabel={labels.item_photos_remove}
+            onRemove={() => requestPhotoDelete(uri)}
+          />
         ))}
         {canAddMore && (
           <PhotoSectionAddTile
@@ -121,26 +102,5 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
 const styles = StyleSheet.create({
   photoRow: {
     flexDirection: 'row',
-  },
-  photoWrapper: {
-    position: 'relative',
-  },
-  photoButton: {
-    borderRadius: CARD_BORDER_RADIUS,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  photoThumbnail: {
-    width: '100%',
-    height: '100%',
-    borderRadius: BUTTON_BORDER_RADIUS,
-  },
-  removeButton: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1,
   },
 });
