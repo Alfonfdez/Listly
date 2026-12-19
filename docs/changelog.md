@@ -2645,3 +2645,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/PhotoSectionTile.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSectionTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the inline photo preview/remove tile from PhotoSection into PhotoSectionTile with shared image uri, tile size/background, remove-badge geometry/icon and remove callback; PhotoSection keeps the title, photo row, add tile, source picker and delete confirmation unchanged.
 - Add 5 PhotoSectionTile tests and update harness baseline (297 files / 2000 tests). Phone smoke verified the Fotos section and add photo tile in the item edit modal with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/CollectionDeleteRow.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/tests/components/CollectionDeleteRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the inline collection row from CollectionDeleteModal into CollectionDeleteRow with shared tinted surface, 28px entity icon badge/xs contrast glyph, semibold single-line name and row layout; CollectionDeleteModal keeps the scroll sizing, message, options and footer unchanged.
+- Add 5 CollectionDeleteRow tests and update harness baseline (298 files / 2005 tests). Phone smoke verified the Compras/Viajes delete-many modal rows and cancelled with unchanged data.

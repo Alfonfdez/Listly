@@ -3,15 +3,13 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts } from '../database/types';
-import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, SMALL_BORDER_RADIUS } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import EntityIconBadge from './EntityIconBadge';
 import CollectionDeleteOption from './CollectionDeleteOption';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import CollectionDeleteRow from './CollectionDeleteRow';
+import { ICONS } from '../constants/icons';
+import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   visible: boolean;
@@ -59,20 +57,12 @@ export default function CollectionDeleteModal({
           showsVerticalScrollIndicator={collections.length > 4}
         >
           {collections.map(collection => (
-            <View
+            <CollectionDeleteRow
               key={collection.id}
-              style={[styles.row, { backgroundColor: withAlpha(collection.color, ALPHA_TINT) }]}
-            >
-              <EntityIconBadge
-                icon={collection.icon}
-                color={collection.color}
-                size={28}
-                iconSize={ICON_SIZES.xs}
-              />
-              <Text style={[styles.rowName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={1}>
-                {collection.name}
-              </Text>
-            </View>
+              icon={collection.icon}
+              color={collection.color}
+              name={collection.name}
+            />
           ))}
         </ScrollView>
       ) : null}
@@ -109,18 +99,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     gap: 8,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: SMALL_BORDER_RADIUS,
-  },
-  rowName: {
-    flex: 1,
-    fontWeight: FONT_WEIGHT.semibold,
   },
   optionStack: {
     gap: 10,
