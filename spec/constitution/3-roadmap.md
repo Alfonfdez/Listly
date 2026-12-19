@@ -2856,6 +2856,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Numeric format field component
+
+Status: done.
+
+- Extracted the repeated labeled `FormField` + `NumericFormatTrigger` composition from `NumericListFormatFields` into `NumericFormatField` with shared label/valueLabel/accessibilityLabel/onPress forwarding; `NumericListFormatFields` keeps option builders, picker state, OptionPickerModal instances and field spacing unchanged.
+- Tests: new `NumericFormatField.test.tsx` with 5 cases; existing NumericFormatTrigger, FormField, ListKindFields, ListDetailLockModals, CreateListScreen, EditListScreen, SettingsScreen and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (303 files / 2030 tests), harness baseline updated. Phone: Home add chooser -> Crear lista -> Numérica showed the currency (`Usar global (Euro)`) and decimal separator (`Usar global (Coma)`) triggers; backed out without saving and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
