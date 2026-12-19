@@ -2883,6 +2883,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists actions dialogs component
+
+Status: done.
+
+- Extracted the add chooser and list delete confirmation wiring from `ListsActions` into `ListsActionsDialogs` with controlled chooser/delete visibility, close/add callbacks, selected count and confirm/cancel callbacks; `ListsActions` keeps the FAB/selection bar branch, chooser state and navigation callbacks unchanged.
+- Tests: new `ListsActionsDialogs.test.tsx` with 5 cases; existing ListsSelectionModals, ListsView, ListsFab, ListsSelectionBar, HomeScreen, ListsScreen and CollectionsScreen suites stay integration gates. Gate: `npm run test:all` green (306 files / 2045 tests), harness baseline updated. Phone: Home add chooser closed with Cerrar; select mode selected Deuda, Eliminar opened the Delete 1 list confirmation, cancelled back to the grid with Compras 76/79 and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

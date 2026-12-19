@@ -2677,3 +2677,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/ListsSelectionBar.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/tests/components/ListsSelectionBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the selection-mode bar wiring from ListsActions into ListsSelectionBar with shared count/Delete/Cancel labels, delete/exit accessibility labels, pin/unpin labels and icons, callbacks and SelectionActionBar props; ListsActions keeps the FAB branch, add chooser and delete confirmation unchanged.
 - Add 5 ListsSelectionBar tests and update harness baseline (305 files / 2040 tests). Phone smoke verified Home select mode showed 1 seleccionado with Eliminar/Fijar/Cancelar and cancelling restored the grid with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ListsActionsDialogs.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/tests/components/ListsActionsDialogs.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the add chooser and list delete confirmation wiring from ListsActions into ListsActionsDialogs with controlled chooser/delete visibility, close/add callbacks, selected count and confirm/cancel callbacks; ListsActions keeps the FAB/selection bar branch, chooser state and navigation callbacks unchanged.
+- Add 5 ListsActionsDialogs tests and update harness baseline (306 files / 2045 tests). Phone smoke verified the Home add chooser close and Deuda list-delete confirmation cancel with unchanged data.
