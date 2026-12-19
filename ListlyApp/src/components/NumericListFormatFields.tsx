@@ -8,8 +8,7 @@ import type { CurrencyId } from '../constants/currencies';
 import type { AmountFormat } from '../constants/types';
 import { resolveNumericListFormatDisplay } from '../utils/numericListFormat';
 import { ICONS } from '../constants/icons';
-import FormField from './FormField';
-import NumericFormatTrigger from './NumericFormatTrigger';
+import NumericFormatField from './NumericFormatField';
 import OptionPickerModal from './settings/OptionPickerModal';
 import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
@@ -54,20 +53,18 @@ export default function NumericListFormatFields({
 
   return (
     <View style={styles.fields}>
-      <FormField label={labels.settings_currency}>
-        <NumericFormatTrigger
-          label={currencyText}
-          accessibilityLabel={`${labels.settings_currency}: ${currencyText}`}
-          onPress={() => setPicker('currency')}
-        />
-      </FormField>
-      <FormField label={labels.settings_decimal_sep}>
-        <NumericFormatTrigger
-          label={formatText}
-          accessibilityLabel={`${labels.settings_decimal_sep}: ${formatText}`}
-          onPress={() => setPicker('format')}
-        />
-      </FormField>
+      <NumericFormatField
+        label={labels.settings_currency}
+        valueLabel={currencyText}
+        accessibilityLabel={`${labels.settings_currency}: ${currencyText}`}
+        onPress={() => setPicker('currency')}
+      />
+      <NumericFormatField
+        label={labels.settings_decimal_sep}
+        valueLabel={formatText}
+        accessibilityLabel={`${labels.settings_decimal_sep}: ${formatText}`}
+        onPress={() => setPicker('format')}
+      />
 
       <OptionPickerModal
         visible={picker === 'currency'}
