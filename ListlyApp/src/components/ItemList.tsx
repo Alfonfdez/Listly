@@ -1,10 +1,11 @@
 import { StyleSheet, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
-import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
-import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, SCROLL_EVENT_THROTTLE_MS, type IconName } from '../constants/types';
-import { ITEM_LIST_EDGE_GAP, ITEM_ROW_GAP } from '../constants/layout';
+import type { SortableGridDragEndCallback, SortableGridRenderItem } from 'react-native-sortables';
+import { SCROLL_EVENT_THROTTLE_MS, type IconName } from '../constants/types';
+import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
 import type { Item } from '../database/types';
 import ItemListEmpty from './ItemListEmpty';
+import ItemListGrid from './ItemListGrid';
 
 interface Props {
   /** Items in display order (already filtered and sorted). */
@@ -60,22 +61,12 @@ export default function ItemList({
       {displayItems.length === 0 ? (
         <ItemListEmpty noResults={noResults} emptyIcon={emptyIcon} />
       ) : (
-        <Sortable.Grid
-          data={displayItems}
-          keyExtractor={item => String(item.id)}
+        <ItemListGrid
+          displayItems={displayItems}
           renderItem={renderItem}
-          columns={1}
-          // The default scale-in starts new rows at 0.5; collapsing the add
-          // bar's note/photo details interrupts it and leaves a half-size row.
-          itemEntering={null}
-          itemExiting={null}
           sortEnabled={sortEnabled}
-          rowGap={ITEM_ROW_GAP}
-          scrollableRef={scrollRef}
-          autoScrollDirection="vertical"
-          autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
-          autoScrollMaxVelocity={AUTO_SCROLL_MAX_VELOCITY}
           onDragEnd={onDragEnd}
+          scrollRef={scrollRef}
         />
       )}
     </Animated.ScrollView>

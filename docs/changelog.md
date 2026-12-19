@@ -2713,3 +2713,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/ItemListEmpty.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/components/ItemListEmpty.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the empty/no-results EmptyState selection from ItemList into ItemListEmpty with shared search-icon no-results message, passed empty icon with item-empty message/hint and labels hook; ItemList keeps the scroll container, sortable grid, auto-scroll/drag/enter-exit settings and content padding unchanged.
 - Add 5 ItemListEmpty tests and update harness baseline (314 files / 2085 tests). Phone smoke verified the Deuda no-results state (zzzz -> Sin resultados) and return to unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ItemListGrid.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/components/ItemListGrid.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the single-column Sortable.Grid configuration from ItemList into ItemListGrid with shared id string keys, renderer/columns/sort state/row gap, disabled enter/exit animations, scroll ref, vertical auto-scroll tuning and drag-end callback; ItemList keeps the scroll container, empty state, padding/select-mode styles and layout/scroll handlers unchanged.
+- Add 5 ItemListGrid tests and update harness baseline (315 files / 2090 tests). Phone smoke verified the Deuda list detail items and edit controls with unchanged data.
