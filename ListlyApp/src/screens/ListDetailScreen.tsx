@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { View, type ScrollView } from 'react-native';
+import type { ScrollView } from 'react-native';
 import { useAnimatedRef } from 'react-native-reanimated';
 import type { SortableGridRenderItem } from 'react-native-sortables';
 import { CommonActions, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -19,16 +19,12 @@ import { parseItemPhotos } from '../utils/itemPhotos';
 import { resolveListAmountFormat } from '../utils/numeric';
 import ScreenShell from '../components/ScreenShell';
 import NotFoundScreen from '../components/NotFoundScreen';
+import ListDetailBody from '../components/ListDetailBody';
 import ListDetailHeader from '../components/ListDetailHeader';
-import ListDetailStickyHeader from '../components/ListDetailStickyHeader';
-import ListDetailSearchBar from '../components/ListDetailSearchBar';
 import ListDetailItemRow from '../components/ListDetailItemRow';
-import ItemList from '../components/ItemList';
 import ListDetailModals from '../components/ListDetailModals';
 import LoadingIndicator from '../components/LoadingIndicator';
 import ListDetailLockGate from '../components/ListDetailLockGate';
-import ListDetailBottomBar from '../components/ListDetailBottomBar';
-import ListDetailSelectAllRow from '../components/ListDetailSelectAllRow';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { buildListDetailModalProps } from '../hooks/listDetailModalProps';
 import { useListDetailLockSubmit } from '../hooks/useListDetailLockSubmit';
@@ -46,7 +42,6 @@ import { useItemStore } from '../hooks/useItemStore';
 import { useItemScroll } from '../hooks/useItemScroll';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
-import { listDetailStyles } from './listDetailStyles';
 
 export default function ListDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'ListDetail'>>();
@@ -310,22 +305,19 @@ export default function ListDetailScreen() {
 
   return (
     <ScreenShell>
-      <View testID="list-body" style={[listDetailStyles.body, keyboardOpen && { paddingBottom: keyboardHeight }]}>
-        <ListDetailSearchBar
-          visible={searchActive && !selectMode}
-          query={query}
-          onQueryChange={setQuery}
-          onClose={closeSearch}
-          style={listDetailStyles.topPad}
-        />
-        {/* Sticky top area: header (icon/name/buttons + count bar + value bar)
-            and the batch toolbar. It stays fixed above the scrolling items, and
-            above the bottom bar while the keyboard is open. */}
-        <ListDetailStickyHeader
-          header={header}
-          surfaceStyle={listDetailStyles.headerSurface}
-          showBatchToolbar={items.length > 0 && !selectMode && !searchActive && !keyboardOpen}
-          batch={{
+      <ListDetailBody
+        keyboardOpen={keyboardOpen}
+        keyboardHeight={keyboardHeight}
+        searchBar={{
+          visible: searchActive && !selectMode,
+          query,
+          onQueryChange: setQuery,
+          onClose: closeSearch,
+        }}
+        stickyHeader={{
+          header,
+          showBatchToolbar: items.length > 0 && !selectMode && !searchActive && !keyboardOpen,
+          batch: {
             sortLabel,
             sortActive,
             sortDirection,
@@ -335,34 +327,31 @@ export default function ListDetailScreen() {
             onCompleteAll: () => void completeAll(),
             onUncompleteAll: () => void uncompleteAll(),
             onClearCompleted: openClearCompleted,
-          }}
-        />
-
-        <ListDetailSelectAllRow
-          visible={selectMode}
-          itemIds={selectableItemIds}
-          selectedIds={selectedIds}
-          onToggleSelectAll={toggleSelectAll}
-        />
-
-        <ItemList
-          displayItems={displayItems}
-          renderItem={renderItem}
-          sortEnabled={!selectMode && query === '' && items.length > 1 && !sortActive}
-          onDragEnd={handleDragEnd}
-          noResults={noResults}
-          emptyIcon={list.icon as IconName}
-          scrollRef={itemsScrollRef}
-          onContentSizeChange={handleItemsContentSize}
-          onScroll={handleItemsScroll}
-          onLayout={handleItemsLayout}
-          contentPaddingTop={keyboardOpen && !selectMode ? ITEM_LIST_EDGE_GAP : 0}
-          selectMode={selectMode}
-        />
-
-        <ListDetailBottomBar
-          selectMode={selectMode}
-          addItem={{
+          },
+        }}
+        selectAll={{
+          visible: selectMode,
+          itemIds: selectableItemIds,
+          selectedIds,
+          onToggleSelectAll: toggleSelectAll,
+        }}
+        itemList={{
+          displayItems,
+          renderItem,
+          sortEnabled: !selectMode && query === '' && items.length > 1 && !sortActive,
+          onDragEnd: handleDragEnd,
+          noResults,
+          emptyIcon: list.icon as IconName,
+          scrollRef: itemsScrollRef,
+          onContentSizeChange: handleItemsContentSize,
+          onScroll: handleItemsScroll,
+          onLayout: handleItemsLayout,
+          contentPaddingTop: keyboardOpen && !selectMode ? ITEM_LIST_EDGE_GAP : 0,
+          selectMode,
+        }}
+        bottomBar={{
+          selectMode,
+          addItem: {
             listId,
             existingNames,
             numeric,
@@ -370,8 +359,8 @@ export default function ListDetailScreen() {
             amountFormat: listFormat,
             onAdded: handleAdded,
             onSubmitOverride: store.add,
-          }}
-          selection={{
+          },
+          selection: {
             selectedCount: selectedIds.size,
             countLabel: labels.select_selected(selectedIds.size),
             deleteLabel: labels.select_delete,
@@ -380,9 +369,9 @@ export default function ListDetailScreen() {
             onCancel: exitSelectMode,
             deleteAccessibilityLabel: labels.select_delete,
             cancelAccessibilityLabel: labels.select_exit_mode,
-          }}
-        />
-      </View>
+          },
+        }}
+      />
 
       <ListDetailModals {...modalProps} />
     </ScreenShell>

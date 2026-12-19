@@ -1,0 +1,57 @@
+import type { ComponentProps } from 'react';
+import { StyleSheet, View } from 'react-native';
+import ListDetailSearchBar from './ListDetailSearchBar';
+import ListDetailStickyHeader from './ListDetailStickyHeader';
+import ListDetailSelectAllRow from './ListDetailSelectAllRow';
+import ItemList from './ItemList';
+import ListDetailBottomBar from './ListDetailBottomBar';
+
+export interface ListDetailBodyProps {
+  keyboardOpen: boolean;
+  keyboardHeight: number;
+  searchBar: Omit<ComponentProps<typeof ListDetailSearchBar>, 'style'>;
+  stickyHeader: Omit<ComponentProps<typeof ListDetailStickyHeader>, 'surfaceStyle'>;
+  selectAll: ComponentProps<typeof ListDetailSelectAllRow>;
+  itemList: ComponentProps<typeof ItemList>;
+  bottomBar: ComponentProps<typeof ListDetailBottomBar>;
+}
+
+/** Scrollable list-detail body: search, sticky header, items and bottom bar. */
+export default function ListDetailBody({
+  keyboardOpen,
+  keyboardHeight,
+  searchBar,
+  stickyHeader,
+  selectAll,
+  itemList,
+  bottomBar,
+}: ListDetailBodyProps) {
+  return (
+    <View
+      testID="list-body"
+      style={[styles.body, keyboardOpen && { paddingBottom: keyboardHeight }]}
+    >
+      <ListDetailSearchBar {...searchBar} style={styles.topPad} />
+      <ListDetailStickyHeader {...stickyHeader} surfaceStyle={styles.headerSurface} />
+      <ListDetailSelectAllRow {...selectAll} />
+      <ItemList {...itemList} />
+      <ListDetailBottomBar {...bottomBar} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: {
+    flex: 1,
+  },
+  headerSurface: {
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 6,
+    borderBottomWidth: 1,
+  },
+  topPad: {
+    paddingHorizontal: 12,
+    paddingTop: 12,
+  },
+});
