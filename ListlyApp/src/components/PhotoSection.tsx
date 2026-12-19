@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
@@ -6,8 +6,7 @@ import { usePhotoSection } from '../hooks/usePhotoSection';
 import { PHOTO_METRICS } from '../constants/layout';
 import ConfirmModal from './ConfirmModal';
 import PhotoSourceModal from './PhotoSourceModal';
-import PhotoSectionAddTile from './PhotoSectionAddTile';
-import PhotoSectionTile from './PhotoSectionTile';
+import PhotoSectionRow from './PhotoSectionRow';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
@@ -51,32 +50,17 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
           {labels.item_photos_title}
         </Text>
       )}
-      <View style={[styles.photoRow, { gap: metrics.rowGap }]}>
-        {photos.map((uri, index) => (
-          <PhotoSectionTile
-            key={`${uri}-${index}`}
-            uri={uri}
-            size={metrics.size}
-            backgroundColor={tileBackground}
-            removeBadgeSize={metrics.removeBadgeSize}
-            removeIconSize={metrics.removeIconSize}
-            badgeOffset={metrics.badgeOffset}
-            removeLabel={labels.item_photos_remove}
-            onRemove={() => requestPhotoDelete(uri)}
-          />
-        ))}
-        {canAddMore && (
-          <PhotoSectionAddTile
-            size={metrics.size}
-            icon={metrics.addIcon}
-            iconSize={metrics.addIconSize}
-            backgroundColor={tileBackground}
-            borderColor={c.border}
-            accessibilityLabel={labels.item_photos_add}
-            onPress={openSourceModal}
-          />
-        )}
-      </View>
+      <PhotoSectionRow
+        photos={photos}
+        metrics={metrics}
+        backgroundColor={tileBackground}
+        borderColor={c.border}
+        canAddMore={canAddMore}
+        removeLabel={labels.item_photos_remove}
+        addLabel={labels.item_photos_add}
+        onRemovePhoto={requestPhotoDelete}
+        onAddPress={openSourceModal}
+      />
 
       <PhotoSourceModal
         visible={sourceModalVisible}
@@ -98,9 +82,3 @@ export default function PhotoSection({ photos, onTakePhoto, onPickFromGallery, o
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  photoRow: {
-    flexDirection: 'row',
-  },
-});

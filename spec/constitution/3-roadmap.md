@@ -2910,6 +2910,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo section row component
+
+Status: done.
+
+- Extracted the photo tile row (mapped `PhotoSectionTile` previews plus optional `PhotoSectionAddTile`) from `PhotoSection` into `PhotoSectionRow` with shared row gap, regular/compact metrics, background/border colors, labels, add/remove callbacks and add-at-limit guard; `PhotoSection` keeps the title, hook state, source picker and delete confirmation unchanged.
+- Tests: new `PhotoSectionRow.test.tsx` with 5 cases; existing PhotoSection, PhotoSectionTile, PhotoSectionAddTile, AddItemDetails, ItemFormFields, ItemFormModal and PhotosScreenModals suites stay integration gates. Gate: `npm run test:all` green (309 files / 2060 tests), harness baseline updated. Phone: Deuda first item edit still showed Fotos with the Añadir foto tile; cancelled without saving and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -2689,3 +2689,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/NumericFormatPicker.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/components/NumericFormatPicker.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the shared currency/decimal-separator OptionPickerModal wrapper from NumericListFormatFields into generic NumericFormatPicker owning the localized cancel/select labels and optional searchable forwarding; NumericListFormatFields keeps option builders, picker state and format mapping unchanged.
 - Add 5 NumericFormatPicker tests and update harness baseline (308 files / 2055 tests). Phone smoke verified the numeric Create list currency picker opened and cancelled with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/PhotoSectionRow.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSectionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the photo tile row (mapped PhotoSectionTile previews plus optional PhotoSectionAddTile) from PhotoSection into PhotoSectionRow with shared row gap, regular/compact metrics, background/border colors, labels, add/remove callbacks and add-at-limit guard; PhotoSection keeps the title, hook state, source picker and delete confirmation unchanged.
+- Add 5 PhotoSectionRow tests and update harness baseline (309 files / 2060 tests). Phone smoke verified the item edit Fotos section with Añadir foto and cancelled with unchanged data.
