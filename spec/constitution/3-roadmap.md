@@ -2937,6 +2937,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Vault unlock fields component
+
+Status: done.
+
+- Extracted the lock badge, unlock title/hint, passphrase input and wrong-passphrase error from `VaultUnlockView` into `VaultUnlockFields` with shared theme colors, text scaling, secure input props, field box/error border and error display; `VaultUnlockView` keeps passphrase/busy state, async run flow, wrapper layout and both action buttons unchanged.
+- Tests: new `VaultUnlockFields.test.tsx` with 5 cases; existing VaultUnlockView, VaultActionButton, FieldError, LockListFields, LockListModal, ListDetailLockGate and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (312 files / 2075 tests), harness baseline updated. Phone: Home and the Deuda list detail opened normally showing 8/9 and the Bloquear lista action; no locked list present on device, closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
