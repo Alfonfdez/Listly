@@ -2709,3 +2709,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/components/PhotosSelectAllRow.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/PhotosSelectAllRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the Photos select-all row wiring from PhotosScreen into PhotosSelectAllRow with shared localized photo count, select-all/deselect-all labels, allSelected state and toggle callback; PhotosScreen keeps the visible-keys guard, FlatList, header/empty state, selection bar, modals and selection hooks unchanged.
 - Add 5 PhotosSelectAllRow tests and update harness baseline (313 files / 2080 tests). Phone smoke verified the Fotos select-mode row showed Seleccionar todas las fotos with 1 foto and cancelled with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ItemListEmpty.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/components/ItemListEmpty.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the empty/no-results EmptyState selection from ItemList into ItemListEmpty with shared search-icon no-results message, passed empty icon with item-empty message/hint and labels hook; ItemList keeps the scroll container, sortable grid, auto-scroll/drag/enter-exit settings and content padding unchanged.
+- Add 5 ItemListEmpty tests and update harness baseline (314 files / 2085 tests). Phone smoke verified the Deuda no-results state (zzzz -> Sin resultados) and return to unchanged data.

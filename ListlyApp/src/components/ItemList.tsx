@@ -1,12 +1,10 @@
 import { StyleSheet, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
-import { useLabels } from '../hooks/useLabels';
 import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, SCROLL_EVENT_THROTTLE_MS, type IconName } from '../constants/types';
 import { ITEM_LIST_EDGE_GAP, ITEM_ROW_GAP } from '../constants/layout';
 import type { Item } from '../database/types';
-import { ICONS } from '../constants/icons';
-import EmptyState from './EmptyState';
+import ItemListEmpty from './ItemListEmpty';
 
 interface Props {
   /** Items in display order (already filtered and sorted). */
@@ -42,8 +40,6 @@ export default function ItemList({
   contentPaddingTop = 0,
   selectMode = false,
 }: Props) {
-  const labels = useLabels();
-
   return (
     <Animated.ScrollView
       ref={scrollRef}
@@ -62,15 +58,7 @@ export default function ItemList({
       onContentSizeChange={onContentSizeChange}
     >
       {displayItems.length === 0 ? (
-        noResults ? (
-          <EmptyState icon={ICONS.search} message={labels.home_no_results} />
-        ) : (
-          <EmptyState
-            icon={emptyIcon}
-            message={labels.item_empty}
-            hint={labels.item_empty_hint}
-          />
-        )
+        <ItemListEmpty noResults={noResults} emptyIcon={emptyIcon} />
       ) : (
         <Sortable.Grid
           data={displayItems}
