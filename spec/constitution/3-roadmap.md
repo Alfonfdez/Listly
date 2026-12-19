@@ -2973,6 +2973,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Quantity stepper component tests
+
+Status: done.
+
+- Added direct `QuantityStepper` coverage for the stateful wrapper around the extracted value input/buttons: bounds-disabled controls, clamped increment/decrement callbacks, typed digit sanitization/truncation and display updates, external value sync with focus retention and blur/submit normalization, and compact layout/field surface styling with callback swapping.
+- Existing QuantityStepperValue, QuantityStepperButton, ItemFormQuantityField, AddItemBar, ItemFormModal and ItemFields suites stay integration gates. Gate: `npm run test:all` green (316 files / 2095 tests), harness baseline updated. Phone: Deuda first item edit showed Quantity 0; tapping Cantidad + changed the draft to 1; cancelled without saving and closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
