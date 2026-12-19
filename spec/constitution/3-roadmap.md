@@ -3027,6 +3027,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists section tile renderers hook
+
+Status: done.
+
+- Extracted `ListsSections` tile press routing, index maps, move-action builders and both sortable tile renderer callbacks into `useListsSectionTiles`, preserving list/collection navigation and selection routing, collection lookup only in lists mode, pin-zone hints, index-based up/down actions and collection zone callbacks; `ListsSections` keeps layout/state resolution, frozen grid keys and grid/empty/remove-target composition unchanged.
+- Tests: new `useListsSectionTiles.test.tsx` with 5 cases; existing ListsView, ListsViewReorder, ListsSectionGrid, ListsGridSection, ListSectionTile, CollectionSectionTile and Lists screen suites stay integration gates. Gate: `npm run test:all` green (327 files / 2150 tests), harness baseline updated. Phone: Home rendered Compras 76/79, Viajes 9/10 and Deuda tiles; opening Compras showed the Mercadona/Eink/Ametller list rows; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
