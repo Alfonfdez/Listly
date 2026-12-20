@@ -3364,6 +3364,18 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Four presentational component splits
+
+Status: done.
+
+- Split web flag renderers from `components/settings/FlagIcon.web.tsx` into `components/settings/flagRenderers.tsx` (`renderFlag`), leaving `FlagIcon.web.tsx` as a thin wrapper.
+- Split the modal footer row/danger/actions layout and styles from `components/ModalFooter.tsx` into `components/ModalFooterLayout.tsx`; `ModalFooter` keeps state resolution and actions wiring.
+- Split the exported `pickerStyles` block from `components/PickerRow.tsx` into `components/pickerRowStyles.ts` with a compatibility re-export from `PickerRow`.
+- Split the variant-configured selection button from `components/SelectionBarActions.tsx` into `components/SelectionBarActionButton.tsx`; `SelectionBarActions` keeps row layout and button ordering.
+- Tests: new `flagRenderers.test.tsx`, `ModalFooterLayout.test.tsx`, `pickerRowStyles.test.ts` and `SelectionBarActionButton.test.tsx` with 5 cases each; existing ModalFooter, PickerRow, SelectionBarActions and picker/regional suites stay integration gates. Gate: `npm run test:all` green (378 files / 2405 tests), harness baseline updated. Phone: opened Ajustes > Regional > Divisa picker and cancelled without selecting; entered Deuda select mode, confirmed selection actions and exited without deleting; data unchanged at OS 1.0. `FlagIcon.web` is web-only (not checkable on phone; covered by renderer tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
