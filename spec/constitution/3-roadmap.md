@@ -3261,6 +3261,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Text scale module
+
+Status: done.
+
+- Split text scaling helpers (`scaleFontSize`, `effectiveTextScale`, `isStackedTextScale`, `usesStackedLayout`, `scaledControlHeight` and typography constants) from `utils/formatters.ts` into `utils/textScale.ts`; `formatters.ts` keeps date/backup formatting and re-exports the text-scale API so existing imports stay unchanged.
+- Tests: new `textScale.test.ts` with 5 cases; existing formatters, useFontSize, useStackedLayout, useNumericLayout and entityTile suites stay integration gates. Gate: `npm run test:all` green (357 files / 2300 tests), harness baseline updated. Phone: opened Ajustes → Personalización, confirmed layout controls render unchanged, backed out without changes and verified data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

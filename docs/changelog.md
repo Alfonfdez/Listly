@@ -2845,3 +2845,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/utils/calcExpression.ts, ListlyApp/src/utils/calculator.ts, ListlyApp/tests/utils/calcExpression.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split the calculator expression engine (operator/operand helpers, tokenizer, precedence/evaluator, roundTo2, evaluate, CalcResult) from utils/calculator.ts into utils/calcExpression.ts, keeping amount/display helpers in calculator.ts with a compatibility re-export.
 - Add 5 calcExpression tests and update harness baseline (356 files / 2295 tests). Phone smoke evaluated 2+3×4 = 14 in the Deuda item calculator and cancelled without saving; data unchanged at OS font scale 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/utils/textScale.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/tests/utils/textScale.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split text scaling helpers (scaleFontSize, effectiveTextScale, isStackedTextScale, usesStackedLayout, scaledControlHeight, typography constants) from utils/formatters.ts into utils/textScale.ts, keeping date/backup formatting in formatters.ts with a compatibility re-export.
+- Add 5 textScale tests and update harness baseline (357 files / 2300 tests). Phone smoke opened Ajustes > Personalizacion, confirmed layout controls render unchanged and backed out without changes at OS font scale 1.0.
