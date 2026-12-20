@@ -2793,3 +2793,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/usePhotoPicker.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/tests/hooks/usePhotoPicker.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract camera/gallery permission, launch, save and error-recovery flow from useItemPhotos into usePhotoPicker, keeping photo state, baseline/created/removed refs, remove/finalize/discard/syncBaseline bookkeeping and public return shape in useItemPhotos unchanged.
 - Add 5 usePhotoPicker tests and update harness baseline (343 files / 2230 tests). Phone smoke verified Deuda list detail rows and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useCollectionDeleteFlow.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/tests/hooks/useCollectionDeleteFlow.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract collection/combined delete modal state and persistence flow from useListsSelectionActions into useCollectionDeleteFlow (open/close/reset modals, delete ordering, failure cleanup, cascade combined delete), keeping collection selection/toggle/select-all state and public return shape unchanged.
+- Add 5 useCollectionDeleteFlow tests and update harness baseline (344 files / 2235 tests). Phone smoke verified opening and cancelling the Home collection delete modal with unchanged data.
