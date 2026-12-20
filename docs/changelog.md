@@ -2821,3 +2821,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useListDetailScreen.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListDetailScreen route/app/vault/actions/items/store/merge/item-controls/lock-submit wiring, header JSX and body/modal prop assembly into useListDetailScreen with notFound/locked/loading/ready states, keeping the screen not-found, lock-gate, loading and body/modals render branches unchanged.
 - Add 5 useListDetailScreen tests and update harness baseline (350 files / 2265 tests). Phone smoke verified the Deuda list detail header, progress and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListDetailSearchSelection.ts, ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/tests/hooks/useListDetailSearchSelection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract search/selection wiring (useScreenSearch, useSelectMode, useSelectSearchHeader, existing-name normalization and query filtering) from useListDetailItemControls into useListDetailSearchSelection, keeping drag/sort/scroll/clipboard/edit/batch/progress/render wiring and public return shape unchanged.
+- Add 5 useListDetailSearchSelection tests and update harness baseline (351 files / 2270 tests). Phone smoke verified the Deuda list detail header, progress and toolbar with unchanged data.
