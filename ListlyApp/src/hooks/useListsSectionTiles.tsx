@@ -6,7 +6,7 @@ import { LIST_VIEW_MODES, ROUTES, type NavigationProp, type ListViewMode } from 
 import { shouldShowPinHint } from '../utils/pinDrop';
 import { moveActionsForIndex } from '../utils/listsSection';
 import { ListSectionTile } from '../components/ListSectionTile';
-import { CollectionSectionTile } from '../components/CollectionSectionTile';
+import { useCollectionTileRenderer } from './useCollectionTileRenderer';
 
 interface Options {
   mode: ListViewMode;
@@ -71,35 +71,11 @@ export function useListsSectionTiles({
     [selectMode, onToggleItem, navigation],
   );
 
-  const handleCollectionPress = useCallback(
-    (collection: CollectionWithCounts) => {
-      if (selectMode) {
-        onToggleCollection(collection.id);
-      } else {
-        navigation.navigate(ROUTES.CollectionDetail, { collectionId: collection.id });
-      }
-    },
-    [selectMode, onToggleCollection, navigation],
-  );
-
   // Screen-reader reordering needs the sorted position of each tile to know
-  // which actions to expose; the maps avoid an O(n) find per tile render.
+  // which actions to expose; the map avoids an O(n) find per tile render.
   const listIndexById = useMemo(
     () => new Map(displayLists.map((list, index) => [list.id, index])),
     [displayLists],
-  );
-  const collectionIndexById = useMemo(
-    () => new Map(displayCollections.map((collection, index) => [collection.id, index])),
-    [displayCollections],
-  );
-  const collectionMoveActions = useCallback(
-    (id: number) => moveActionsForIndex(
-      collectionIndexById.get(id),
-      displayCollections.length,
-      canReorderCollections,
-      delta => moveCollectionBy(id, delta),
-    ),
-    [canReorderCollections, collectionIndexById, displayCollections.length, moveCollectionBy],
   );
 
   const renderItem = useCallback<SortableGridRenderItem<ListWithCounts>>(
@@ -152,33 +128,19 @@ export function useListsSectionTiles({
     ],
   );
 
-  const renderCollection = useCallback<SortableGridRenderItem<CollectionWithCounts>>(
-    ({ item }) => (
-      <CollectionSectionTile
-        item={item}
-        selectMode={selectMode}
-        selected={selectedCollectionIds.has(item.id)}
-        grid={isCollectionsGrid}
-        dropTarget={hoverCollectionId === item.id}
-        moveActions={collectionMoveActions(item.id)}
-        onPress={handleCollectionPress}
-        onZoneEnter={handleZoneEnter}
-        onZoneLeave={handleZoneLeave}
-        onZoneDrop={handleZoneDrop}
-      />
-    ),
-    [
-      isCollectionsGrid,
-      selectMode,
-      selectedCollectionIds,
-      handleCollectionPress,
-      handleZoneEnter,
-      handleZoneLeave,
-      handleZoneDrop,
-      hoverCollectionId,
-      collectionMoveActions,
-    ],
-  );
+  const { renderCollection } = useCollectionTileRenderer({
+    isCollectionsGrid,
+    selectMode,
+    selectedCollectionIds,
+    onToggleCollection,
+    displayCollections,
+    hoverCollectionId,
+    canReorderCollections,
+    moveCollectionBy,
+    handleZoneEnter,
+    handleZoneLeave,
+    handleZoneDrop,
+  });
 
   return { renderItem, renderCollection };
 }

@@ -2861,3 +2861,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/tests/database/sqliteWebPersistence.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split the web SQLite persistence lifecycle (DatabaseStorage, PersistenceDb, onPersistenceError, SqlJsPersistence dirty flag, burst coalescing, flush sharing, retry and once-per-session error reporting) from database/sqliteWeb.ts into database/sqliteWebPersistence.ts; SqlJsDatabase keeps statement/transaction handling, delegates requestPersist/flush and re-exports onPersistenceError and DatabaseStorage.
 - Add sqliteWebPersistence.test.ts (5 cases) and update harness baseline (361 files / 2320 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no writes at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useCollectionTileRenderer.tsx, ListlyApp/src/hooks/useListsSectionTiles.tsx, ListlyApp/tests/hooks/useCollectionTileRenderer.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split collection press routing, collection index move actions and renderCollection from hooks/useListsSectionTiles.tsx into hooks/useCollectionTileRenderer.tsx, keeping list tile routing/pin-zone hint and the same options/return surface in useListsSectionTiles.
+- Add useCollectionTileRenderer.test.tsx (5 cases) and update harness baseline (362 files / 2325 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no writes at OS 1.0.
