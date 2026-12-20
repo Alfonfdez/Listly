@@ -3243,6 +3243,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo storage module
+
+Status: done.
+
+- Split stored-file helpers (`itemPhotoFileName`, `appPhotoUri`, `StoredPhotoFile`, stored listing/read/write/exists, `isAppPhotoUri`, `deleteItemPhotos`) from `utils/itemPhotos.ts` into `utils/photoStorage.ts`; `itemPhotos.ts` keeps parse/serialize and `savePickedPhoto` with compatibility re-exports for existing imports.
+- Tests: new `photoStorage.test.ts` with 5 cases; existing itemPhotos, useItemPhotos, usePhotoPicker, photoLibraryBuild, backup, usePhotoLibrary and PhotosScreen suites stay integration gates. Gate: `npm run test:all` green (355 files / 2290 tests), harness baseline updated. Phone: opened Fotos and verified the Compras collection card, list groups and missing-photo labels, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

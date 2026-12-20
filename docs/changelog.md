@@ -2837,3 +2837,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useListDetailItemOrdering.ts, ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/tests/hooks/useListDetailItemOrdering.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract drag/sort ordering, scroll ref/reveal handlers and progress wiring from useListDetailItemControls into useListDetailItemOrdering, keeping search/selection, clipboard, merge, editing, batch, handleAdded, renderItem and noResults with the same public return keys.
 - Add 5 useListDetailItemOrdering tests and update harness baseline (354 files / 2285 tests). Phone smoke verified the Deuda list detail header, progress and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/utils/photoStorage.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/tests/utils/photoStorage.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split stored-file helpers (itemPhotoFileName, appPhotoUri, StoredPhotoFile, stored listing/read/write/exists, isAppPhotoUri, deleteItemPhotos) from utils/itemPhotos.ts into utils/photoStorage.ts, keeping parse/serialize and savePickedPhoto in itemPhotos.ts with compatibility re-exports.
+- Add 5 photoStorage tests and update harness baseline (355 files / 2290 tests). Phone smoke verified the Fotos Compras collection card, list groups and missing-photo labels with unchanged data.
