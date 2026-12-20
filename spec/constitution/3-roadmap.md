@@ -3099,6 +3099,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item cache hook
+
+Status: done.
+
+- Extracted the per-list item cache from `AppContext` into `useItemCache`, owning `itemsByListId`, the per-list fetch sequence guard, `ensureListItems`, `clearListItemsCache` and `pruneLists`; `AppContext` calls `pruneLists` from `applyData` and keeps data loading, refresh, dedupe effect and context value unchanged.
+- Tests: new `useItemCache.test.ts` with 5 cases; existing AppContext, ConfigContext, ListDetailScreen and HomeScreen suites stay integration gates. Gate: `npm run test:all` green (339 files / 2210 tests), harness baseline updated. Phone: opened Deuda and Compras collection detail to load item/list rows, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
