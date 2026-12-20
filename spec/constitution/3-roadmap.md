@@ -3108,6 +3108,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Drag session handlers hook
+
+Status: done.
+
+- Split `useDragSession` into reducer/state wiring plus `useDragSessionHandlers` (drag start/end/move/zone/remove handlers and their persistence side effects); `stateRef` and `dispatchSync` stay in `useDragSession`, with pin-aware drag-end, zone/remove moves, accessible moves and failure logging unchanged.
+- Tests: new `useDragSessionHandlers.test.ts` with 5 cases; existing useDragSession, useListsDrag, useDragOrder, ListsView, ListsViewReorder and screen suites stay integration gates. Gate: `npm run test:all` green (340 files / 2215 tests), harness baseline updated. Phone: verified Home tiles and the Compras collection list rows, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

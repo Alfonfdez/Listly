@@ -2777,3 +2777,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useItemCache.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/tests/hooks/useItemCache.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the per-list item cache from AppContext into useItemCache, owning itemsByListId, the per-list fetch sequence guard, ensureListItems, clearListItemsCache and pruneLists; AppContext calls pruneLists from applyData and keeps data loading, refresh, dedupe effect and context value unchanged.
 - Add 5 useItemCache tests and update harness baseline (339 files / 2210 tests). Phone smoke verified Deuda and Compras collection detail loading rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/hooks/useDragSessionHandlers.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split useDragSession into reducer/state wiring plus useDragSessionHandlers (drag start/end/move/zone/remove handlers and persistence side effects), keeping stateRef/dispatchSync in useDragSession and preserving pin-aware drag-end, zone/remove moves, accessible moves and failure logging.
+- Add 5 useDragSessionHandlers tests and update harness baseline (340 files / 2215 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
