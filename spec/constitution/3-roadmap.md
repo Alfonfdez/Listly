@@ -3090,6 +3090,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Selection bar actions component
+
+Status: done.
+
+- Extracted the `SelectionActionBar` delete/pin/cancel button row into `SelectionBarActions`, which owns the action colors, disabled styling, button style rules, measure handlers and `selection-actions` container; `SelectionActionBar` keeps the bar/count layout, measurement hook and public props/export unchanged.
+- Tests: new `SelectionBarActions.test.tsx` with 5 cases; existing SelectionActionBar, SelectionActionButton, ListsSelectionBar, PhotosSelectionBar, ListDetailBottomBar and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (338 files / 2205 tests), harness baseline updated. Phone: entered Home select mode, selected Compras to show the Eliminar/Fijar/Cancelar bar, cancelled back to Home and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
