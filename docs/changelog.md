@@ -2801,3 +2801,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useBackupImport.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/tests/hooks/useBackupImport.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the backup import flow from useDataActions into useBackupImport (pending file state, picker/confirm handoff, import execution, cache clearing before refresh, success/failure alerts and busy/finally cleanup), keeping export, reset actions and confirm/typed-confirm modal wiring in useDataActions unchanged.
 - Add 5 useBackupImport tests and update harness baseline (345 files / 2240 tests). Phone smoke verified the Ajustes -> Datos action rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListsSectionsLayout.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/hooks/useListsSectionsLayout.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsSections layout/state/prop assembly into useListsSectionsLayout (window columns and grid/list flags, resolveListsSectionState, frozen grid keys, useListsSectionTiles wiring, grouped collection/list section and remove-target props), leaving ListsSections as a thin wrapper around ListsSectionsContent with the same public props.
+- Add 5 useListsSectionsLayout tests and update harness baseline (346 files / 2245 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
