@@ -3288,6 +3288,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Web persistence controller
+
+Status: done.
+
+- Split the web SQLite persistence lifecycle (`DatabaseStorage`, `PersistenceDb`, `onPersistenceError`, `SqlJsPersistence` with dirty flag, burst coalescing, flush sharing, single retry and one-warning-per-session error reporting) from `database/sqliteWeb.ts` into `database/sqliteWebPersistence.ts`; `SqlJsDatabase` keeps statement/transaction handling, delegates `requestPersist`/`flush`, and re-exports `onPersistenceError` and `DatabaseStorage` for existing imports.
+- Tests: new `sqliteWebPersistence.test.ts` with 5 cases; existing sqliteWeb, transaction, access, sqliteMock-backed repo and backup suites stay integration gates. Gate: `npm run test:all` green (361 files / 2320 tests), harness baseline updated. Phone: opened Home and Deuda detail, confirmed tiles/counts/amounts/items render unchanged, backed out without writes at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
