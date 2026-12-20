@@ -3162,6 +3162,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists sections layout hook
+
+Status: done.
+
+- Extracted `ListsSections` layout/state/prop assembly into `useListsSectionsLayout` (window columns and grid/list flags, `resolveListsSectionState`, frozen grid keys, `useListsSectionTiles` wiring, grouped collection/list section and remove-target props); `ListsSections` is now a thin wrapper around `ListsSectionsContent` with the same public props.
+- Tests: new `useListsSectionsLayout.test.tsx` with 5 cases; existing useListsSectionTiles, ListsSectionsContent, ListsView, ListsViewReorder, ListsGridSection, ListsSectionGrid and screen suites stay integration gates. Gate: `npm run test:all` green (346 files / 2245 tests), harness baseline updated. Phone: verified Home tiles and Compras collection list rows, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
