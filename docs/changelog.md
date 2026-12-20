@@ -2781,3 +2781,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/hooks/useDragSessionHandlers.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split useDragSession into reducer/state wiring plus useDragSessionHandlers (drag start/end/move/zone/remove handlers and persistence side effects), keeping stateRef/dispatchSync in useDragSession and preserving pin-aware drag-end, zone/remove moves, accessible moves and failure logging.
 - Add 5 useDragSessionHandlers tests and update harness baseline (340 files / 2215 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useVaultPersistence.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/tests/hooks/useVaultPersistence.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split useVaultSession into useVaultPersistence (unlocked/items/wrong-passphrase state, refs, serialized write queue, publish, persist, unlock, relock, removeLock, changePassphrase, mutate, readItems) and useVaultSession (item mutation wrappers and unchanged public return shape), preserving queue/session/rollback behavior.
+- Add 5 useVaultPersistence tests and update harness baseline (341 files / 2220 tests). Phone smoke verified Deuda and Compras collection detail with unchanged data.
