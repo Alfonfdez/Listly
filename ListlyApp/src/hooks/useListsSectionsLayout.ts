@@ -12,7 +12,11 @@ import {
   type ListViewMode,
   type ListLayout,
 } from '../constants/types';
-import { GRID_GAP, LIST_ROW_GAP } from '../components/componentStyles';
+import {
+  buildCollectionsSectionProps,
+  buildListsSectionProps,
+  buildRemoveTargetProps,
+} from './listsSectionProps';
 
 interface Options {
   mode: ListViewMode;
@@ -131,42 +135,40 @@ export function useListsSectionsLayout({
     handleZoneDrop,
   });
 
-  const collectionsSection = {
+  const collectionsSection = buildCollectionsSectionProps({
     showTitle: showCollectionsTitle,
     showGrid: showCollectionsSection,
-    gridKey: (isCollectionsGrid ? `collections-${columns}` : 'collections-list') + `-${collectionsKey}`,
-    data: displayCollections,
+    isCollectionsGrid,
+    columns,
+    collectionsKey,
+    displayCollections,
     renderItem: renderCollection,
-    columns: isCollectionsGrid ? columns : 1,
     sortEnabled: canReorderCollections,
-    columnGap: isCollectionsGrid ? GRID_GAP : 0,
-    rowGap: isCollectionsGrid ? GRID_GAP : LIST_ROW_GAP,
     onDragEnd: handleCollectionsDragEnd,
     onDragStart: handleCollectionsDragStart,
-  };
+  });
 
-  const listsSection = {
+  const listsSection = buildListsSectionProps({
     showTitle: showListsTitle,
     showGrid: showListsSection,
-    gridKey: (isGrid ? `grid-${columns}` : LIST_LAYOUTS.list) + `-${listsKey}`,
-    data: displayLists,
+    isGrid,
+    columns,
+    listsKey,
+    displayLists,
     renderItem,
-    columns: isGrid ? columns : 1,
     sortEnabled,
-    columnGap: isGrid ? GRID_GAP : 0,
-    rowGap: isGrid ? GRID_GAP : LIST_ROW_GAP,
     onDragEnd: handleDragEnd,
     onDragStart: handleListsDragStart,
     onActiveItemDropped: handleActiveItemDropped,
-  };
+  });
 
-  const removeTarget = {
+  const removeTarget = buildRemoveTargetProps({
     active: removeTargetActive,
     hover: removeHover,
     onItemEnter: handleRemoveZoneEnter,
     onItemLeave: handleRemoveZoneLeave,
     onItemDrop: handleRemoveZoneDrop,
-  };
+  });
 
   return {
     hasContent,
