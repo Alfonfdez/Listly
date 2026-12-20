@@ -2857,3 +2857,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useDragZoneHandlers.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/tests/hooks/useDragZoneHandlers.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split collection drag start and drop-zone/remove-zone handlers from hooks/useDragSessionHandlers.ts into hooks/useDragZoneHandlers.ts, keeping list reorder/pin handlers, runPendingMove and the same handler surface in useDragSessionHandlers.
 - Add useDragZoneHandlers.test.ts (5 cases) and update harness baseline (360 files / 2315 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no drag mutation at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/tests/database/sqliteWebPersistence.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split the web SQLite persistence lifecycle (DatabaseStorage, PersistenceDb, onPersistenceError, SqlJsPersistence dirty flag, burst coalescing, flush sharing, retry and once-per-session error reporting) from database/sqliteWeb.ts into database/sqliteWebPersistence.ts; SqlJsDatabase keeps statement/transaction handling, delegates requestPersist/flush and re-exports onPersistenceError and DatabaseStorage.
+- Add sqliteWebPersistence.test.ts (5 cases) and update harness baseline (361 files / 2320 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no writes at OS 1.0.
