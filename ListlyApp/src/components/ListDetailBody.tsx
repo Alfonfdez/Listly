@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 import ListDetailSearchBar from './ListDetailSearchBar';
@@ -28,7 +29,7 @@ export default function ListDetailBody({
 }: ListDetailBodyProps) {
   return (
     <View
-      testID="list-body"
+      testID={DETAIL_TEST_IDS.listBody}
       style={[styles.body, keyboardOpen && { paddingBottom: keyboardHeight }]}
     >
       <ListDetailSearchBar {...searchBar} style={styles.topPad} />

@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import type { SortableGridDragEndCallback, SortableGridRenderItem } from 'react-native-sortables';
@@ -44,7 +45,7 @@ export default function ItemList({
   return (
     <Animated.ScrollView
       ref={scrollRef}
-      testID="item-list"
+      testID={DETAIL_TEST_IDS.itemList}
       style={styles.list}
       contentContainerStyle={[
         styles.content,

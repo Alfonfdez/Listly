@@ -1,3 +1,4 @@
+import { SELECTION_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { SELECTION_BAR_GAP } from '../utils/selectionBar';
 import { STACKED_COLUMN } from './componentStyles';
@@ -45,7 +46,7 @@ export default function SelectionBarActions({
 
   return (
     <View
-      testID="selection-actions"
+      testID={SELECTION_TEST_IDS.actions}
       style={[styles.actions, stacked && styles.actionsStacked]}
       onLayout={onRowLayout}
     >

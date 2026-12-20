@@ -1,3 +1,4 @@
+import { TILE_TEST_IDS } from '../constants/testIds';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
@@ -21,7 +22,7 @@ export function TileBadge({ icon, color, locked = false }: Props) {
       <EntityIconBadge icon={icon} color={color} size={TILE_BADGE_SIZE} iconSize={ICON_SIZES.lg} />
       {locked ? (
         <View
-          testID="tile-lock"
+          testID={TILE_TEST_IDS.lock}
           accessible={false}
           style={[
             tileStyles.lockBadge,

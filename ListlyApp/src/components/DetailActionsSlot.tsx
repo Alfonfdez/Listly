@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFontSize } from '../hooks/useFontSize';
@@ -17,10 +18,10 @@ export default function DetailActionsSlot({ trailing, feedback }: Props) {
 
   return (
     <View style={styles.actionsBlock}>
-      <View testID="header-actions-row" style={styles.actionsRow}>
+      <View testID={DETAIL_TEST_IDS.headerActionsRow} style={styles.actionsRow}>
         {trailing}
       </View>
-      <View testID="header-feedback" style={[styles.feedbackRow, { minHeight: fs(FEEDBACK_LINE_HEIGHT) }]}>
+      <View testID={DETAIL_TEST_IDS.headerFeedback} style={[styles.feedbackRow, { minHeight: fs(FEEDBACK_LINE_HEIGHT) }]}>
         {feedback}
       </View>
     </View>

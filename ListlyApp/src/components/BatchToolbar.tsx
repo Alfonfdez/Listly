@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { useStackedLayout } from '../hooks/useStackedLayout';
@@ -46,7 +47,7 @@ export default function BatchToolbar({
   });
 
   return (
-    <View testID="list-batch-area" style={styles.area}>
+    <View testID={DETAIL_TEST_IDS.listBatchArea} style={styles.area}>
       <View style={[styles.row, stacked && styles.rowStacked]}>
         <SortChip
           label={sortLabel}

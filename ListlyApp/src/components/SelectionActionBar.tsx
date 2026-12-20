@@ -1,3 +1,4 @@
+import { SELECTION_TEST_IDS } from '../constants/testIds';
 import { View, Text, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -47,7 +48,7 @@ export default function SelectionActionBar({
   return (
     <View style={[styles.bar, { backgroundColor: c.surface, borderTopColor: c.border }]}>
       <Text
-        testID="selection-count"
+        testID={SELECTION_TEST_IDS.count}
         accessibilityLiveRegion="polite"
         style={[textWeightStyles.semibold, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
       >

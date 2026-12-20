@@ -1,3 +1,4 @@
+import { CALCULATOR_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -31,14 +32,14 @@ export default function CalculatorDisplay({
   return (
     <View style={styles.display}>
       <Text
-        testID="calc-expression"
+        testID={CALCULATOR_TEST_IDS.expression}
         numberOfLines={2}
         style={[styles.expression, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.subtitle) }]}
       >
         {displayExpression || ' '}
       </Text>
       <Text
-        testID="calc-result"
+        testID={CALCULATOR_TEST_IDS.result}
         numberOfLines={1}
         style={[styles.result, { color: hasError ? c.red : c.text, fontSize: fs(TYPE_SCALE.heading) }]}
       >

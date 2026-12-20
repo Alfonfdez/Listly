@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import { Text, TouchableOpacity, StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -36,7 +37,7 @@ export default function SelectAllRow({
 
   return (
     <TouchableOpacity
-      testID="select-all-row"
+      testID={DETAIL_TEST_IDS.selectAllRow}
       style={[styles.row, { borderBottomColor: c.border }]}
       onPress={onToggle}
       accessibilityRole="checkbox"

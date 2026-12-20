@@ -1,3 +1,4 @@
+import { TILE_TEST_IDS } from '../constants/testIds';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { tileStyles } from './tileStyles';
@@ -21,7 +22,7 @@ export function TileName({ name, fontSize, style }: TileNameProps) {
   const reservedHeight = lineHeight * TILE_NAME_MAX_LINES;
 
   return (
-    <View testID="tile-name" style={[tileStyles.nameRow, { minHeight: reservedHeight }, style]}>
+    <View testID={TILE_TEST_IDS.name} style={[tileStyles.nameRow, { minHeight: reservedHeight }, style]}>
       <Text
         style={[tileStyles.name, { color: c.text, fontSize, lineHeight }]}
         numberOfLines={TILE_NAME_MAX_LINES}

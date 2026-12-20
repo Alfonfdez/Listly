@@ -1,3 +1,4 @@
+import { MODAL_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
@@ -46,9 +47,9 @@ export default function ModalHeader({
 
   return (
     <View style={[styles.wrap, style]}>
-      <View testID="modal-header-row" style={styles.titleRow}>
+      <View testID={MODAL_TEST_IDS.headerRow} style={styles.titleRow}>
         <View
-          testID="modal-header-badge"
+          testID={MODAL_TEST_IDS.headerBadge}
           style={[styles.badge, { backgroundColor: withAlpha(color, ALPHA_TINT) }]}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -56,7 +57,7 @@ export default function ModalHeader({
           <Ionicons name={icon} size={ICON_SIZES.sm} color={color} />
         </View>
         <Text
-          testID="modal-header-title"
+          testID={MODAL_TEST_IDS.headerTitle}
           numberOfLines={2}
           style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}
         >

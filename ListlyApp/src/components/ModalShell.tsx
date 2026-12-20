@@ -1,3 +1,4 @@
+import { MODAL_TEST_IDS } from '../constants/testIds';
 import { type ReactNode } from 'react';
 import { Modal, View, StyleSheet, useWindowDimensions, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,14 +52,14 @@ export default function ModalShell({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View
-        testID="modal-overlay"
+        testID={MODAL_TEST_IDS.overlay}
         style={[
           styles.overlay,
           { padding: overlayPadding, paddingBottom: overlayPaddingBottom },
         ]}
       >
         <View
-          testID="modal-card"
+          testID={MODAL_TEST_IDS.card}
           style={[
             styles.modal,
             { backgroundColor: backgroundColor ?? c.surface, maxWidth, padding, maxHeight: boundedMaxHeight },

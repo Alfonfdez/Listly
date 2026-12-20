@@ -1,3 +1,4 @@
+import { ITEM_FORM_TEST_IDS } from '../constants/testIds';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
@@ -31,7 +32,7 @@ export default function PhotoSectionTile({
   return (
     <View style={styles.photoWrapper}>
       <View style={[styles.photoButton, { width: size, height: size, backgroundColor }]}>
-        <Image testID="photo-section-tile-image" source={{ uri }} style={styles.photoThumbnail} />
+        <Image testID={ITEM_FORM_TEST_IDS.photoSectionTileImage} source={{ uri }} style={styles.photoThumbnail} />
       </View>
       <Pressable
         style={[

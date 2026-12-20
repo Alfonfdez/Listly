@@ -3376,6 +3376,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Component test ID constants
+
+Status: done.
+
+- Add `constants/testIds.ts` with grouped `APP_TEST_IDS`, `MODAL_TEST_IDS`, `CALCULATOR_TEST_IDS`, `DETAIL_TEST_IDS`, `ITEM_FORM_TEST_IDS`, `SELECTION_TEST_IDS` and `TILE_TEST_IDS`; replace the raw component `testID` literals across the ~36 components that used them (keeping `components/photos/testIds.ts` and test literals unchanged).
+- Tests: new `testIds.test.ts` with 5 cases pinning every group, checking uniqueness/kebab-case and disjointness from photo IDs; all component and screen suites stay integration gates. Gate: `npm run test:all` green (379 files / 2410 tests), harness baseline updated. Phone: opened Deuda detail, entered and exited select mode without deleting; data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

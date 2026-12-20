@@ -1,3 +1,4 @@
+import { SELECTION_TEST_IDS } from '../constants/testIds';
 import { memo } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
@@ -28,7 +29,7 @@ function SelectionChip({
 
   return (
     <View
-      testID="selection-chip"
+      testID={SELECTION_TEST_IDS.chip}
       style={[
         styles.chip,
         { width: size, height: size, backgroundColor: c.background, borderColor: c.border },

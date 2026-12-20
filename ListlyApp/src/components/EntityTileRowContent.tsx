@@ -1,3 +1,4 @@
+import { TILE_TEST_IDS } from '../constants/testIds';
 import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFontSize } from '../hooks/useFontSize';
@@ -52,7 +53,7 @@ export default function EntityTileRowContent({
           <TileCollection collection={entity.collection} reserveLine={reserveCollectionLine} />
         ) : null}
       </View>
-      <View testID="tile-meta" style={styles.metaColumn}>
+      <View testID={TILE_TEST_IDS.meta} style={styles.metaColumn}>
         <TileBadgeCluster
           kind={entity.kind}
           numeric={entity.listKind === LIST_KINDS.numeric}
@@ -62,7 +63,7 @@ export default function EntityTileRowContent({
           starSize={ROW_STAR_SIZE}
         />
         <View
-          testID="tile-progress-slot"
+          testID={TILE_TEST_IDS.progressSlot}
           style={[styles.progressSlot, { width: progressSlotWidth }]}
         >
           {progress}

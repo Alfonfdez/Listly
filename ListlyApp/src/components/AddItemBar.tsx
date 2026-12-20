@@ -1,3 +1,4 @@
+import { ITEM_FORM_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View } from 'react-native';
 import type { Item } from '../database/types';
 import { useConfig } from '../context/ConfigContext';
@@ -60,7 +61,7 @@ export default function AddItemBar({
   });
 
   return (
-    <View testID="add-item-bar" style={[styles.addRow, { backgroundColor: c.surface, borderTopColor: c.border }]}>
+    <View testID={ITEM_FORM_TEST_IDS.addItemBar} style={[styles.addRow, { backgroundColor: c.surface, borderTopColor: c.border }]}>
       {draft.error ? (
         <FieldError message={labels[draft.error]} style={styles.errorText} />
       ) : null}

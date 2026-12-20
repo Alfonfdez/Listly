@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import type { ComponentProps } from 'react';
 import { StyleSheet, type ScrollView } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
@@ -53,7 +54,7 @@ export default function ListsSectionsContent({
       {hasContent ? (
         <Animated.ScrollView
           ref={scrollRef}
-          testID="lists-scroll"
+          testID={DETAIL_TEST_IDS.listsScroll}
           contentContainerStyle={[styles.scrollContent, selectMode && styles.selectContent]}
           showsVerticalScrollIndicator={false}
           onScrollBeginDrag={onScrollBeginDrag}
