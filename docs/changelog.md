@@ -2825,3 +2825,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useListDetailSearchSelection.ts, ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/tests/hooks/useListDetailSearchSelection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract search/selection wiring (useScreenSearch, useSelectMode, useSelectSearchHeader, existing-name normalization and query filtering) from useListDetailItemControls into useListDetailSearchSelection, keeping drag/sort/scroll/clipboard/edit/batch/progress/render wiring and public return shape unchanged.
 - Add 5 useListDetailSearchSelection tests and update harness baseline (351 files / 2270 tests). Phone smoke verified the Deuda list detail header, progress and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/utils/photoLibraryBuild.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/utils/photoLibraryBuild.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split the photo-library construction pipeline (dataUriBytes, itemTotals, photoEntry, owner collection, grouping, summary and buildPhotoLibrary) from utils/photoLibrary.ts into utils/photoLibraryBuild.ts, keeping public types and backupPercent in photoLibrary.ts and re-exporting the moved functions for existing imports.
+- Add 5 photoLibraryBuild tests and update harness baseline (352 files / 2275 tests). Phone smoke verified the Fotos Compras collection card, list groups and missing-photo labels with unchanged data.
