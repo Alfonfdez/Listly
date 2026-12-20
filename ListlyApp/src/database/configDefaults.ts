@@ -56,6 +56,57 @@ export const DB_KEY_MAP: Record<string, keyof Config> = Object.fromEntries(
   Object.entries(DB_KEY_OF).map(([configKey, dbKey]) => [dbKey, configKey as keyof Config]),
 );
 
+/** Config fields that choose a grid/list screen layout. */
+export const LAYOUT_CONFIG_KEYS = {
+  homeCollections: 'homeCollectionsLayout',
+  homeLists: 'homeListsLayout',
+  collections: 'collectionsLayout',
+  collectionDetail: 'collectionDetailLayout',
+  lists: 'listsLayout',
+} as const satisfies Record<string, keyof Config>;
+
+export type LayoutConfigKey = (typeof LAYOUT_CONFIG_KEYS)[keyof typeof LAYOUT_CONFIG_KEYS];
+
+/** Layout keys accepted by ListsScreenBase (collection detail has its own screen). */
+export type ListsScreenLayoutKey = Exclude<LayoutConfigKey, typeof LAYOUT_CONFIG_KEYS.collectionDetail>;
+
+/** Config fields that toggle optional item fields (notes/photos) per list kind. */
+export const OPTIONAL_FIELD_FLAG_KEYS = {
+  showNotes: 'showNotes',
+  showPhotos: 'showPhotos',
+  editShowNotes: 'editShowNotes',
+  editShowPhotos: 'editShowPhotos',
+  showNotesNumeric: 'showNotesNumeric',
+  showPhotosNumeric: 'showPhotosNumeric',
+  editShowNotesNumeric: 'editShowNotesNumeric',
+  editShowPhotosNumeric: 'editShowPhotosNumeric',
+} as const satisfies Record<string, keyof Config>;
+
+export type OptionalFieldFlagKey = (typeof OPTIONAL_FIELD_FLAG_KEYS)[keyof typeof OPTIONAL_FIELD_FLAG_KEYS];
+
+export interface OptionalFieldFlagKeys {
+  showNotes: OptionalFieldFlagKey;
+  showPhotos: OptionalFieldFlagKey;
+  editShowNotes: OptionalFieldFlagKey;
+  editShowPhotos: OptionalFieldFlagKey;
+}
+
+/** Standard vs numeric lists: the four display/edit flag roles for each kind. */
+export const OPTIONAL_FIELD_GROUPS = {
+  standard: {
+    showNotes: OPTIONAL_FIELD_FLAG_KEYS.showNotes,
+    showPhotos: OPTIONAL_FIELD_FLAG_KEYS.showPhotos,
+    editShowNotes: OPTIONAL_FIELD_FLAG_KEYS.editShowNotes,
+    editShowPhotos: OPTIONAL_FIELD_FLAG_KEYS.editShowPhotos,
+  },
+  numeric: {
+    showNotes: OPTIONAL_FIELD_FLAG_KEYS.showNotesNumeric,
+    showPhotos: OPTIONAL_FIELD_FLAG_KEYS.showPhotosNumeric,
+    editShowNotes: OPTIONAL_FIELD_FLAG_KEYS.editShowNotesNumeric,
+    editShowPhotos: OPTIONAL_FIELD_FLAG_KEYS.editShowPhotosNumeric,
+  },
+} as const satisfies Record<string, OptionalFieldFlagKeys>;
+
 /**
  * Booleans accept only `true`/`1` and `false`/`0`; anything else is invalid and
  * must fall back to the default instead of silently becoming `false`.

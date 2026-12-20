@@ -3385,6 +3385,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Settings config key constants
+
+Status: done.
+
+- Add `LAYOUT_CONFIG_KEYS`, `OPTIONAL_FIELD_FLAG_KEYS`, `OPTIONAL_FIELD_GROUPS` and derived key types (`LayoutConfigKey`, `ListsScreenLayoutKey`, `OptionalFieldFlagKey`, `OptionalFieldFlagKeys`) to `database/configDefaults.ts` with `satisfies` guards against `Config`.
+- Use the constants in `SettingsLayoutRow`, `OptionalFieldsGroup`, `PersonalizationScreen`, `HomeScreen`, `CollectionsScreen`, `ListsScreen`, `ListsScreenBase` and `CollectionDetailScreen`; compatibility type re-exports keep existing imports working.
+- Tests: new `configKeys.test.ts` with 5 cases; existing SettingsLayoutRow, OptionalFieldsGroup, PersonalizationScreen, Home/Collections/Lists/CollectionDetail and config/backup suites stay integration gates. Gate: `npm run test:all` green (380 files / 2415 tests), harness baseline updated. Phone: verified Home tiles and Ajustes > Personalizacion layout rows/cards render unchanged, backed out without toggling at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

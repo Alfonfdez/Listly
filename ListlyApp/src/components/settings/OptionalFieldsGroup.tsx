@@ -1,24 +1,10 @@
 import { useConfig } from '../../context/ConfigContext';
 import { useLabels } from '../../hooks/useLabels';
 import type { Config } from '../../database/types';
+import type { OptionalFieldFlagKey, OptionalFieldFlagKeys } from '../../database/configDefaults';
 import OptionalFieldsCard from './OptionalFieldsCard';
 
-type FlagKey =
-  | 'showNotes'
-  | 'showPhotos'
-  | 'editShowNotes'
-  | 'editShowPhotos'
-  | 'showNotesNumeric'
-  | 'showPhotosNumeric'
-  | 'editShowNotesNumeric'
-  | 'editShowPhotosNumeric';
-
-export interface OptionalFieldFlagKeys {
-  showNotes: FlagKey;
-  showPhotos: FlagKey;
-  editShowNotes: FlagKey;
-  editShowPhotos: FlagKey;
-}
+export type { OptionalFieldFlagKeys } from '../../database/configDefaults';
 
 interface Props {
   displayTitle: string;
@@ -31,7 +17,7 @@ export default function OptionalFieldsGroup({ displayTitle, editTitle, keys }: P
   const { config, updateConfig } = useConfig();
   const labels = useLabels();
 
-  const flag = (key: FlagKey) => ({
+  const flag = (key: OptionalFieldFlagKey) => ({
     checked: config[key],
     onToggle: () => void updateConfig({ [key]: !config[key] } as Partial<Config>),
   });
