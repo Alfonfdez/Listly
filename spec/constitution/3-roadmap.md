@@ -3117,6 +3117,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Vault persistence hook
+
+Status: done.
+
+- Split `useVaultSession` into `useVaultPersistence` (unlocked/items/wrong-passphrase state, passphrase/items/published/session refs, serialized write queue, publish, persist, unlock, relock, removeLock, changePassphrase, mutate, readItems) and `useVaultSession` (item mutation wrappers and unchanged public return shape); queue/session/rollback behavior is preserved.
+- Tests: new `useVaultPersistence.test.ts` with 5 cases; existing useVaultSession, useItemStore, ListDetailScreen, lock modal and vault unlock suites stay integration gates. Gate: `npm run test:all` green (341 files / 2220 tests), harness baseline updated. Phone: opened Deuda and Compras collection detail, backed out and confirmed unchanged data at OS 1.0 (device data has no locked list, so unlock/relock remains unit-tested).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
