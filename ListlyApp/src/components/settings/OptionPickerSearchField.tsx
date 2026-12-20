@@ -1,0 +1,52 @@
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useConfig } from '../../context/ConfigContext';
+import { useLabels } from '../../hooks/useLabels';
+import { useFontSize } from '../../hooks/useFontSize';
+import { BUTTON_BORDER_RADIUS } from '../componentStyles';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { TYPE_SCALE } from '../../constants/typography';
+
+interface Props {
+  value: string;
+  onChangeText: (text: string) => void;
+}
+
+/** Search box shown at the top of the shared option picker when searchable. */
+export default function OptionPickerSearchField({ value, onChangeText }: Props) {
+  const { activeColors: c } = useConfig();
+  const labels = useLabels();
+  const fs = useFontSize();
+
+  return (
+    <View style={[styles.search, { borderColor: c.border, backgroundColor: c.surface }]}>
+      <Ionicons name={ICONS.searchFilled} size={ICON_SIZES.xs} color={c.textSecondary} />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={labels.common_search}
+        placeholderTextColor={c.textSecondary}
+        style={[styles.searchInput, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
+        accessibilityLabel={labels.common_search}
+        autoCorrect={false}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: BUTTON_BORDER_RADIUS,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginBottom: 8,
+  },
+  searchInput: {
+    flex: 1,
+    padding: 0,
+  },
+});
