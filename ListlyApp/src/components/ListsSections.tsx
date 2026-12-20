@@ -1,8 +1,7 @@
-import { StyleSheet, useWindowDimensions, type ScrollView } from 'react-native';
-import Animated, { useAnimatedRef } from 'react-native-reanimated';
-import Sortable, { type SortableGridDragEndParams } from 'react-native-sortables';
+import { useWindowDimensions, type ScrollView } from 'react-native';
+import { useAnimatedRef } from 'react-native-reanimated';
+import type { SortableGridDragEndParams } from 'react-native-sortables';
 import type { CollectionWithCounts } from '../database/types';
-import { useLabels } from '../hooks/useLabels';
 import { useFrozenKey } from '../hooks/useFrozenKey';
 import { useListsSectionTiles } from '../hooks/useListsSectionTiles';
 import type { ListsDragHandlers } from '../hooks/useListsDrag';
@@ -15,14 +14,10 @@ import {
   type ListViewMode,
   type ListLayout,
 } from '../constants/types';
-import { ICONS } from '../constants/icons';
-import RemoveFromCollectionTarget from './RemoveFromCollectionTarget';
-import ListsEmptyState from './ListsEmptyState';
-import ListsGridSection from './ListsGridSection';
+import ListsSectionsContent from './ListsSectionsContent';
 import {
   GRID_GAP,
   LIST_ROW_GAP,
-  LIST_BOTTOM_FAB_PADDING,
 } from './componentStyles';
 
 interface Props {
@@ -65,7 +60,6 @@ export default function ListsSections({
   handleCollectionsDragEnd,
   drag,
 }: Props) {
-  const labels = useLabels();
   const scrollRef = useAnimatedRef<ScrollView>();
   const { width } = useWindowDimensions();
   const {
@@ -147,77 +141,55 @@ export default function ListsSections({
     handleZoneDrop,
   });
 
-  return (
-    <Sortable.MultiZoneProvider>
-      {hasContent ? (
-        <Animated.ScrollView
-          ref={scrollRef}
-          testID="lists-scroll"
-          contentContainerStyle={[styles.scrollContent, selectMode && styles.selectContent]}
-          showsVerticalScrollIndicator={false}
-          onScrollBeginDrag={resetDragState}
-        >
-          <ListsGridSection
-            showTitle={showCollectionsTitle}
-            titleIcon={ICONS.collection}
-            titleLabel={labels.collection_section_title}
-            showGrid={showCollectionsSection}
-            gridKey={(isCollectionsGrid ? `collections-${columns}` : 'collections-list') + `-${collectionsKey}`}
-            data={displayCollections}
-            renderItem={renderCollection}
-            columns={isCollectionsGrid ? columns : 1}
-            sortEnabled={canReorderCollections}
-            columnGap={isCollectionsGrid ? GRID_GAP : 0}
-            rowGap={isCollectionsGrid ? GRID_GAP : LIST_ROW_GAP}
-            scrollRef={scrollRef}
-            onDragEnd={handleCollectionsDragEnd}
-            onDragStart={handleCollectionsDragStart}
-          />
-          <ListsGridSection
-            showTitle={showListsTitle}
-            titleIcon={ICONS.list}
-            titleLabel={labels.home_section_lists}
-            showGrid={showListsSection}
-            gridKey={(isGrid ? `grid-${columns}` : LIST_LAYOUTS.list) + `-${listsKey}`}
-            data={displayLists}
-            renderItem={renderItem}
-            columns={isGrid ? columns : 1}
-            sortEnabled={sortEnabled}
-            columnGap={isGrid ? GRID_GAP : 0}
-            rowGap={isGrid ? GRID_GAP : LIST_ROW_GAP}
-            scrollRef={scrollRef}
-            onDragEnd={handleDragEnd}
-            onDragStart={handleListsDragStart}
-            onActiveItemDropped={handleActiveItemDropped}
-          />
-        </Animated.ScrollView>
-      ) : (
-        <ListsEmptyState mode={mode} searching={searching} />
-      )}
+  const collectionsSection = {
+    showTitle: showCollectionsTitle,
+    showGrid: showCollectionsSection,
+    gridKey: (isCollectionsGrid ? `collections-${columns}` : 'collections-list') + `-${collectionsKey}`,
+    data: displayCollections,
+    renderItem: renderCollection,
+    columns: isCollectionsGrid ? columns : 1,
+    sortEnabled: canReorderCollections,
+    columnGap: isCollectionsGrid ? GRID_GAP : 0,
+    rowGap: isCollectionsGrid ? GRID_GAP : LIST_ROW_GAP,
+    onDragEnd: handleCollectionsDragEnd,
+    onDragStart: handleCollectionsDragStart,
+  };
 
-      {inCollectionDetail && (
-        <RemoveFromCollectionTarget
-          active={removeTargetActive}
-          hover={removeHover}
-          onItemEnter={handleRemoveZoneEnter}
-          onItemLeave={handleRemoveZoneLeave}
-          onItemDrop={handleRemoveZoneDrop}
-          label={labels.collection_remove_label}
-          hint={labels.collection_remove_hint}
-        />
-      )}
-    </Sortable.MultiZoneProvider>
+  const listsSection = {
+    showTitle: showListsTitle,
+    showGrid: showListsSection,
+    gridKey: (isGrid ? `grid-${columns}` : LIST_LAYOUTS.list) + `-${listsKey}`,
+    data: displayLists,
+    renderItem,
+    columns: isGrid ? columns : 1,
+    sortEnabled,
+    columnGap: isGrid ? GRID_GAP : 0,
+    rowGap: isGrid ? GRID_GAP : LIST_ROW_GAP,
+    onDragEnd: handleDragEnd,
+    onDragStart: handleListsDragStart,
+    onActiveItemDropped: handleActiveItemDropped,
+  };
+
+  const removeTarget = {
+    active: removeTargetActive,
+    hover: removeHover,
+    onItemEnter: handleRemoveZoneEnter,
+    onItemLeave: handleRemoveZoneLeave,
+    onItemDrop: handleRemoveZoneDrop,
+  };
+
+  return (
+    <ListsSectionsContent
+      hasContent={hasContent}
+      mode={mode}
+      searching={searching}
+      selectMode={selectMode}
+      scrollRef={scrollRef}
+      onScrollBeginDrag={resetDragState}
+      collectionsSection={collectionsSection}
+      listsSection={listsSection}
+      inCollectionDetail={inCollectionDetail}
+      removeTarget={removeTarget}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: LIST_BOTTOM_FAB_PADDING,
-    gap: GRID_GAP,
-  },
-  selectContent: {
-    // Breathing room under the fixed select-all row.
-    paddingTop: GRID_GAP,
-  },
-});

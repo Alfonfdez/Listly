@@ -3036,6 +3036,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists sections content component
+
+Status: done.
+
+- Extracted `ListsSections` scroll container, section grids, empty state and remove-from-collection target into presentational `ListsSectionsContent`, which owns localized section/remove labels, section icons, the shared scroll ref and scroll styles; `ListsSections` keeps layout/state resolution, frozen grid keys and builds grouped collection/list section and remove-target props unchanged.
+- Tests: new `ListsSectionsContent.test.tsx` with 5 cases; existing ListsGridSection, ListsView, ListsViewReorder, ListsEmptyState, Lists screen and useListsSectionTiles suites stay integration gates. Gate: `npm run test:all` green (328 files / 2155 tests), harness baseline updated. Phone: Home rendered COLECCIONES/LISTAS titles with Compras 76/79, Viajes 9/10 and Deuda; opening Compras showed the Mercadona/Eink/Ametller list rows; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
