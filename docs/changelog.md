@@ -2849,3 +2849,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/utils/textScale.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/tests/utils/textScale.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split text scaling helpers (scaleFontSize, effectiveTextScale, isStackedTextScale, usesStackedLayout, scaledControlHeight, typography constants) from utils/formatters.ts into utils/textScale.ts, keeping date/backup formatting in formatters.ts with a compatibility re-export.
 - Add 5 textScale tests and update harness baseline (357 files / 2300 tests). Phone smoke opened Ajustes > Personalizacion, confirmed layout controls render unchanged and backed out without changes at OS font scale 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/database/repositories/positions.ts, ListlyApp/src/database/repositories/itemCopy.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/tests/database/positions.test.ts, ListlyApp/tests/database/itemCopy.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split repository position/reorder helpers into database/repositories/positions.ts and item insert/copy helpers into database/repositories/itemCopy.ts, keeping shared.ts as a compatibility facade for existing imports.
+- Add positions.test.ts and itemCopy.test.ts (5 cases each) and update harness baseline (359 files / 2310 tests). Phone smoke verified Home tiles and Deuda detail counts/amounts/items render unchanged with no writes at OS 1.0.
