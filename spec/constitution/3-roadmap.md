@@ -3198,6 +3198,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail screen hook
+
+Status: done.
+
+- Extracted `ListDetailScreen` route/app/vault/actions/items/store/merge/item-controls/lock-submit wiring, header JSX and body/modal prop assembly into `useListDetailScreen`, returning notFound/locked/loading/ready states; `ListDetailScreen` keeps the exact not-found, lock-gate, loading and body/modals render branches unchanged.
+- Tests: new `useListDetailScreen.test.tsx` with 5 cases; existing ListDetailScreen, ListDetailBody, ListDetailHeader, ListDetailModals, prop-builder, item-control and lock-modal suites stay integration gates. Gate: `npm run test:all` green (350 files / 2265 tests), harness baseline updated. Phone: opened Deuda list detail and verified header/progress/toolbar render, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
