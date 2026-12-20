@@ -1,8 +1,9 @@
 import { createContext, useEffect, useMemo, useCallback, useRef, useState, type ReactNode } from 'react';
 import type { CollectionWithCounts, Item, ListWithCounts } from '../database/types';
-import { autoMergeDuplicatePhotos, itemRepo } from '../database';
+import { autoMergeDuplicatePhotos } from '../database';
 import { loadAppData } from '../database/repositories/appData';
 import { logError, ERROR_SCOPE } from '../utils/errors';
+import { useItemCache } from '../hooks/useItemCache';
 import { useRequiredContext } from '../hooks/useRequiredContext';
 
 interface AppContextType {
@@ -44,13 +45,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [collections, setCollections] = useState<CollectionWithCounts[]>([]);
   const [listsByCollectionId, setListsByCollectionId] = useState<Map<number, ListWithCounts[]>>(new Map());
   const [baseLists, setBaseLists] = useState<ListWithCounts[]>([]);
-  const [itemsByListId, setItemsByListId] = useState<Map<number, Item[]>>(new Map());
   const [itemNamesByListId, setItemNamesByListId] = useState<Map<number, string[]>>(new Map());
   const [lockedListIds, setLockedListIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
   const [dataVersion, setDataVersion] = useState(0);
-  // Guards against an older per-list fetch resolving after a newer one.
-  const listFetchSeq = useRef<Map<number, number>>(new Map());
+  const { itemsByListId, ensureListItems, clearListItemsCache, pruneLists } = useItemCache();
 
   const applyData = useCallback((data: Awaited<ReturnType<typeof loadAppData>>) => {
     setLists(data.lists);
@@ -59,48 +58,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setBaseLists(data.baseLists);
     setItemNamesByListId(data.itemNamesByListId);
     setLockedListIds(data.lockedListIds);
-    // Drop full item rows (and their photos) of lists that no longer exist.
-    const listIds = new Set(data.lists.map(list => list.id));
-    for (const listId of [...listFetchSeq.current.keys()]) {
-      if (!listIds.has(listId)) listFetchSeq.current.delete(listId);
-    }
-    setItemsByListId(current => {
-      if (current.size === 0) return current;
-      let removed = false;
-      const next = new Map<number, Item[]>();
-      for (const [listId, rows] of current) {
-        if (listIds.has(listId)) {
-          next.set(listId, rows);
-        } else {
-          removed = true;
-        }
-      }
-      return removed ? next : current;
-    });
+    pruneLists(new Set(data.lists.map(list => list.id)));
     setDataVersion(version => version + 1);
-  }, []);
-
-  const ensureListItems = useCallback(async (listId: number): Promise<void> => {
-    const seq = (listFetchSeq.current.get(listId) ?? 0) + 1;
-    listFetchSeq.current.set(listId, seq);
-    try {
-      const rows = await itemRepo.listByList(listId);
-      if (listFetchSeq.current.get(listId) !== seq) return;
-      setItemsByListId(current => {
-        const next = new Map(current);
-        next.set(listId, rows);
-        return next;
-      });
-    } catch (error) {
-      logError(ERROR_SCOPE.loadItems, error);
-    }
-  }, []);
-
-  const clearListItemsCache = useCallback(() => {
-    // Clearing the sequence map also makes any in-flight fetch land as stale.
-    listFetchSeq.current.clear();
-    setItemsByListId(current => (current.size === 0 ? current : new Map()));
-  }, []);
+  }, [pruneLists]);
 
   useEffect(() => {
     let active = true;
