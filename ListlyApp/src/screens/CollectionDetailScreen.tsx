@@ -8,6 +8,7 @@ import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { listRepo } from '../database';
 import { LIST_VIEW_MODES, LIST_LAYOUTS, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
+import { LAYOUT_CONFIG_KEYS } from '../database/configDefaults';
 import ScreenShell from '../components/ScreenShell';
 import NotFoundScreen from '../components/NotFoundScreen';
 import DetailHeader from '../components/DetailHeader';
@@ -83,7 +84,7 @@ export default function CollectionDetailScreen() {
     <ScreenShell>
       <ListsView
         mode={LIST_VIEW_MODES.collection}
-        variant={config.collectionDetailLayout}
+        variant={config[LAYOUT_CONFIG_KEYS.collectionDetail]}
         collectionsVariant={LIST_LAYOUTS.grid}
         collectionId={collectionId}
         header={header}

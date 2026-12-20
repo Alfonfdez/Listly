@@ -2,15 +2,11 @@ import { useConfig } from '../../context/ConfigContext';
 import { useLabels } from '../../hooks/useLabels';
 import { LIST_LAYOUTS, type ListLayout } from '../../constants/types';
 import type { Config } from '../../database/types';
+import type { LayoutConfigKey } from '../../database/configDefaults';
 import type { Option } from './SelectorInline';
 import SettingsSelectRow from './SettingsSelectRow';
 
-export type LayoutConfigKey =
-  | 'homeCollectionsLayout'
-  | 'homeListsLayout'
-  | 'collectionsLayout'
-  | 'collectionDetailLayout'
-  | 'listsLayout';
+export type { LayoutConfigKey } from '../../database/configDefaults';
 
 interface Props {
   label: string;

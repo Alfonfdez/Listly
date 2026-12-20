@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { listRepo } from '../database';
-import type { Config } from '../database/types';
+import type { ListsScreenLayoutKey } from '../database/configDefaults';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
 import { useScreenSearch } from '../hooks/useScreenSearch';
@@ -12,18 +12,13 @@ import ListsView from '../components/ListsView';
 import ListsSelectionModals from '../components/ListsSelectionModals';
 import ScreenShell from '../components/ScreenShell';
 
-type LayoutKey = keyof Pick<
-  Config,
-  'homeCollectionsLayout' | 'homeListsLayout' | 'collectionsLayout' | 'listsLayout'
->;
-
 export default function ListsScreenBase({
   listsLayoutKey,
   collectionsLayoutKey,
   mode = LIST_VIEW_MODES.lists,
 }: {
-  listsLayoutKey: LayoutKey;
-  collectionsLayoutKey?: LayoutKey;
+  listsLayoutKey: ListsScreenLayoutKey;
+  collectionsLayoutKey?: ListsScreenLayoutKey;
   mode?: ListViewMode;
 }) {
   const navigation = useNavigation();
