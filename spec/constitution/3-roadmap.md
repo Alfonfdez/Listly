@@ -3315,6 +3315,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Option picker state and search field
+
+Status: done.
+
+- Split the option picker draft/search state (`temp`, `query`, reset-on-open, filtered options, `selectOption`, `confirm`) into `hooks/useOptionPickerState.ts` and the search input UI into `components/settings/OptionPickerSearchField.tsx`; `components/settings/OptionPickerModal.tsx` is now a thin composition shell keeping the same props, defaults and modal behavior.
+- Tests: new `useOptionPickerState.test.ts` and `OptionPickerSearchField.test.tsx` with 5 cases each; existing NumericFormatPicker, RegionalScreen and ListDetailModals suites stay integration gates. Gate: `npm run test:all` green (365 files / 2340 tests), harness baseline updated. Phone: opened Ajustes > Regional > Divisa picker, verified search field + options and typed `eur` to filter to Euro, cancelled without selecting and confirmed data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
