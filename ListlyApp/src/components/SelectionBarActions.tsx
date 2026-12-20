@@ -1,10 +1,9 @@
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
 import { SELECTION_BAR_GAP } from '../utils/selectionBar';
 import { STACKED_COLUMN } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { ICONS } from '../constants/icons';
-import SelectionActionButton from './SelectionActionButton';
+import SelectionBarActionButton from './SelectionBarActionButton';
 
 interface Props {
   disabled: boolean;
@@ -42,10 +41,7 @@ export default function SelectionBarActions({
   pinIcon = ICONS.star,
   pinAccessibilityLabel,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const buttonStyles = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
-  const firstSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : styles.safeStart;
-  const secondSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
+  const hasPin = Boolean(onPin);
 
   return (
     <View
@@ -53,41 +49,36 @@ export default function SelectionBarActions({
       style={[styles.actions, stacked && styles.actionsStacked]}
       onLayout={onRowLayout}
     >
-      <SelectionActionButton
+      <SelectionBarActionButton
+        variant="delete"
         label={deleteLabel}
         accessibilityLabel={deleteAccessibilityLabel ?? deleteLabel}
-        icon={ICONS.delete}
-        iconColor={disabled ? c.textSecondary : c.background}
-        textColor={disabled ? c.textSecondary : c.background}
-        borderColor={disabled ? c.border : c.red}
-        backgroundColor={disabled ? undefined : c.red}
         disabled={disabled}
-        style={buttonStyles}
+        compact={compact}
+        stacked={stacked}
         onPress={onDelete}
         onLayout={measure(0)}
       />
       {onPin ? (
-        <SelectionActionButton
+        <SelectionBarActionButton
+          variant="pin"
           label={pinLabel ?? ''}
           accessibilityLabel={pinAccessibilityLabel ?? pinLabel ?? ''}
           icon={pinIcon}
-          iconColor={disabled ? c.textSecondary : c.star}
-          textColor={disabled ? c.textSecondary : c.text}
-          borderColor={c.border}
           disabled={disabled}
-          style={firstSafe}
+          compact={compact}
+          stacked={stacked}
           onPress={onPin}
           onLayout={measure(1)}
         />
       ) : null}
-      <SelectionActionButton
+      <SelectionBarActionButton
+        variant="cancel"
         label={cancelLabel}
         accessibilityLabel={cancelAccessibilityLabel ?? cancelLabel}
-        icon={ICONS.close}
-        iconColor={c.textSecondary}
-        textColor={c.text}
-        borderColor={c.border}
-        style={onPin ? secondSafe : firstSafe}
+        compact={compact}
+        stacked={stacked}
+        hasPin={hasPin}
         onPress={onCancel}
         onLayout={measure(onPin ? 2 : 1)}
       />
@@ -104,14 +95,5 @@ const styles = StyleSheet.create({
   },
   actionsStacked: {
     ...STACKED_COLUMN,
-  },
-  buttonFill: {
-    flex: 1,
-  },
-  buttonStacked: {
-    alignSelf: 'stretch',
-  },
-  safeStart: {
-    marginLeft: 'auto',
   },
 });

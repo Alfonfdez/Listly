@@ -1,6 +1,5 @@
 import { type ReactNode } from 'react';
 import {
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -10,16 +9,12 @@ import {
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
-import {
-  ALPHA_TINT,
-  CARD_BORDER_RADIUS,
-  MODAL_FOOTER_GAP,
-  MODAL_FOOTER_TOP_MARGIN,
-  PRESSED_OPACITY,
-  SMALL_BORDER_RADIUS,
-} from './componentStyles';
-import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { ALPHA_TINT, PRESSED_OPACITY } from './componentStyles';
+import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
+import { pickerStyles } from './pickerRowStyles';
+
+export { pickerStyles };
 
 export interface PickerRowProps {
   label: string;
@@ -89,43 +84,3 @@ export function PickerRow({
     </TouchableOpacity>
   );
 }
-
-export const pickerStyles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderRadius: SMALL_BORDER_RADIUS,
-  },
-  text: {
-    flex: 1,
-  },
-  description: {
-    fontWeight: FONT_WEIGHT.medium,
-    marginTop: 2,
-  },
-  iconBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: CARD_BORDER_RADIUS,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  leading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  leadingIconWrap: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  footer: {
-    flexDirection: 'row',
-    gap: MODAL_FOOTER_GAP,
-    marginTop: MODAL_FOOTER_TOP_MARGIN,
-  },
-});

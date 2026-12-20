@@ -1,14 +1,8 @@
-import { View, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useStackedLayout } from '../hooks/useStackedLayout';
-import {
-  MODAL_FOOTER_GAP,
-  MODAL_FOOTER_TOP_MARGIN,
-  STACKED_COLUMN,
-} from './componentStyles';
 import { resolveModalFooterState } from '../utils/modalFooter';
 import ModalFooterActions from './ModalFooterActions';
-import ModalFooterDangerAction from './ModalFooterDangerAction';
+import ModalFooterLayout from './ModalFooterLayout';
 import type { IconName } from '../constants/types';
 
 interface DangerAction {
@@ -81,61 +75,12 @@ export default function ModalFooter({
   );
 
   return (
-    <View
-      style={[
-        styles.row,
-        dangerAction && styles.rowSplit,
-        stacked && styles.rowStacked,
-        borderTop && styles.borderTop,
-        borderTop && { borderTopColor: c.border },
-      ]}
-    >
-      {dangerAction ? (
-        <ModalFooterDangerAction
-          label={dangerAction.label}
-          icon={dangerAction.icon}
-          disabled={dangerAction.disabled}
-          stacked={stacked}
-          onPress={dangerAction.onPress}
-        />
-      ) : null}
-      {dangerAction ? (
-        <View testID="modal-footer-actions" style={[styles.actionsGroup, stacked && styles.actionsGroupStacked]}>
-          {actions}
-        </View>
-      ) : (
-        actions
-      )}
-    </View>
+    <ModalFooterLayout
+      dangerAction={dangerAction}
+      stacked={stacked}
+      borderTop={borderTop}
+      borderColor={c.border}
+      actions={actions}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    gap: MODAL_FOOTER_GAP,
-    marginTop: MODAL_FOOTER_TOP_MARGIN,
-  },
-  // An inline destructive trigger is pinned to the left edge and sized to its
-  // content; Cancel and the primary action stay together on the right.
-  rowSplit: {
-    justifyContent: 'space-between',
-  },
-  rowStacked: {
-    ...STACKED_COLUMN,
-  },
-  actionsGroup: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: MODAL_FOOTER_GAP,
-  },
-  actionsGroupStacked: {
-    ...STACKED_COLUMN,
-    flex: 0,
-  },
-  borderTop: {
-    borderTopWidth: 1,
-    paddingTop: MODAL_FOOTER_TOP_MARGIN,
-    marginTop: 0,
-  },
-});
