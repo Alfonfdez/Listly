@@ -3324,6 +3324,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Missing photos actions and color picker state
+
+Status: done.
+
+- Split the missing-photos filter/remove buttons and their styles from `components/photos/MissingPhotosCard.tsx` into `components/photos/MissingPhotosActions.tsx`; the card keeps its header/message and renders the actions component.
+- Split the color picker draft/reset/confirm state from `components/ColorPickerModal.tsx` into `hooks/useColorPickerState.ts`; the modal keeps the shell, header, picker and footer wiring.
+- Tests: new `MissingPhotosActions.test.tsx` and `useColorPickerState.test.ts` with 5 cases each; existing PhotosHeader, PhotosScreen, ColorPickerModal and EntityAppearanceFields suites stay integration gates. Gate: `npm run test:all` green (367 files / 2350 tests), harness baseline updated. Phone: opened Fotos, toggled the missing-photos filter on/off and restored it; opened Deuda > Editar lista > Más colores, verified the color picker modal and cancelled without selecting; data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
