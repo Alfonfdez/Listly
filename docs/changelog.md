@@ -2765,3 +2765,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useRowReveal.ts, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/tests/hooks/useRowReveal.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split useItemScroll into useRowReveal (row registration, pending reveal id, frame/timer lifecycle, stable-row measurement loop and scrollTo) and useItemScroll (scroll metrics, bottom tracking, keyboard anchoring and event handlers), preserving reveal timing and the ItemListScrollRef re-export.
 - Add 5 useRowReveal tests and update harness baseline (335 files / 2190 tests). Phone smoke verified Deuda item rows and scrolling with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/components/settings/OptionalFieldsGroup.tsx, ListlyApp/src/components/settings/SettingsLayoutRow.tsx, ListlyApp/src/screens/settings/PersonalizationScreen.tsx, ListlyApp/tests/components/settings/OptionalFieldsGroup.test.tsx, ListlyApp/tests/components/settings/SettingsLayoutRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract personalization settings pieces into OptionalFieldsGroup (display/edit OptionalFieldsCard pair owning flag toggles and labels) and SettingsLayoutRow (localized Grid/List selector wired to a layout config key), keeping PersonalizationScreen section structure, card wrapper and headings unchanged.
+- Add 2 settings component test suites (10 cases) and update harness baseline (337 files / 2200 tests). Phone smoke verified the Personalization screen layout sections and optional-field cards with unchanged config.

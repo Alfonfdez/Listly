@@ -3081,6 +3081,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Personalization settings components
+
+Status: done.
+
+- Extracted the repeated personalization pieces into `OptionalFieldsGroup` (display/edit `OptionalFieldsCard` pair for one list kind, owning flag toggles and labels) and `SettingsLayoutRow` (localized Grid/List selector wired to a layout config key); `PersonalizationScreen` keeps its section structure, custom lists card and group headings unchanged.
+- Tests: 2 new suites with 5 cases each; existing PersonalizationScreen, OptionalFieldsCard and selector suites stay integration gates. Gate: `npm run test:all` green (337 files / 2200 tests), harness baseline updated. Phone: opened Ajustes -> Personalización, verified all layout sections and standard/numeric optional-field cards and scrolled; closed the app with unchanged config at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
