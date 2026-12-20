@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useAmountInput } from './useAmountInput';
 import { useItemPhotos } from './useItemPhotos';
 import { validateItemName, type ItemNameError } from '../utils/validation';
-import { lineTotalMinor, parseAmountInput, sanitizeAmountText, toDisplayAmount } from '../utils/numeric';
+import { lineTotalMinor } from '../utils/numeric';
 import { buildItemDraftPayload, type ItemDraftPayload } from '../utils/itemDraft';
 import { resolveItemDraftSeed } from '../utils/itemDraftSeed';
 import { AMOUNT_FORMATS, DEFAULT_QUANTITY, type AmountFormat } from '../constants/types';
@@ -33,9 +34,18 @@ export const EMPTY_ITEM_DRAFT: ItemDraftSeed = {
 export function useItemDraft({ existingNames, numeric = false, validateOnChange = false, amountFormat = AMOUNT_FORMATS.plain }: Options) {
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
-  const [amount, setAmount] = useState('');
   const [quantity, setQuantity] = useState(DEFAULT_QUANTITY);
   const [error, setError] = useState<ItemNameError | null>(null);
+  const {
+    amount,
+    amountDisplay,
+    amountMinor,
+    setAmount,
+    onAmountChange,
+    onAmountFocus,
+    onAmountBlur,
+    applyAmount,
+  } = useAmountInput({ amountFormat });
   const {
     photos,
     setPhotos,
@@ -46,11 +56,7 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
     discardPhotos,
     syncBaseline,
   } = useItemPhotos();
-  const amountBeforeFocus = useRef('');
-  const amountTouched = useRef(false);
 
-  const amountMinor = parseAmountInput(amount);
-  const amountDisplay = toDisplayAmount(amount, amountFormat);
   const lineTotal = lineTotalMinor(amountMinor, quantity);
 
   const onNameChange = useCallback(
@@ -60,27 +66,6 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
     },
     [validateOnChange, existingNames],
   );
-
-  const onAmountChange = useCallback((text: string) => {
-    amountTouched.current = true;
-    setAmount(sanitizeAmountText(text));
-  }, []);
-
-  const onAmountFocus = useCallback(() => {
-    amountTouched.current = false;
-    amountBeforeFocus.current = amount;
-    if (parseAmountInput(amount) === 0) setAmount('');
-  }, [amount]);
-
-  const onAmountBlur = useCallback(() => {
-    if (amountTouched.current) return;
-    setAmount(current => {
-      if (current === '' && amountBeforeFocus.current !== '') {
-        return amountBeforeFocus.current;
-      }
-      return current;
-    });
-  }, []);
 
   const validate = useCallback((): ItemNameError | null => {
     const err = validateItemName(name, existingNames);
@@ -95,13 +80,11 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
       setNote(values.note);
       setPhotos(values.photos);
       syncBaseline(values.photos);
-      setAmount(values.amount);
+      applyAmount(values.amount);
       setQuantity(values.quantity);
       setError(null);
-      amountBeforeFocus.current = '';
-      amountTouched.current = false;
     },
-    [setPhotos, syncBaseline],
+    [applyAmount, setPhotos, syncBaseline],
   );
 
   const reset = useCallback(() => applySeed(EMPTY_ITEM_DRAFT), [applySeed]);

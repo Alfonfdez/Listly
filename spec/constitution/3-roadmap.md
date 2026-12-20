@@ -3126,6 +3126,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Amount input hook
+
+Status: done.
+
+- Extracted amount state, sanitization, display formatting and focus/blur restoration from `useItemDraft` into `useAmountInput`, which also exposes `applyAmount` to reset interaction state when a seed is applied; `useItemDraft` keeps name/note/photos/quantity/validation/seed/payload wiring and public return shape unchanged.
+- Tests: new `useAmountInput.test.ts` with 5 cases; existing useItemDraft, useItemFormModal, ItemFormModal, item field and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (342 files / 2225 tests), harness baseline updated. Phone: opened Deuda list detail and verified rows/toolbar render, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

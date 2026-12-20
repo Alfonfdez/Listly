@@ -2785,3 +2785,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useVaultPersistence.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/tests/hooks/useVaultPersistence.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split useVaultSession into useVaultPersistence (unlocked/items/wrong-passphrase state, refs, serialized write queue, publish, persist, unlock, relock, removeLock, changePassphrase, mutate, readItems) and useVaultSession (item mutation wrappers and unchanged public return shape), preserving queue/session/rollback behavior.
 - Add 5 useVaultPersistence tests and update harness baseline (341 files / 2220 tests). Phone smoke verified Deuda and Compras collection detail with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useAmountInput.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/hooks/useAmountInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract amount state, sanitization, display formatting and focus/blur restoration from useItemDraft into useAmountInput (including applyAmount to reset interaction state on seed application), keeping useItemDraft name/note/photos/quantity/validation/seed/payload wiring and public return shape unchanged.
+- Add 5 useAmountInput tests and update harness baseline (342 files / 2225 tests). Phone smoke verified Deuda list detail rows and toolbar with unchanged data.
