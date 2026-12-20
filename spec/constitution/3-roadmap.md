@@ -3270,6 +3270,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Repository position and item-copy helpers
+
+Status: done.
+
+- Split repository helpers from `database/repositories/shared.ts` into `positions.ts` (`nextPositionSql`, `nextPosition`, `reorderPositions`, `positionsPerContainer`, `reorderWithPin`, `RepoTable`) and `itemCopy.ts` (`ItemInsertInput`, `itemInsertValues`, `copyItemsInto`); `shared.ts` keeps query/row helpers and re-exports both modules so existing repository imports stay unchanged.
+- Tests: new `positions.test.ts` and `itemCopy.test.ts` with 5 cases each; existing list/item/collection/vault repo, dbDrift, backup and upgrade suites stay integration gates. Gate: `npm run test:all` green (359 files / 2310 tests), harness baseline updated. Phone: opened Home and Deuda detail, confirmed tiles/counts/amounts/items render unchanged, backed out without writes at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
