@@ -2841,3 +2841,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/utils/photoStorage.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/tests/utils/photoStorage.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split stored-file helpers (itemPhotoFileName, appPhotoUri, StoredPhotoFile, stored listing/read/write/exists, isAppPhotoUri, deleteItemPhotos) from utils/itemPhotos.ts into utils/photoStorage.ts, keeping parse/serialize and savePickedPhoto in itemPhotos.ts with compatibility re-exports.
 - Add 5 photoStorage tests and update harness baseline (355 files / 2290 tests). Phone smoke verified the Fotos Compras collection card, list groups and missing-photo labels with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/utils/calcExpression.ts, ListlyApp/src/utils/calculator.ts, ListlyApp/tests/utils/calcExpression.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split the calculator expression engine (operator/operand helpers, tokenizer, precedence/evaluator, roundTo2, evaluate, CalcResult) from utils/calculator.ts into utils/calcExpression.ts, keeping amount/display helpers in calculator.ts with a compatibility re-export.
+- Add 5 calcExpression tests and update harness baseline (356 files / 2295 tests). Phone smoke evaluated 2+3×4 = 14 in the Deuda item calculator and cancelled without saving; data unchanged at OS font scale 1.0.
