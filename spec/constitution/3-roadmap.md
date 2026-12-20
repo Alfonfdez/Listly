@@ -3334,6 +3334,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists section props and photo rewrite helper
+
+Status: done.
+
+- Extract pure section/remove-target prop builders (`buildCollectionsSectionProps`, `buildListsSectionProps`, `buildRemoveTargetProps`) from `hooks/useListsSectionsLayout.ts` into `hooks/listsSectionProps.ts`, preserving grid/list keys, columns, gaps and callback forwarding.
+- Extract the transactional picture rewrite helper (`rewriteItemPictures`, `ItemPicturesRow`, `PictureRewrite`) from `database/repositories/itemPhotoRepo.ts` into `database/repositories/photoRewrite.ts`; the repository keeps its four public photo operations unchanged.
+- Tests: new `listsSectionProps.test.ts` and `photoRewrite.test.ts` with 5 cases each; existing useListsSectionsLayout, useListsView, itemPhotoRepo, itemRepo and backup/photo suites stay integration gates. Gate: `npm run test:all` green (369 files / 2360 tests), harness baseline updated. Phone: opened Home and Fotos, confirmed collection/list sections, counts, photo summary, missing card and buttons render unchanged, backed out at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

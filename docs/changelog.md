@@ -2878,3 +2878,8 @@ pm run test:all green.
 - Split the missing-photos filter/remove buttons and styles from components/photos/MissingPhotosCard.tsx into components/photos/MissingPhotosActions.tsx; the card keeps its header/message.
 - Split the color picker draft/reset/confirm state from components/ColorPickerModal.tsx into hooks/useColorPickerState.ts; the modal keeps shell/header/picker/footer wiring.
 - Add MissingPhotosActions.test.tsx and useColorPickerState.test.ts (5 cases each) and update harness baseline (367 files / 2350 tests). Phone smoke toggled the Fotos missing-photos filter and opened/cancelled the color picker without changes at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/listsSectionProps.ts, ListlyApp/src/hooks/useListsSectionsLayout.ts, ListlyApp/src/database/repositories/photoRewrite.ts, ListlyApp/src/database/repositories/itemPhotoRepo.ts, ListlyApp/tests/hooks/listsSectionProps.test.ts, ListlyApp/tests/database/photoRewrite.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract pure section/remove-target prop builders (buildCollectionsSectionProps, buildListsSectionProps, buildRemoveTargetProps) from hooks/useListsSectionsLayout.ts into hooks/listsSectionProps.ts, preserving grid/list keys, columns, gaps and callbacks.
+- Extract the transactional picture rewrite helper (rewriteItemPictures, ItemPicturesRow, PictureRewrite) from database/repositories/itemPhotoRepo.ts into database/repositories/photoRewrite.ts; itemPhotoRepo keeps its public photo operations.
+- Add listsSectionProps.test.ts and photoRewrite.test.ts (5 cases each) and update harness baseline (369 files / 2360 tests). Phone smoke verified Home sections and Fotos summary/missing card render unchanged at OS 1.0.
