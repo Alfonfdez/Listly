@@ -3,23 +3,17 @@ import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from './useLabels';
 import { CONFIRM_ACTIONS, type ConfirmAction } from '../constants/types';
-import { logError, ERROR_SCOPE } from '../utils/errors';
-import { importBackup } from '../database/backupService';
-import { pickBackupFile } from '../utils/backupIO';
 import {
   deleteAllConfirmConfig,
   factoryResetConfirmConfig,
   importConfirmConfig,
-  importPickFailureAlert,
-  importRunFailureAlert,
-  importSuccessAlert,
-  showAlert,
   typedConfirmConfig,
   type ConfirmConfig,
   type TypedAction,
   type TypedConfirmConfig,
 } from './dataActionFeedback';
 import { useBackupExport } from './useBackupExport';
+import { useBackupImport } from './useBackupImport';
 import { useDataResetActions } from './useDataResetActions';
 
 /**
@@ -36,47 +30,23 @@ export function useDataActions() {
     runFactoryReset: runResetFactoryReset,
   } = useDataResetActions({ refresh, reload, clearListItemsCache, labels });
 
-  const [pendingImport, setPendingImport] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
   const [typedAction, setTypedAction] = useState<TypedAction | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const handleImport = useCallback(async () => {
-    try {
-      const json = await pickBackupFile();
-      if (!json) return;
-      setPendingImport(json);
-      setConfirmAction(CONFIRM_ACTIONS.import);
-    } catch (error) {
-      const failure = importPickFailureAlert(error, labels);
-      if (failure.shouldLog) logError(ERROR_SCOPE.importBackup, error);
-      showAlert(failure);
-    }
-  }, [labels]);
+  const closeConfirm = useCallback(() => setConfirmAction(null), []);
+  const openImportConfirm = useCallback(() => setConfirmAction(CONFIRM_ACTIONS.import), []);
 
-  const runImport = useCallback(async () => {
-    if (!pendingImport || busy) return;
-    setBusy(true);
-    try {
-      const result = await importBackup(pendingImport);
-      // A backup can reuse list ids from the current install: drop the cached
-      // rows (and photos) before the refresh loads the imported data.
-      clearListItemsCache();
-      // The data is already applied: a failed reload must not be reported as a
-      // failed import, or the user retries an import that actually landed.
-      const refreshed = await refresh();
-      const reloaded = await reload();
-      showAlert(importSuccessAlert(labels, refreshed, reloaded, result.missingPhotos));
-    } catch (error) {
-      const failure = importRunFailureAlert(error, labels);
-      if (failure.shouldLog) logError(ERROR_SCOPE.importBackup, error);
-      showAlert(failure);
-    } finally {
-      setPendingImport(null);
-      setConfirmAction(null);
-      setBusy(false);
-    }
-  }, [pendingImport, busy, refresh, reload, clearListItemsCache, labels]);
+  const { handleImport, runImport, clearPendingImport } = useBackupImport({
+    labels,
+    busy,
+    setBusy,
+    refresh,
+    reload,
+    clearListItemsCache,
+    openImportConfirm,
+    closeConfirm,
+  });
 
   const runDeleteAll = useCallback(async () => {
     if (busy) return;
@@ -84,11 +54,11 @@ export function useDataActions() {
     try {
       await runResetDeleteAll();
     } finally {
-      setConfirmAction(null);
+      closeConfirm();
       setTypedAction(null);
       setBusy(false);
     }
-  }, [busy, runResetDeleteAll]);
+  }, [busy, runResetDeleteAll, closeConfirm]);
 
   const runFactoryReset = useCallback(async () => {
     if (busy) return;
@@ -102,9 +72,9 @@ export function useDataActions() {
   }, [busy, runResetFactoryReset]);
 
   const cancelConfirm = useCallback(() => {
-    setConfirmAction(null);
-    setPendingImport(null);
-  }, []);
+    closeConfirm();
+    clearPendingImport();
+  }, [closeConfirm, clearPendingImport]);
 
   const openConfirm = useCallback((action: ConfirmAction) => {
     setConfirmAction(action);
