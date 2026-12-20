@@ -1,3 +1,4 @@
+import { MODAL_TEST_IDS } from '../constants/testIds';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -73,7 +74,7 @@ export default function ModalFooterButton({
       ) : (
         <View style={styles.confirmContent}>
           {loading ? (
-            <ActivityIndicator testID="modal-footer-spinner" size="small" color={contentColor} />
+            <ActivityIndicator testID={MODAL_TEST_IDS.footerSpinner} size="small" color={contentColor} />
           ) : null}
           <Text style={[styles.buttonText, { color: contentColor, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>
         </View>

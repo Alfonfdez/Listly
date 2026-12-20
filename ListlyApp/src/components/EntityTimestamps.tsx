@@ -1,3 +1,4 @@
+import { ITEM_FORM_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -37,10 +38,10 @@ export default function EntityTimestamps({ createdAt, updatedAt, compact = false
   const textColor = c.textSecondary;
 
   return (
-    <View testID="entity-timestamps" style={[styles.wrap, compact && styles.compact]}>
+    <View testID={ITEM_FORM_TEST_IDS.entityTimestamps} style={[styles.wrap, compact && styles.compact]}>
       <EntityTimestampRow
         icon={ICONS.time}
-        testID="entity-created"
+        testID={ITEM_FORM_TEST_IDS.entityCreated}
         text={labels.meta_created_value(created)}
         color={textColor}
         fontSize={fontSize}
@@ -48,7 +49,7 @@ export default function EntityTimestamps({ createdAt, updatedAt, compact = false
       {updated ? (
         <EntityTimestampRow
           icon={ICONS.refresh}
-          testID="entity-updated"
+          testID={ITEM_FORM_TEST_IDS.entityUpdated}
           text={labels.meta_updated_value(updated)}
           color={textColor}
           fontSize={fontSize}

@@ -1,3 +1,4 @@
+import { TILE_TEST_IDS } from '../constants/testIds';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
@@ -26,9 +27,9 @@ export function TileCollection({ collection, reserveLine = false }: TileCollecti
   // the list's tinted tile).
   const ink = collection ? contrastInk(collection.color) : c.textSecondary;
   return (
-    <View testID="tile-collection" style={[tileStyles.collectionRow, !collection && tileStyles.collectionRowHidden]}>
+    <View testID={TILE_TEST_IDS.collection} style={[tileStyles.collectionRow, !collection && tileStyles.collectionRowHidden]}>
       <View
-        testID="tile-collection-pill"
+        testID={TILE_TEST_IDS.collectionPill}
         style={[
           tileStyles.collectionPill,
           collection ? { backgroundColor: collection.color } : null,

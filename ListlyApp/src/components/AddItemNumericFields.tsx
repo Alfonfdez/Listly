@@ -1,3 +1,4 @@
+import { ITEM_FORM_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View } from 'react-native';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import type { AmountFormatOptions } from '../utils/numeric';
@@ -56,7 +57,7 @@ export default function AddItemNumericFields({
 
   if (stacked) {
     return (
-      <View testID="add-item-numeric-fields" style={styles.numericStack}>
+      <View testID={ITEM_FORM_TEST_IDS.addItemNumericFields} style={styles.numericStack}>
         <View style={styles.numericRow}>
           {amountWithCalculator}
         </View>
@@ -70,7 +71,7 @@ export default function AddItemNumericFields({
   }
 
   return (
-    <View testID="add-item-numeric-fields" style={[styles.numericRow, styles.numericRowTop]}>
+    <View testID={ITEM_FORM_TEST_IDS.addItemNumericFields} style={[styles.numericRow, styles.numericRowTop]}>
       {amountWithCalculator}
       {quantityField}
       {lineTotal}

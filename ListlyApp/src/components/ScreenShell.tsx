@@ -1,3 +1,4 @@
+import { APP_TEST_IDS } from '../constants/testIds';
 import { type ReactNode } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,7 +17,7 @@ export default function ScreenShell({ children, style }: ScreenShellProps) {
   const { activeColors: c } = useConfig();
   return (
     <SafeAreaView
-      testID="screen-shell"
+      testID={APP_TEST_IDS.screenShell}
       style={[styles.container, { backgroundColor: c.background }, style]}
       edges={['bottom']}
     >

@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
@@ -22,7 +23,7 @@ export default function SortChip({ label, active, direction, onPress }: Props) {
 
   return (
     <TouchableOpacity
-      testID="sort-chip"
+      testID={DETAIL_TEST_IDS.sortChip}
       onPress={onPress}
       style={[
         styles.button,

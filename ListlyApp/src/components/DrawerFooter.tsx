@@ -1,3 +1,4 @@
+import { APP_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConfig } from '../context/ConfigContext';
@@ -26,7 +27,7 @@ export default function DrawerFooter({ version }: Props) {
 
   return (
     <Text
-      testID="drawer-version"
+      testID={APP_TEST_IDS.drawerVersion}
       style={[
         styles.version,
         {

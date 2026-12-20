@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
@@ -43,7 +44,7 @@ export default function DetailProgressSection({
       {progressLabel ? (
         <View style={styles.counterBlock}>
           <DetailProgressCounterRow
-            testID="header-count-row"
+            testID={DETAIL_TEST_IDS.headerCountRow}
             left={progressLabel}
             right={progressPercentText ? `${progressPercentText} %` : undefined}
           />
@@ -60,7 +61,7 @@ export default function DetailProgressSection({
         </View>
       ) : null}
       {valueProgress ? (
-        <View testID="value-bar-slot" style={styles.valueBarSlot}>
+        <View testID={DETAIL_TEST_IDS.valueBarSlot} style={styles.valueBarSlot}>
           <DetailProgressCounterRow
             left={`${valueProgress.doneText} / ${valueProgress.totalText}`}
             right={`${valueProgress.percentText} %`}

@@ -1,3 +1,4 @@
+import { CALCULATOR_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { useCalculatorInput } from '../hooks/useCalculatorInput';
@@ -51,7 +52,7 @@ export default function CalculatorModal({
         liveResult={liveResult}
       />
 
-      <View testID="calculator-keypad" style={styles.keypad}>
+      <View testID={CALCULATOR_TEST_IDS.keypad} style={styles.keypad}>
         <CalculatorKeypad
           decimalSeparator={decimalSeparator}
           expression={expression}

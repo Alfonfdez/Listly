@@ -1,3 +1,4 @@
+import { TILE_TEST_IDS } from '../constants/testIds';
 import { Text } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
@@ -18,7 +19,7 @@ export function TileProgress({ completed, total, fontSize, hidden = false }: Til
 
   return (
     <Text
-      testID="tile-progress"
+      testID={TILE_TEST_IDS.progress}
       style={[
         textWeightStyles.medium,
         {

@@ -1,3 +1,4 @@
+import { MODAL_TEST_IDS } from '../constants/testIds';
 import type { ReactNode } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { MODAL_FOOTER_GAP, MODAL_FOOTER_TOP_MARGIN, STACKED_COLUMN } from './componentStyles';
@@ -47,7 +48,7 @@ export default function ModalFooterLayout({
         />
       ) : null}
       {dangerAction ? (
-        <View testID="modal-footer-actions" style={[styles.actionsGroup, stacked && styles.actionsGroupStacked]}>
+        <View testID={MODAL_TEST_IDS.footerActions} style={[styles.actionsGroup, stacked && styles.actionsGroupStacked]}>
           {actions}
         </View>
       ) : (

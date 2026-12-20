@@ -1,3 +1,4 @@
+import { MODAL_TEST_IDS } from '../constants/testIds';
 import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
@@ -51,7 +52,7 @@ export default function CollectionDeleteModal({
       </Text>
       {collections.length > 1 ? (
         <ScrollView
-          testID="collection-delete-list"
+          testID={MODAL_TEST_IDS.collectionDeleteList}
           style={styles.list}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={collections.length > 4}

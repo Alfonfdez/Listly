@@ -1,3 +1,4 @@
+import { APP_TEST_IDS } from '../constants/testIds';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 
@@ -5,8 +6,8 @@ import { useConfig } from '../context/ConfigContext';
 export default function LoadingIndicator() {
   const { activeColors: c } = useConfig();
   return (
-    <View testID="loading-indicator" style={styles.container}>
-      <ActivityIndicator testID="loading-spinner" size="large" color={c.primary} />
+    <View testID={APP_TEST_IDS.loadingIndicator} style={styles.container}>
+      <ActivityIndicator testID={APP_TEST_IDS.loadingSpinner} size="large" color={c.primary} />
     </View>
   );
 }

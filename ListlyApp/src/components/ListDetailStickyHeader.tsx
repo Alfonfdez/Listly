@@ -1,3 +1,4 @@
+import { DETAIL_TEST_IDS } from '../constants/testIds';
 import type { ComponentProps, ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
@@ -20,9 +21,9 @@ export default function ListDetailStickyHeader({
   const { activeColors: c } = useConfig();
 
   return (
-    <View testID="list-sticky">
+    <View testID={DETAIL_TEST_IDS.listSticky}>
       <View
-        testID="list-header-surface"
+        testID={DETAIL_TEST_IDS.listHeaderSurface}
         style={[surfaceStyle, { backgroundColor: c.surface, borderBottomColor: c.border }]}
       >
         {header}

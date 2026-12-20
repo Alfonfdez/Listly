@@ -1,3 +1,4 @@
+import { TILE_TEST_IDS } from '../constants/testIds';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
@@ -23,7 +24,7 @@ function TilePin({ pinned, size = 14, style }: TilePinProps) {
   const labels = useLabels();
 
   return (
-    <View testID="tile-pin-slot" style={[tileStyles.pinSlot, style]}>
+    <View testID={TILE_TEST_IDS.pinSlot} style={[tileStyles.pinSlot, style]}>
       {isOn(pinned) ? (
         <Ionicons name={ICONS.star} size={size} color={c.star} accessibilityLabel={labels.home_pinned} />
       ) : null}
@@ -55,12 +56,12 @@ export function TileBadgeCluster({
   style,
 }: TileBadgeClusterProps) {
   return (
-    <View testID="tile-badge-cluster" style={[tileStyles.badgeCluster, style]}>
+    <View testID={TILE_TEST_IDS.badgeCluster} style={[tileStyles.badgeCluster, style]}>
       <TilePin pinned={pinned} size={starSize} />
-      <View testID="tile-numeric-slot" style={tileStyles.badgeSlot}>
+      <View testID={TILE_TEST_IDS.numericSlot} style={tileStyles.badgeSlot}>
         {!selectMode && numeric ? <NumericBadge /> : null}
       </View>
-      <View testID="tile-type-slot" style={tileStyles.badgeSlot}>
+      <View testID={TILE_TEST_IDS.typeSlot} style={tileStyles.badgeSlot}>
         {!selectMode ? <TypeBadge type={kind} /> : selectionChip ? <SelectionChip selected={selected} /> : null}
       </View>
     </View>

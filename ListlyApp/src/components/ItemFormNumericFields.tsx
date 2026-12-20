@@ -1,3 +1,4 @@
+import { ITEM_FORM_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View } from 'react-native';
 import type { useItemDraft } from '../hooks/useItemDraft';
 import type { CurrencyId } from '../constants/currencies';
@@ -70,7 +71,7 @@ export default function ItemFormNumericFields({
 
   if (wideTotal) {
     return (
-      <View testID="item-form-numeric-fields" style={styles.numericStack}>
+      <View testID={ITEM_FORM_TEST_IDS.itemFormNumericFields} style={styles.numericStack}>
         {amountField}
         {quantityField}
         {totalField}
@@ -80,7 +81,7 @@ export default function ItemFormNumericFields({
 
   if (stacked) {
     return (
-      <View testID="item-form-numeric-fields" style={styles.numericStack}>
+      <View testID={ITEM_FORM_TEST_IDS.itemFormNumericFields} style={styles.numericStack}>
         {amountField}
         <View style={styles.numericRow}>
           {quantityField}
@@ -92,7 +93,7 @@ export default function ItemFormNumericFields({
   }
 
   return (
-    <View testID="item-form-numeric-fields" style={styles.numericRow}>
+    <View testID={ITEM_FORM_TEST_IDS.itemFormNumericFields} style={styles.numericRow}>
       {amountField}
       {quantityField}
       {totalField}
