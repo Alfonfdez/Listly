@@ -1,12 +1,7 @@
-import { useCallback, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { useApp } from '../context/AppContext';
-import { useListsViewData } from '../hooks/useListsViewData';
-import { useListsSelectable } from '../hooks/useListsSelectable';
-import { useListsSelection } from '../hooks/useListsSelection';
-import { useListsDrag } from '../hooks/useListsDrag';
-import { LIST_VIEW_MODES, type ListViewMode, type ListLayout } from '../constants/types';
+import { useListsView } from '../hooks/useListsView';
+import type { ListViewMode, ListLayout } from '../constants/types';
 import ListsViewHeader from './ListsViewHeader';
 import ListsSections from './ListsSections';
 import ListsActions from './ListsActions';
@@ -70,69 +65,26 @@ export default function ListsView({
   onToggleSelectAll,
 }: Props) {
   const {
-    lists,
-    collections,
-    listsByCollectionId,
-    baseLists,
-    itemNamesByListId,
-    lockedListIds,
     loading,
-    refresh,
-  } = useApp();
-
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-    }, [refresh]),
-  );
-
-  const { filteredLists, displayCollections, handleCollectionsDragEnd, moveCollectionBy } =
-    useListsViewData({
-      mode,
-      collectionId,
-      query,
-      lists,
-      collections,
-      listsByCollectionId,
-      baseLists,
-      itemNamesByListId,
-      refresh,
-    });
-
-  const drag = useListsDrag({
-    refresh,
-    inCollectionDetail: mode === LIST_VIEW_MODES.collection,
-    filteredLists,
-  });
-  const { resetDragState } = drag;
-
-  // Safety net: never leave the remove target / hovered zone visible after the
-  // screen loses focus (a drag gesture interrupted by navigation).
-  useFocusEffect(
-    useCallback(() => {
-      return () => resetDragState();
-    }, [resetDragState]),
-  );
-
-  const { allSelectedPinned, handlePinPress } = useListsSelection({
-    lists,
     collections,
-    selectedIds,
-    selectedCollectionIds,
-    refresh,
-  });
-
-  const searching = searchActive && query.trim().length > 0;
-
-  const {
+    lockedListIds,
+    displayCollections,
+    drag,
+    moveCollectionBy,
+    handleCollectionsDragEnd,
+    allSelectedPinned,
+    handlePinPress,
+    searching,
     selectableListIds,
     selectableCollectionIds,
     selectableCount,
     allSelected,
-  } = useListsSelectable({
+  } = useListsView({
     mode,
-    filteredLists,
-    displayCollections,
+    collectionId,
+    query,
+    searchActive,
+    selectMode,
     selectedIds,
     selectedCollectionIds,
   });
