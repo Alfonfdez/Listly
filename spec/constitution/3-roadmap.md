@@ -3045,6 +3045,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Modal footer actions component
+
+Status: done.
+
+- Extracted `ModalFooter` secondary/confirm button rendering and confirm color mapping into `ModalFooterActions`; `ModalFooter` keeps state resolution, stacked layout, danger trigger and action-group composition unchanged.
+- Tests: new `ModalFooterActions.test.tsx` with 5 cases; existing ModalFooter, ModalFooterButton, ModalFooterDangerAction, modal and screen suites stay integration gates. Gate: `npm run test:all` green (329 files / 2160 tests), harness baseline updated. Phone: opened the Home add chooser modal showing its footer close button, closed it and verified Home tiles unchanged; closed the app at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
