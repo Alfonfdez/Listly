@@ -1,10 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
-import { collectionRepo, listRepo } from '../database';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
-import { ERROR_SCOPE, logError, type ErrorScope } from '../utils/errors';
 import { isSelectAllClear, resolveListsDeleteIntent } from '../utils/listsSelection';
 import { toggleInSet } from '../utils/set';
-import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../constants/types';
+import { useCollectionDeleteFlow } from './useCollectionDeleteFlow';
 
 interface Options {
   collections: CollectionWithCounts[];
@@ -29,14 +27,30 @@ export function useListsSelectionActions({
   refresh,
 }: Options) {
   const [selectedCollectionIds, setSelectedCollectionIds] = useState<ReadonlySet<number>>(new Set());
-  const [collectionDeleteVisible, setCollectionDeleteVisible] = useState(false);
-  const [combinedDeleteVisible, setCombinedDeleteVisible] = useState(false);
+  const clearSelectedCollections = useCallback(() => setSelectedCollectionIds(new Set()), []);
+
+  const {
+    collectionDeleteVisible,
+    combinedDeleteVisible,
+    openCollectionDelete,
+    openCombinedDelete,
+    closeCollectionDelete,
+    closeCombinedDelete,
+    resetDeleteModals,
+    confirmCollectionDelete,
+    confirmCombinedDelete,
+  } = useCollectionDeleteFlow({
+    selectedCollectionIds,
+    selectedIds,
+    clearSelectedCollections,
+    exitSelectMode,
+    refresh,
+  });
 
   const resetSelectionExtras = useCallback(() => {
-    setSelectedCollectionIds(new Set());
-    setCollectionDeleteVisible(false);
-    setCombinedDeleteVisible(false);
-  }, []);
+    clearSelectedCollections();
+    resetDeleteModals();
+  }, [clearSelectedCollections, resetDeleteModals]);
 
   const handleToggleSelectMode = useCallback(() => {
     resetSelectionExtras();
@@ -64,9 +78,9 @@ export function useListsSelectionActions({
       selectedCollectionsHaveLists,
     });
     if (intent === 'list') openDeleteConfirm();
-    else if (intent === 'collection') setCollectionDeleteVisible(true);
-    else setCombinedDeleteVisible(true);
-  }, [selectedCollectionIds.size, selectedCollectionsHaveLists, openDeleteConfirm]);
+    else if (intent === 'collection') openCollectionDelete();
+    else openCombinedDelete();
+  }, [selectedCollectionIds.size, selectedCollectionsHaveLists, openDeleteConfirm, openCollectionDelete, openCombinedDelete]);
 
   const toggleCollection = useCallback((id: number) => {
     setSelectedCollectionIds(prev => toggleInSet(prev, id));
@@ -84,42 +98,6 @@ export function useListsSelectionActions({
       setSelectedCollectionIds(clear ? new Set() : new Set(collectionIds));
     },
     [selectedIds, selectedCollectionIds, setSelection],
-  );
-
-  const closeCollectionDelete = useCallback(() => setCollectionDeleteVisible(false), []);
-  const closeCombinedDelete = useCallback(() => setCombinedDeleteVisible(false), []);
-
-  const runCollectionDelete = useCallback(
-    async (deleteMode: CollectionDeleteMode, closeModal: () => void, scope: ErrorScope) => {
-      const ids = [...selectedCollectionIds];
-      const listIds = [...selectedIds];
-      closeModal();
-      try {
-        await collectionRepo.deleteMany(ids, deleteMode);
-        if (listIds.length > 0) {
-          await listRepo.deleteMany(listIds);
-        }
-        setSelectedCollectionIds(new Set());
-        await refresh();
-        exitSelectMode();
-      } catch (error) {
-        logError(scope, error);
-        setSelectedCollectionIds(new Set());
-        exitSelectMode();
-      }
-    },
-    [selectedCollectionIds, selectedIds, refresh, exitSelectMode],
-  );
-
-  const confirmCollectionDelete = useCallback(
-    (mode: CollectionDeleteMode) =>
-      runCollectionDelete(mode, closeCollectionDelete, ERROR_SCOPE.deleteSelectedCollections),
-    [runCollectionDelete, closeCollectionDelete],
-  );
-
-  const confirmCombinedDelete = useCallback(
-    () => runCollectionDelete(COLLECTION_DELETE_MODES.cascade, closeCombinedDelete, ERROR_SCOPE.deleteSelection),
-    [runCollectionDelete, closeCombinedDelete],
   );
 
   return {

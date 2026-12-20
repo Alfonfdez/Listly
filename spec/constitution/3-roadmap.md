@@ -3144,6 +3144,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Collection delete flow hook
+
+Status: done.
+
+- Extracted collection/combined delete modal state and persistence flow from `useListsSelectionActions` into `useCollectionDeleteFlow` (open/close/reset modals, delete ordering, failure cleanup, cascade combined delete); `useListsSelectionActions` keeps collection selection/toggle/select-all state and public return shape unchanged.
+- Tests: new `useCollectionDeleteFlow.test.ts` with 5 cases; existing useListsSelectionActions, ListsSelectionModals, screen and selection-flow suites stay integration gates. Gate: `npm run test:all` green (344 files / 2235 tests), harness baseline updated. Phone: entered Home select mode, selected Compras, opened the collection delete modal, cancelled it and exited select mode, confirming Home data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
