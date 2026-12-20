@@ -3180,6 +3180,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Lists view hook
+
+Status: done.
+
+- Extracted `ListsView` app data, drag, selection and selectable hook wiring plus focus refresh/blur drag-reset effects into `useListsView`; `ListsView` keeps its public props/exports and presentational header/sections/actions composition unchanged.
+- Tests: new `useListsView.test.tsx` with 5 cases; existing useListsViewData, useListsDrag, useListsSelection, useListsSelectable, ListsView, ListsViewReorder and screen/selection-flow suites stay integration gates. Gate: `npm run test:all` green (348 files / 2255 tests), harness baseline updated. Phone: verified Home tiles and Compras collection list rows, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

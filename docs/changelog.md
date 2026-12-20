@@ -2809,3 +2809,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/database/backupSchemas.ts, ListlyApp/src/database/backupFormat.ts, ListlyApp/tests/database/backupSchemas.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split backupFormat into backupSchemas (format constants, snapshot/list/collection/item/photo Zod schemas and BackupSnapshot/ConfigRow types) and backupFormat (error codes/type, limits, importability assertions, parseBackup, serializeBackup), with compatibility re-exports keeping existing imports unchanged.
 - Add 5 backupSchemas tests and update harness baseline (347 files / 2250 tests). Phone smoke verified the Ajustes -> Datos action rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListsView.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/tests/hooks/useListsView.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsView app data, drag, selection and selectable hook wiring plus focus refresh/blur drag-reset effects into useListsView, keeping ListsView public props/exports and presentational header/sections/actions composition unchanged.
+- Add 5 useListsView tests and update harness baseline (348 files / 2255 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
