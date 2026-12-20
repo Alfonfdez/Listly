@@ -3189,6 +3189,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photos screen hook
+
+Status: done.
+
+- Extracted `PhotosScreen` navigation/app/library/selection/search/interactions/view/delete-flow wiring, selection reconcile effect, `useSelectSearchHeader` call and card-render callback into `usePhotosScreen`; `PhotosScreen` keeps the loading guard, header, select-all row, FlatList, selection bar and modals render unchanged.
+- Tests: new `usePhotosScreen.test.tsx` with 5 cases; existing PhotosScreen, PhotosScreen.selection, photo hook and photo component suites stay integration gates. Gate: `npm run test:all` green (349 files / 2260 tests), harness baseline updated. Phone: opened Fotos and verified the Compras collection card, list groups and missing-photo labels, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
