@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { clampQuantity } from '../utils/numeric';
-import { quantityFromDigits, sanitizeQuantityDigits } from '../utils/quantityInput';
+import { useQuantityStepperInput } from '../hooks/useQuantityStepperInput';
 import { BUTTON_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import QuantityStepperButton from './QuantityStepperButton';
 import QuantityStepperValue from './QuantityStepperValue';
@@ -45,32 +43,15 @@ export default function QuantityStepper({
   const { fontScale } = useWindowDimensions();
   const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
   const valueHeight = Math.max(STEPPER_METRICS.valueHeight, controlHeight - STEPPER_METRICS.valueVerticalInset);
-  const inputRef = useRef<TextInput>(null);
-  const focused = useRef(false);
-  // `text` allows the field to be empty while typing; it normalises on blur.
-  const [text, setText] = useState(String(value));
-
-  useEffect(() => {
-    if (!focused.current) setText(String(value));
-  }, [value]);
-
-  const apply = (next: number) => {
-    const clamped = clampQuantity(next);
-    setText(String(clamped));
-    onChange(clamped);
-  };
-
-  const changeText = (raw: string) => {
-    const digits = sanitizeQuantityDigits(raw);
-    setText(digits);
-    onChange(quantityFromDigits(digits));
-  };
-
-  const blur = () => {
-    focused.current = false;
-    setText(String(value));
-    inputRef.current?.blur();
-  };
+  const {
+    inputRef,
+    text,
+    apply,
+    changeText,
+    handleFocus,
+    handleBlur,
+    handleSubmitEditing,
+  } = useQuantityStepperInput(value, onChange);
 
   return (
     <View style={[styles.row, compact && styles.rowCompact, fieldSurface(c), { height: controlHeight }]}>
@@ -88,12 +69,9 @@ export default function QuantityStepper({
         width={fs(STEPPER_METRICS.valueWidth) * fontScale}
         height={valueHeight}
         onChangeText={changeText}
-        onFocus={() => { focused.current = true; }}
-        onBlur={() => {
-          focused.current = false;
-          setText(String(value));
-        }}
-        onSubmitEditing={blur}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        onSubmitEditing={handleSubmitEditing}
       />
       <QuantityStepperButton
         icon={ICONS.plus}

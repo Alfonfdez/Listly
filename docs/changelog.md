@@ -2865,3 +2865,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useCollectionTileRenderer.tsx, ListlyApp/src/hooks/useListsSectionTiles.tsx, ListlyApp/tests/hooks/useCollectionTileRenderer.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split collection press routing, collection index move actions and renderCollection from hooks/useListsSectionTiles.tsx into hooks/useCollectionTileRenderer.tsx, keeping list tile routing/pin-zone hint and the same options/return surface in useListsSectionTiles.
 - Add useCollectionTileRenderer.test.tsx (5 cases) and update harness baseline (362 files / 2325 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no writes at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useQuantityStepperInput.ts, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/hooks/useQuantityStepperInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract quantity input state (text/focus retention, external value sync, digit sanitization, clamped apply and blur/submit normalization) from components/QuantityStepper.tsx into hooks/useQuantityStepperInput.ts; QuantityStepper keeps layout, metrics, bounds-disabled buttons and styling.
+- Add useQuantityStepperInput.test.ts (5 cases) and update harness baseline (363 files / 2330 tests). Phone smoke verified Cantidad -/1/Cantidad + and + then - back to 1 without saving at OS 1.0.

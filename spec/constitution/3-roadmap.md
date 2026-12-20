@@ -3306,6 +3306,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Quantity stepper input hook
+
+Status: done.
+
+- Extract the quantity input state machine (text state, focus retention, external value sync, digit sanitization, clamped apply and blur/submit normalization) from `components/QuantityStepper.tsx` into `hooks/useQuantityStepperInput.ts`; the component keeps layout, metrics, bounds-disabled buttons and styling as a thin render shell.
+- Tests: new `useQuantityStepperInput.test.ts` with 5 cases; existing QuantityStepper, QuantityStepperValue, QuantityStepperButton and ItemFormQuantityField suites stay integration gates. Gate: `npm run test:all` green (363 files / 2330 tests), harness baseline updated. Phone: opened Deuda add bar, confirmed Cantidad -/1/Cantidad +, tapped + then - back to 1 without saving and verified data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
