@@ -2797,3 +2797,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useCollectionDeleteFlow.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/tests/hooks/useCollectionDeleteFlow.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract collection/combined delete modal state and persistence flow from useListsSelectionActions into useCollectionDeleteFlow (open/close/reset modals, delete ordering, failure cleanup, cascade combined delete), keeping collection selection/toggle/select-all state and public return shape unchanged.
 - Add 5 useCollectionDeleteFlow tests and update harness baseline (344 files / 2235 tests). Phone smoke verified opening and cancelling the Home collection delete modal with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useBackupImport.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/tests/hooks/useBackupImport.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the backup import flow from useDataActions into useBackupImport (pending file state, picker/confirm handoff, import execution, cache clearing before refresh, success/failure alerts and busy/finally cleanup), keeping export, reset actions and confirm/typed-confirm modal wiring in useDataActions unchanged.
+- Add 5 useBackupImport tests and update harness baseline (345 files / 2240 tests). Phone smoke verified the Ajustes -> Datos action rows with unchanged data.

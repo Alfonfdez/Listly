@@ -3153,6 +3153,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Backup import hook
+
+Status: done.
+
+- Extracted the backup import flow from `useDataActions` into `useBackupImport` (pending file state, picker/confirm handoff, import execution, cache clearing before refresh, success/failure alerts and busy/finally cleanup); `useDataActions` keeps export, reset actions and confirm/typed-confirm modal wiring unchanged.
+- Tests: new `useBackupImport.test.ts` with 5 cases; existing DataScreen, dataActionFeedback, ConfigContext and AppContext suites stay integration gates. Gate: `npm run test:all` green (345 files / 2240 tests), harness baseline updated. Phone: opened Ajustes -> Datos and verified the export/import/delete-all/factory-reset rows, backed out without opening a picker or changing data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
