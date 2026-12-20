@@ -7,7 +7,7 @@ import {
   STACKED_COLUMN,
 } from './componentStyles';
 import { resolveModalFooterState } from '../utils/modalFooter';
-import ModalFooterButton from './ModalFooterButton';
+import ModalFooterActions from './ModalFooterActions';
 import ModalFooterDangerAction from './ModalFooterDangerAction';
 import type { IconName } from '../constants/types';
 
@@ -64,43 +64,21 @@ export default function ModalFooter({
     confirmLoading,
     destructive,
   });
-  const confirmBg = footer.confirmBg === 'surface'
-    ? c.surface
-    : footer.confirmBg === 'danger' ? c.red : c.primary;
-  const confirmFg = footer.confirmFg === 'textSecondary' ? c.textSecondary : c.background;
 
-  const secondary = footer.secondary === 'close' && closeLabel ? (
-    <ModalFooterButton
-      label={closeLabel}
-      onPress={onClose}
+  const actions = (
+    <ModalFooterActions
+      footer={footer}
       stacked={stacked}
-      variant="neutral"
+      closeLabel={closeLabel}
+      onClose={onClose}
+      cancelLabel={cancelLabel}
+      onCancel={onCancel}
+      cancelDisabled={cancelDisabled}
+      confirmLabel={confirmLabel}
+      onConfirm={onConfirm}
+      confirmLoading={confirmLoading}
     />
-  ) : footer.secondary === 'cancel' && cancelLabel ? (
-    <ModalFooterButton
-      label={cancelLabel}
-      onPress={onCancel}
-      stacked={stacked}
-      variant="neutral"
-      disabled={cancelDisabled}
-      dimWhenDisabled
-      accessibilityState={{ disabled: cancelDisabled }}
-    />
-  ) : null;
-
-  const confirm = footer.showConfirm && confirmLabel !== undefined ? (
-    <ModalFooterButton
-      label={confirmLabel}
-      onPress={onConfirm}
-      stacked={stacked}
-      variant="confirm"
-      disabled={footer.confirmInactive}
-      loading={confirmLoading}
-      backgroundColor={confirmBg}
-      textColor={confirmFg}
-      accessibilityState={{ disabled: footer.confirmInactive, busy: confirmLoading }}
-    />
-  ) : null;
+  );
 
   return (
     <View
@@ -123,14 +101,10 @@ export default function ModalFooter({
       ) : null}
       {dangerAction ? (
         <View testID="modal-footer-actions" style={[styles.actionsGroup, stacked && styles.actionsGroupStacked]}>
-          {secondary}
-          {confirm}
+          {actions}
         </View>
       ) : (
-        <>
-          {secondary}
-          {confirm}
-        </>
+        actions
       )}
     </View>
   );
