@@ -1,49 +1,25 @@
-import { z } from 'zod';
 import { asc, eq } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, vaults } from '../drizzle/schema';
-import type { Item, Vault } from '../types';
+import type { Vault } from '../types';
 import { itemSchema, vaultSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { parseItemPhotos } from '../../utils/itemPhotos';
-import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError, VAULT_ERROR, type SealedVault } from '../../utils/vaultCrypto';
+import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError, VAULT_ERROR } from '../../utils/vaultCrypto';
 import { itemInsertValues } from './shared';
+import {
+  deserializeVaultItems,
+  sealedVaultOf,
+  serializeVaultItems,
+  type UnlockedItems,
+} from './vaultPayload';
+
+export type { UnlockedItems, VaultItemRecord } from './vaultPayload';
 
 const VAULT_NOT_FOUND = 'vault not found';
-const VAULT_PAYLOAD_INVALID = 'vault payload is not a list';
 /** Photos are not encrypted in v1, so a photo item cannot enter a vault. */
 const VAULT_PHOTOS_NOT_ALLOWED = 'locked lists cannot contain photos';
-
-/** Vault payload rows are full items; keep one type for both stores. */
-export type VaultItemRecord = Item;
-export type UnlockedItems = VaultItemRecord[];
-
-function serializeItems(unlocked: UnlockedItems): string {
-  return JSON.stringify(unlocked);
-}
-
-function deserializeItems(json: string): UnlockedItems {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(json);
-  } catch {
-    throw new Error(VAULT_PAYLOAD_INVALID);
-  }
-  const result = z.array(itemSchema).safeParse(parsed);
-  if (!result.success) throw new Error(VAULT_PAYLOAD_INVALID);
-  return result.data;
-}
-
-function sealedOf(row: Vault): SealedVault {
-  return {
-    salt: row.salt,
-    iterations: row.kdf_iterations,
-    digest: row.kdf_digest,
-    verifier: row.verifier,
-    payload: row.payload,
-  };
-}
 
 async function readVault(listId: number): Promise<Vault | null> {
   return read(async db =>
@@ -77,7 +53,7 @@ export const vaultRepo = {
     if (unlocked.some(item => parseItemPhotos(item.pictures).length > 0)) {
       throw new Error(VAULT_PHOTOS_NOT_ALLOWED);
     }
-    const sealed = await vaultCrypto.seal(passphrase, serializeItems(unlocked), KDF_ITERATIONS, KDF_DIGEST);
+    const sealed = await vaultCrypto.seal(passphrase, serializeVaultItems(unlocked), KDF_ITERATIONS, KDF_DIGEST);
     const updatedAt = dbTimestamp();
     await write(async tx => {
       await tx.delete(vaults).where(eq(vaults.list_id, listId)).run();
@@ -101,7 +77,7 @@ export const vaultRepo = {
   async unlock(listId: number, passphrase: string): Promise<UnlockedItems> {
     const row = await readVault(listId);
     if (!row) throw new Error(VAULT_NOT_FOUND);
-    return deserializeItems(await vaultCrypto.unseal(sealedOf(row), passphrase));
+    return deserializeVaultItems(await vaultCrypto.unseal(sealedVaultOf(row), passphrase));
   },
 
   async saveUnlocked(listId: number, passphrase: string, unlocked: UnlockedItems): Promise<void> {
@@ -111,7 +87,7 @@ export const vaultRepo = {
     if (!row) throw new Error(VAULT_NOT_FOUND);
     const sealed = await vaultCrypto.seal(
       passphrase,
-      serializeItems(unlocked),
+      serializeVaultItems(unlocked),
       row.kdf_iterations,
       row.kdf_digest,
     );
@@ -127,7 +103,7 @@ export const vaultRepo = {
   async changePassphrase(listId: number, currentPassphrase: string, newPassphrase: string): Promise<void> {
     const row = await readVault(listId);
     if (!row) throw new Error(VAULT_NOT_FOUND);
-    const sealed = sealedOf(row);
+    const sealed = sealedVaultOf(row);
     if (!(await vaultCrypto.verify(sealed, currentPassphrase))) {
       throw new VaultCryptoError(VAULT_ERROR.wrongPassphrase);
     }
@@ -150,7 +126,7 @@ export const vaultRepo = {
   async removeLock(listId: number, passphrase: string): Promise<void> {
     const row = await readVault(listId);
     if (!row) throw new Error(VAULT_NOT_FOUND);
-    const unlocked = deserializeItems(await vaultCrypto.unseal(sealedOf(row), passphrase));
+    const unlocked = deserializeVaultItems(await vaultCrypto.unseal(sealedVaultOf(row), passphrase));
     await write(async tx => {
       for (const item of unlocked) {
         await tx
