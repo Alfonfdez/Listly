@@ -3234,6 +3234,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail item ordering hook
+
+Status: done.
+
+- Extracted drag/sort ordering, scroll ref/reveal handlers and progress wiring from `useListDetailItemControls` into `useListDetailItemOrdering`; controls keeps search/selection, clipboard, merge, editing, batch, `handleAdded`, `renderItem` and `noResults` with the same public return keys.
+- Tests: new `useListDetailItemOrdering.test.tsx` with 5 cases; existing useListDetailItemControls, useListDetailSearchSelection, useListDetailScreen, ListDetailScreen, ListDetailBody, ListDetailItemRow and ListDetailModals suites stay integration gates. Gate: `npm run test:all` green (354 files / 2285 tests), harness baseline updated. Phone: opened Deuda list detail and verified header/progress/toolbar render, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

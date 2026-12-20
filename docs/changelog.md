@@ -2833,3 +2833,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/utils/amountFormat.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/tests/utils/amountFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split amount parsing/formatting helpers (AmountFormatOptions, list format resolution, separators, clampAmountMinor, sanitizeAmountText, parseAmountInput, formatMinor/formatAmount/formatAmountCode, toDisplayAmount, formatAmountInput, formatPercent2) from utils/numeric.ts into utils/amountFormat.ts, keeping clamps/line totals/sums/progress helpers in numeric.ts and re-exporting the moved API.
 - Add 5 amountFormat tests and update harness baseline (353 files / 2280 tests). Phone smoke verified the Deuda formatted values and progress with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListDetailItemOrdering.ts, ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/tests/hooks/useListDetailItemOrdering.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract drag/sort ordering, scroll ref/reveal handlers and progress wiring from useListDetailItemControls into useListDetailItemOrdering, keeping search/selection, clipboard, merge, editing, batch, handleAdded, renderItem and noResults with the same public return keys.
+- Add 5 useListDetailItemOrdering tests and update harness baseline (354 files / 2285 tests). Phone smoke verified the Deuda list detail header, progress and toolbar with unchanged data.

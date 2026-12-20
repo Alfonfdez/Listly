@@ -1,20 +1,15 @@
-import { useCallback, useMemo } from 'react';
-import type { ScrollView } from 'react-native';
-import { useAnimatedRef } from 'react-native-reanimated';
+import { useCallback } from 'react';
 import type { SortableGridRenderItem } from 'react-native-sortables';
 import { LIST_KINDS, type NavigationProp } from '../constants/types';
 import type { Item, ListWithCounts } from '../database/types';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { searchHidesItem } from '../utils/search';
 import ListDetailItemRow from '../components/ListDetailItemRow';
-import { useDragOrder } from './useDragOrder';
-import { useItemSort } from './useItemSort';
-import { useItemScroll } from './useItemScroll';
 import { useClipboardCopy } from './useClipboardCopy';
 import { useMergeNotice } from './useMergeNotice';
 import { useItemEditing } from './useItemEditing';
 import { useBatchItemActions } from './useBatchItemActions';
-import { useListDetailProgress } from './useListDetailProgress';
+import { useListDetailItemOrdering } from './useListDetailItemOrdering';
 import { useListDetailSearchSelection } from './useListDetailSearchSelection';
 import type { useItemStore } from './useItemStore';
 
@@ -66,32 +61,17 @@ export function useListDetailItemControls({
     navigation,
   });
 
-  const { display: dragItems, onDragEnd: handleDragEnd } = useDragOrder(
+  const numeric = list?.kind === LIST_KINDS.numeric;
+  const ordering = useListDetailItemOrdering({
     filteredItems,
-    useCallback((ids: number[]) => {
-      void reorder(ids);
-    }, [reorder]),
-  );
+    items,
+    reorder,
+    keyboardOpen,
+    numeric,
+    listFormat,
+  });
+  const { registerRow, requestReveal } = ordering;
 
-  const sort = useItemSort({ filteredItems, dragItems });
-  const {
-    sortDirection,
-    openSortModal,
-    sortActive,
-    displayItems,
-    sortLabel,
-  } = sort;
-
-  const selectableItemIds = useMemo(() => displayItems.map(item => item.id), [displayItems]);
-  const itemsScrollRef = useAnimatedRef<ScrollView>();
-
-  const {
-    registerRow,
-    requestReveal,
-    onScroll: handleItemsScroll,
-    onLayout: handleItemsLayout,
-    onContentSizeChange: handleItemsContentSize,
-  } = useItemScroll({ scrollRef: itemsScrollRef, keyboardOpen });
   const clipboard = useClipboardCopy({ list, items, refresh });
   const { copiedAction, copiedToName, copyList } = clipboard;
 
@@ -109,9 +89,6 @@ export function useListDetailItemControls({
     deleteCompleted,
   });
   const { openClearCompleted, completeAll, uncompleteAll } = batch;
-
-  const numeric = list?.kind === LIST_KINDS.numeric;
-  const { done, total, pct, countPercentText, valueProgress } = useListDetailProgress(items, numeric, listFormat);
 
   const handleAdded = useCallback((item: Item | null) => {
     if (!item) return;
@@ -158,20 +135,7 @@ export function useListDetailItemControls({
     openDeleteConfirm,
     existingNames,
     filteredItems,
-    handleDragEnd,
-    sort,
-    sortLabel,
-    sortActive,
-    sortDirection,
-    openSortModal,
-    displayItems,
-    selectableItemIds,
-    registerRow,
-    requestReveal,
-    itemsScrollRef,
-    handleItemsScroll,
-    handleItemsLayout,
-    handleItemsContentSize,
+    ...ordering,
     clipboard,
     copiedAction,
     copiedToName,
@@ -184,11 +148,6 @@ export function useListDetailItemControls({
     completeAll,
     uncompleteAll,
     numeric,
-    done,
-    total,
-    pct,
-    countPercentText,
-    valueProgress,
     handleAdded,
     renderItem,
     noResults,
