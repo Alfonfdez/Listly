@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { itemPhotoRepo } from '../database';
-import { PHOTO_QUALITY } from '../constants/types';
-import { deleteItemPhotos, savePickedPhoto } from '../utils/itemPhotos';
-import { logError, ERROR_SCOPE } from '../utils/errors';
-import { isUnregisteredLauncherError } from '../utils/pickerErrors';
-import { useLabels } from './useLabels';
+import { deleteItemPhotos, type SavedPhoto } from '../utils/itemPhotos';
+import { usePhotoPicker } from './usePhotoPicker';
 
 /**
  * Photo state for one form session.
@@ -18,7 +13,6 @@ import { useLabels } from './useLabels';
  * when the edit is abandoned (unmounting does the same).
  */
 export function useItemPhotos(initialPhotos: string[] = []) {
-  const labels = useLabels();
   const [photos, setPhotos] = useState<string[]>(initialPhotos);
   // Photos as stored in the row (seeded or committed), files created this
   // session, and saved photos removed this session.
@@ -37,49 +31,11 @@ export function useItemPhotos(initialPhotos: string[] = []) {
     setPhotos(prev => (prev.includes(uri) ? prev : [...prev, uri]));
   }, []);
 
-  const addAsset = useCallback(async (asset: ImagePicker.ImagePickerAsset) => {
-    try {
-      const saved = await savePickedPhoto(asset);
-      addUri(saved.uri, saved.created);
-    } catch (err) {
-      logError(ERROR_SCOPE.addPhoto, err);
-    }
+  const handleSaved = useCallback((saved: SavedPhoto) => {
+    addUri(saved.uri, saved.created);
   }, [addUri]);
 
-  const reportPickerError = useCallback((error: unknown) => {
-    logError(ERROR_SCOPE.addPhoto, error);
-    // A launcher dropped with the Activity cannot come back without a new
-    // process, so tell the user how to recover instead of failing silently.
-    if (isUnregisteredLauncherError(error)) {
-      Alert.alert(labels.item_photos_picker_unavailable, labels.item_photos_picker_restart);
-    }
-  }, [labels]);
-
-  const handleTakePhoto = useCallback(async () => {
-    try {
-      const { status } = await ImagePicker.requestCameraPermissionsAsync();
-      if (status !== 'granted') return;
-      const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: PHOTO_QUALITY });
-      if (!result.canceled && result.assets[0]) {
-        await addAsset(result.assets[0]);
-      }
-    } catch (err) {
-      reportPickerError(err);
-    }
-  }, [addAsset, reportPickerError]);
-
-  const handlePickFromGallery = useCallback(async () => {
-    try {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') return;
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: PHOTO_QUALITY });
-      if (!result.canceled && result.assets[0]) {
-        await addAsset(result.assets[0]);
-      }
-    } catch (err) {
-      reportPickerError(err);
-    }
-  }, [addAsset, reportPickerError]);
+  const { handleTakePhoto, handlePickFromGallery } = usePhotoPicker({ onSaved: handleSaved });
 
   const handleRemovePhoto = useCallback(async (uri: string) => {
     if (createdRef.current.has(uri)) {

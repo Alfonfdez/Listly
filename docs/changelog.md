@@ -2789,3 +2789,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useAmountInput.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/hooks/useAmountInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract amount state, sanitization, display formatting and focus/blur restoration from useItemDraft into useAmountInput (including applyAmount to reset interaction state on seed application), keeping useItemDraft name/note/photos/quantity/validation/seed/payload wiring and public return shape unchanged.
 - Add 5 useAmountInput tests and update harness baseline (342 files / 2225 tests). Phone smoke verified Deuda list detail rows and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/usePhotoPicker.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/tests/hooks/usePhotoPicker.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract camera/gallery permission, launch, save and error-recovery flow from useItemPhotos into usePhotoPicker, keeping photo state, baseline/created/removed refs, remove/finalize/discard/syncBaseline bookkeeping and public return shape in useItemPhotos unchanged.
+- Add 5 usePhotoPicker tests and update harness baseline (343 files / 2230 tests). Phone smoke verified Deuda list detail rows and toolbar with unchanged data.

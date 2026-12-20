@@ -3135,6 +3135,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo picker hook
+
+Status: done.
+
+- Extracted camera/gallery permission, launch, save and error-recovery flow from `useItemPhotos` into `usePhotoPicker`; `useItemPhotos` keeps photo state, baseline/created/removed refs, remove/finalize/discard/syncBaseline bookkeeping and public return shape unchanged.
+- Tests: new `usePhotoPicker.test.ts` with 5 cases; existing useItemPhotos, useItemDraft, useItemFormModal, ItemFormModal, PhotoSection, PhotoSourceModal and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (343 files / 2230 tests), harness baseline updated. Phone: opened Deuda list detail and verified rows/toolbar render, backed out and confirmed unchanged data at OS 1.0 (picker flow remains unit-tested, not exercised in the non-destructive smoke).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
