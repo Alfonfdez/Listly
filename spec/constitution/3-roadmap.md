@@ -3054,6 +3054,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo card components
+
+Status: done.
+
+- Extracted `PhotoCell` tile and shared-owner caption into `PhotoCellThumbnail` and `PhotoSharedCaption`, and `PhotoCollectionCard` card shell and list groups into `PhotoCardShell` and `PhotoListGroup`, preserving testIDs, styles, accessibility labels/roles/state, press routing and memoization.
+- Tests: 4 new suites with 5 cases each; existing PhotoCell, PhotosScreen, PhotosScreen.selection, PhotoSectionHeader and photoItemMeta suites stay integration gates. Gate: `npm run test:all` green (333 files / 2180 tests), harness baseline updated. Phone: Photos screen rendered the Compras collection card, its list groups and photo cells including missing-photo labels; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
