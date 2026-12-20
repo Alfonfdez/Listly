@@ -6,8 +6,8 @@ import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
 import { resolveListDragEnd } from '../utils/listDragEnd';
 import type { Flag } from '../utils/flags';
-import { ENTITY_KINDS } from '../constants/types';
 import type { DragSessionAction, DragSessionState } from './dragSessionReducer';
+import { useDragZoneHandlers } from './useDragZoneHandlers';
 
 export interface PinnableItem {
   id: number;
@@ -59,10 +59,6 @@ export function useDragSessionHandlers({
     },
     [dispatchSync, inCollectionDetail],
   );
-
-  const handleCollectionsDragStart = useCallback(() => {
-    dispatchSync({ type: 'startCollection' });
-  }, [dispatchSync]);
 
   const handleListsDragEnd = useCallback(
     (ids: number[], params?: SortableGridDragEndParams<PinnableItem>) => {
@@ -125,56 +121,14 @@ export function useDragSessionHandlers({
     [items, refresh],
   );
 
-  const handleRemoveZoneEnter = useCallback(() => {
-    dispatchSync({ type: 'removeEnter' });
-  }, [dispatchSync]);
-
-  const handleRemoveZoneLeave = useCallback(() => {
-    dispatchSync({ type: 'removeLeave' });
-  }, [dispatchSync]);
-
-  const handleRemoveZoneDrop = useCallback(() => {
-    const current = stateRef.current;
-    if (current.kind !== ENTITY_KINDS.list || current.itemId === null) return;
-    const listId = current.itemId;
-    dispatchSync({ type: 'removeDrop' });
-    runPendingMove(listRepo.removeFromCollection(listId));
-  }, [stateRef, dispatchSync, runPendingMove]);
-
-  const handleZoneEnter = useCallback(
-    (collectionId: number) => {
-      dispatchSync({ type: 'zoneEnter', collectionId });
-    },
-    [dispatchSync],
-  );
-
-  const handleZoneLeave = useCallback(() => {
-    dispatchSync({ type: 'zoneLeave' });
-  }, [dispatchSync]);
-
-  const handleZoneDrop = useCallback(
-    (collectionId: number) => {
-      const current = stateRef.current;
-      if (current.kind !== ENTITY_KINDS.list || current.itemId === null) return;
-      const listId = current.itemId;
-      dispatchSync({ type: 'zoneDrop' });
-      runPendingMove(listRepo.moveToCollection(listId, collectionId));
-    },
-    [stateRef, dispatchSync, runPendingMove],
-  );
+  const zoneHandlers = useDragZoneHandlers({ stateRef, dispatchSync, runPendingMove });
 
   return {
     resetDragState,
     handleListsDragStart,
-    handleCollectionsDragStart,
     handleListsDragEnd,
     handleListMove,
     handleActiveItemDropped,
-    handleZoneEnter,
-    handleZoneLeave,
-    handleZoneDrop,
-    handleRemoveZoneEnter,
-    handleRemoveZoneLeave,
-    handleRemoveZoneDrop,
+    ...zoneHandlers,
   };
 }
