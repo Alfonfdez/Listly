@@ -3344,6 +3344,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Item action hooks and vault acknowledge row
+
+Status: done.
+
+- Split `hooks/useItemStore.ts` action paths into `hooks/useRepoItemActions.ts` (repo-backed add/update/remove/removeMany/toggle/setAllChecked/deleteCompleted/reorder with strict vs safe error handling) and `hooks/useVaultItemActions.ts` (vault-backed mutations); `useItemStore` keeps `ItemDraft`/`ItemUpdate` exports, item selection memo and returns the same API by composing the matching action set.
+- Extract the unrecoverable-warning checkbox row and its styles from `components/LockListFields.tsx` into `components/VaultAcknowledgeRow.tsx`; `LockListFields` keeps the passphrase fields and error rendering.
+- Tests: new `useRepoItemActions.test.ts`, `useVaultItemActions.test.ts` and `VaultAcknowledgeRow.test.tsx` with 5 cases each; existing useItemStore, useListDetailScreen, LockListFields and LockListModal suites stay integration gates. Gate: `npm run test:all` green (372 files / 2375 tests), harness baseline updated. Phone: opened Deuda detail and confirmed items/counts/amounts render; the lock action shows the photos-block modal on this photo-bearing list and was cancelled without locking; data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
