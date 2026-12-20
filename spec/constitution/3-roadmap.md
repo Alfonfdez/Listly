@@ -3279,6 +3279,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Drag zone handlers
+
+Status: done.
+
+- Split collection drag start and drop-zone/remove-zone handlers (`handleCollectionsDragStart`, `handleZoneEnter/Leave/Drop`, `handleRemoveZoneEnter/Leave/Drop`) from `hooks/useDragSessionHandlers.ts` into `hooks/useDragZoneHandlers.ts`; `useDragSessionHandlers` keeps list reorder/pin handlers, `runPendingMove` and the same returned handler surface for `useDragSession`.
+- Tests: new `useDragZoneHandlers.test.ts` with 5 cases; existing useDragSessionHandlers, useDragSession, useListsSectionsLayout and useListsView suites stay integration gates. Gate: `npm run test:all` green (360 files / 2315 tests), harness baseline updated. Phone: opened Home and Deuda detail, confirmed tiles/counts/amounts/items render unchanged, backed out without drag mutation at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

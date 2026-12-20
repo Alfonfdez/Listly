@@ -2853,3 +2853,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/database/repositories/positions.ts, ListlyApp/src/database/repositories/itemCopy.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/tests/database/positions.test.ts, ListlyApp/tests/database/itemCopy.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split repository position/reorder helpers into database/repositories/positions.ts and item insert/copy helpers into database/repositories/itemCopy.ts, keeping shared.ts as a compatibility facade for existing imports.
 - Add positions.test.ts and itemCopy.test.ts (5 cases each) and update harness baseline (359 files / 2310 tests). Phone smoke verified Home tiles and Deuda detail counts/amounts/items render unchanged with no writes at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useDragZoneHandlers.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/tests/hooks/useDragZoneHandlers.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split collection drag start and drop-zone/remove-zone handlers from hooks/useDragSessionHandlers.ts into hooks/useDragZoneHandlers.ts, keeping list reorder/pin handlers, runPendingMove and the same handler surface in useDragSessionHandlers.
+- Add useDragZoneHandlers.test.ts (5 cases) and update harness baseline (360 files / 2315 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no drag mutation at OS 1.0.
