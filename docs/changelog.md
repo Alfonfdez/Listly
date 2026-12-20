@@ -2805,3 +2805,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useListsSectionsLayout.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/hooks/useListsSectionsLayout.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListsSections layout/state/prop assembly into useListsSectionsLayout (window columns and grid/list flags, resolveListsSectionState, frozen grid keys, useListsSectionTiles wiring, grouped collection/list section and remove-target props), leaving ListsSections as a thin wrapper around ListsSectionsContent with the same public props.
 - Add 5 useListsSectionsLayout tests and update harness baseline (346 files / 2245 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/database/backupSchemas.ts, ListlyApp/src/database/backupFormat.ts, ListlyApp/tests/database/backupSchemas.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split backupFormat into backupSchemas (format constants, snapshot/list/collection/item/photo Zod schemas and BackupSnapshot/ConfigRow types) and backupFormat (error codes/type, limits, importability assertions, parseBackup, serializeBackup), with compatibility re-exports keeping existing imports unchanged.
+- Add 5 backupSchemas tests and update harness baseline (347 files / 2250 tests). Phone smoke verified the Ajustes -> Datos action rows with unchanged data.

@@ -3171,6 +3171,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Backup schemas module
+
+Status: done.
+
+- Split `backupFormat` into `backupSchemas` (format constants, snapshot/list/collection/item/photo Zod schemas and `BackupSnapshot`/`ConfigRow` types) and `backupFormat` (error codes/type, limits, importability assertions, `parseBackup`, `serializeBackup`), with compatibility re-exports keeping existing imports unchanged.
+- Tests: new `backupSchemas.test.ts` with 5 cases; existing backupFormat, backup, backupService, upgrade, dataActionFeedback and DataScreen suites stay integration gates. Gate: `npm run test:all` green (347 files / 2250 tests), harness baseline updated. Phone: opened Ajustes -> Datos and verified the data action rows render, backed out without changing data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
