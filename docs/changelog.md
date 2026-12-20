@@ -2813,3 +2813,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/hooks/useListsView.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/tests/hooks/useListsView.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListsView app data, drag, selection and selectable hook wiring plus focus refresh/blur drag-reset effects into useListsView, keeping ListsView public props/exports and presentational header/sections/actions composition unchanged.
 - Add 5 useListsView tests and update harness baseline (348 files / 2255 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/usePhotosScreen.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/usePhotosScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotosScreen navigation/app/library/selection/search/interactions/view/delete-flow wiring, selection reconcile effect, useSelectSearchHeader call and card-render callback into usePhotosScreen, keeping the loading guard, header, select-all row, FlatList, selection bar and modals render unchanged.
+- Add 5 usePhotosScreen tests and update harness baseline (349 files / 2260 tests). Phone smoke verified the Fotos Compras collection card, list groups and missing-photo labels with unchanged data.

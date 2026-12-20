@@ -1,16 +1,6 @@
-import { useCallback, useEffect } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { useApp } from '../context/AppContext';
-import { useScreenSearch } from '../hooks/useScreenSearch';
-import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
-import { usePhotoLibrary } from '../hooks/usePhotoLibrary';
-import { usePhotoLibraryView } from '../hooks/usePhotoLibraryView';
-import { usePhotoDeleteFlow } from '../hooks/usePhotoDeleteFlow';
-import { usePhotoSelection } from '../hooks/usePhotoSelection';
-import { usePhotoScreenInteractions } from '../hooks/usePhotoScreenInteractions';
+import { usePhotosScreen } from '../hooks/usePhotosScreen';
 import type { PhotoCard } from '../utils/photoBands';
-import type { NavigationProp } from '../constants/types';
 import { PHOTO_CARD_METRICS } from '../constants/layout';
 import ScreenShell from '../components/ScreenShell';
 import LoadingIndicator from '../components/LoadingIndicator';
@@ -19,96 +9,44 @@ import PhotosSelectionBar from '../components/PhotosSelectionBar';
 import PhotosEmptyState from '../components/photos/PhotosEmptyState';
 import PhotosHeader from '../components/photos/PhotosHeader';
 import PhotosScreenModals from '../components/photos/PhotosScreenModals';
-import PhotoCollectionCard from '../components/photos/PhotoCollectionCard';
 import { PHOTO_TEST_IDS } from '../components/photos/testIds';
 
 const photoCardKey = (card: PhotoCard) => card.key;
 
 export default function PhotosScreen() {
-  const navigation = useNavigation<NavigationProp<'Photos'>>();
-  const { collections, clearListItemsCache, refresh } = useApp();
-  const { library, loading, error, reload } = usePhotoLibrary();
   const {
+    loading,
+    library,
+    error,
     selectMode,
     selectedIds,
-    toggleSelectMode,
-    toggleItem,
     allSelected,
     toggleSelectAll,
-    reconcileSelection,
     exitSelectMode,
-  } = usePhotoSelection();
-
-  const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
-  const {
+    searchActive,
+    query,
+    setQuery,
+    closeSearch,
     missingOnly,
     toggleMissingFilter,
-    resetMissingFilter,
-    viewer,
-    onPhotoPress,
-    closeViewer,
-    ownersFor,
-    showOwners,
-    closeOwners,
-    openList,
-    openCollection,
-  } = usePhotoScreenInteractions({ navigation, selectMode, toggleItem });
-
-  const {
+    openMissingConfirm,
     summary,
-    photoCount,
     missingCount,
     visibleKeys,
-    refsByKey,
     missingUris,
     cards,
-    showStandaloneLabel,
-  } = usePhotoLibraryView({ library, collections, query, missingOnly });
-  const {
     confirm,
     busy,
     openDeleteConfirm,
-    openMissingConfirm,
     closeConfirm,
     acceptDelete,
-  } = usePhotoDeleteFlow({
-    selectedIds,
-    refsByKey,
-    missingUris,
-    resetMissingFilter,
-    exitSelectMode,
-    clearListItemsCache,
-    refresh,
-    reload,
-  });
-
-  useEffect(() => {
-    if (selectMode) reconcileSelection(visibleKeys);
-  }, [selectMode, visibleKeys, reconcileSelection]);
-
-  useSelectSearchHeader({
-    navigation,
-    searchActive,
-    onSearchClose: closeSearch,
-    onSearchToggle: openSearch,
-    selectMode,
-    visible: photoCount > 0,
-    showSelect: photoCount > 0,
-    onToggleSelect: toggleSelectMode,
-  });
-
-  const renderCard = useCallback(({ item }: { item: PhotoCard }) => (
-    <PhotoCollectionCard
-      card={item}
-      showStandaloneLabel={showStandaloneLabel}
-      selectMode={selectMode}
-      selectedIds={selectedIds}
-      onOpenList={openList}
-      onOpenCollection={openCollection}
-      onPhotoPress={onPhotoPress}
-      onShowOwners={showOwners}
-    />
-  ), [showStandaloneLabel, selectMode, selectedIds, openList, openCollection, onPhotoPress, showOwners]);
+    ownersFor,
+    closeOwners,
+    openList,
+    viewer,
+    closeViewer,
+    renderCard,
+  } = usePhotosScreen();
 
   if (loading && !library) {
     return (
