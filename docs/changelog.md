@@ -2745,3 +2745,7 @@ pm run test:all green.
 [2026-12-19] refactor | ListlyApp/src/hooks/useListsSectionTiles.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/hooks/useListsSectionTiles.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract ListsSections tile press routing, index maps, move-action builders and both sortable tile renderer callbacks into useListsSectionTiles while preserving navigation/selection routing, lists-mode collection lookup, pin-zone hints, index move actions and collection zone callbacks; ListsSections keeps layout/state resolution, frozen grid keys and grid/empty/remove-target composition.
 - Add 5 useListsSectionTiles tests and update harness baseline (327 files / 2150 tests). Phone smoke verified Home tiles and the Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/components/ListsSectionsContent.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsSectionsContent.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the ListsSections scroll container, section grids, empty state and remove-from-collection target into ListsSectionsContent, owning localized section/remove labels, section icons, the shared scroll ref and scroll styles while ListsSections keeps layout/state resolution, frozen grid keys and grouped section/remove-target props.
+- Add 5 ListsSectionsContent tests and update harness baseline (328 files / 2155 tests). Phone smoke verified Home section titles/tiles and the Compras collection list rows with unchanged data.
