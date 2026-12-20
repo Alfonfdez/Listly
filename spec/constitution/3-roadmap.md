@@ -3354,6 +3354,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail body sections and vault payload helpers
+
+Status: done.
+
+- Extract the five pure body prop-group builders (`buildSearchBarProps`, `buildStickyHeaderProps`, `buildSelectAllProps`, `buildItemListProps`, `buildBottomBarProps`) from `hooks/listDetailBodyProps.ts` into `hooks/listDetailBodySections.ts`; `buildListDetailBodyProps` composes them with the same visibility, sort, padding and mapping rules.
+- Extract vault payload helpers (`VaultItemRecord`, `UnlockedItems`, `serializeVaultItems`, `deserializeVaultItems`, `sealedVaultOf`) from `database/repositories/vaultRepo.ts` into `database/repositories/vaultPayload.ts`; `vaultRepo` re-exports the types and keeps all repository methods unchanged.
+- Tests: new `listDetailBodySections.test.ts` and `vaultPayload.test.ts` with 5 cases each; existing listDetailBodyProps, useListDetailScreen, vaultRepo, vaultItems and backup/upgrade suites stay integration gates. Gate: `npm run test:all` green (374 files / 2385 tests), harness baseline updated. Phone: opened Deuda detail, confirmed header/counts/amounts/items/batch controls render unchanged, opened and closed the header search bar without typing, backed out at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -10,7 +10,13 @@ import type { IconName } from '../constants/types';
 import type { Item } from '../database/types';
 import type { Translations } from '../i18n/en';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
+import {
+  buildBottomBarProps,
+  buildItemListProps,
+  buildSearchBarProps,
+  buildSelectAllProps,
+  buildStickyHeaderProps,
+} from './listDetailBodySections';
 
 type BatchProps = ListDetailBodyProps['stickyHeader']['batch'];
 type AddItemProps = ListDetailBodyProps['bottomBar']['addItem'];
@@ -104,68 +110,64 @@ export function buildListDetailBodyProps({
   return {
     keyboardOpen,
     keyboardHeight,
-    searchBar: {
-      visible: searchActive && !selectMode,
+    searchBar: buildSearchBarProps({
+      searchActive,
+      selectMode,
       query,
-      onQueryChange: setQuery,
-      onClose: closeSearch,
-    },
-    stickyHeader: {
+      setQuery,
+      closeSearch,
+    }),
+    stickyHeader: buildStickyHeaderProps({
       header,
-      showBatchToolbar: itemCount > 0 && !selectMode && !searchActive && !keyboardOpen,
-      batch: {
-        sortLabel,
-        sortActive,
-        sortDirection,
-        done,
-        total,
-        onOpenSort: openSortModal,
-        onCompleteAll: () => void completeAll(),
-        onUncompleteAll: () => void uncompleteAll(),
-        onClearCompleted: openClearCompleted,
-      },
-    },
-    selectAll: {
-      visible: selectMode,
-      itemIds: selectableItemIds,
+      itemCount,
+      selectMode,
+      searchActive,
+      keyboardOpen,
+      sortLabel,
+      sortActive,
+      sortDirection,
+      done,
+      total,
+      openSortModal,
+      completeAll,
+      uncompleteAll,
+      openClearCompleted,
+    }),
+    selectAll: buildSelectAllProps({
+      selectMode,
+      selectableItemIds,
       selectedIds,
-      onToggleSelectAll: toggleSelectAll,
-    },
-    itemList: {
+      toggleSelectAll,
+    }),
+    itemList: buildItemListProps({
       displayItems,
       renderItem,
-      sortEnabled: !selectMode && query === '' && itemCount > 1 && !sortActive,
+      selectMode,
+      query,
+      itemCount,
+      sortActive,
       onDragEnd,
       noResults,
-      emptyIcon: listIcon,
+      listIcon,
       scrollRef,
       onContentSizeChange,
       onScroll,
       onLayout,
-      contentPaddingTop: keyboardOpen && !selectMode ? ITEM_LIST_EDGE_GAP : 0,
+      keyboardOpen,
+    }),
+    bottomBar: buildBottomBarProps({
       selectMode,
-    },
-    bottomBar: {
-      selectMode,
-      addItem: {
-        listId,
-        existingNames,
-        numeric,
-        photosAllowed: !locked,
-        amountFormat: listFormat,
-        onAdded,
-        onSubmitOverride,
-      },
-      selection: {
-        selectedCount: selectedIds.size,
-        countLabel: labels.select_selected(selectedIds.size),
-        deleteLabel: labels.select_delete,
-        cancelLabel: labels.common_cancel,
-        onDelete: onOpenDeleteConfirm,
-        onCancel: onExitSelectMode,
-        deleteAccessibilityLabel: labels.select_delete,
-        cancelAccessibilityLabel: labels.select_exit_mode,
-      },
-    },
+      listId,
+      existingNames,
+      numeric,
+      locked,
+      listFormat,
+      onAdded,
+      onSubmitOverride,
+      selectedIds,
+      labels,
+      onOpenDeleteConfirm,
+      onExitSelectMode,
+    }),
   };
 }
