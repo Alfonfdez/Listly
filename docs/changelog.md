@@ -2761,3 +2761,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/components/SortChip.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/tests/components/SortChip.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Extract the BatchToolbar sort chip into SortChip, owning active fill/border, sort and direction icons, chevron and pill geometry while BatchToolbar keeps bulk-action mapping and row/stacked layout unchanged.
 - Add 5 SortChip tests and update harness baseline (334 files / 2185 tests). Phone smoke verified the Deuda sort chip, bulk actions and sort picker cancel with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useRowReveal.ts, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/tests/hooks/useRowReveal.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split useItemScroll into useRowReveal (row registration, pending reveal id, frame/timer lifecycle, stable-row measurement loop and scrollTo) and useItemScroll (scroll metrics, bottom tracking, keyboard anchoring and event handlers), preserving reveal timing and the ItemListScrollRef re-export.
+- Add 5 useRowReveal tests and update harness baseline (335 files / 2190 tests). Phone smoke verified Deuda item rows and scrolling with unchanged data.

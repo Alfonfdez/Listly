@@ -3072,6 +3072,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Row reveal hook
+
+Status: done.
+
+- Split `useItemScroll` into `useRowReveal` (row registration, pending reveal id, frame/timer lifecycle, stable-row measurement loop and `scrollTo`) and `useItemScroll` (live scroll metrics, bottom tracking, keyboard anchoring and event handlers); `ItemListScrollRef` stays re-exported from `useItemScroll` and reveal timing/behavior is unchanged.
+- Tests: new `useRowReveal.test.ts` with 5 cases; existing useItemScroll, itemScroll, ListDetailBody, ListDetailItemRow and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (335 files / 2190 tests), harness baseline updated. Phone: opened Deuda, verified item rows, sort/bulk toolbar and scrolling; closed the app with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
