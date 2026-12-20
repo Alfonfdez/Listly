@@ -3216,6 +3216,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo library build module
+
+Status: done.
+
+- Split the photo-library construction pipeline (`dataUriBytes`, `itemTotals`, `photoEntry`, owner collection, grouping, summary and `buildPhotoLibrary`) from `utils/photoLibrary.ts` into `utils/photoLibraryBuild.ts`; `photoLibrary.ts` keeps public types and `backupPercent` and re-exports the moved functions for existing imports.
+- Tests: new `photoLibraryBuild.test.ts` with 5 cases; existing photoLibrary, photoLibraryView, usePhotoLibrary and PhotosScreen suites stay integration gates. Gate: `npm run test:all` green (352 files / 2275 tests), harness baseline updated. Phone: opened Fotos and verified the Compras collection card, list groups and missing-photo labels, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
