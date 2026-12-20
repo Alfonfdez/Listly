@@ -3297,6 +3297,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Collection tile renderer
+
+Status: done.
+
+- Split collection press routing, collection index map, accessible move actions and `renderCollection` from `hooks/useListsSectionTiles.tsx` into `hooks/useCollectionTileRenderer.tsx`; `useListsSectionTiles` keeps list tile routing/pin-zone hint/renderer, same options and `{ renderItem, renderCollection }` return, composing the collection renderer hook.
+- Tests: new `useCollectionTileRenderer.test.tsx` with 5 cases; existing useListsSectionTiles, useListsSectionsLayout and useListsView suites stay integration gates. Gate: `npm run test:all` green (362 files / 2325 tests), harness baseline updated. Phone: opened Home and Deuda detail, confirmed tiles/counts/amounts/items render unchanged, backed out without writes at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
