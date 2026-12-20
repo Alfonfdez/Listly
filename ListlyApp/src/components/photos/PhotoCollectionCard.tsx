@@ -5,9 +5,10 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import type { PhotoEntry, PhotoItem } from '../../utils/photoLibrary';
 import type { PhotoCard } from '../../utils/photoBands';
-import { PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
+import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
-import PhotoItemCard from './PhotoItemCard';
+import PhotoCardShell from './PhotoCardShell';
+import PhotoListGroup from './PhotoListGroup';
 import PhotoSectionHeader from './PhotoSectionHeader';
 import { PHOTO_TEST_IDS } from './testIds';
 
@@ -42,31 +43,15 @@ function PhotoCollectionCard({
   const band = card.collection;
 
   const lists = card.lists.map(group => (
-    <View key={group.id} testID={PHOTO_TEST_IDS.listGroup(group.id)}>
-      <PhotoSectionHeader
-        variant="list"
-        testID={PHOTO_TEST_IDS.listHeader(group.id)}
-        name={group.name}
-        icon={group.icon}
-        color={group.color}
-        photoCount={group.photoCount}
-        bytes={group.bytes}
-        onPress={() => onOpenList(group.id)}
-        disabled={selectMode}
-      />
-      {group.items.map(item => (
-        <PhotoItemCard
-          key={item.id}
-          item={item}
-          listId={group.id}
-          selectMode={selectMode}
-          selectedIds={selectedIds}
-          onOpenList={onOpenList}
-          onPhotoPress={onPhotoPress}
-          onShowOwners={onShowOwners}
-        />
-      ))}
-    </View>
+    <PhotoListGroup
+      key={group.id}
+      group={group}
+      selectMode={selectMode}
+      selectedIds={selectedIds}
+      onOpenList={onOpenList}
+      onPhotoPress={onPhotoPress}
+      onShowOwners={onShowOwners}
+    />
   ));
 
   if (!band) {
@@ -77,28 +62,15 @@ function PhotoCollectionCard({
             {labels.photos_no_collection}
           </Text>
         ) : null}
-        <View
-          testID={PHOTO_TEST_IDS.standaloneCard}
-          style={[
-            styles.collectionCard,
-            showStandaloneLabel ? styles.standaloneCard : null,
-            { backgroundColor: c.surface, borderColor: c.border },
-          ]}
-        >
+        <PhotoCardShell testID={PHOTO_TEST_IDS.standaloneCard} standalone={showStandaloneLabel}>
           {lists}
-        </View>
+        </PhotoCardShell>
       </View>
     );
   }
 
   return (
-    <View
-      testID={PHOTO_TEST_IDS.collectionCard(band.id)}
-      style={[
-        styles.collectionCard,
-        { backgroundColor: c.surface, borderColor: c.border, borderLeftColor: band.color },
-      ]}
-    >
+    <PhotoCardShell testID={PHOTO_TEST_IDS.collectionCard(band.id)} accentColor={band.color}>
       <PhotoSectionHeader
         variant="collection"
         testID={PHOTO_TEST_IDS.collection(band.id)}
@@ -112,22 +84,11 @@ function PhotoCollectionCard({
         showChevron
       />
       {lists}
-    </View>
+    </PhotoCardShell>
   );
 }
 
 const styles = StyleSheet.create({
-  collectionCard: {
-    marginHorizontal: PHOTO_CARD_METRICS.page.gutter,
-    marginTop: PHOTO_CARD_METRICS.card.marginTop,
-    borderWidth: 1,
-    borderLeftWidth: PHOTO_LIBRARY_METRICS.cardAccentWidth,
-    borderRadius: PHOTO_LIBRARY_METRICS.cardRadius,
-    paddingBottom: PHOTO_CARD_METRICS.card.paddingBottom,
-  },
-  standaloneCard: {
-    marginTop: PHOTO_CARD_METRICS.card.standaloneMarginTop,
-  },
   standaloneHeader: {
     paddingHorizontal: PHOTO_CARD_METRICS.page.gutter,
     paddingTop: PHOTO_CARD_METRICS.header.standaloneTop,
