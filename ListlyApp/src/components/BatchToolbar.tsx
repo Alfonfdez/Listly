@@ -1,17 +1,10 @@
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useConfig } from '../context/ConfigContext';
+import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { useStackedLayout } from '../hooks/useStackedLayout';
-import { ICONS } from '../constants/icons';
-import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
 import BatchActionButton from './BatchActionButton';
-import { withAlpha } from '../utils/color';
-import { SORT_DIRECTIONS, type SortDirection } from '../utils/itemSort';
+import SortChip from './SortChip';
+import type { SortDirection } from '../utils/itemSort';
 import { buildBatchActions } from '../utils/batchActions';
-
-const SORT_ICON_SIZE = 16;
-const SORT_DIRECTION_ICON_SIZE = 14;
 
 interface Props {
   sortLabel: string;
@@ -40,7 +33,6 @@ export default function BatchToolbar({
   onUncompleteAll,
   onClearCompleted,
 }: Props) {
-  const { activeColors: c } = useConfig();
   const labels = useLabels();
   const stacked = useStackedLayout();
 
@@ -56,31 +48,12 @@ export default function BatchToolbar({
   return (
     <View testID="list-batch-area" style={styles.area}>
       <View style={[styles.row, stacked && styles.rowStacked]}>
-        <TouchableOpacity
-          testID="sort-chip"
+        <SortChip
+          label={sortLabel}
+          active={sortActive}
+          direction={sortDirection}
           onPress={onOpenSort}
-          style={[
-            styles.button,
-            styles.sortChip,
-            {
-              borderColor: sortActive ? c.primary : c.border,
-              // Filled chip: sorting is a setting, not a bulk action.
-              backgroundColor: sortActive ? withAlpha(c.primary, ALPHA_SELECTED) : c.surface,
-            },
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel={sortLabel}
-        >
-          <Ionicons name={ICONS.sort} size={SORT_ICON_SIZE} color={sortActive ? c.primary : c.textSecondary} />
-          {sortActive ? (
-            <Ionicons
-              name={sortDirection === SORT_DIRECTIONS.asc ? ICONS.sortAsc : ICONS.sortDesc}
-              size={SORT_DIRECTION_ICON_SIZE}
-              color={c.primary}
-            />
-          ) : null}
-          <Ionicons name={ICONS.chevronDown} size={SORT_DIRECTION_ICON_SIZE} color={c.textSecondary} />
-        </TouchableOpacity>
+        />
         {bulkActions.map(action => (
           <BatchActionButton
             key={action.key}
@@ -114,17 +87,5 @@ const styles = StyleSheet.create({
   },
   rowStacked: {
     flexWrap: 'wrap',
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: PILL_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  sortChip: {
-    paddingHorizontal: 10,
   },
 });

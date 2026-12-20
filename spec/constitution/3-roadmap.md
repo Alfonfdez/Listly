@@ -3063,6 +3063,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Sort chip component
+
+Status: done.
+
+- Extracted the `BatchToolbar` sort chip into `SortChip`, which owns the active fill/border, sort and direction icons, chevron and pill geometry; `BatchToolbar` keeps bulk-action mapping and row/stacked layout unchanged.
+- Tests: new `SortChip.test.tsx` with 5 cases; existing BatchToolbar, BatchActionButton, ListDetailBody, ListDetailScreen and batchActions suites stay integration gates. Gate: `npm run test:all` green (334 files / 2185 tests), harness baseline updated. Phone: opened Deuda and verified the sort chip and bulk actions rendered, opened the sort picker and cancelled it, and confirmed the list remained at Manual with unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
