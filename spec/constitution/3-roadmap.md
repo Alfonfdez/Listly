@@ -3207,6 +3207,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail search selection hook
+
+Status: done.
+
+- Extracted search/selection wiring (`useScreenSearch`, `useSelectMode`, `useSelectSearchHeader`, existing-name normalization and query filtering) from `useListDetailItemControls` into `useListDetailSearchSelection`; controls keeps drag/sort/scroll/clipboard/edit/batch/progress/render wiring and public return shape unchanged.
+- Tests: new `useListDetailSearchSelection.test.tsx` with 5 cases; existing useListDetailItemControls, useListDetailScreen, ListDetailScreen, ListDetailBody, ListDetailItemRow and ListDetailModals suites stay integration gates. Gate: `npm run test:all` green (351 files / 2270 tests), harness baseline updated. Phone: opened Deuda list detail and verified header/progress/toolbar render, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -5,12 +5,8 @@ import type { SortableGridRenderItem } from 'react-native-sortables';
 import { LIST_KINDS, type NavigationProp } from '../constants/types';
 import type { Item, ListWithCounts } from '../database/types';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { uniqueNormalizedNames } from '../utils/validation';
-import { filterItemsByQuery, searchHidesItem } from '../utils/search';
+import { searchHidesItem } from '../utils/search';
 import ListDetailItemRow from '../components/ListDetailItemRow';
-import { useScreenSearch } from './useScreenSearch';
-import { useSelectMode } from './useSelectMode';
-import { useSelectSearchHeader } from './useSelectSearchHeader';
 import { useDragOrder } from './useDragOrder';
 import { useItemSort } from './useItemSort';
 import { useItemScroll } from './useItemScroll';
@@ -19,6 +15,7 @@ import { useMergeNotice } from './useMergeNotice';
 import { useItemEditing } from './useItemEditing';
 import { useBatchItemActions } from './useBatchItemActions';
 import { useListDetailProgress } from './useListDetailProgress';
+import { useListDetailSearchSelection } from './useListDetailSearchSelection';
 import type { useItemStore } from './useItemStore';
 
 interface Options {
@@ -46,12 +43,13 @@ export function useListDetailItemControls({
 }: Options) {
   const { removeMany, update, remove, reorder, toggle, setAllChecked, deleteCompleted } = store;
 
-  const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
-  const select = useSelectMode({
-    deleteMany: removeMany,
-    afterDelete: refresh,
-  });
   const {
+    searchActive,
+    query,
+    setQuery,
+    openSearch,
+    closeSearch,
+    select,
     selectMode,
     selectedIds,
     toggleItem,
@@ -59,22 +57,14 @@ export function useListDetailItemControls({
     toggleSelectAll,
     exitSelectMode,
     openDeleteConfirm,
-  } = select;
-
-  useSelectSearchHeader({
+    existingNames,
+    filteredItems,
+  } = useListDetailSearchSelection({
+    items,
+    removeMany,
+    refresh,
     navigation,
-    searchActive,
-    onSearchClose: closeSearch,
-    onSearchToggle: openSearch,
-    selectMode,
-    visible: items.length > 0,
-    showSelect: items.length > 0,
-    showSearch: items.length > 0,
-    onToggleSelect: toggleSelectMode,
   });
-
-  const existingNames = useMemo(() => uniqueNormalizedNames(items.map(i => i.name)), [items]);
-  const filteredItems = useMemo(() => filterItemsByQuery(items, query), [items, query]);
 
   const { display: dragItems, onDragEnd: handleDragEnd } = useDragOrder(
     filteredItems,
