@@ -3252,6 +3252,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Calculator expression module
+
+Status: done.
+
+- Split the expression engine (`CALC_OPERATOR_CHARS`, `isCalcOperator`, `currentOperand`, tokenizer/precedence/evaluator, `roundTo2`, `evaluate`, `CalcResult`) from `utils/calculator.ts` into `utils/calcExpression.ts`; `calculator.ts` keeps amount/display helpers and re-exports the expression API so existing imports stay unchanged.
+- Tests: new `calcExpression.test.ts` with 5 cases; existing calculator, calculatorInput, calculatorKeys, useCalculatorInput and CalculatorModal suites stay integration gates. Gate: `npm run test:all` green (356 files / 2295 tests), harness baseline updated. Phone: opened Deuda item form calculator, evaluated 2+3×4 = 14, cancelled without saving and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
