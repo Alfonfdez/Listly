@@ -3225,6 +3225,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Amount format module
+
+Status: done.
+
+- Split amount parsing/formatting helpers (`AmountFormatOptions`, list format resolution, separators, `clampAmountMinor`, `sanitizeAmountText`, `parseAmountInput`, `formatMinor`/`formatAmount`/`formatAmountCode`, `toDisplayAmount`, `formatAmountInput`, `formatPercent2`) from `utils/numeric.ts` into `utils/amountFormat.ts`; `numeric.ts` keeps clamps/line totals/sums/progress helpers and re-exports the moved API.
+- Tests: new `amountFormat.test.ts` with 5 cases; existing numeric, quantityInput, useAmountInput, useItemDraft, amount-field, line-total and ListDetailScreen suites stay integration gates. Gate: `npm run test:all` green (353 files / 2280 tests), harness baseline updated. Phone: opened Deuda list detail and verified the formatted `380,26 €` values and `100,00 %` progress, backed out and confirmed unchanged data at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

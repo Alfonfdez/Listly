@@ -2829,3 +2829,7 @@ pm run test:all green.
 [2026-12-20] refactor | ListlyApp/src/utils/photoLibraryBuild.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/utils/photoLibraryBuild.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
 - Split the photo-library construction pipeline (dataUriBytes, itemTotals, photoEntry, owner collection, grouping, summary and buildPhotoLibrary) from utils/photoLibrary.ts into utils/photoLibraryBuild.ts, keeping public types and backupPercent in photoLibrary.ts and re-exporting the moved functions for existing imports.
 - Add 5 photoLibraryBuild tests and update harness baseline (352 files / 2275 tests). Phone smoke verified the Fotos Compras collection card, list groups and missing-photo labels with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/utils/amountFormat.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/tests/utils/amountFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split amount parsing/formatting helpers (AmountFormatOptions, list format resolution, separators, clampAmountMinor, sanitizeAmountText, parseAmountInput, formatMinor/formatAmount/formatAmountCode, toDisplayAmount, formatAmountInput, formatPercent2) from utils/numeric.ts into utils/amountFormat.ts, keeping clamps/line totals/sums/progress helpers in numeric.ts and re-exporting the moved API.
+- Add 5 amountFormat tests and update harness baseline (353 files / 2280 tests). Phone smoke verified the Deuda formatted values and progress with unchanged data.
