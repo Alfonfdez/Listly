@@ -3532,6 +3532,18 @@ Status: done.
 
 Spec: (bugfix, no requirement changes).
 
+## Phone battery fixture and tooling test
+
+Status: done.
+
+- Add deterministic `ListlyApp/scripts/generate-phone-fixture.mjs` and committed `ListlyApp/scripts/fixtures/phone-battery.json` (format 2, schema 11): 4 collections (pinned/empty/long), 8 lists (standard/numeric, pinned, per-list override and inherit-global, lock-ready, empty/full/partial/0% states), 29 items (notes, long name/multiline note, max amount/quantity) and 4 photo files (3 canonical hashes + legacy duplicate) plus 1 missing reference. Canonical names hash the stored base64 string like the app (`platformCrypto.sha256Hex`, spec 043).
+- Add `tests/tooling/phoneBatteryFixture.test.ts` (5 cases): `parseBackup` validity, ids/FKs/container positions, canonical photo hashes + shared/legacy/missing references, generator byte-for-byte drift guard and progress/formatting/long-content coverage.
+- Add `docs/phone-testing.md` battery checklist and run log, harness baseline (395 files / 2523 tests) and run-table entry.
+- Fix searchable picker rows needing a second tap while the keyboard is open: `PickerModal` now uses `keyboardShouldPersistTaps="handled"`; add a `PickerModal.test.tsx` regression.
+- Phone battery (release APK on `R5CX303MYNH`): full pass over upgrade/fresh reset, fixture import, every screen and flow (Home/Lists/Collections/Collection detail, standard/numeric lists, search/sort/select-all/batch/drag/pin/copy/duplicate/merge, Photos library/shared owners/missing/viewer/selection, lock/unlock/wrong passphrase/change/remove/background relock, create/edit forms + custom color picker, gallery + camera, all Settings screens, Large text + OS 2.0 layouts, export/factory-reset/import round-trip with vault + photos, Delete all lists, restart persistence); original backup restored, test files removed, OS font scale `1.0`.
+
+Spec: (test tooling and bugfixes, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

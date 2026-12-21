@@ -39,7 +39,11 @@ export function PickerModal({
       padding={MODAL_PADDING.default}
     >
       <ModalHeader icon={icon} tone={iconTone} title={title} subtitle={subtitle} />
-      <ScrollView style={[styles.scroll, scrollStyle]} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={[styles.scroll, scrollStyle]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
       {footer}
