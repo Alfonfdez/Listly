@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import type { Item, Vault } from '../types';
 import { itemSchema } from '../schemas';
+import { DOMAIN_ERRORS } from '../../constants/domainErrors';
 import type { SealedVault } from '../../utils/vaultCrypto';
-
-const VAULT_PAYLOAD_INVALID = 'vault payload is not a list';
 
 /** Vault payload rows are full items; keep one type for both stores. */
 export type VaultItemRecord = Item;
@@ -18,10 +17,10 @@ export function deserializeVaultItems(json: string): UnlockedItems {
   try {
     parsed = JSON.parse(json);
   } catch {
-    throw new Error(VAULT_PAYLOAD_INVALID);
+    throw new Error(DOMAIN_ERRORS.vaultPayloadInvalid);
   }
   const result = z.array(itemSchema).safeParse(parsed);
-  if (!result.success) throw new Error(VAULT_PAYLOAD_INVALID);
+  if (!result.success) throw new Error(DOMAIN_ERRORS.vaultPayloadInvalid);
   return result.data;
 }
 

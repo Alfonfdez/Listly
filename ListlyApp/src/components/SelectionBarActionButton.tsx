@@ -1,13 +1,11 @@
 import { StyleSheet, type LayoutChangeEvent } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
-import type { IconName } from '../constants/types';
+import { SELECTION_ACTION_VARIANTS, type IconName, type SelectionActionVariant } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import SelectionActionButton from './SelectionActionButton';
 
-type Variant = 'delete' | 'pin' | 'cancel';
-
 interface Props {
-  variant: Variant;
+  variant: SelectionActionVariant;
   label: string;
   accessibilityLabel: string;
   icon?: IconName;
@@ -38,7 +36,7 @@ export default function SelectionBarActionButton({
   const firstSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : styles.safeStart;
   const secondSafe = stacked ? styles.buttonStacked : compact ? styles.buttonFill : null;
 
-  if (variant === 'delete') {
+  if (variant === SELECTION_ACTION_VARIANTS.delete) {
     return (
       <SelectionActionButton
         label={label}
@@ -56,7 +54,7 @@ export default function SelectionBarActionButton({
     );
   }
 
-  if (variant === 'pin') {
+  if (variant === SELECTION_ACTION_VARIANTS.pin) {
     return (
       <SelectionActionButton
         label={label}

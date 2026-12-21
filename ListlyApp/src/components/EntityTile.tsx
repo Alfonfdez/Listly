@@ -1,9 +1,9 @@
-import { useWindowDimensions, View, StyleSheet } from 'react-native';
-import { CARD_BORDER_RADIUS, ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from './componentStyles';
-import { TRANSPARENT } from '../constants/themes';
+import { useWindowDimensions, View } from 'react-native';
+import { ALPHA_TINT, ALPHA_SELECTED, ALPHA_PIN_HINT } from './componentStyles';
 import { withAlpha } from '../utils/color';
 import { buildTileMoveActions, tileProgressSlotWidth } from '../utils/entityTile';
 import { TileShell, TileProgress } from './Tile';
+import { tileStyles } from './tileStyles';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
@@ -83,14 +83,14 @@ export default function EntityTile({
         ? event => actions.find(action => action.name === event.nativeEvent.actionName)?.run()
         : undefined}
       style={[
-        isCard ? styles.card : styles.row,
-        isCollection && styles.clip,
+        isCard ? tileStyles.shellCard : tileStyles.shellRow,
+        isCollection && tileStyles.shellClip,
         { backgroundColor: withAlpha(entity.color, selectMode && selected ? ALPHA_SELECTED : ALPHA_TINT) },
         pinZoneHint && { borderColor: c.primary, backgroundColor: withAlpha(c.primary, ALPHA_PIN_HINT) },
       ]}
     >
       {isCollection ? (
-        <View style={[isCard ? styles.accentTop : styles.accentLeft, { backgroundColor: entity.color }]} />
+        <View style={[isCard ? tileStyles.accentTop : tileStyles.accentLeft, { backgroundColor: entity.color }]} />
       ) : null}
       {isCard ? (
         <EntityTileCardContent
@@ -113,42 +113,3 @@ export default function EntityTile({
     </TileShell>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderRadius: CARD_BORDER_RADIUS,
-    paddingVertical: 16,
-    paddingHorizontal: 14,
-    alignItems: 'flex-start',
-    gap: 10,
-    borderWidth: 1,
-    borderColor: TRANSPARENT,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: CARD_BORDER_RADIUS,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: TRANSPARENT,
-  },
-  clip: {
-    overflow: 'hidden',
-  },
-  accentTop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 3,
-  },
-  accentLeft: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: 4,
-  },
-});

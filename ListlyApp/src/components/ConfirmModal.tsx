@@ -5,7 +5,7 @@ import ModalHeader, { type ModalTone } from './ModalHeader';
 import ModalMessage from './ModalMessage';
 import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import { ICONS } from '../constants/icons';
-import type { IconName } from '../constants/types';
+import { MODAL_TONES, type IconName } from '../constants/types';
 
 interface Props {
   visible: boolean;
@@ -48,7 +48,7 @@ export default function ConfirmModal({
     >
       <ModalHeader
         icon={icon ?? (destructive ? ICONS.delete : ICONS.info)}
-        tone={iconTone ?? (destructive ? 'danger' : 'primary')}
+        tone={iconTone ?? (destructive ? MODAL_TONES.danger : MODAL_TONES.primary)}
         title={title}
       />
       {message ? <ModalMessage message={message} /> : null}

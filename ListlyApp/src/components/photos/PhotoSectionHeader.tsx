@@ -8,13 +8,12 @@ import { useFormatBytes } from '../../hooks/useFormatBytes';
 import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
+import { ENTITY_KINDS, type EntityKind } from '../../constants/types';
 import EntityIconBadge from '../EntityIconBadge';
 import { textWeightStyles } from '../textStyles';
 
-type Variant = 'collection' | 'list';
-
 interface Props {
-  variant: Variant;
+  variant: EntityKind;
   testID: string;
   name: string;
   icon: string;
@@ -43,7 +42,7 @@ function PhotoSectionHeader({
   const fs = useFontSize();
   const labels = useLabels();
   const formatBytes = useFormatBytes();
-  const isCollection = variant === 'collection';
+  const isCollection = variant === ENTITY_KINDS.collection;
 
   return (
     <Pressable

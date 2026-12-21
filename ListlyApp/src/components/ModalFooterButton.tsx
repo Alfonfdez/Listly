@@ -17,13 +17,14 @@ import {
   fieldSurface,
 } from './componentStyles';
 import { TRANSPARENT } from '../constants/themes';
+import { MODAL_FOOTER_VARIANTS, type ModalFooterVariant } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   label: string;
   onPress?: () => void;
   stacked: boolean;
-  variant: 'neutral' | 'confirm';
+  variant: ModalFooterVariant;
   disabled?: boolean;
   loading?: boolean;
   /** Filled confirm background; ignored for neutral buttons. */
@@ -50,7 +51,7 @@ export default function ModalFooterButton({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const contentColor = variant === 'neutral' ? c.text : textColor ?? c.background;
+  const contentColor = variant === MODAL_FOOTER_VARIANTS.neutral ? c.text : textColor ?? c.background;
 
   return (
     <TouchableOpacity
@@ -58,7 +59,7 @@ export default function ModalFooterButton({
         styles.buttonBase,
         styles.button,
         stacked && styles.buttonStacked,
-        variant === 'neutral'
+        variant === MODAL_FOOTER_VARIANTS.neutral
           ? fieldSurface(c)
           : { backgroundColor: backgroundColor ?? c.primary },
         dimWhenDisabled && disabled && DISABLED_STYLE,
@@ -69,7 +70,7 @@ export default function ModalFooterButton({
       accessibilityLabel={label}
       accessibilityState={accessibilityState}
     >
-      {variant === 'neutral' ? (
+      {variant === MODAL_FOOTER_VARIANTS.neutral ? (
         <Text style={[styles.buttonText, { color: contentColor, fontSize: fs(TYPE_SCALE.body) }]}>{label}</Text>
       ) : (
         <View style={styles.confirmContent}>

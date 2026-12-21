@@ -7,7 +7,7 @@ import QuantityStepperButton from './QuantityStepperButton';
 import QuantityStepperValue from './QuantityStepperValue';
 import { MAX_QUANTITY } from '../constants/types';
 import { ICONS } from '../constants/icons';
-import { FIELD_HEIGHT } from '../constants/layout';
+import { FIELD_HEIGHT, QUANTITY_STEPPER_METRICS } from '../constants/layout';
 import { TYPE_SCALE } from '../constants/typography';
 import { scaledControlHeight } from '../utils/formatters';
 
@@ -21,15 +21,6 @@ interface Props {
   compact?: boolean;
 }
 
-/** Stepper geometry: a 44px value slot with 32px step buttons (24 compact). */
-const STEPPER_METRICS = {
-  valueWidth: 44,
-  valueHeight: 32,
-  valueVerticalInset: 8,
-  rowPadding: 4,
-  compactRowPadding: 2,
-} as const;
-
 export default function QuantityStepper({
   value,
   onChange,
@@ -42,7 +33,10 @@ export default function QuantityStepper({
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
   const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
-  const valueHeight = Math.max(STEPPER_METRICS.valueHeight, controlHeight - STEPPER_METRICS.valueVerticalInset);
+  const valueHeight = Math.max(
+    QUANTITY_STEPPER_METRICS.valueHeight,
+    controlHeight - QUANTITY_STEPPER_METRICS.valueVerticalInset,
+  );
   const {
     inputRef,
     text,
@@ -66,7 +60,7 @@ export default function QuantityStepper({
         inputRef={inputRef}
         value={text}
         label={label}
-        width={fs(STEPPER_METRICS.valueWidth) * fontScale}
+        width={fs(QUANTITY_STEPPER_METRICS.valueWidth) * fontScale}
         height={valueHeight}
         onChangeText={changeText}
         onFocus={handleFocus}
@@ -90,9 +84,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: STEPPER_METRICS.rowPadding,
+    paddingHorizontal: QUANTITY_STEPPER_METRICS.rowPadding,
   },
   rowCompact: {
-    paddingHorizontal: STEPPER_METRICS.compactRowPadding,
+    paddingHorizontal: QUANTITY_STEPPER_METRICS.compactRowPadding,
   },
 });

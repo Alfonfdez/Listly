@@ -3,6 +3,7 @@ import type { DrizzleDb } from '../drizzle/engine';
 import { items, vaults } from '../drizzle/schema';
 import { duplicateItemPictures } from './photoReferences';
 import { dbTimestamp } from '../../utils/formatters';
+import { DOMAIN_ERRORS } from '../../constants/domainErrors';
 import { nextPosition } from './positions';
 
 export interface ItemInsertInput {
@@ -53,7 +54,7 @@ export async function copyItemsInto(
     .where(inArray(vaults.list_id, [sourceListId, targetListId]))
     .all();
   if (locked.length > 0) {
-    throw new Error('Cannot copy items from or into a locked list');
+    throw new Error(DOMAIN_ERRORS.lockedCopy);
   }
   const sourceRows = await db
     .select()

@@ -1,12 +1,13 @@
 import type { IconName } from './types';
+import { ICONS } from './icons';
 
 export const LIST_ICONS: IconName[] = [
-  'list-outline',
+  ICONS.list,
   'cart-outline',
   'briefcase-outline',
   'book-outline',
   'airplane-outline',
-  'home-outline',
+  ICONS.home,
   'barbell-outline',
   'cafe-outline',
   'restaurant-outline',
@@ -14,7 +15,7 @@ export const LIST_ICONS: IconName[] = [
   'film-outline',
   'game-controller-outline',
   'heart-outline',
-  'star-outline',
+  ICONS.starOutline,
   'cloud-outline',
   'wallet-outline',
 ];

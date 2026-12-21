@@ -6,10 +6,10 @@ import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import type { IconName } from '../constants/types';
+import { MODAL_TONES, type IconName, type ModalTone } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
-export type ModalTone = 'primary' | 'accent' | 'warning' | 'danger' | 'neutral';
+export type { ModalTone } from '../constants/types';
 
 interface Props {
   icon?: IconName;
@@ -30,18 +30,18 @@ export default function ModalHeader({
   icon = ICONS.info,
   title,
   subtitle,
-  tone = 'primary',
+  tone = MODAL_TONES.primary,
   style,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
 
   const toneColors: Record<ModalTone, string> = {
-    primary: c.primary,
-    accent: c.accent,
-    warning: c.warning,
-    danger: c.red,
-    neutral: c.textSecondary,
+    [MODAL_TONES.primary]: c.primary,
+    [MODAL_TONES.accent]: c.accent,
+    [MODAL_TONES.warning]: c.warning,
+    [MODAL_TONES.danger]: c.red,
+    [MODAL_TONES.neutral]: c.textSecondary,
   };
   const color = toneColors[tone];
 

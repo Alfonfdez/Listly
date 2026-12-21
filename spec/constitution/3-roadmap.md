@@ -3415,6 +3415,17 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Stepper metrics, error fallback and domain literals
+
+Status: done.
+
+- Share `QUANTITY_STEPPER_METRICS` between `QuantityStepper` and `QuantityStepperButton`, add `SELECTION_BAR_TOP_MARGIN`, and use `MODAL_PADDING.default` in `CollectionDeleteModal`.
+- Extract `ErrorFallback.tsx` from `ErrorBoundary.tsx`; move `EntityTile` shell/accent geometry into `tileStyles.ts`.
+- Add `constants/domainErrors.ts` for domain error messages; add `MODAL_TONES`, `MODAL_FOOTER_VARIANTS` and `SELECTION_ACTION_VARIANTS` constants and use them in modal/selection components; use `ENTITY_KINDS` in photo section headers and reuse `ICONS` in `LIST_ICONS`.
+- Tests: new `ErrorFallback.test.tsx` and `domainErrors.test.ts` with 5 cases each; existing stepper, selection, modal, error boundary, entity tile, photo, repo, vault and backup suites stay integration gates. Gate: `npm run test:all` green (384 files / 2435 tests), harness baseline updated. Phone: verified Home tiles, Deuda add-bar stepper + select-mode actions (cancelled) and Fotos headers/cards; data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

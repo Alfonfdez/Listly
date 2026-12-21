@@ -20,6 +20,17 @@ export const ITEM_FIELD_VERTICAL_PADDING = 24;
 // the item modal's amount row.
 export const FIELD_HEIGHT = 40;
 
+// Quantity stepper geometry: a 44px value slot with 32px step buttons (24 compact).
+export const QUANTITY_STEPPER_METRICS = {
+  valueWidth: 44,
+  valueHeight: 32,
+  valueVerticalInset: 8,
+  rowPadding: 4,
+  compactRowPadding: 2,
+  buttonSize: 32,
+  compactButtonWidth: 24,
+} as const;
+
 // List/collection form name input: single-line and fixed, so pasted content can
 // never grow the field.
 export const FORM_INPUT_HEIGHT = 44;
