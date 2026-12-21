@@ -150,6 +150,33 @@ describe('useItemCache', () => {
     expect(result.current.itemsByListId.get(1)?.map(row => row.name)).toEqual(['Imported']);
   });
 
+  it('keeps a new fetch after clear from being overwritten by an older in-flight fetch', async () => {
+    const stale = deferred<Item[]>();
+    const fresh = deferred<Item[]>();
+    listByList
+      .mockImplementationOnce(() => stale.promise)
+      .mockImplementationOnce(() => fresh.promise);
+    const { result } = await renderHook(() => useItemCache());
+
+    let staleRead: Promise<void> | undefined;
+    let freshRead: Promise<void> | undefined;
+    await act(async () => {
+      staleRead = result.current.ensureListItems(1);
+      result.current.clearListItemsCache();
+      freshRead = result.current.ensureListItems(1);
+    });
+    await act(async () => {
+      fresh.resolve([item(9, 1, 'Imported')]);
+      await freshRead;
+    });
+    await act(async () => {
+      stale.resolve([item(8, 1, 'Stale')]);
+      await staleRead;
+    });
+
+    expect(result.current.itemsByListId.get(1)?.map(row => row.name)).toEqual(['Imported']);
+  });
+
   it('logs a failed list read and leaves the cache unchanged', async () => {
     listByList
       .mockResolvedValueOnce([item(5, 1, 'Milk')])

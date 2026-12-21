@@ -36,23 +36,42 @@ export async function pickBackupFile(): Promise<string | null> {
     input.style.display = 'none';
 
     let settled = false;
+    let focusTimer: number | null = null;
+    const clearFocusTimer = () => {
+      if (focusTimer !== null) {
+        window.clearTimeout(focusTimer);
+        focusTimer = null;
+      }
+    };
+    const cleanup = () => {
+      clearFocusTimer();
+      window.removeEventListener('focus', onFocus);
+    };
     const finish = (value: string | null) => {
       if (settled) return;
       settled = true;
+      cleanup();
       input.remove();
       resolve(value);
     };
     const fail = (error: unknown) => {
       if (settled) return;
       settled = true;
+      cleanup();
       input.remove();
       reject(error);
     };
-    const onFocus = () => {
-      window.setTimeout(() => finish(null), PICKER_FOCUS_SETTLE_MS);
-    };
+    function onFocus() {
+      focusTimer = window.setTimeout(() => {
+        focusTimer = null;
+        finish(null);
+      }, PICKER_FOCUS_SETTLE_MS);
+    }
 
     input.onchange = () => {
+      // The window regains focus right before `change`; selecting a file must
+      // cancel the cancel-timer so a slow FileReader read still wins.
+      clearFocusTimer();
       const file = input.files?.[0];
       if (!file) {
         finish(null);

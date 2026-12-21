@@ -202,6 +202,26 @@ describe('useItemFormModal', () => {
     expect(result.current.canSave).toBe(true);
   });
 
+  it('ignores a second submit landing in the same tick', async () => {
+    let resolveSave!: () => void;
+    const onSave = vi.fn(() => new Promise<void>(resolve => {
+      resolveSave = resolve;
+    }));
+    const { result } = await renderHook(() => useItemFormModal(makeOptions({ onSave })));
+
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.submit();
+      await result.current.submit();
+    });
+    expect(onSave).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveSave();
+      await first;
+    });
+  });
+
   it('logs save failures without finalizing photos and keeps the draft', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const onSave = vi.fn(async () => {

@@ -2947,3 +2947,11 @@ pm run test:all green.
 - Split constants/types.ts into domainTokens.ts, uiTokens.ts, limits.ts and routes.ts behind a compatibility barrel.
 - Add repoHelpers.test.ts (5 cases) and update harness baseline (388 files / 2458 tests).
 - Phone smoke verified Home counts, Deuda detail header/items/add bar and Fotos summary unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/hooks/useItemCache.ts, ListlyApp/src/hooks/useDragOrder.ts, ListlyApp/src/hooks/useListDetailItemOrdering.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/utils/backupIO.web.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/src/hooks/useItemFormModal.ts, ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/src/hooks/useMergeFlow.ts, ListlyApp/tests/hooks/useItemCache.test.ts, ListlyApp/tests/hooks/useDragOrder.test.ts, ListlyApp/tests/hooks/useListsDrag.test.ts, ListlyApp/tests/utils/backupIO.web.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, ListlyApp/tests/hooks/useEntityForm.test.ts, ListlyApp/tests/hooks/useItemFormModal.test.ts, ListlyApp/tests/hooks/useLockListForm.test.ts, ListlyApp/tests/hooks/useMergeFlow.test.ts, spec/constitution/3-roadmap.md
+- Add monotonic fetch sequencing to useItemCache so post-clear refetch rows are not overwritten by an older in-flight read; add regression test.
+- Keep useDragOrder optimistic order until reorder/refresh settles, then fall back to the stored order on failure; propagate promises through list detail, lists drag and collection reorder; add regressions.
+- Cancel and remove the web backup picker focus timer on file change so slow FileReader reads are not treated as cancel; add slow-read test.
+- Catch and log committed-photo cleanup failures in useItemPhotos.finalizePhotos so a saved row is not reported as a failed save; add test.
+- Add same-tick submit/confirm ref guards to useEntityForm, useItemFormModal, useLockListForm and useMergeFlow; add useMergeFlow.test.ts (5 cases) and regressions; update harness baseline (389 files / 2470 tests).
+- Phone smoke verified Home counts and Deuda detail/edit modal open+cancel unchanged without writes at OS font scale 1.0.

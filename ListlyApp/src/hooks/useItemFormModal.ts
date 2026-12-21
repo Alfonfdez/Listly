@@ -48,6 +48,9 @@ export function useItemFormModal({
   const { applySeed, finalizePhotos, discardPhotos } = draft;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Blocks a second press landing in the same tick before the state update
+  // that disables the button has rendered.
+  const savingRef = useRef(false);
 
   const seed: ItemDraftSeed = {
     name: initialName,
@@ -64,14 +67,16 @@ export function useItemFormModal({
     applySeed(initialRef.current);
     setConfirmDelete(false);
     setSaving(false);
+    savingRef.current = false;
   }, [visible, applySeed]);
 
   const submit = async () => {
     // The update is awaited by the caller; the modal only closes once it lands,
     // so a second press would save twice.
-    if (saving) return;
+    if (savingRef.current) return;
     if (draft.validate()) return;
     const payload = draft.buildPayload();
+    savingRef.current = true;
     setSaving(true);
     try {
       await onSave(
@@ -86,6 +91,7 @@ export function useItemFormModal({
       // Keep the modal and its photos so the user can retry or cancel.
       logError(ERROR_SCOPE.saveEntity, error);
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -93,7 +99,7 @@ export function useItemFormModal({
   // A saved photo removed in this form must survive a cancel: the row still
   // references it, so only the files created here are discarded.
   const cancel = () => {
-    if (saving) return;
+    if (savingRef.current) return;
     void discardPhotos();
     onCancel();
   };

@@ -130,6 +130,32 @@ describe('useLockListForm', () => {
     expect(result.current.busy).toBe(false);
   });
 
+  it('ignores a second submit landing in the same tick', async () => {
+    let resolveConfirm!: () => void;
+    const onConfirm = vi.fn(() => new Promise<void>(resolve => {
+      resolveConfirm = resolve;
+    }));
+    const { result } = await renderHook(() => useLockListForm(makeOptions({ onConfirm })));
+
+    await act(async () => {
+      result.current.setPassphrase('secret1');
+      result.current.setConfirmValue('secret1');
+      result.current.toggleAcknowledged();
+    });
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.submit();
+      await result.current.submit();
+    });
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(result.current.busy).toBe(true);
+
+    await act(async () => {
+      resolveConfirm();
+      await first;
+    });
+  });
+
   it('maps unexpected rejection to the generic error and clears busy', async () => {
     const onConfirm = vi.fn(async () => {
       throw new Error('boom');

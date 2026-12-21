@@ -28,9 +28,7 @@ export function useListDetailItemOrdering({
 }: Options) {
   const { display: dragItems, onDragEnd: handleDragEnd } = useDragOrder(
     filteredItems,
-    useCallback((ids: number[]) => {
-      void reorder(ids);
-    }, [reorder]),
+    useCallback((ids: number[]) => reorder(ids), [reorder]),
   );
 
   const sort = useItemSort({ filteredItems, dragItems });

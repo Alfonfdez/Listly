@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { itemPhotoRepo } from '../database';
 import { deleteItemPhotos, type SavedPhoto } from '../utils/itemPhotos';
+import { ERROR_SCOPE, logError } from '../utils/errors';
 import { usePhotoPicker } from './usePhotoPicker';
 
 /**
@@ -54,8 +55,12 @@ export function useItemPhotos(initialPhotos: string[] = []) {
     removedRef.current.clear();
     createdRef.current.clear();
     baselineRef.current = new Set(photosRef.current);
-    if (uris.length > 0) {
+    if (uris.length === 0) return;
+    try {
       await itemPhotoRepo.deletePhotosIfUnreferenced(uris);
+    } catch (error) {
+      // The row is already saved; a cleanup failure must not fail the save.
+      logError(ERROR_SCOPE.deletePhotos, error);
     }
   }, []);
 
