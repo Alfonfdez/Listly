@@ -3447,6 +3447,20 @@ Status: done.
 
 Spec: 003-list-detail-screen — new-item reveal also covers stale cached metrics when the row first makes the list scrollable or the keyboard closes during submit.
 
+## Literal cleanup, keyboard event hook and anchor fix
+
+Status: done.
+
+- Replace raw copy-action strings in `useClipboardCopy` with `COPY_ACTIONS` and raw lock modes in `ListDetailLockModals` with `VAULT_MODES`.
+- Add `MODAL_MESSAGE_SIZES`/`ModalMessageSize` in `constants/types.ts`, use them in `ModalMessage`/`LockListModal` and pin them in `uiLiterals.test.ts`.
+- Extract `useKeyboardEventHeight(showEvent, hideEvent, enabled)` so `useKeyboardHeight` and `useKeyboardInset` share the listener/reset logic with unchanged public APIs; add `useKeyboardEventHeight.test.ts` (5 cases).
+- Refresh `useItemScroll`'s bottom flag when the viewport grows (keyboard close/layout expansion), so a list that now fits or sits at the end re-anchors on the next keyboard open; add a close/grow/reopen regression in `useItemScroll.test.ts`.
+- Guard the startup duplicate-photo dedupe in `AppContext` with an active flag so an unmount during the merge skips the follow-up refresh.
+- Tests: 387 files / 2453 tests. Spec: feature 003 keyboard-anchor requirement now covers closing/reopening after viewport growth.
+- Phone: release APK smoke on Deuda detail verified header/counts/items, keyboard open/close/reopen keeps the bottom row above the add bar, and both copy actions show feedback; no list data changed and OS font scale stayed 1.0.
+
+Spec: 003-list-detail-screen - keyboard anchor also survives closing and reopening the keyboard after the viewport grows.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

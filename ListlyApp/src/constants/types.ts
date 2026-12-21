@@ -102,6 +102,14 @@ export const MODAL_MESSAGE_TONES = {
 
 export type ModalMessageTone = keyof typeof MODAL_MESSAGE_TONES;
 
+/** Modal message size roles. */
+export const MODAL_MESSAGE_SIZES = {
+  body: 'body',
+  label: 'label',
+} as const;
+
+export type ModalMessageSize = keyof typeof MODAL_MESSAGE_SIZES;
+
 /** Action button tones shared by batch and entity-form actions. */
 export const ACTION_TONES = {
   primary: 'primary',

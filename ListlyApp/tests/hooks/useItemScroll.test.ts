@@ -169,5 +169,31 @@ describe('useItemScroll', () => {
 
       expect(scrollToEnd).not.toHaveBeenCalled();
     });
+
+    it('re-anchors after the keyboard closes, the list fits, and it reopens', async () => {
+      const scroll = fakeScroll();
+      const hook = await renderHook(
+        ({ keyboardOpen }: { keyboardOpen: boolean }) =>
+          useItemScroll({ scrollRef: scroll.scrollRef, keyboardOpen }),
+        { initialProps: { keyboardOpen: true } },
+      );
+      await act(async () => {
+        hook.result.current.onLayout(layoutEvent(500));
+        hook.result.current.onContentSizeChange(0, 800);
+        hook.result.current.onScroll(scrollEvent(100));
+      });
+
+      await act(async () => {
+        hook.rerender({ keyboardOpen: false });
+      });
+      await act(async () => {
+        hook.result.current.onLayout(layoutEvent(900));
+      });
+      await act(async () => {
+        hook.rerender({ keyboardOpen: true });
+      });
+
+      await waitFor(() => expect(scroll.scrollToEnd).toHaveBeenCalledWith({ animated: false }));
+    });
   });
 });

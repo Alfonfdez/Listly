@@ -46,7 +46,7 @@
 - The insert is awaited before the composer clears, so a second tap on "Add" (or a second keyboard return) while it runs is ignored instead of inserting the same item twice.
 - A newly inserted row appears immediately at full size: the sortable grid disables the library's scale-in/out item animation, so expanding the note/photo details and closing the keyboard or picker can never leave the new row stuck at half scale.
 - After a successful insert the list scrolls the minimum distance needed to show the new row (12px edge gap), so the new item is revealed in every sort; a row that is already visible does not move. If the active search would hide the new item, the search closes so the row can be shown. A failed insert keeps the draft, does not run the add callback and does not scroll. This also holds when the new row first makes the list scrollable or the keyboard closes during submit (stale cached scroll offset/content height must not send the list back to the top).
-- When the keyboard opens while the list is at (or within 24px of) the bottom, the list stays anchored to the end so the last rows remain visible above the add bar; a mid-list position is not moved.
+- When the keyboard opens while the list is at (or within 24px of) the bottom, the list stays anchored to the end so the last rows remain visible above the add bar; a mid-list position is not moved. Closing the keyboard refreshes that bottom state, so if the viewport grows enough for the list to fit (or the list sits at the end), reopening the keyboard still anchors it.
 - The gallery and camera keep working after Android re-creates the activity (system font/display-size change, locale change, or returning from another app): `patches/expo-modules-core+57.0.26.patch` re-registers the dropped activity-result launcher against the live activity on demand. If a launcher is still rejected, the photo action shows `item_photos_picker_unavailable` / `item_photos_picker_restart` telling the user to force-close and reopen Listly.
 - Validation (`item_name_*` messages, per constitution 5-validations):
   - Trimmed name non-empty after trim.
@@ -106,7 +106,7 @@
 - [x] At maximum app + OS text scale, More actions labels/descriptions wrap readably, its footer buttons stay on one line, and the list scrolls to Delete list.
 - [x] A list with no items shows the empty-state message and keeps the add input visible.
 - [x] Adding an item reveals the new row in every sort (and with a search that would hide it), including when the new row first makes the list scrollable or the keyboard closes during submit; an already-visible row does not move and a failed insert leaves the view put.
-- [x] Opening the keyboard while the list was at the bottom keeps the last rows visible above the add bar; a mid-list position stays put.
+- [x] Opening the keyboard while the list was at the bottom keeps the last rows visible above the add bar; a mid-list position stays put, and closing/reopening the keyboard after the viewport grows re-anchors a list that now fits or sits at the end.
 - [x] While typing (keyboard open, toolbar hidden), the first row keeps a 12px gap below the header border; closing the keyboard restores the toolbar and the normal spacing.
 - [x] Gallery/camera photo capture still opens after an Android activity recreation (font-size change or app switch); a rejected launcher shows the restart message.
 - [x] All texts are multilingual and respect theme + text size.

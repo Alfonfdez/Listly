@@ -7,7 +7,7 @@ import { resolveListAmountFormat } from '../utils/numeric';
 import { useLabels } from './useLabels';
 import { useAmountFormat } from './useAmountFormat';
 import { useTransientValue } from './useTransientValue';
-import { LIST_KINDS, type CopyAction } from '../constants/types';
+import { LIST_KINDS, COPY_ACTIONS, type CopyAction } from '../constants/types';
 import type { Item, ListWithCounts } from '../database/types';
 
 interface Options {
@@ -43,7 +43,7 @@ export function useClipboardCopy({ list, items, refresh }: Options) {
         format: resolveListAmountFormat(list, globalFormat),
       });
       void Clipboard.setStringAsync(text)
-        .then(() => startFeedback(withNotes ? 'all' : 'names'))
+        .then(() => startFeedback(withNotes ? COPY_ACTIONS.all : COPY_ACTIONS.names))
         .catch(error => logError(ERROR_SCOPE.copyToClipboard, error));
     },
     [list, items, labels, globalFormat, startFeedback],
@@ -55,7 +55,7 @@ export function useClipboardCopy({ list, items, refresh }: Options) {
       void (async () => {
         try {
           await itemRepo.duplicateItems(list.id, target.id);
-          startFeedback('to-list', target.name);
+          startFeedback(COPY_ACTIONS.toList, target.name);
           await refresh();
         } catch (error) {
           logError(ERROR_SCOPE.copyItemsToList, error);

@@ -93,12 +93,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // in the background so the user never has to run a cleanup.
   const dedupeStarted = useRef(false);
   useEffect(() => {
-    if (loading || dedupeStarted.current) return;
+    if (loading || dedupeStarted.current) return undefined;
     dedupeStarted.current = true;
+    let active = true;
     void (async () => {
       const result = await autoMergeDuplicatePhotos();
-      if (result.files > 0) await refresh();
+      if (active && result.files > 0) await refresh();
     })();
+    return () => {
+      active = false;
+    };
   }, [loading, refresh]);
 
   const value = useMemo(
