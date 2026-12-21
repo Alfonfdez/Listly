@@ -2982,3 +2982,13 @@ pm run test:all green.
 - Add running ref guard in VaultUnlockView so same-tick unlock/remove-lock actions only run once; add component regression.
 - Update harness baseline (394 files / 2517 tests), roadmap and changelog.
 - Phone smoke verified Home counts and Deuda detail unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] test | docs/harnesses.md, docs/phone-testing.md, ListlyApp/scripts/generate-phone-fixture.mjs, ListlyApp/scripts/fixtures/phone-battery.json, ListlyApp/tests/tooling/phoneBatteryFixture.test.ts, ListlyApp/src/components/PickerModal.tsx, ListlyApp/tests/components/PickerModal.test.tsx, spec/constitution/3-roadmap.md
+- Add deterministic scripts/generate-phone-fixture.mjs and committed scripts/fixtures/phone-battery.json (format 2, schema 11) covering pinned/empty collections, standard/numeric lists with per-list overrides, max values, long notes/names, shared/legacy/missing photos, lock-ready lists and full config; canonical photo names hash the stored base64 string like the app.
+- Add tests/tooling/phoneBatteryFixture.test.ts (5 cases) validating parseBackup, ids/FKs/positions, photo hashes/shared/legacy/missing references, generator drift and battery states.
+- Add docs/phone-testing.md battery checklist and run log; update harness baseline (395 files / 2523 tests) and roadmap.
+- Fix searchable picker rows needing a second tap while the keyboard is open: PickerModal now uses keyboardShouldPersistTaps="handled"; add PickerModal.test.tsx regression.
+- Phone battery on R5CX303MYNH: full pass over upgrade/fresh reset, fixture import, all screens/flows (Home/Lists/Collections/Collection detail, standard/numeric lists, search/sort/select-all/batch/drag/pin/copy/duplicate/merge, Photos/shared owners/missing/viewer/selection, lock/unlock/wrong passphrase/change/remove/background relock, create/edit forms + custom color picker, gallery + camera, Settings, Large + OS 2.0 layouts, export/factory-reset/import round-trip with vault + photos, Delete all lists, restart persistence); original backup restored, test files removed, OS font scale 1.0.
+
+[2026-12-21] fix | ListlyApp/tests/tooling/phoneBatteryFixture.test.ts
+- Normalize checkout line endings in the phone battery fixture drift test so LF Linux checkouts match the CRLF generator output; verified with both CRLF and LF fixture copies.
