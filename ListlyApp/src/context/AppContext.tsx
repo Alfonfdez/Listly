@@ -2,7 +2,7 @@ import { createContext, useEffect, useMemo, useCallback, useRef, useState, type 
 import type { CollectionWithCounts, Item, ListWithCounts } from '../database/types';
 import { autoMergeDuplicatePhotos } from '../database';
 import { loadAppData } from '../database/repositories/appData';
-import { logError, ERROR_SCOPE } from '../utils/errors';
+import { logError, ERROR_SCOPE, type ErrorScope } from '../utils/errors';
 import { useItemCache } from '../hooks/useItemCache';
 import { useRequiredContext } from '../hooks/useRequiredContext';
 
@@ -50,6 +50,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [dataVersion, setDataVersion] = useState(0);
   const { itemsByListId, ensureListItems, clearListItemsCache, pruneLists } = useItemCache();
+  const loadSeq = useRef(0);
+  const mountedRef = useRef(true);
 
   const applyData = useCallback((data: Awaited<ReturnType<typeof loadAppData>>) => {
     setLists(data.lists);
@@ -63,31 +65,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [pruneLists]);
 
   useEffect(() => {
-    let active = true;
-    async function initialLoad() {
-      try {
-        const data = await loadAppData();
-        if (!active) return;
-        applyData(data);
-      } catch (error) {
-        logError(ERROR_SCOPE.loadLists, error);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void initialLoad();
-    return () => { active = false; };
-  }, [applyData]);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      loadSeq.current += 1;
+    };
+  }, []);
 
-  const refresh = useCallback(async (): Promise<boolean> => {
+  const loadData = useCallback(async (scope: ErrorScope): Promise<boolean> => {
+    const seq = loadSeq.current + 1;
+    loadSeq.current = seq;
     try {
-      applyData(await loadAppData());
+      const data = await loadAppData();
+      if (!mountedRef.current || seq !== loadSeq.current) return true;
+      applyData(data);
+      setLoading(false);
       return true;
     } catch (error) {
-      logError(ERROR_SCOPE.refreshLists, error);
+      if (!mountedRef.current || seq !== loadSeq.current) return true;
+      logError(scope, error);
+      setLoading(false);
       return false;
     }
   }, [applyData]);
+
+  useEffect(() => {
+    void loadData(ERROR_SCOPE.loadLists);
+  }, [loadData]);
+
+  const refresh = useCallback(
+    (): Promise<boolean> => loadData(ERROR_SCOPE.refreshLists),
+    [loadData],
+  );
 
   // Legacy photos may still be stored as separate copies; collapse them once
   // in the background so the user never has to run a cleanup.

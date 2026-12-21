@@ -3,6 +3,7 @@ import ConfirmModal from './ConfirmModal';
 
 export interface ConfirmState {
   visible: boolean;
+  busy?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -27,6 +28,7 @@ export default function ListDetailItemConfirmModals({ selection, clearCompleted 
         onCancel={selection.onCancel}
         onConfirm={selection.onConfirm}
         destructive
+        busy={selection.busy}
       />
 
       <ConfirmModal
@@ -38,6 +40,7 @@ export default function ListDetailItemConfirmModals({ selection, clearCompleted 
         onCancel={clearCompleted.onCancel}
         onConfirm={clearCompleted.onConfirm}
         destructive
+        busy={clearCompleted.busy}
       />
     </>
   );

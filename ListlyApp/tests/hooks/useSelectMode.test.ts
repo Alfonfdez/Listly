@@ -108,6 +108,28 @@ describe('useSelectMode', () => {
     expect(result.current.selectedIds.size).toBe(0);
   });
 
+  it('ignores a second same-tick confirm delete', async () => {
+    let finish!: () => void;
+    const deleteMany = vi.fn(() => new Promise<void>(resolve => {
+      finish = resolve;
+    }));
+    const { result } = await renderHook(() => useSelectMode({ deleteMany }));
+
+    await act(() => result.current.toggleSelectMode());
+    await act(() => result.current.toggleItem(1));
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.confirmDelete();
+      await result.current.confirmDelete();
+    });
+    expect(deleteMany).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish();
+      await first;
+    });
+  });
+
   it('exitSelectMode clears the selection and mode', async () => {
     const { result } = await renderHook(() => useSelectMode({ deleteMany: vi.fn() }));
 

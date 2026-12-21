@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { Alert } from 'react-native';
 import type { Translations } from '../i18n/en';
 import { ShareResult } from '../constants/shareResult';
@@ -20,6 +20,8 @@ interface Options {
 
 /** Backup export workflow (share sheet or Android Downloads). */
 export function useBackupExport({ labels }: Options) {
+  // Blocks a second export tap landing in the same tick.
+  const exportingRef = useRef(false);
   const runShareFlow = useCallback(
     async (json: string) => {
       const result = await saveBackupFile(json);
@@ -29,6 +31,8 @@ export function useBackupExport({ labels }: Options) {
   );
 
   const handleExport = useCallback(async () => {
+    if (exportingRef.current) return;
+    exportingRef.current = true;
     try {
       const json = await exportBackup();
       if (isAndroidPlatform()) {
@@ -51,6 +55,8 @@ export function useBackupExport({ labels }: Options) {
       const failure = exportFailureAlert(error, labels);
       if (failure.shouldLog) logError(ERROR_SCOPE.exportBackup, error);
       showAlert(failure);
+    } finally {
+      exportingRef.current = false;
     }
   }, [labels, runShareFlow]);
 

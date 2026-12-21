@@ -126,6 +126,7 @@ export function buildListDetailModalProps({
     },
     deleteConfirm: {
       visible: actions.deleteListVisible,
+      busy: actions.deleteListBusy,
       onCancel: () => actions.setDeleteListVisible(false),
       onConfirm: () => void actions.deleteList(),
     },

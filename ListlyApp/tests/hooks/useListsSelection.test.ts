@@ -136,6 +136,35 @@ describe('useListsSelection', () => {
     expect(setPinnedList).toHaveBeenCalledWith(1, false);
   });
 
+  it('ignores a second same-tick pin press', async () => {
+    let finish!: () => void;
+    setPinnedList.mockImplementationOnce(() => new Promise<void>(resolve => {
+      finish = resolve;
+    }));
+    const refresh = vi.fn(async () => true);
+    const { result } = await renderHook(() =>
+      useListsSelection({
+        lists: [list(1, 0)],
+        collections: [],
+        selectedIds: new Set([1]),
+        selectedCollectionIds: new Set(),
+        refresh,
+      }));
+
+    await act(async () => {
+      result.current.handlePinPress();
+      result.current.handlePinPress();
+    });
+    expect(setPinnedList).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
   it('is a no-op when nothing is selected', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>

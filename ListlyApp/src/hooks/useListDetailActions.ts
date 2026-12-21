@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ROUTES, type NavigationProp } from '../constants/types';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import { listRepo } from '../database';
@@ -35,7 +35,10 @@ export function useListDetailActions({
   const [movePickerVisible, setMovePickerVisible] = useState(false);
   const [actionsMenuVisible, setActionsMenuVisible] = useState(false);
   const [deleteListVisible, setDeleteListVisible] = useState(false);
+  const [deleteListBusy, setDeleteListBusy] = useState(false);
   const { value: moveNotice, show: showMoveNotice } = useTransientValue<string>();
+  const deletingRef = useRef(false);
+  const movingRef = useRef(false);
 
   const openLock = useCallback(() => {
     if (vaultReady) setLockModalVisible(true);
@@ -43,6 +46,9 @@ export function useListDetailActions({
   }, [vaultReady]);
 
   const deleteList = useCallback(async () => {
+    if (deletingRef.current) return;
+    deletingRef.current = true;
+    setDeleteListBusy(true);
     try {
       await listRepo.delete(listId);
       await refresh();
@@ -50,6 +56,9 @@ export function useListDetailActions({
     } catch (error) {
       logError(ERROR_SCOPE.deleteList, error);
       setDeleteListVisible(false);
+    } finally {
+      deletingRef.current = false;
+      setDeleteListBusy(false);
     }
   }, [listId, refresh, navigation]);
 
@@ -58,7 +67,8 @@ export function useListDetailActions({
   }, [navigation, listId]);
 
   const moveListTo = useCallback(async (collectionId: number | null) => {
-    if (!list || collectionId === list.collection_id) return;
+    if (!list || collectionId === list.collection_id || movingRef.current) return;
+    movingRef.current = true;
     const notice = collectionId === null
       ? labels.list_moved_to_standalone
       : labels.list_moved_to(collections.find(collection => collection.id === collectionId)?.name ?? '');
@@ -69,6 +79,8 @@ export function useListDetailActions({
       showMoveNotice(notice);
     } catch (error) {
       logError(ERROR_SCOPE.moveList, error);
+    } finally {
+      movingRef.current = false;
     }
   }, [list, collections, labels, listId, refresh, showMoveNotice]);
 
@@ -85,6 +97,7 @@ export function useListDetailActions({
     setActionsMenuVisible,
     deleteListVisible,
     setDeleteListVisible,
+    deleteListBusy,
     moveNotice,
     openLock,
     deleteList,

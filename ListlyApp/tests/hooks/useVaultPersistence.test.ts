@@ -277,6 +277,58 @@ describe('useVaultPersistence', () => {
     expect(vaultRepoMock.saveUnlocked).not.toHaveBeenCalled();
   });
 
+  it('skips a queued save when rotation succeeds and the session relocks first', async () => {
+    vaultRepoMock.unlock.mockResolvedValueOnce([record(1, 0)]);
+    const { result } = await renderHook(() => useVaultPersistence(1));
+    await act(async () => {
+      await result.current.unlock('pw');
+    });
+    vaultRepoMock.saveUnlocked.mockClear();
+    let finishChange!: () => void;
+    vaultRepoMock.changePassphrase.mockImplementationOnce(() => new Promise<void>(resolve => {
+      finishChange = resolve;
+    }));
+    let change!: Promise<void>;
+    await act(async () => {
+      change = result.current.changePassphrase('pw', 'new');
+      await Promise.resolve();
+    });
+    let mutation!: Promise<void>;
+    await act(async () => {
+      mutation = result.current.mutate(current => [...current, record(2, 1)]);
+    });
+    await act(async () => {
+      finishChange();
+      result.current.relock();
+      await change;
+      await mutation;
+    });
+
+    expect(vaultRepoMock.saveUnlocked).not.toHaveBeenCalled();
+  });
+
+  it('ignores a wrong-passphrase rejection from an unlock that settles after relock', async () => {
+    let rejectUnlock!: (error: unknown) => void;
+    vaultRepoMock.unlock.mockImplementationOnce(() => new Promise<UnlockedItems>((_resolve, reject) => {
+      rejectUnlock = reject;
+    }));
+    const { result } = await renderHook(() => useVaultPersistence(1));
+
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = result.current.unlock('bad');
+    });
+    await act(async () => {
+      result.current.relock();
+    });
+    await act(async () => {
+      rejectUnlock(new VaultCryptoError(VAULT_ERROR.wrongPassphrase));
+      await pending;
+    });
+
+    expect(result.current.wrongPassphrase).toBe(false);
+  });
+
   it('seals a mutation queued during passphrase rotation with the new passphrase', async () => {
     vaultRepoMock.unlock.mockResolvedValueOnce([record(1, 0)]);
     const { result } = await renderHook(() => useVaultPersistence(1));

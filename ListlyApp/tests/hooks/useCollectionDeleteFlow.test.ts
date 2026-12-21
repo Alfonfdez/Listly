@@ -160,6 +160,31 @@ describe('useCollectionDeleteFlow', () => {
     errorSpy.mockRestore();
   });
 
+  it('ignores a second same-tick delete option', async () => {
+    let finish!: () => void;
+    repoMocks.deleteCollections.mockImplementationOnce(() => new Promise<void>(resolve => {
+      finish = resolve;
+    }));
+    const options = makeOptions();
+    const { result } = await renderHook(() => useCollectionDeleteFlow(options));
+
+    await act(async () => {
+      result.current.openCollectionDelete();
+    });
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.confirmCollectionDelete('cascade');
+      await result.current.confirmCollectionDelete('cascade');
+    });
+    expect(repoMocks.deleteCollections).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish();
+      await first;
+    });
+    expect(options.refresh).toHaveBeenCalledTimes(1);
+  });
+
   it('uses updated selection ids after rerender', async () => {
     const first = makeOptions();
     const { result, rerender } = await renderHook(
