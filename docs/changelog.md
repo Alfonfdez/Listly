@@ -2912,3 +2912,7 @@ pm run test:all green.
 [2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/NumericFieldsLayout.tsx, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/components/NumericFieldsLayout.test.tsx, spec/constitution/3-roadmap.md
 - Export ItemNumericDraft from hooks/useItemDraft.ts and add components/NumericFieldsLayout.tsx to share inline/stacked/wide arrangement and metrics between AddItemNumericFields and ItemFormNumericFields; both components keep their fields/callbacks/testIDs.
 - Add NumericFieldsLayout.test.tsx (5 cases) and update harness baseline (381 files / 2420 tests). Phone smoke verified Deuda add bar and item edit modal numeric fields, cancelled without saving at OS 1.0.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/components/photos/PhotoOwnerRow.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/photos/PhotoOwnerRow.test.tsx, spec/constitution/3-roadmap.md
+- Extract components/photos/PhotoOwnerRow.tsx from PhotoOwnersSheet.tsx (owner row markup, selected border, names/chevron) and add PHOTO_CARD_METRICS.owners tokens for sheet/row spacing.
+- Add PhotoOwnerRow.test.tsx (5 cases) and update harness baseline (382 files / 2425 tests). Phone smoke verified Fotos summary/missing card/list groups unchanged at OS 1.0; owners sheet trigger not reachable on single-owner data (covered by tests).
