@@ -11,8 +11,29 @@ interface RevealInput extends ListMetrics {
   gap: number;
 }
 
+export interface RevealMeasurement {
+  rowTop: number;
+  rowHeight: number;
+  contentHeight: number;
+}
+
 /** How close to the bottom (px) still counts as "at the bottom". */
 const AT_BOTTOM_THRESHOLD_PX = 24;
+const REVEAL_MEASUREMENT_TOLERANCE_PX = 1;
+
+/**
+ * True when a measured row has a real height and starts at or below the
+ * content origin. Zero-sized measurements (row mounted before native layout)
+ * and negative tops must not be used to compute a scroll target.
+ */
+export function isValidRevealMeasurement({
+  rowTop,
+  rowHeight,
+  contentHeight,
+}: RevealMeasurement): boolean {
+  if (rowHeight <= 0 || contentHeight <= 0) return false;
+  return rowTop >= -REVEAL_MEASUREMENT_TOLERANCE_PX;
+}
 
 /**
  * True when the list is scrolled to (or within `threshold` of) the bottom.
@@ -36,7 +57,7 @@ export function revealScrollTarget({
   viewportHeight,
   gap,
 }: RevealInput): number | null {
-  if (viewportHeight <= 0 || contentHeight <= 0) return null;
+  if (viewportHeight <= 0 || contentHeight <= 0 || rowHeight <= 0 || rowTop < 0) return null;
   const visibleTop = offset + gap;
   const visibleBottom = offset + viewportHeight - gap;
   const rowBottom = rowTop + rowHeight;

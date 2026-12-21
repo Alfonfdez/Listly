@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react-native';
 import { useAddItemSubmit } from '../../src/hooks/useAddItemSubmit';
 import { itemRepo } from '../../src/database';
+import { DuplicateItemNameError } from '../../src/constants/domainErrors';
 import type { Item } from '../../src/database/types';
 import type { useItemDraft } from '../../src/hooks/useItemDraft';
 
@@ -32,18 +33,25 @@ function makeItem(overrides: Partial<Item> = {}): Item {
   };
 }
 
-function makeDraft(overrides: { validate?: () => string | null; payload?: typeof PAYLOAD } = {}) {
+function makeDraft(overrides: {
+  validate?: () => string | null;
+  payload?: typeof PAYLOAD;
+  name?: string;
+} = {}) {
   const validate = vi.fn(overrides.validate ?? (() => null));
   const buildPayload = vi.fn(() => overrides.payload ?? PAYLOAD);
   const finalizePhotos = vi.fn(async () => {});
   const reset = vi.fn();
+  const setNameError = vi.fn();
   const draft = {
+    name: overrides.name ?? 'Milk',
     validate,
     buildPayload,
     finalizePhotos,
     reset,
+    setNameError,
   } as unknown as ReturnType<typeof useItemDraft>;
-  return { draft, validate, buildPayload, finalizePhotos, reset };
+  return { draft, validate, buildPayload, finalizePhotos, reset, setNameError };
 }
 
 describe('useAddItemSubmit', () => {
@@ -177,5 +185,76 @@ describe('useAddItemSubmit', () => {
     expect(onAdded).not.toHaveBeenCalled();
     expect(result.current.adding).toBe(false);
     errorSpy.mockRestore();
+  });
+
+  it('maps a repository duplicate to the inline name error without logging', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    create.mockRejectedValueOnce(new DuplicateItemNameError());
+    const onAdded = vi.fn();
+    const { draft, setNameError, reset } = makeDraft();
+    const { result } = await renderHook(() => useAddItemSubmit({
+      listId: 5,
+      draft,
+      photosAllowed: true,
+      onAdded,
+    }));
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    expect(setNameError).toHaveBeenCalledWith('item_name_duplicate');
+    expect(reset).not.toHaveBeenCalled();
+    expect(onAdded).not.toHaveBeenCalled();
+    expect(result.current.adding).toBe(false);
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('resets the draft and reports the row even when post-insert cleanup fails', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const created = makeItem();
+    create.mockResolvedValueOnce(created);
+    const onAdded = vi.fn();
+    const { draft, finalizePhotos, reset } = makeDraft();
+    finalizePhotos.mockRejectedValueOnce(new Error('photo cleanup failed'));
+    const { result } = await renderHook(() => useAddItemSubmit({
+      listId: 5,
+      draft,
+      photosAllowed: true,
+      onAdded,
+    }));
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    expect(errorSpy).toHaveBeenCalled();
+    expect(reset).toHaveBeenCalledTimes(1);
+    expect(onAdded).toHaveBeenCalledWith(created);
+    expect(result.current.adding).toBe(false);
+    errorSpy.mockRestore();
+  });
+
+  it('blocks a rapid resubmit after success while the reset draft has not rendered', async () => {
+    const created = makeItem();
+    create.mockResolvedValueOnce(created);
+    const onAdded = vi.fn();
+    const { draft, reset } = makeDraft();
+    const { result } = await renderHook(() => useAddItemSubmit({
+      listId: 5,
+      draft,
+      photosAllowed: true,
+      onAdded,
+    }));
+
+    await act(async () => {
+      await result.current.submit();
+      await result.current.submit();
+    });
+
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(reset).toHaveBeenCalledTimes(1);
+    expect(onAdded).toHaveBeenCalledTimes(1);
   });
 });

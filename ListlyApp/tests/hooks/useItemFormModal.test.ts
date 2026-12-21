@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react-native';
 import { useItemFormModal } from '../../src/hooks/useItemFormModal';
+import { DuplicateItemNameError } from '../../src/constants/domainErrors';
 
 const photoMocks = vi.hoisted(() => ({
   handleTakePhoto: vi.fn(),
@@ -200,6 +201,24 @@ describe('useItemFormModal', () => {
       await first;
     });
     expect(result.current.canSave).toBe(true);
+  });
+
+  it('maps a duplicate save error to the inline name error without logging', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onSave = vi.fn(async () => {
+      throw new DuplicateItemNameError();
+    });
+    const { result } = await renderHook(() => useItemFormModal(makeOptions({ onSave })));
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    expect(result.current.draft.error).toBe('item_name_duplicate');
+    expect(result.current.canSave).toBe(false);
+    expect(photoMocks.finalizePhotos).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 
   it('ignores a second submit landing in the same tick', async () => {

@@ -6,8 +6,17 @@ export const DOMAIN_ERRORS = {
   vaultPayloadInvalid: 'vault payload is not a list',
   vaultPhotosNotAllowed: 'locked lists cannot contain photos',
   nestedTransaction: 'Nested transaction detected; runExclusive serializes transactions',
+  itemNameDuplicate: 'An item with this name already exists',
   photoEncode: 'Photo could not be encoded',
 } as const;
+
+/** Thrown when a write would duplicate an item name within the same list. */
+export class DuplicateItemNameError extends Error {
+  constructor() {
+    super(DOMAIN_ERRORS.itemNameDuplicate);
+    this.name = 'DuplicateItemNameError';
+  }
+}
 
 export function invalidInsertRowMessage(table: string): string {
   return `Insert into ${table} did not return a valid row`;

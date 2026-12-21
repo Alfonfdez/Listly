@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { View } from 'react-native';
 import type { Item } from '../database/types';
 import type { AmountFormatOptions } from '../utils/numeric';
@@ -27,8 +28,12 @@ export default function ListDetailItemRow({
   onToggle,
   onEditItem,
 }: Props) {
+  const setRowRef = useCallback((node: View | null) => {
+    registerRow(item.id, node);
+  }, [item.id, registerRow]);
+
   return (
-    <View ref={node => registerRow(item.id, node)} collapsable={false}>
+    <View ref={setRowRef} collapsable={false}>
       <ItemRow
         item={item}
         selectMode={selectMode}

@@ -44,6 +44,25 @@ describe('runExclusive', () => {
     expect(events).toEqual(['a-start', 'a-end', 'b']);
   });
 
+  it('serializes read tasks with running transactions on the shared chain', async () => {
+    const { runExclusive, runSerialized } = await import('../../src/database/transaction');
+    const handle = makeHandle();
+    const events: string[] = [];
+
+    const write = runExclusive(handle, async () => {
+      events.push('write-start');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      events.push('write-end');
+    });
+    const read = runSerialized(async () => {
+      events.push('read');
+      return 'ok';
+    });
+
+    await expect(Promise.all([write, read])).resolves.toEqual([undefined, 'ok']);
+    expect(events).toEqual(['write-start', 'write-end', 'read']);
+  });
+
   it('propagates errors and keeps the chain usable afterwards', async () => {
     const { runExclusive } = await import('../../src/database/transaction');
     const handle = makeHandle();

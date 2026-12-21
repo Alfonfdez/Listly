@@ -1,8 +1,9 @@
 import { getDrizzle, withTransaction, type DrizzleDb } from './drizzle/engine';
+import { runSerialized } from './transaction';
 
 export async function read<T>(task: (db: DrizzleDb) => Promise<T>): Promise<T> {
   const db = await getDrizzle();
-  return task(db);
+  return runSerialized(() => task(db));
 }
 
 export function write<T>(task: (db: DrizzleDb) => Promise<T>): Promise<T> {

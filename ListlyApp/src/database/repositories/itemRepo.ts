@@ -6,9 +6,9 @@ import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
-import { nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, nameExists, updateWithTimestamp } from './shared';
+import { nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, nameExists } from './shared';
 import { deleteItemsWithPhotos, picturesOfLists, writeDeletingPhotos } from './photoReferences';
-import { DOMAIN_ERRORS } from '../../constants/domainErrors';
+import { DOMAIN_ERRORS, DuplicateItemNameError } from '../../constants/domainErrors';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
@@ -59,6 +59,10 @@ export const itemRepo = {
     quantity?: number;
   }): Promise<Item> {
     return write(async db => {
+      const duplicate = await nameExists(db, items, items.name, items.id, data.name.trim(), {
+        where: [eq(items.list_id, data.list_id)],
+      });
+      if (duplicate) throw new DuplicateItemNameError();
       const position = data.position
         ?? await nextPosition(db, items, items.position, eq(items.list_id, data.list_id));
       const rows = await db
@@ -89,14 +93,34 @@ export const itemRepo = {
   },
 
   async update(id: number, data: Partial<Omit<Item, 'id' | 'created_at'>>): Promise<void> {
-    await updateWithTimestamp(items, items.id, id, {
-      name: data.name,
-      checked: data.checked,
-      note: data.note,
-      pictures: data.pictures,
-      amount_minor: data.amount_minor,
-      quantity: data.quantity,
-      position: data.position,
+    const patch: Partial<typeof items.$inferInsert> = {};
+    if (data.name !== undefined) patch.name = data.name;
+    if (data.checked !== undefined) patch.checked = data.checked;
+    if (data.note !== undefined) patch.note = data.note;
+    if (data.pictures !== undefined) patch.pictures = data.pictures;
+    if (data.amount_minor !== undefined) patch.amount_minor = data.amount_minor;
+    if (data.quantity !== undefined) patch.quantity = data.quantity;
+    if (data.position !== undefined) patch.position = data.position;
+    if (Object.keys(patch).length === 0) return;
+    await write(async db => {
+      if (data.name !== undefined) {
+        const row = await db
+          .select({ list_id: items.list_id })
+          .from(items)
+          .where(eq(items.id, id))
+          .get();
+        if (!row) return;
+        const duplicate = await nameExists(db, items, items.name, items.id, data.name.trim(), {
+          excludeId: id,
+          where: [eq(items.list_id, row.list_id)],
+        });
+        if (duplicate) throw new DuplicateItemNameError();
+      }
+      await db
+        .update(items)
+        .set({ ...patch, updated_at: dbTimestamp() })
+        .where(eq(items.id, id))
+        .run();
     });
   },
 

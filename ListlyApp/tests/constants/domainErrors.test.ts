@@ -19,6 +19,7 @@ describe('domain literal constants', () => {
       vaultPayloadInvalid: 'vault payload is not a list',
       vaultPhotosNotAllowed: 'locked lists cannot contain photos',
       nestedTransaction: 'Nested transaction detected; runExclusive serializes transactions',
+      itemNameDuplicate: 'An item with this name already exists',
       photoEncode: 'Photo could not be encoded',
     });
   });

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react-native';
 import { useVaultSession } from '../../src/hooks/useVaultSession';
+import { DuplicateItemNameError } from '../../src/constants/domainErrors';
 import type { UnlockedItems } from '../../src/database/repositories/vaultRepo';
 import { VaultCryptoError, VAULT_ERROR } from '../../src/utils/vaultCrypto';
 
@@ -141,6 +142,35 @@ describe('useVaultSession', () => {
     expect(removed).toBe(false);
     expect(result.current.wrongPassphrase).toBe(true);
     expect(vaultRepoMock.removeLock).toHaveBeenCalledWith(1, 'nope');
+  });
+
+  it('rejects duplicate names on add and update without saving', async () => {
+    vaultRepoMock.unlock.mockResolvedValue([record(1, 0), record(2, 1)]);
+    const { result } = await renderHook(() => useVaultSession(1));
+    await act(async () => {
+      await result.current.unlock('pw');
+    });
+    vaultRepoMock.saveUnlocked.mockClear();
+
+    await act(async () => {
+      await expect(result.current.addItem({
+        name: 'ITEM-1',
+        note: null,
+        pictures: null,
+        amount_minor: null,
+        quantity: 0,
+      })).rejects.toBeInstanceOf(DuplicateItemNameError);
+    });
+    await act(async () => {
+      await expect(result.current.updateItem(2, { name: 'item-1' }))
+        .rejects.toBeInstanceOf(DuplicateItemNameError);
+    });
+    await act(async () => {
+      await result.current.updateItem(1, { name: 'item-1' });
+    });
+
+    expect(vaultRepoMock.saveUnlocked).toHaveBeenCalledTimes(1);
+    expect(result.current.items.map(item => item.name)).toEqual(['item-1', 'item-2']);
   });
 
   it('removes the lock on a correct passphrase', async () => {

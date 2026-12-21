@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useItemDraft, type ItemDraftSeed } from './useItemDraft';
 import type { AmountFormat } from '../constants/types';
+import { DuplicateItemNameError } from '../constants/domainErrors';
 import { ERROR_SCOPE, logError } from '../utils/errors';
 
 interface Options {
@@ -88,8 +89,12 @@ export function useItemFormModal({
       );
       await finalizePhotos();
     } catch (error) {
-      // Keep the modal and its photos so the user can retry or cancel.
-      logError(ERROR_SCOPE.saveEntity, error);
+      if (error instanceof DuplicateItemNameError) {
+        draft.setNameError('item_name_duplicate');
+      } else {
+        // Keep the modal and its photos so the user can retry or cancel.
+        logError(ERROR_SCOPE.saveEntity, error);
+      }
     } finally {
       savingRef.current = false;
       setSaving(false);

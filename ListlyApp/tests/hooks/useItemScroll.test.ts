@@ -170,6 +170,20 @@ describe('useItemScroll', () => {
       expect(scrollToEnd).not.toHaveBeenCalled();
     });
 
+    it('skips the keyboard anchor while a reveal is pending', async () => {
+      const { result, rerender, scrollToEnd } = await keyboard(700);
+
+      await act(async () => {
+        result.current.requestReveal(9);
+      });
+      await act(async () => {
+        rerender({ keyboardOpen: true });
+      });
+      await settle();
+
+      expect(scrollToEnd).not.toHaveBeenCalled();
+    });
+
     it('re-anchors after the keyboard closes, the list fits, and it reopens', async () => {
       const scroll = fakeScroll();
       const hook = await renderHook(
