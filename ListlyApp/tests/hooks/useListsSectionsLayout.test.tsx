@@ -55,12 +55,15 @@ const LIST2: ListWithCounts = { ...LIST, id: 2, name: 'Work', position: 1 };
 function makeDrag(overrides: Partial<ListsDragHandlers> = {}): ListsDragHandlers {
   return {
     displayLists: [LIST, LIST2],
+    displayCollections: [COLLECTION, COLLECTION2],
     isDragging: false,
     draggingId: null,
     handleDragEnd: vi.fn(),
     handleListsDragStart: vi.fn(),
     handleCollectionsDragStart: vi.fn(),
+    handleCollectionsDragEnd: vi.fn(),
     handleListMove: vi.fn(),
+    moveCollectionBy: vi.fn(),
     handleActiveItemDropped: vi.fn(),
     resetDragState: vi.fn(),
     ...overrides,
@@ -78,11 +81,8 @@ function baseOptions(overrides: Partial<Parameters<typeof useListsSectionsLayout
     selectedCollectionIds: new Set<number>(),
     onToggleItem: vi.fn(),
     onToggleCollection: vi.fn(),
-    displayCollections: [COLLECTION, COLLECTION2],
     collections: [COLLECTION, COLLECTION2],
     lockedListIds: new Set<number>(),
-    moveCollectionBy: vi.fn(),
-    handleCollectionsDragEnd: vi.fn(),
     drag: makeDrag(),
     ...overrides,
   };
@@ -111,13 +111,13 @@ describe('useListsSectionsLayout', () => {
       showTitle: true,
       showGrid: true,
       gridKey: `collections-${COLUMNS}-10-11`,
-      data: options.displayCollections,
+      data: drag.displayCollections,
       renderItem: renderCollection,
       columns: COLUMNS,
       sortEnabled: true,
       columnGap: GRID_GAP,
       rowGap: GRID_GAP,
-      onDragEnd: options.handleCollectionsDragEnd,
+      onDragEnd: drag.handleCollectionsDragEnd,
       onDragStart: drag.handleCollectionsDragStart,
       onActiveItemDropped: drag.handleActiveItemDropped,
     });
@@ -145,14 +145,14 @@ describe('useListsSectionsLayout', () => {
       selectedCollectionIds: options.selectedCollectionIds,
       collections: options.collections,
       displayLists: drag.displayLists,
-      displayCollections: options.displayCollections,
+      displayCollections: drag.displayCollections,
       lockedListIds: options.lockedListIds,
       isDragging: false,
       draggingId: null,
       canReorderLists: true,
       canReorderCollections: true,
       handleListMove: drag.handleListMove,
-      moveCollectionBy: options.moveCollectionBy,
+      moveCollectionBy: drag.moveCollectionBy,
     });
   });
 
@@ -161,9 +161,8 @@ describe('useListsSectionsLayout', () => {
       mode: 'lists',
       variant: 'list',
       collectionsVariant: 'list',
-      displayCollections: [COLLECTION],
       collections: [COLLECTION],
-      drag: makeDrag({ displayLists: [LIST] }),
+      drag: makeDrag({ displayLists: [LIST], displayCollections: [COLLECTION] }),
     });
     const { result } = await renderHook(() => useListsSectionsLayout(options));
     const content = result.current;
@@ -192,8 +191,8 @@ describe('useListsSectionsLayout', () => {
   it('marks collection detail with member lists and no collections section', async () => {
     const options = baseOptions({
       mode: 'collection',
-      displayCollections: [COLLECTION],
       collections: [COLLECTION],
+      drag: makeDrag({ displayCollections: [COLLECTION] }),
     });
     const { result } = await renderHook(() => useListsSectionsLayout(options));
     const content = result.current;
@@ -213,9 +212,8 @@ describe('useListsSectionsLayout', () => {
 
     const detail = await renderHook(() => useListsSectionsLayout(baseOptions({
       mode: 'collection',
-      displayCollections: [COLLECTION],
       collections: [COLLECTION],
-      drag: makeDrag({ displayLists: [LIST] }),
+      drag: makeDrag({ displayLists: [LIST], displayCollections: [COLLECTION] }),
     })));
     expect(detail.result.current.listsSection.sortEnabled).toBe(false);
   });
@@ -262,12 +260,12 @@ describe('useListsSectionsLayout', () => {
 
     const draggingDrag = makeDrag({
       displayLists: [LIST2, LIST],
+      displayCollections: [COLLECTION2, COLLECTION],
       isDragging: true,
     });
     const draggingOptions = baseOptions({
       variant: 'list',
       collectionsVariant: 'list',
-      displayCollections: [COLLECTION2, COLLECTION],
       drag: draggingDrag,
     });
     await rerender(draggingOptions);
@@ -278,11 +276,14 @@ describe('useListsSectionsLayout', () => {
     expect(result.current.listsSection.columnGap).toBe(0);
     expect(result.current.onScrollBeginDrag).toBe(draggingDrag.resetDragState);
 
-    const settledDrag = makeDrag({ displayLists: [LIST2, LIST], isDragging: false });
+    const settledDrag = makeDrag({
+      displayLists: [LIST2, LIST],
+      displayCollections: [COLLECTION2, COLLECTION],
+      isDragging: false,
+    });
     await rerender(baseOptions({
       variant: 'list',
       collectionsVariant: 'list',
-      displayCollections: [COLLECTION2, COLLECTION],
       drag: settledDrag,
     }));
     expect(result.current.listsSection.gridKey).toBe('list-2-1');

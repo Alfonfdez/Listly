@@ -107,12 +107,12 @@ describe('useListsView', () => {
     dataResult = {
       filteredLists: [LIST],
       filteredCollections: [COLLECTION],
-      moveCollectionBy: vi.fn(),
     };
     dragResult = {
       displayLists: [LIST],
       displayCollections: [COLLECTION],
       handleCollectionsDragEnd: vi.fn(),
+      moveCollectionBy: vi.fn(),
       resetDragState: vi.fn(),
     };
     selectionResult = { allSelectedPinned: true, handlePinPress: vi.fn() };
@@ -141,7 +141,6 @@ describe('useListsView', () => {
       listsByCollectionId: mocks.app.listsByCollectionId,
       baseLists: mocks.app.baseLists,
       itemNamesByListId: mocks.app.itemNamesByListId,
-      refresh: mocks.app.refresh,
     });
     expect(mocks.useListsDrag).toHaveBeenCalledWith({
       refresh: mocks.app.refresh,
@@ -167,10 +166,7 @@ describe('useListsView', () => {
       loading: false,
       collections: mocks.app.collections,
       lockedListIds: mocks.app.lockedListIds,
-      displayCollections: dragResult.displayCollections,
       drag: dragResult,
-      moveCollectionBy: dataResult.moveCollectionBy,
-      handleCollectionsDragEnd: dragResult.handleCollectionsDragEnd,
       allSelectedPinned: true,
       handlePinPress: selectionResult.handlePinPress,
       searching: false,
@@ -257,13 +253,13 @@ describe('useListsView', () => {
     const nextData = {
       filteredLists: [LIST],
       filteredCollections: [COLLECTION],
-      moveCollectionBy: vi.fn(),
     };
     mocks.useListsViewData.mockReturnValue(nextData);
     const nextDrag = {
       displayLists: [LIST],
       displayCollections: [COLLECTION],
       handleCollectionsDragEnd: vi.fn(),
+      moveCollectionBy: vi.fn(),
       resetDragState: vi.fn(),
     };
     mocks.useListsDrag.mockReturnValue(nextDrag);

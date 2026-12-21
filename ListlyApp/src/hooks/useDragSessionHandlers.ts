@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import type { DragStartParams, SortableGridDragEndParams } from 'react-native-sortables';
 import { collectionRepo, listRepo } from '../database';
 import type { CollectionWithCounts } from '../database/types';
-import { runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
+import { runSafelyAsync, ERROR_SCOPE, type ErrorScope } from '../utils/errors';
 import { readDragMeta } from '../utils/dragParams';
 import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
@@ -20,6 +20,69 @@ interface Options {
   collections: CollectionWithCounts[];
   stateRef: { current: DragSessionState };
   dispatchSync: (action: DragSessionAction) => void;
+}
+
+type Reorder = (ids: number[]) => Promise<unknown>;
+type ReorderFromDrag = (ids: number[], draggedId: number, pin: boolean | null) => Promise<unknown>;
+
+interface PersistDragReorderOptions<T extends PinnableItem> {
+  ids: number[];
+  params?: SortableGridDragEndParams<T>;
+  items: T[];
+  fallbackDraggedId: number | null;
+  reorder: Reorder;
+  reorderFromDrag: ReorderFromDrag;
+  scope: ErrorScope;
+  refresh: () => Promise<boolean>;
+}
+
+async function persistDragReorder<T extends PinnableItem>({
+  ids,
+  params,
+  items,
+  fallbackDraggedId,
+  reorder,
+  reorderFromDrag,
+  scope,
+  refresh,
+}: PersistDragReorderOptions<T>): Promise<void> {
+  // A cross-boundary drop toggles the dragged item's pin (spec 021 "A2").
+  // Requires valid drag metadata; otherwise fall back to a plain reorder.
+  const meta = readDragMeta(params);
+  const draggedId = meta ? meta.draggedId : fallbackDraggedId;
+  const pin = meta ? resolvePinOnDrop(items, meta.fromIndex, meta.toIndex) : null;
+  if (draggedId !== null) {
+    await runSafelyAsync(reorderFromDrag(ids, draggedId, pin), scope);
+  } else {
+    await runSafelyAsync(reorder(ids), scope);
+  }
+  await refresh();
+}
+
+interface PersistAccessibleMoveOptions<T extends PinnableItem> {
+  items: T[];
+  id: number;
+  delta: -1 | 1;
+  reorderFromDrag: ReorderFromDrag;
+  scope: ErrorScope;
+  refresh: () => Promise<boolean>;
+}
+
+function persistAccessibleMove<T extends PinnableItem>({
+  items,
+  id,
+  delta,
+  reorderFromDrag,
+  scope,
+  refresh,
+}: PersistAccessibleMoveOptions<T>): void {
+  const target = moveWithinOrder(items, id, delta);
+  if (!target) return;
+  const pin = resolvePinOnDrop(items, target.fromIndex, target.toIndex);
+  void (async () => {
+    await runSafelyAsync(reorderFromDrag(target.ids, id, pin), scope);
+    await refresh();
+  })();
 }
 
 /**
@@ -53,22 +116,18 @@ export function useDragSessionHandlers({
 
   const handleListsDragEnd = useCallback(
     (ids: number[], params?: SortableGridDragEndParams<PinnableItem>) => {
-      // A cross-boundary drop toggles the dragged item's pin (spec 021 "A2").
-      // Requires valid drag metadata; otherwise fall back to a plain reorder.
-      const meta = readDragMeta(params);
-      const draggedId = meta ? meta.draggedId : stateRef.current.itemId;
-      const pin = meta ? resolvePinOnDrop(items, meta.fromIndex, meta.toIndex) : null;
       return (async () => {
         try {
-          if (draggedId !== null) {
-            await runSafelyAsync(
-              listRepo.reorderFromDrag(ids, draggedId, pin),
-              ERROR_SCOPE.reorderLists,
-            );
-          } else {
-            await runSafelyAsync(listRepo.reorder(ids), ERROR_SCOPE.reorderLists);
-          }
-          await refresh();
+          await persistDragReorder({
+            ids,
+            params,
+            items,
+            fallbackDraggedId: stateRef.current.itemId,
+            reorder: listRepo.reorder,
+            reorderFromDrag: listRepo.reorderFromDrag,
+            scope: ERROR_SCOPE.reorderLists,
+            refresh,
+          });
         } finally {
           // Clear only after the reorder + refresh resolve, so the grid's frozen
           // key adopts the new order once the data is consistent (no race).
@@ -83,17 +142,16 @@ export function useDragSessionHandlers({
     (ids: number[], params?: SortableGridDragEndParams<CollectionWithCounts>) => {
       return (async () => {
         try {
-          const meta = readDragMeta(params);
-          if (meta) {
-            const pin = resolvePinOnDrop(collections, meta.fromIndex, meta.toIndex);
-            await runSafelyAsync(
-              collectionRepo.reorderFromDrag(ids, meta.draggedId, pin),
-              ERROR_SCOPE.reorderCollections,
-            );
-          } else {
-            await runSafelyAsync(collectionRepo.reorder(ids), ERROR_SCOPE.reorderCollections);
-          }
-          await refresh();
+          await persistDragReorder({
+            ids,
+            params,
+            items: collections,
+            fallbackDraggedId: null,
+            reorder: collectionRepo.reorder,
+            reorderFromDrag: collectionRepo.reorderFromDrag,
+            scope: ERROR_SCOPE.reorderCollections,
+            refresh,
+          });
         } finally {
           dispatchSync({ type: 'endDrag' });
         }
@@ -115,15 +173,30 @@ export function useDragSessionHandlers({
    */
   const handleListMove = useCallback(
     (id: number, delta: -1 | 1) => {
-      const target = moveWithinOrder(items, id, delta);
-      if (!target) return;
-      const pin = resolvePinOnDrop(items, target.fromIndex, target.toIndex);
-      void (async () => {
-        await runSafelyAsync(listRepo.reorderFromDrag(target.ids, id, pin), ERROR_SCOPE.reorderLists);
-        await refresh();
-      })();
+      persistAccessibleMove({
+        items,
+        id,
+        delta,
+        reorderFromDrag: listRepo.reorderFromDrag,
+        scope: ERROR_SCOPE.reorderLists,
+        refresh,
+      });
     },
     [items, refresh],
+  );
+
+  const handleCollectionMove = useCallback(
+    (id: number, delta: -1 | 1) => {
+      persistAccessibleMove({
+        items: collections,
+        id,
+        delta,
+        reorderFromDrag: collectionRepo.reorderFromDrag,
+        scope: ERROR_SCOPE.reorderCollections,
+        refresh,
+      });
+    },
+    [collections, refresh],
   );
 
   return {
@@ -133,6 +206,7 @@ export function useDragSessionHandlers({
     handleCollectionsDragStart,
     handleCollectionsDragEnd,
     handleListMove,
+    handleCollectionMove,
     handleActiveItemDropped,
   };
 }

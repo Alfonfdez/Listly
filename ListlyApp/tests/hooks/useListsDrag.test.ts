@@ -107,6 +107,23 @@ describe('useListsDrag', () => {
     expect(result.current.isDragging).toBe(false);
   });
 
+  it('exposes the collection accessible move through the drag surface', async () => {
+    const refresh = vi.fn(async () => true);
+    const { result } = await renderHook(() =>
+      useListsDrag({
+        refresh,
+        filteredLists: [],
+        filteredCollections: [collection(10), collection(11)],
+      }));
+
+    await act(async () => {
+      result.current.moveCollectionBy(10, 1);
+    });
+
+    expect(collectionReorderFromDrag).toHaveBeenCalledWith([11, 10], 10, null);
+    expect(refresh).toHaveBeenCalled();
+  });
+
   it('keeps the optimistic display order while the reorder is pending and falls back when it settles', async () => {
     let finish!: (value: boolean) => void;
     const refresh = vi.fn(() => new Promise<boolean>(resolve => {

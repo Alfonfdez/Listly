@@ -225,4 +225,31 @@ describe('useDragSessionHandlers', () => {
     });
     await waitFor(() => expect(errorSpy).toHaveBeenCalled());
   });
+
+  it('moves collections accessibly at pin boundaries and logs failed moves', async () => {
+    const collections = [{ id: 10, pinned: 0 as const }, { id: 11, pinned: 0 as const }];
+    const { refresh, render } = renderHandlers({ collections });
+    const { result } = await render();
+
+    await act(async () => {
+      result.current.handleCollectionMove(10, 1);
+    });
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(collectionReorderFromDrag).toHaveBeenCalledWith([11, 10], 10, null);
+
+    collectionReorderFromDrag.mockClear();
+    refresh.mockClear();
+    await act(async () => {
+      result.current.handleCollectionMove(10, -1);
+    });
+    expect(collectionReorderFromDrag).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+
+    collectionReorderFromDrag.mockRejectedValueOnce(new Error('boom'));
+    refresh.mockClear();
+    await act(async () => {
+      result.current.handleCollectionMove(10, 1);
+    });
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
+  });
 });

@@ -22,32 +22,18 @@ export type DragSessionAction =
   | { type: 'endDrag' }
   | { type: 'reset' };
 
-function idleAfter(nextPhase: DragPhase): DragSessionState {
-  return {
-    ...initialDragSession,
-    phase: nextPhase,
-  };
-}
-
 export function dragSessionReducer(
   state: DragSessionState,
   action: DragSessionAction,
 ): DragSessionState {
   switch (action.type) {
     case 'startList':
-      return {
-        ...idleAfter('dragging'),
-        kind: ENTITY_KINDS.list,
-        itemId: action.itemId,
-      };
+      return { phase: 'dragging', kind: ENTITY_KINDS.list, itemId: action.itemId };
     case 'startCollection':
-      return {
-        ...idleAfter('dragging'),
-        kind: ENTITY_KINDS.collection,
-      };
+      return { phase: 'dragging', kind: ENTITY_KINDS.collection, itemId: null };
     case 'endDrag':
     case 'reset':
-      return idleAfter('idle');
+      return initialDragSession;
     default:
       return state;
   }

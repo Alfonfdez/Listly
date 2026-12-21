@@ -3634,6 +3634,18 @@ Status: done.
 
 Spec: spec/features/009-reorder-lists/1-spec.md, spec/features/016-collections/1-spec.md, spec/features/018-drag-list-into-collection/1-spec.md, spec/features/019-remove-list-from-collection/1-spec.md, spec/features/024-move-list-between-collections/1-spec.md.
 
+## Drag session wiring refactor
+
+Status: done.
+
+- Moved accessible collection moves from `useListsViewData` into `useDragSessionHandlers` (`handleCollectionMove` exposed as `moveCollectionBy` from `useListsDrag`), leaving `useListsViewData` as pure scope/filter derivation with no repository or refresh dependency.
+- Removed duplicate drag props from `ListsView`/`ListsSections`/`useListsSectionsLayout`: the layout reads `displayCollections`, `handleCollectionsDragEnd` and `moveCollectionBy` from `drag`; `useListsView` no longer returns those duplicated fields.
+- Deduplicated drag persistence in `useDragSessionHandlers` through shared `persistDragReorder` (pin metadata, reorderFromDrag/reorder fallback, refresh) and `persistAccessibleMove` helpers, and simplified `dragSessionReducer` to direct literal states with no `idleAfter` helper.
+- Tests: moved accessible collection move coverage to `useDragSessionHandlers.test.ts` and `useListsDrag.test.ts`; trimmed `useListsViewData.test.ts`; updated `useListsView.test.tsx`/`useListsSectionsLayout.test.tsx` for the slimmer wiring. Gate: `npm run test:all` green (398 files / 2558 tests), harness baseline updated.
+- Web 375 check: created temporary collections/lists, reordered a list and a collection by drag, moved a list into a collection via More actions -> Move to collection; temporary web database cleared, 0 console errors.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

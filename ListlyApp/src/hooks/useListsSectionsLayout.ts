@@ -1,6 +1,5 @@
 import { useWindowDimensions, type ScrollView } from 'react-native';
 import { useAnimatedRef } from 'react-native-reanimated';
-import type { SortableGridDragEndParams } from 'react-native-sortables';
 import type { CollectionWithCounts } from '../database/types';
 import type { ListsSectionsContentProps } from '../components/ListsSectionsContent';
 import type { ListsDragHandlers } from './useListsDrag';
@@ -27,11 +26,8 @@ interface Options {
   selectedCollectionIds: ReadonlySet<number>;
   onToggleItem: (id: number) => void;
   onToggleCollection: (id: number) => void;
-  displayCollections: CollectionWithCounts[];
   collections: CollectionWithCounts[];
   lockedListIds: ReadonlySet<number>;
-  moveCollectionBy: (id: number, delta: -1 | 1) => void;
-  handleCollectionsDragEnd: (params: SortableGridDragEndParams<CollectionWithCounts>) => void;
   drag: ListsDragHandlers;
 }
 
@@ -46,23 +42,23 @@ export function useListsSectionsLayout({
   selectedCollectionIds,
   onToggleItem,
   onToggleCollection,
-  displayCollections,
   collections,
   lockedListIds,
-  moveCollectionBy,
-  handleCollectionsDragEnd,
   drag,
 }: Options): ListsSectionsContentProps {
   const scrollRef = useAnimatedRef<ScrollView>();
   const { width } = useWindowDimensions();
   const {
     displayLists,
+    displayCollections,
     isDragging,
     draggingId,
     handleDragEnd,
     handleListsDragStart,
     handleCollectionsDragStart,
+    handleCollectionsDragEnd,
     handleListMove,
+    moveCollectionBy,
     handleActiveItemDropped,
     resetDragState,
   } = drag;

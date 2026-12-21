@@ -68,10 +68,7 @@ export default function ListsView({
     loading,
     collections,
     lockedListIds,
-    displayCollections,
     drag,
-    moveCollectionBy,
-    handleCollectionsDragEnd,
     allSelectedPinned,
     handlePinPress,
     searching,
@@ -119,11 +116,8 @@ export default function ListsView({
         selectedCollectionIds={selectedCollectionIds}
         onToggleItem={onToggleItem}
         onToggleCollection={onToggleCollection}
-        displayCollections={displayCollections}
         collections={collections}
         lockedListIds={lockedListIds}
-        moveCollectionBy={moveCollectionBy}
-        handleCollectionsDragEnd={handleCollectionsDragEnd}
         drag={drag}
       />
 
