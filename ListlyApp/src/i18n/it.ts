@@ -358,6 +358,8 @@ export const it: Translations = {
   list_unlock_action: 'Sblocca',
   vault_wrong_passphrase: 'Passphrase errata',
   list_remove_lock: 'Rimuovi blocco',
+  list_remove_lock_confirm: 'Rimuovere il blocco?',
+  list_remove_lock_message: 'Gli elementi di questa lista non saranno più crittografati su questo dispositivo né nei futuri backup.',
   home_locked: 'Lista bloccata',
   list_change_passphrase: 'Cambia passphrase',
   list_change_passphrase_title: 'Cambia passphrase',

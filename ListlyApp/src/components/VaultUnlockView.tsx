@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { ICONS } from '../constants/icons';
-import { VAULT_ACTION_VARIANTS } from '../constants/types';
+import { MODAL_TONES, VAULT_ACTION_VARIANTS } from '../constants/types';
+import ConfirmModal from './ConfirmModal';
 import VaultActionButton from './VaultActionButton';
 import VaultUnlockFields from './VaultUnlockFields';
 
@@ -17,6 +18,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
 
   const [passphrase, setPassphrase] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmRemoveLock, setConfirmRemoveLock] = useState(false);
   // Blocks a second same-tick action before the busy state disables the buttons.
   const runningRef = useRef(false);
   const canSubmit = passphrase.length > 0 && !busy;
@@ -35,27 +37,45 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
     }
   };
 
+  const confirmRemove = () => {
+    setConfirmRemoveLock(false);
+    void run(onRemoveLock);
+  };
+
   return (
-    <View style={styles.wrap}>
-      <VaultUnlockFields
-        passphrase={passphrase}
-        onChangePassphrase={setPassphrase}
-        wrongPassphrase={wrongPassphrase}
-      />
-      <VaultActionButton
-        label={labels.list_unlock_action}
-        icon={ICONS.unlock}
-        disabled={!canSubmit}
-        onPress={() => void run(onUnlock)}
-      />
-      <VaultActionButton
-        label={labels.list_remove_lock}
+    <>
+      <View style={styles.wrap}>
+        <VaultUnlockFields
+          passphrase={passphrase}
+          onChangePassphrase={setPassphrase}
+          wrongPassphrase={wrongPassphrase}
+        />
+        <VaultActionButton
+          label={labels.list_unlock_action}
+          icon={ICONS.unlock}
+          disabled={!canSubmit}
+          onPress={() => void run(onUnlock)}
+        />
+        <VaultActionButton
+          label={labels.list_remove_lock}
+          icon={ICONS.removeLock}
+          disabled={!canSubmit}
+          variant={VAULT_ACTION_VARIANTS.link}
+          onPress={() => setConfirmRemoveLock(true)}
+        />
+      </View>
+      <ConfirmModal
+        visible={confirmRemoveLock}
         icon={ICONS.removeLock}
-        disabled={!canSubmit}
-        variant={VAULT_ACTION_VARIANTS.link}
-        onPress={() => void run(onRemoveLock)}
+        iconTone={MODAL_TONES.warning}
+        title={labels.list_remove_lock_confirm}
+        message={labels.list_remove_lock_message}
+        cancelLabel={labels.common_cancel}
+        confirmLabel={labels.list_remove_lock}
+        onCancel={() => setConfirmRemoveLock(false)}
+        onConfirm={confirmRemove}
       />
-    </View>
+    </>
   );
 }
 

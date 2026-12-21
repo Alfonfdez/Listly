@@ -157,6 +157,7 @@ interface ColorPalette {
 | Sort / language / currency / separator | `swap-vertical` / `language-outline` / `cash-outline` / `calculator-outline` | primary |
 | Item form add / edit | `add-circle-outline` / `create-outline` | primary |
 | Lock / change passphrase | `lock-closed-outline` / `key-outline` | primary |
+| Remove lock confirmation | `lock-open-outline` | warning |
 | Color picker | `color-palette-outline` | primary |
 | Add chooser | `add-circle-outline` | primary |
 | Photo source | `image-outline` | primary |

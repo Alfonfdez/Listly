@@ -1602,6 +1602,8 @@ describe('ListDetailScreen', () => {
 
     await user.type(view.getByLabelText('Passphrase'), 'nope123');
     await user.press(view.getByLabelText('Remove lock'));
+    const removeButtons = view.getAllByLabelText('Remove lock');
+    await user.press(removeButtons[removeButtons.length - 1]);
 
     expect(await view.findByText('Wrong passphrase')).toBeTruthy();
     expect(vaultRepositoryMock.removeLock).toHaveBeenCalledWith(1, 'nope123');

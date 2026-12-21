@@ -358,6 +358,8 @@ export const eu: Translations = {
   list_unlock_action: 'Desblokeatu',
   vault_wrong_passphrase: 'Pasahitz okerra',
   list_remove_lock: 'Kendu blokeoa',
+  list_remove_lock_confirm: 'Kendu blokeoa?',
+  list_remove_lock_message: 'Zerrenda honetako elementuak ez dira gehiago gailu honetan edo etorkizuneko segurtasun-kopietan zifratuko.',
   home_locked: 'Zerrenda blokeatuta',
   list_change_passphrase: 'Aldatu pasahitza',
   list_change_passphrase_title: 'Aldatu pasahitza',
