@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { collectionRepo, listRepo } from '../database';
 import { ERROR_SCOPE, logError, type ErrorScope } from '../utils/errors';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../constants/types';
@@ -21,6 +21,8 @@ export function useCollectionDeleteFlow({
 }: Options) {
   const [collectionDeleteVisible, setCollectionDeleteVisible] = useState(false);
   const [combinedDeleteVisible, setCombinedDeleteVisible] = useState(false);
+  // Blocks a second option press landing in the same tick before the modal closes.
+  const deletingRef = useRef(false);
 
   const openCollectionDelete = useCallback(() => setCollectionDeleteVisible(true), []);
   const openCombinedDelete = useCallback(() => setCombinedDeleteVisible(true), []);
@@ -33,6 +35,8 @@ export function useCollectionDeleteFlow({
 
   const runCollectionDelete = useCallback(
     async (deleteMode: CollectionDeleteMode, closeModal: () => void, scope: ErrorScope) => {
+      if (deletingRef.current) return;
+      deletingRef.current = true;
       const ids = [...selectedCollectionIds];
       const listIds = [...selectedIds];
       closeModal();
@@ -51,6 +55,8 @@ export function useCollectionDeleteFlow({
         if (collectionsDeleted) await refresh();
         clearSelectedCollections();
         exitSelectMode();
+      } finally {
+        deletingRef.current = false;
       }
     },
     [selectedCollectionIds, selectedIds, clearSelectedCollections, refresh, exitSelectMode],

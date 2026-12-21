@@ -66,6 +66,33 @@ describe('useItemEditing', () => {
     expect(result.current.editing).toEqual(current);
   });
 
+  it('ignores a second same-tick delete', async () => {
+    let finish!: () => void;
+    const update = vi.fn(async () => {});
+    const remove = vi.fn(() => new Promise<void>(resolve => {
+      finish = resolve;
+    }));
+    const current = item();
+    const { result } = await renderHook(() =>
+      useItemEditing({ items: [current], update, remove }));
+
+    await act(async () => {
+      result.current.setEditing(current);
+    });
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.deleteItem();
+      await result.current.deleteItem();
+    });
+    expect(remove).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish();
+      await first;
+    });
+    expect(result.current.editing).toBeNull();
+  });
+
   it('keeps the editor open and logs when the delete fails', async () => {
     const update = vi.fn(async () => {});
     const remove = vi.fn(async () => {

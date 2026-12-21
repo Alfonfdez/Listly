@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { uniqueNormalizedNames } from '../utils/validation';
 import { serializeItemPhotos } from '../utils/itemPhotos';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -13,6 +13,8 @@ interface Options {
 
 export function useItemEditing({ items, update, remove }: Options) {
   const [editing, setEditing] = useState<Item | null>(null);
+  // Blocks a second delete confirm landing in the same tick.
+  const deletingRef = useRef(false);
 
   const editingExclusiveNames = useMemo(
     () => (editing ? uniqueNormalizedNames(items.filter(i => i.id !== editing.id).map(i => i.name)) : new Set<string>()),
@@ -41,13 +43,16 @@ export function useItemEditing({ items, update, remove }: Options) {
   );
 
   const deleteItem = useCallback(async () => {
-    if (!editing) return;
+    if (!editing || deletingRef.current) return;
+    deletingRef.current = true;
     try {
       await remove(editing.id);
       setEditing(null);
     } catch (error) {
       // Keep the modal open so the user can retry or cancel.
       logError(ERROR_SCOPE.deleteItem, error);
+    } finally {
+      deletingRef.current = false;
     }
   }, [editing, remove]);
 

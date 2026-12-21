@@ -17,6 +17,9 @@ export function useVaultPersistence(listId: number) {
   const publishedRef = useRef<UnlockedItems>([]);
   // Bumped by unlock/relock so a late save cannot repopulate a closed session.
   const sessionRef = useRef(0);
+  // Incremented when a passphrase rotation succeeds; lets a queued save detect
+  // that its captured passphrase is stale even after relock cleared the ref.
+  const passphraseVersionRef = useRef(0);
   // Writes are chained so an older seal can never land after a newer one.
   const writeQueue = useRef<Promise<void>>(Promise.resolve());
 
@@ -30,11 +33,17 @@ export function useVaultPersistence(listId: number) {
       const captured = passphraseRef.current;
       if (!captured) return;
       const session = sessionRef.current;
+      const version = passphraseVersionRef.current;
       itemsRef.current = nextItems;
       // Resolve the passphrase when the queued write runs so a mutation queued
-      // behind a passphrase change seals with the new passphrase.
-      const run = writeQueue.current.then(() =>
-        vaultRepo.saveUnlocked(listId, passphraseRef.current ?? captured, nextItems));
+      // behind a passphrase change seals with the new passphrase. If the
+      // session relocked after a rotation, skip instead of sealing with the
+      // stale captured passphrase.
+      const run = writeQueue.current.then(() => {
+        const current = passphraseRef.current;
+        if (!current && passphraseVersionRef.current !== version) return undefined;
+        return vaultRepo.saveUnlocked(listId, current ?? captured, nextItems);
+      });
       writeQueue.current = run.then(
         () => undefined,
         () => undefined,
@@ -67,6 +76,7 @@ export function useVaultPersistence(listId: number) {
         setWrongPassphrase(false);
         setUnlocked(true);
       } catch (error) {
+        if (sessionRef.current !== session) return;
         if (isWrongPassphrase(error)) {
           setWrongPassphrase(true);
           return;
@@ -113,6 +123,7 @@ export function useVaultPersistence(listId: number) {
       // that next save starts.
       const run = writeQueue.current.then(async () => {
         await vaultRepo.changePassphrase(listId, currentPassphrase, newPassphrase);
+        passphraseVersionRef.current += 1;
         if (sessionRef.current === session) passphraseRef.current = newPassphrase;
       });
       writeQueue.current = run.then(

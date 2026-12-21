@@ -59,6 +59,7 @@ export default function ListDetailListConfirmModals({
         onCancel={deleteConfirm.onCancel}
         onConfirm={deleteConfirm.onConfirm}
         destructive
+        busy={deleteConfirm.busy}
       />
     </>
   );

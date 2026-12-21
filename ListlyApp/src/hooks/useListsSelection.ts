@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { listRepo, collectionRepo } from '../database';
 import { logError } from '../utils/errors';
 import { resolvePinSelectionState } from '../utils/pinSelection';
@@ -34,10 +34,13 @@ export function useListsSelection({
     [selectedListItems, selectedCollectionItems],
   );
   const allSelectedPinned = pinState.allPinned;
+  // Blocks a second pin tap landing in the same tick before refresh settles.
+  const pinningRef = useRef(false);
 
   const handlePinPress = useMemo(
     () => () => {
-      if (!pinState.hasSelection) return;
+      if (!pinState.hasSelection || pinningRef.current) return;
+      pinningRef.current = true;
       const nextPinned = pinState.nextPinned;
       const { scope } = pinState;
       void (async () => {
@@ -53,7 +56,11 @@ export function useListsSelection({
         } finally {
           // A partial write (or a failure after some writes) must still reload
           // so the grid does not keep stale stars/order.
-          await refresh();
+          try {
+            await refresh();
+          } finally {
+            pinningRef.current = false;
+          }
         }
       })();
     },

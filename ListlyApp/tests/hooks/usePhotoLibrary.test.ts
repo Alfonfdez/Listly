@@ -102,6 +102,23 @@ describe('usePhotoLibrary', () => {
     expect(result.current.library?.groups[0]?.items[0]?.name).toBe('Bread');
   });
 
+  it('ignores a load that resolves after unmount', async () => {
+    let resolveItems!: (items: Item[]) => void;
+    repoMocks.listAll.mockReturnValueOnce(new Promise<Item[]>(resolve => {
+      resolveItems = resolve;
+    }));
+    const { unmount } = await renderHook(() => usePhotoLibrary());
+    unmount();
+
+    await act(async () => {
+      resolveItems([ITEM]);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(fileMocks.listStoredPhotoFiles).not.toHaveBeenCalled();
+  });
+
   it('reports a load failure', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     repoMocks.listAll.mockRejectedValue(new Error('db down'));

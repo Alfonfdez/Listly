@@ -3510,6 +3510,19 @@ Status: done.
 
 Spec: (bugfixes and refactors, no requirement changes).
 
+## Load sequencing, vault rotation and delete guards
+
+Status: done.
+
+- Sequence `AppContext` initial/refresh loads so only the newest result applies data (unmount bumps the sequence); add stale initial/refresh race regressions.
+- Track vault passphrase version so a queued save after rotation+relock is skipped instead of sealing with the stale passphrase; ignore wrong-passphrase rejections after relock; add regressions.
+- Add busy state to list deletion and pass it to the delete-list `ConfirmModal`; guard `deleteList`/`moveListTo`; add direct 5-case `useListDetailActions.test.ts`.
+- Add same-tick ref guards to `useSelectMode`, `useCollectionDeleteFlow`, `useBatchItemActions`, `useItemEditing`, `useListsSelection` and `useBackupExport`; add direct 5-case `useBatchItemActions.test.ts`/`useBackupExport.test.ts` and regressions.
+- Invalidate `usePhotoLibrary` loads on unmount; add late-load regression.
+- Tests: 394 files / 2516 tests. Phone: release APK smoke verified Home counts, Deuda delete-list confirm open+cancel and Settings Data delete-all confirm open+cancel unchanged; no data written at OS font scale 1.0.
+
+Spec: (bugfixes, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

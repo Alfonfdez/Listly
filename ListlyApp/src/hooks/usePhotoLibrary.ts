@@ -48,5 +48,10 @@ export function usePhotoLibrary() {
     void load();
   }, [load, dataVersion]);
 
+  useEffect(() => () => {
+    // Invalidate an in-flight load so it cannot update state after unmount.
+    loadSeq.current += 1;
+  }, []);
+
   return { ...state, reload: load };
 }
