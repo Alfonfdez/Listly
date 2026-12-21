@@ -3584,6 +3584,19 @@ Status: done.
 
 Spec: spec/features/003-list-detail-screen/1-spec.md, spec/features/002-db-design/1-spec.md.
 
+## List reveal helper extraction
+
+Status: done.
+
+- Moved the generic frame scheduler (`FrameHandle`, `requestFrame`, `cancelFrame`, 16ms node fallback) out of `hooks/useRowReveal.ts` into `utils/frame.ts`; `useRowReveal` and `useItemScroll` now import it directly.
+- Extracted the row measurement and stability checks from `useRowReveal` into `utils/itemScroll.ts` (`measureRevealRow` for the `measureLayout`/validated paired-measure paths and `sameRevealMeasurement` for row/metrics tolerance), leaving the hook responsible for refs, timers, retries, timeout and scrolling; `RevealMetrics` stays re-exported from the hook.
+- Simplified `useAddItemSubmit` with one outer `try/finally` for `addingRef`/`adding` cleanup while preserving insert, duplicate, post-insert cleanup and rapid-resubmit behavior.
+- Deduplicated the case-insensitive item-name check in `itemRepo.create`/`update` through a local `assertUniqueItemName` helper.
+- Tests: new `frame.test.ts` (5 cases) and extended `itemScroll.test.ts` (5 direct `measureRevealRow`/`sameRevealMeasurement` cases); existing `useRowReveal`, `useItemScroll`, `useAddItemSubmit` and `itemRepo` suites stay integration gates. Gate: `npm run test:all` green (400 files / 2584 tests), harness baseline updated.
+- Phone smoke (release APK on `R5CX303MYNH`): opened Home and Deuda list detail, verified rows/add composer rendered, cancelled without writing; app force-stopped at OS font scale 1.0, no data changed.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

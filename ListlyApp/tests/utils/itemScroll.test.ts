@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { isListAtBottom, isValidRevealMeasurement, revealScrollTarget } from '../../src/utils/itemScroll';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  isListAtBottom,
+  isValidRevealMeasurement,
+  measureRevealRow,
+  revealScrollTarget,
+  sameRevealMeasurement,
+  type MeasuredHandle,
+} from '../../src/utils/itemScroll';
 
 const METRICS = {
   offset: 0,
@@ -38,6 +45,91 @@ describe('isValidRevealMeasurement', () => {
 
   it('keeps accepting a row past a stale content height', () => {
     expect(isValidRevealMeasurement({ rowTop: 1100, rowHeight: 100, contentHeight: 1100 })).toBe(true);
+  });
+});
+
+describe('measureRevealRow', () => {
+  it('returns the row position from measureLayout when available', () => {
+    const measureLayout = vi.fn((
+      _relativeTo: unknown,
+      onSuccess: (x: number, y: number, width: number, height: number) => void,
+    ) => onSuccess(0, 400, 300, 60));
+    const row: MeasuredHandle = { measureLayout };
+    const inner: MeasuredHandle = {};
+    const onResult = vi.fn();
+
+    measureRevealRow(row, inner, onResult);
+
+    expect(measureLayout).toHaveBeenCalledWith(inner, expect.any(Function), expect.any(Function));
+    expect(onResult).toHaveBeenCalledWith({ rowTop: 400, rowHeight: 60 });
+  });
+
+  it('returns a stable paired page measurement when measureLayout is unavailable', () => {
+    const inner: MeasuredHandle = {
+      measure: callback => callback(0, 0, 375, 1200, 0, 0),
+    };
+    const row: MeasuredHandle = {
+      measure: callback => callback(0, 800, 300, 60, 0, 800),
+    };
+    const onResult = vi.fn();
+
+    measureRevealRow(row, inner, onResult);
+
+    expect(onResult).toHaveBeenCalledWith({ rowTop: 800, rowHeight: 60 });
+  });
+
+  it('rejects paired measurements when the content view moves between them', () => {
+    let calls = 0;
+    const inner: MeasuredHandle = {
+      measure: (callback) => {
+        calls += 1;
+        callback(0, 0, 375, 1200, 0, calls === 1 ? 0 : 100);
+      },
+    };
+    const row: MeasuredHandle = {
+      measure: callback => callback(0, 800, 300, 60, 0, 800),
+    };
+    const onResult = vi.fn();
+
+    measureRevealRow(row, inner, onResult);
+
+    expect(onResult).toHaveBeenCalledWith(null);
+  });
+
+  it('reports null when measureLayout fails or throws', () => {
+    const failing: MeasuredHandle = {
+      measureLayout: (_relativeTo, _onSuccess, onFail) => onFail?.(),
+    };
+    const throwing: MeasuredHandle = {
+      measureLayout: () => {
+        throw new Error('not mounted');
+      },
+    };
+    const onFailResult = vi.fn();
+    const onThrowResult = vi.fn();
+
+    measureRevealRow(failing, {}, onFailResult);
+    measureRevealRow(throwing, {}, onThrowResult);
+
+    expect(onFailResult).toHaveBeenCalledWith(null);
+    expect(onThrowResult).toHaveBeenCalledWith(null);
+  });
+
+  it('requires stable row geometry and scroll metrics between frames', () => {
+    const frame = {
+      rowTop: 800,
+      rowHeight: 60,
+      metrics: { offset: 0, contentHeight: 1200, viewportHeight: 500 },
+    };
+
+    expect(sameRevealMeasurement(null, frame)).toBe(false);
+    expect(sameRevealMeasurement(frame, { ...frame })).toBe(true);
+    expect(sameRevealMeasurement(frame, { ...frame, rowTop: 810 })).toBe(false);
+    expect(sameRevealMeasurement(frame, { ...frame, rowHeight: 70 })).toBe(false);
+    expect(sameRevealMeasurement(frame, {
+      ...frame,
+      metrics: { ...frame.metrics, viewportHeight: 600 },
+    })).toBe(false);
   });
 });
 

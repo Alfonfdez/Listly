@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
+import { cancelFrame, requestFrame, type FrameHandle } from '../utils/frame';
 import { isListAtBottom } from '../utils/itemScroll';
-import {
-  cancelFrame,
-  requestFrame,
-  useRowReveal,
-  type FrameHandle,
-  type ItemListScrollRef,
-} from './useRowReveal';
+import { useRowReveal, type ItemListScrollRef } from './useRowReveal';
 
 export type { ItemListScrollRef } from './useRowReveal';
 
