@@ -1,4 +1,4 @@
-import { desc, eq, inArray, ne, type SQL } from 'drizzle-orm';
+import { desc, eq, inArray } from 'drizzle-orm';
 import { read, write } from '../access';
 import type { DrizzleDb } from '../drizzle/engine';
 import { lists, items } from '../drizzle/schema';
@@ -10,8 +10,8 @@ import { pickDefined } from '../../utils/pickDefined';
 import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { countRows, countsSelection, nextPosition, positionsPerContainer, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, inCollection } from './shared';
-import { picturesOfLists, writeDeletingPhotos } from './photoReferences';
+import { countsSelection, nextPosition, positionsPerContainer, copyItemsInto, requireCreatedRow, inCollection, nameExists } from './shared';
+import { deleteListsWithPhotos, writeDeletingPhotos } from './photoReferences';
 
 export type NewList = Omit<
   List,
@@ -193,20 +193,12 @@ export const listRepo = {
   },
 
   async delete(id: number): Promise<void> {
-    await writeDeletingPhotos(async db => {
-      const photos = await picturesOfLists(db, [id]);
-      await db.delete(lists).where(eq(lists.id, id)).run();
-      return photos;
-    });
+    await writeDeletingPhotos(db => deleteListsWithPhotos(db, [id]));
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    await writeDeletingPhotos(async db => {
-      const photos = await picturesOfLists(db, ids);
-      await db.delete(lists).where(inArray(lists.id, ids)).run();
-      return photos;
-    });
+    await writeDeletingPhotos(db => deleteListsWithPhotos(db, ids));
   },
 
   async withCounts(): Promise<ListWithCounts[]> {
@@ -235,10 +227,6 @@ export const listRepo = {
   },
 
   async existsByName(name: string, excludeId?: number): Promise<boolean> {
-    return read(async db => {
-      const conditions: SQL[] = [caseInsensitiveEquals(lists.name, name)];
-      if (excludeId !== undefined) conditions.push(ne(lists.id, excludeId));
-      return (await countRows(db, lists, conditions)) > 0;
-    });
+    return read(db => nameExists(db, lists, lists.name, lists.id, name, { excludeId }));
   },
 };
