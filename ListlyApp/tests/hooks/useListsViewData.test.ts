@@ -1,14 +1,8 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react-native';
+import { describe, expect, it } from 'vitest';
+import { renderHook } from '@testing-library/react-native';
 import { useListsViewData } from '../../src/hooks/useListsViewData';
 import { LIST_VIEW_MODES } from '../../src/constants/types';
 import type { CollectionWithCounts, ListWithCounts } from '../../src/database/types';
-
-const { reorderFromDrag } = vi.hoisted(() => ({ reorderFromDrag: vi.fn(async () => {}) }));
-
-vi.mock('../../src/database', () => ({
-  collectionRepo: { reorderFromDrag },
-}));
 
 function list(id: number, name: string, collectionId: number | null = null): ListWithCounts {
   return {
@@ -33,8 +27,6 @@ function collection(id: number, name: string): CollectionWithCounts {
 const noItemNames = new Map<number, string[]>();
 
 describe('useListsViewData', () => {
-  beforeEach(() => vi.clearAllMocks());
-
   const base = {
     lists: [list(1, 'Groceries'), list(2, 'Work', 5)],
     collections: [collection(5, 'Home'), collection(6, 'Study')],
@@ -42,7 +34,6 @@ describe('useListsViewData', () => {
     baseLists: [list(1, 'Groceries')],
     itemNamesByListId: noItemNames,
     query: '',
-    refresh: vi.fn(async () => true),
   };
 
   it('scopes base lists on Home', async () => {
@@ -81,18 +72,5 @@ describe('useListsViewData', () => {
         itemNamesByListId: new Map([[1, ['Milk', 'Coffee beans']]]),
       }));
     expect(result.current.filteredLists.map(l => l.id)).toEqual([1]);
-  });
-
-  it('moves collections accessibly by one slot and refreshes', async () => {
-    const refresh = vi.fn(async () => true);
-    const { result } = await renderHook(() =>
-      useListsViewData({ ...base, mode: LIST_VIEW_MODES.home, refresh }));
-
-    await act(async () => {
-      result.current.moveCollectionBy(5, 1);
-    });
-
-    expect(reorderFromDrag).toHaveBeenCalledWith([6, 5], 5, null);
-    expect(refresh).toHaveBeenCalled();
   });
 });

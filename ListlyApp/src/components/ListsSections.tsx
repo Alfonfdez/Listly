@@ -1,4 +1,3 @@
-import type { SortableGridDragEndParams } from 'react-native-sortables';
 import type { CollectionWithCounts } from '../database/types';
 import { useListsSectionsLayout } from '../hooks/useListsSectionsLayout';
 import type { ListsDragHandlers } from '../hooks/useListsDrag';
@@ -18,11 +17,8 @@ interface Props {
   selectedCollectionIds: ReadonlySet<number>;
   onToggleItem: (id: number) => void;
   onToggleCollection: (id: number) => void;
-  displayCollections: CollectionWithCounts[];
   collections: CollectionWithCounts[];
   lockedListIds: ReadonlySet<number>;
-  moveCollectionBy: (id: number, delta: -1 | 1) => void;
-  handleCollectionsDragEnd: (params: SortableGridDragEndParams<CollectionWithCounts>) => void;
   drag: ListsDragHandlers;
 }
 

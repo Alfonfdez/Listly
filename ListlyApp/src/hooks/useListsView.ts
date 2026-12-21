@@ -44,25 +44,23 @@ export function useListsView({
     }, [refresh]),
   );
 
-  const { filteredLists, filteredCollections, moveCollectionBy } =
-    useListsViewData({
-      mode,
-      collectionId,
-      query,
-      lists,
-      collections,
-      listsByCollectionId,
-      baseLists,
-      itemNamesByListId,
-      refresh,
-    });
+  const { filteredLists, filteredCollections } = useListsViewData({
+    mode,
+    collectionId,
+    query,
+    lists,
+    collections,
+    listsByCollectionId,
+    baseLists,
+    itemNamesByListId,
+  });
 
   const drag = useListsDrag({
     refresh,
     filteredLists,
     filteredCollections,
   });
-  const { displayCollections, handleCollectionsDragEnd, resetDragState } = drag;
+  const { displayCollections, resetDragState } = drag;
 
   // Safety net: never leave the drag session active after the screen loses
   // focus (a drag gesture interrupted by navigation).
@@ -99,10 +97,7 @@ export function useListsView({
     loading,
     collections,
     lockedListIds,
-    displayCollections,
     drag,
-    moveCollectionBy,
-    handleCollectionsDragEnd,
     allSelectedPinned,
     handlePinPress,
     searching,

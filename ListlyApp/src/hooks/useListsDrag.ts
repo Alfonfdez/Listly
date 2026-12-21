@@ -35,6 +35,7 @@ export function useListsDrag({
     displayCollections,
     handleDragEnd,
     handleCollectionsDragEnd,
+    moveCollectionBy: session.handleCollectionMove,
   };
 }
 

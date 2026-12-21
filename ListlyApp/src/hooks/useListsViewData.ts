@@ -2,11 +2,7 @@ import { useMemo } from 'react';
 import { filterCollectionsByQuery } from '../utils/collectionSearch';
 import { filterListsByQuery } from '../utils/search';
 import { resolveListsViewScope } from '../utils/listsViewScope';
-import { resolvePinOnDrop } from '../utils/pinDrop';
-import { moveWithinOrder } from '../utils/order';
-import { type ListViewMode } from '../constants/types';
-import { collectionRepo } from '../database';
-import { runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
+import type { ListViewMode } from '../constants/types';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 
 interface Options {
@@ -18,7 +14,6 @@ interface Options {
   listsByCollectionId: Map<number, ListWithCounts[]>;
   baseLists: ListWithCounts[];
   itemNamesByListId: Map<number, string[]>;
-  refresh: () => Promise<boolean>;
 }
 
 export function useListsViewData({
@@ -30,7 +25,6 @@ export function useListsViewData({
   listsByCollectionId,
   baseLists,
   itemNamesByListId,
-  refresh,
 }: Options) {
   const scopeLists = useMemo(
     () => resolveListsViewScope({
@@ -53,21 +47,5 @@ export function useListsViewData({
     [collections, query],
   );
 
-  const moveCollectionBy = useMemo(
-    () => (id: number, delta: -1 | 1) => {
-      const target = moveWithinOrder(filteredCollections, id, delta);
-      if (!target) return;
-      const pin = resolvePinOnDrop(filteredCollections, target.fromIndex, target.toIndex);
-      void (async () => {
-        await runSafelyAsync(
-          collectionRepo.reorderFromDrag(target.ids, id, pin),
-          ERROR_SCOPE.reorderCollections,
-        );
-        await refresh();
-      })();
-    },
-    [refresh, filteredCollections],
-  );
-
-  return { scopeLists, filteredLists, filteredCollections, moveCollectionBy };
+  return { scopeLists, filteredLists, filteredCollections };
 }
