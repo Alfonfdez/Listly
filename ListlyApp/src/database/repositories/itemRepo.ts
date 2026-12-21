@@ -2,6 +2,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, lists } from '../drizzle/schema';
 import type { Item, ItemSearchRow } from '../types';
+import type { DrizzleDb } from '../drizzle/engine';
 import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
@@ -9,6 +10,19 @@ import { toFlag } from '../../utils/flags';
 import { nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, nameExists } from './shared';
 import { deleteItemsWithPhotos, picturesOfLists, writeDeletingPhotos } from './photoReferences';
 import { DOMAIN_ERRORS, DuplicateItemNameError } from '../../constants/domainErrors';
+
+async function assertUniqueItemName(
+  db: DrizzleDb,
+  listId: number,
+  name: string,
+  excludeId?: number,
+): Promise<void> {
+  const duplicate = await nameExists(db, items, items.name, items.id, name.trim(), {
+    excludeId,
+    where: [eq(items.list_id, listId)],
+  });
+  if (duplicate) throw new DuplicateItemNameError();
+}
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
@@ -59,10 +73,7 @@ export const itemRepo = {
     quantity?: number;
   }): Promise<Item> {
     return write(async db => {
-      const duplicate = await nameExists(db, items, items.name, items.id, data.name.trim(), {
-        where: [eq(items.list_id, data.list_id)],
-      });
-      if (duplicate) throw new DuplicateItemNameError();
+      await assertUniqueItemName(db, data.list_id, data.name);
       const position = data.position
         ?? await nextPosition(db, items, items.position, eq(items.list_id, data.list_id));
       const rows = await db
@@ -110,11 +121,7 @@ export const itemRepo = {
           .where(eq(items.id, id))
           .get();
         if (!row) return;
-        const duplicate = await nameExists(db, items, items.name, items.id, data.name.trim(), {
-          excludeId: id,
-          where: [eq(items.list_id, row.list_id)],
-        });
-        if (duplicate) throw new DuplicateItemNameError();
+        await assertUniqueItemName(db, row.list_id, data.name, id);
       }
       await db
         .update(items)

@@ -4,6 +4,33 @@ interface ListMetrics {
   viewportHeight: number;
 }
 
+export interface RevealMetrics {
+  offset: number;
+  contentHeight: number;
+  viewportHeight: number;
+}
+
+type MeasureCallback = (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void;
+type MeasureLayoutCallback = (x: number, y: number, width: number, height: number) => void;
+
+export type MeasuredHandle = {
+  measure?: (callback: MeasureCallback) => void;
+  measureLayout?: (
+    relativeTo: unknown,
+    onSuccess: MeasureLayoutCallback,
+    onFail?: () => void,
+  ) => void;
+};
+
+export interface RevealMeasurementResult {
+  rowTop: number;
+  rowHeight: number;
+}
+
+export interface RevealFrame extends RevealMeasurementResult {
+  metrics: RevealMetrics;
+}
+
 interface RevealInput extends ListMetrics {
   rowTop: number;
   rowHeight: number;
@@ -20,6 +47,7 @@ export interface RevealMeasurement {
 /** How close to the bottom (px) still counts as "at the bottom". */
 const AT_BOTTOM_THRESHOLD_PX = 24;
 const REVEAL_MEASUREMENT_TOLERANCE_PX = 1;
+const REVEAL_STABLE_TOLERANCE_PX = 0.5;
 
 /**
  * True when a measured row has a real height and starts at or below the
@@ -33,6 +61,72 @@ export function isValidRevealMeasurement({
 }: RevealMeasurement): boolean {
   if (rowHeight <= 0 || contentHeight <= 0) return false;
   return rowTop >= -REVEAL_MEASUREMENT_TOLERANCE_PX;
+}
+
+/** True when two consecutive frames have a settled row and scroll metrics. */
+export function sameRevealMeasurement(previous: RevealFrame | null, current: RevealFrame): boolean {
+  if (previous === null) return false;
+  return Math.abs(current.rowTop - previous.rowTop) <= REVEAL_STABLE_TOLERANCE_PX
+    && Math.abs(current.rowHeight - previous.rowHeight) <= REVEAL_STABLE_TOLERANCE_PX
+    && Math.abs(current.metrics.offset - previous.metrics.offset) <= REVEAL_STABLE_TOLERANCE_PX
+    && Math.abs(current.metrics.contentHeight - previous.metrics.contentHeight) <= REVEAL_STABLE_TOLERANCE_PX
+    && Math.abs(current.metrics.viewportHeight - previous.metrics.viewportHeight) <= REVEAL_STABLE_TOLERANCE_PX;
+}
+
+/**
+ * Measures a row relative to the scroll content view. Prefers a single native
+ * `measureLayout` call; otherwise validates paired page measurements by
+ * re-measuring the content view around the row so an in-flight scroll cannot
+ * corrupt the content-relative top.
+ */
+export function measureRevealRow(
+  row: MeasuredHandle | undefined,
+  inner: MeasuredHandle | null | undefined,
+  onResult: (result: RevealMeasurementResult | null) => void,
+): void {
+  if (!inner) {
+    onResult(null);
+    return;
+  }
+  if (row?.measureLayout) {
+    let settled = false;
+    const onFail = () => {
+      if (settled) return;
+      settled = true;
+      onResult(null);
+    };
+    try {
+      row.measureLayout(
+        inner,
+        (_x, y, _width, height) => {
+          if (settled) return;
+          settled = true;
+          onResult({ rowTop: y, rowHeight: height });
+        },
+        onFail,
+      );
+    } catch {
+      onFail();
+    }
+    return;
+  }
+  const rowMeasure = row?.measure;
+  const innerMeasure = inner.measure;
+  if (!rowMeasure || !innerMeasure) {
+    onResult(null);
+    return;
+  }
+  innerMeasure((_ix, _iy, _iw, _ih, _ipx, innerBefore) => {
+    rowMeasure((_x, _y, _width, height, _px, rowPageY) => {
+      innerMeasure((_ix2, _iy2, _iw2, _ih2, _ipx2, innerAfter) => {
+        if (Math.abs(innerAfter - innerBefore) > REVEAL_STABLE_TOLERANCE_PX) {
+          onResult(null);
+          return;
+        }
+        onResult({ rowTop: rowPageY - innerBefore, rowHeight: height });
+      });
+    });
+  });
 }
 
 /**

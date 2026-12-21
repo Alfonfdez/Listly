@@ -59,44 +59,44 @@ export function useAddItemSubmit({
     const payload = draft.buildPayload();
     addingRef.current = true;
     setAdding(true);
-    let created: Item | null;
     try {
-      const data: AddItemSubmitData = {
-        name: payload.name,
-        note: payload.note,
-        pictures: photosAllowed ? serializeItemPhotos(payload.photos) : null,
-        amount_minor: payload.amountMinor,
-        quantity: payload.quantity,
-      };
-      created = onSubmitOverride
-        ? await onSubmitOverride(data)
-        : await itemRepo.create({ list_id: listId, checked: 0, ...data });
-    } catch (err) {
-      if (err instanceof DuplicateItemNameError) {
-        draft.setNameError('item_name_duplicate');
-      } else {
+      let created: Item | null;
+      try {
+        const data: AddItemSubmitData = {
+          name: payload.name,
+          note: payload.note,
+          pictures: photosAllowed ? serializeItemPhotos(payload.photos) : null,
+          amount_minor: payload.amountMinor,
+          quantity: payload.quantity,
+        };
+        created = onSubmitOverride
+          ? await onSubmitOverride(data)
+          : await itemRepo.create({ list_id: listId, checked: 0, ...data });
+      } catch (err) {
+        if (err instanceof DuplicateItemNameError) {
+          draft.setNameError('item_name_duplicate');
+        } else {
+          logError(ERROR_SCOPE.addItem, err);
+        }
+        return;
+      }
+      completedNameRef.current = submittedName === '' ? null : submittedName;
+      try {
+        await draft.finalizePhotos();
+      } catch (err) {
+        // The row is already written; cleanup must not keep the draft so a
+        // retry cannot insert the same item twice.
         logError(ERROR_SCOPE.addItem, err);
       }
-      addingRef.current = false;
-      setAdding(false);
-      return;
-    }
-    completedNameRef.current = submittedName === '' ? null : submittedName;
-    try {
-      await draft.finalizePhotos();
-    } catch (err) {
-      // The row is already written; cleanup must not keep the draft so a
-      // retry cannot insert the same item twice.
-      logError(ERROR_SCOPE.addItem, err);
-    }
-    draft.reset();
-    onSubmitted?.();
-    // Only a written row can be scrolled to; a failed insert keeps the
-    // draft and must not move the list.
-    try {
-      await onAdded(created);
-    } catch (err) {
-      logError(ERROR_SCOPE.addItem, err);
+      draft.reset();
+      onSubmitted?.();
+      // Only a written row can be scrolled to; a failed insert keeps the
+      // draft and must not move the list.
+      try {
+        await onAdded(created);
+      } catch (err) {
+        logError(ERROR_SCOPE.addItem, err);
+      }
     } finally {
       addingRef.current = false;
       setAdding(false);
