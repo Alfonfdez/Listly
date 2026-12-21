@@ -173,4 +173,41 @@ describe('repository helpers', () => {
     await expect(itemRepo.listByList(a.id)).resolves.toEqual([]);
     await expect(listRepo.get(b.id)).resolves.toMatchObject({ name: 'B' });
   });
+
+  it('updateWithTimestamp ignores an empty patch', async () => {
+    const { drizzle, listRepo, shared, schema } = await setup();
+    const list = await listRepo.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline' });
+    await drizzle
+      .update(schema.lists)
+      .set({ updated_at: '2000-01-01 00:00:00' })
+      .where(eq(schema.lists.id, list.id))
+      .run();
+
+    await shared.updateWithTimestamp(schema.lists, schema.lists.id, list.id, {});
+
+    await expect(listRepo.get(list.id)).resolves.toMatchObject({
+      name: 'A',
+      updated_at: '2000-01-01 00:00:00',
+    });
+  });
+
+  it('updateWithTimestamp applies defined fields and stamps updated_at', async () => {
+    const { drizzle, listRepo, shared, schema } = await setup();
+    const list = await listRepo.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline' });
+    await drizzle
+      .update(schema.lists)
+      .set({ updated_at: '2000-01-01 00:00:00' })
+      .where(eq(schema.lists.id, list.id))
+      .run();
+
+    await shared.updateWithTimestamp(schema.lists, schema.lists.id, list.id, {
+      name: 'Renamed',
+      color: undefined,
+    });
+
+    const updated = await listRepo.get(list.id);
+    expect(updated?.name).toBe('Renamed');
+    expect(updated?.color).toBe('#22D3EE');
+    expect(updated?.updated_at).not.toBe('2000-01-01 00:00:00');
+  });
 });

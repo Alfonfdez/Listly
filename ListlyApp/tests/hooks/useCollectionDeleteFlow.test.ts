@@ -139,6 +139,27 @@ describe('useCollectionDeleteFlow', () => {
     errorSpy.mockRestore();
   });
 
+  it('refreshes after a partial failure once collections were deleted', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    repoMocks.deleteLists.mockRejectedValueOnce(new Error('list delete failed'));
+    const options = makeOptions();
+    const { result } = await renderHook(() => useCollectionDeleteFlow(options));
+
+    await act(async () => {
+      result.current.openCollectionDelete();
+    });
+    await act(async () => {
+      await result.current.confirmCollectionDelete('cascade');
+    });
+
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('delete selected collections'));
+    expect(options.refresh).toHaveBeenCalledTimes(1);
+    expect(options.clearSelectedCollections).toHaveBeenCalledTimes(1);
+    expect(options.exitSelectMode).toHaveBeenCalledTimes(1);
+    expect(result.current.collectionDeleteVisible).toBe(false);
+    errorSpy.mockRestore();
+  });
+
   it('uses updated selection ids after rerender', async () => {
     const first = makeOptions();
     const { result, rerender } = await renderHook(

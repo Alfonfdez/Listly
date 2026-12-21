@@ -156,6 +156,30 @@ describe('usePhotoDeleteFlow', () => {
     expect(options.reload).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores a second same-tick accept before busy renders', async () => {
+    let resolveRefs!: (value: { refsRemoved: number; filesReleased: number }) => void;
+    const pending = new Promise<{ refsRemoved: number; filesReleased: number }>(resolve => {
+      resolveRefs = resolve;
+    });
+    repoMocks.removePhotoRefs.mockReturnValueOnce(pending);
+    const options = makeOptions();
+    const { result } = await renderHook(() => usePhotoDeleteFlow(options));
+
+    await act(async () => result.current.openDeleteConfirm());
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.acceptDelete();
+      await result.current.acceptDelete();
+    });
+    expect(repoMocks.removePhotoRefs).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveRefs({ refsRemoved: 1, filesReleased: 0 });
+      await first;
+    });
+    expect(result.current.busy).toBe(false);
+  });
+
   it('logs failures, closes the confirmation and keeps follow-up actions untouched', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     repoMocks.removePhotoRefs.mockRejectedValueOnce(new Error('disk full'));

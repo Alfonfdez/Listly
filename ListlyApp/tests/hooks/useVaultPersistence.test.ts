@@ -225,4 +225,87 @@ describe('useVaultPersistence', () => {
     expect(vaultRepoMock.removeLock).toHaveBeenCalledWith(1, 'new');
     expect(result.current.unlocked).toBe(false);
   });
+
+  it('ignores an unlock that resolves after relock', async () => {
+    let resolveUnlock!: (items: UnlockedItems) => void;
+    vaultRepoMock.unlock.mockImplementationOnce(() => new Promise<UnlockedItems>(resolve => {
+      resolveUnlock = resolve;
+    }));
+    const { result } = await renderHook(() => useVaultPersistence(1));
+
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = result.current.unlock('pw');
+    });
+    await act(async () => {
+      result.current.relock();
+    });
+    await act(async () => {
+      resolveUnlock([record(1, 0)]);
+      await pending;
+    });
+
+    expect(result.current.unlocked).toBe(false);
+    expect(result.current.items).toEqual([]);
+    expect(result.current.readItems()).toEqual([]);
+  });
+
+  it('ignores a passphrase change that settles after relock', async () => {
+    vaultRepoMock.unlock.mockResolvedValueOnce([record(1, 0)]);
+    const { result } = await renderHook(() => useVaultPersistence(1));
+    await act(async () => {
+      await result.current.unlock('pw');
+    });
+    vaultRepoMock.saveUnlocked.mockClear();
+    let finishChange!: () => void;
+    vaultRepoMock.changePassphrase.mockImplementationOnce(() => new Promise<void>(resolve => {
+      finishChange = resolve;
+    }));
+    let change!: Promise<void>;
+    await act(async () => {
+      change = result.current.changePassphrase('pw', 'new');
+    });
+    await act(async () => {
+      result.current.relock();
+      finishChange();
+      await change;
+    });
+    await act(async () => {
+      await result.current.mutate(current => [...current, record(2, 1)]);
+    });
+
+    expect(vaultRepoMock.saveUnlocked).not.toHaveBeenCalled();
+  });
+
+  it('seals a mutation queued during passphrase rotation with the new passphrase', async () => {
+    vaultRepoMock.unlock.mockResolvedValueOnce([record(1, 0)]);
+    const { result } = await renderHook(() => useVaultPersistence(1));
+    await act(async () => {
+      await result.current.unlock('pw');
+    });
+    vaultRepoMock.saveUnlocked.mockClear();
+    let finishChange!: () => void;
+    vaultRepoMock.changePassphrase.mockImplementationOnce(() => new Promise<void>(resolve => {
+      finishChange = resolve;
+    }));
+    let change!: Promise<void>;
+    await act(async () => {
+      change = result.current.changePassphrase('pw', 'new');
+    });
+    let mutation!: Promise<void>;
+    await act(async () => {
+      mutation = result.current.mutate(current => [...current, record(2, 1)]);
+    });
+    await act(async () => {
+      finishChange();
+      await change;
+      await mutation;
+    });
+
+    expect(vaultRepoMock.saveUnlocked).toHaveBeenCalledWith(
+      1,
+      'new',
+      [record(1, 0), record(2, 1)],
+    );
+  });
 });

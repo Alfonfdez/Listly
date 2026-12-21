@@ -6,9 +6,8 @@ import { collectionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { toFlag } from '../../utils/flags';
 import { dbTimestamp } from '../../utils/formatters';
-import { pickDefined } from '../../utils/pickDefined';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
-import { countsSelection, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, inCollection, nameExists } from './shared';
+import { countsSelection, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, inCollection, nameExists, updateWithTimestamp } from './shared';
 import { deleteListsWithPhotos, writeDeletingPhotos } from './photoReferences';
 import type { DrizzleDb } from '../drizzle/engine';
 
@@ -112,14 +111,10 @@ export const collectionRepo = {
   },
 
   async update(id: number, data: Partial<Omit<NewCollection, 'id' | 'created_at'>>): Promise<void> {
-    await write(async db => {
-      const set = pickDefined({
-        name: data.name,
-        color: data.color,
-        icon: data.icon,
-      });
-      if (Object.keys(set).length === 0) return;
-      await db.update(collections).set({ ...set, updated_at: dbTimestamp() }).where(eq(collections.id, id)).run();
+    await updateWithTimestamp(collections, collections.id, id, {
+      name: data.name,
+      color: data.color,
+      icon: data.icon,
     });
   },
 

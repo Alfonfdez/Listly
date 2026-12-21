@@ -129,6 +129,31 @@ describe('useBackupImport', () => {
     expect(importBackup).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores a second same-tick import while the first is pending', async () => {
+    pickBackupFile.mockResolvedValue('{"app":"Listly"}');
+    let finish!: (value: { missingPhotos: number }) => void;
+    importBackup.mockImplementationOnce(() => new Promise(resolve => {
+      finish = resolve;
+    }));
+    const options = makeOptions();
+    const { result } = await renderHook(() => useBackupImport(options));
+    await act(async () => {
+      await result.current.handleImport();
+    });
+
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.runImport();
+      await result.current.runImport();
+    });
+    expect(importBackup).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish({ missingPhotos: 0 });
+      await first;
+    });
+  });
+
   it('respects busy and reports import validation and runtime failures', async () => {
     pickBackupFile.mockResolvedValue('{"app":"Listly"}');
     const options = makeOptions();

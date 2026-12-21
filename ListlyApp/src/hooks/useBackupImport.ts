@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { Translations } from '../i18n/en';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { importBackup } from '../database/backupService';
@@ -33,6 +33,8 @@ export function useBackupImport({
   closeConfirm,
 }: Options) {
   const [pendingImport, setPendingImport] = useState<string | null>(null);
+  // Blocks a second confirm landing in the same tick before `busy` renders.
+  const runningRef = useRef(false);
 
   const handleImport = useCallback(async () => {
     try {
@@ -48,7 +50,8 @@ export function useBackupImport({
   }, [labels, openImportConfirm]);
 
   const runImport = useCallback(async () => {
-    if (!pendingImport || busy) return;
+    if (!pendingImport || busy || runningRef.current) return;
+    runningRef.current = true;
     setBusy(true);
     try {
       const result = await importBackup(pendingImport);
@@ -65,6 +68,7 @@ export function useBackupImport({
       if (failure.shouldLog) logError(ERROR_SCOPE.importBackup, error);
       showAlert(failure);
     } finally {
+      runningRef.current = false;
       setPendingImport(null);
       closeConfirm();
       setBusy(false);
