@@ -77,12 +77,17 @@ describe('itemCopy', () => {
   });
 
   it('copies rows in order with fields preserved and skips case-insensitive duplicates', async () => {
-    const { write, listRepo, itemRepo, itemCopy } = await setup();
+    const { db, write, listRepo, itemRepo, itemCopy } = await setup();
     const source = await listRepo.create({ name: 'Source', color: '#22D3EE', icon: 'cart-outline' });
     const target = await listRepo.create({ name: 'Target', color: '#34D399', icon: 'gift-outline' });
     await itemRepo.create({ list_id: source.id, name: 'Milk', checked: 1, note: 'note', pictures: '["file:///photo.jpg"]', position: 0, amount_minor: 1250, quantity: 2 });
     await itemRepo.create({ list_id: source.id, name: 'Bread', checked: 0, note: null, pictures: null, position: 1 });
-    await itemRepo.create({ list_id: source.id, name: 'milk', checked: 0, note: null, pictures: null, position: 2 });
+    await db.runAsync(
+      'INSERT INTO items (list_id, name, checked, note, position, pictures, amount_minor, quantity) VALUES (?, ?, 0, NULL, ?, NULL, NULL, 0)',
+      source.id,
+      'milk',
+      2,
+    );
     await itemRepo.create({ list_id: target.id, name: 'BREAD', checked: 0, note: null, pictures: null, position: 0 });
 
     await write(db => itemCopy.copyItemsInto(db, source.id, target.id));

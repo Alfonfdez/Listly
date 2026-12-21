@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isListAtBottom, revealScrollTarget } from '../../src/utils/itemScroll';
+import { isListAtBottom, isValidRevealMeasurement, revealScrollTarget } from '../../src/utils/itemScroll';
 
 const METRICS = {
   offset: 0,
@@ -17,6 +17,27 @@ describe('isListAtBottom', () => {
   it('is false above the bottom threshold', () => {
     expect(isListAtBottom({ ...METRICS, offset: 600 })).toBe(false);
     expect(isListAtBottom({ ...METRICS, offset: 0 })).toBe(false);
+  });
+});
+
+describe('isValidRevealMeasurement', () => {
+  it('accepts a real row at or below the content origin', () => {
+    expect(isValidRevealMeasurement({ rowTop: 0, rowHeight: 60, contentHeight: 1200 })).toBe(true);
+    expect(isValidRevealMeasurement({ rowTop: 800, rowHeight: 60, contentHeight: 1200 })).toBe(true);
+  });
+
+  it('rejects zero/negative row heights and zero content heights', () => {
+    expect(isValidRevealMeasurement({ rowTop: 0, rowHeight: 0, contentHeight: 1200 })).toBe(false);
+    expect(isValidRevealMeasurement({ rowTop: 0, rowHeight: -10, contentHeight: 1200 })).toBe(false);
+    expect(isValidRevealMeasurement({ rowTop: 0, rowHeight: 60, contentHeight: 0 })).toBe(false);
+  });
+
+  it('rejects a negative row top', () => {
+    expect(isValidRevealMeasurement({ rowTop: -20, rowHeight: 60, contentHeight: 1200 })).toBe(false);
+  });
+
+  it('keeps accepting a row past a stale content height', () => {
+    expect(isValidRevealMeasurement({ rowTop: 1100, rowHeight: 100, contentHeight: 1100 })).toBe(true);
   });
 });
 
@@ -54,5 +75,7 @@ describe('revealScrollTarget', () => {
   it('waits until the list has been measured', () => {
     expect(revealScrollTarget({ ...base, viewportHeight: 0, rowTop: 200, rowHeight: 60 })).toBeNull();
     expect(revealScrollTarget({ ...base, contentHeight: 0, rowTop: 200, rowHeight: 60 })).toBeNull();
+    expect(revealScrollTarget({ ...base, rowTop: 200, rowHeight: 0 })).toBeNull();
+    expect(revealScrollTarget({ ...base, rowTop: -1, rowHeight: 60 })).toBeNull();
   });
 });

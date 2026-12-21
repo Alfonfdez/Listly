@@ -6,6 +6,7 @@ import {
   cancelFrame,
   requestFrame,
   useRowReveal,
+  type FrameHandle,
   type ItemListScrollRef,
 } from './useRowReveal';
 
@@ -36,11 +37,23 @@ export function useItemScroll({ scrollRef, keyboardOpen }: Options) {
     viewportHeight: viewportRef.current,
   }), []);
 
-  const { registerRow, requestReveal } = useRowReveal({
+  const { registerRow, requestReveal: revealRow, hasPendingReveal } = useRowReveal({
     scrollRef,
     getMetrics,
     gap: ITEM_LIST_EDGE_GAP,
   });
+  const anchorFrameRef = useRef<FrameHandle | null>(null);
+  const cancelAnchor = useCallback(() => {
+    if (anchorFrameRef.current !== null) {
+      cancelFrame(anchorFrameRef.current);
+      anchorFrameRef.current = null;
+    }
+  }, []);
+  const requestReveal = useCallback((id: number | null | undefined) => {
+    // A reveal owns the next scroll; do not let a keyboard anchor override it.
+    cancelAnchor();
+    revealRow(id);
+  }, [cancelAnchor, revealRow]);
 
   const clampOffset = useCallback((contentHeight: number, viewportHeight: number) => {
     const maxOffset = Math.max(0, contentHeight - viewportHeight);
@@ -94,12 +107,14 @@ export function useItemScroll({ scrollRef, keyboardOpen }: Options) {
   useEffect(() => {
     const wasOpen = wasKeyboardOpenRef.current;
     wasKeyboardOpenRef.current = keyboardOpen;
-    if (!keyboardOpen || wasOpen || !atBottomRef.current) return undefined;
-    const frame = requestFrame(() => {
+    if (!keyboardOpen || wasOpen || !atBottomRef.current || hasPendingReveal()) return undefined;
+    anchorFrameRef.current = requestFrame(() => {
+      anchorFrameRef.current = null;
+      if (hasPendingReveal()) return;
       scrollRef.current?.scrollToEnd({ animated: false });
     });
-    return () => cancelFrame(frame);
-  }, [keyboardOpen, scrollRef]);
+    return cancelAnchor;
+  }, [keyboardOpen, scrollRef, hasPendingReveal, cancelAnchor]);
 
   return { registerRow, requestReveal, onScroll, onLayout, onContentSizeChange };
 }

@@ -31,9 +31,9 @@ function fakeRow(top: number, height: number) {
   return { node: { measure } as unknown as View, measure };
 }
 
-async function settle() {
+async function settle(ms = 200) {
   await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, 200));
+    await new Promise(resolve => setTimeout(resolve, ms));
   });
 }
 
@@ -140,6 +140,101 @@ describe('useRowReveal', () => {
       resolveFirstMeasure?.(0, 500, 300, 60, 0, 500);
     });
     await settle();
+
+    expect(reveal.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('waits for a zero-height transient row measurement before scrolling', async () => {
+    const reveal = renderReveal();
+    const { result } = await reveal.render();
+    let calls = 0;
+    const measure = vi.fn((callback: (x: number, y: number, w: number, h: number, px: number, py: number) => void) => {
+      calls += 1;
+      if (calls <= 6) callback(0, 0, 300, 0, 0, 0);
+      else callback(0, 800, 300, 60, 0, 800);
+    });
+    const row = { node: { measure } as unknown as View, measure };
+
+    await act(async () => {
+      result.current.registerRow(9, row.node);
+      result.current.requestReveal(9);
+    });
+
+    await waitFor(() => expect(reveal.scrollTo).toHaveBeenCalledWith({ y: 372, animated: true }), { timeout: 1500 });
+    expect(reveal.scrollTo).not.toHaveBeenCalledWith({ y: 0, animated: true });
+  });
+
+  it('retries when the content view moves between paired measurements', async () => {
+    const reveal = renderReveal();
+    const { result } = await reveal.render();
+    const row = fakeRow(800, 60);
+    let innerCalls = 0;
+    const innerMeasure = vi.fn((callback: (x: number, y: number, w: number, h: number, px: number, py: number) => void) => {
+      innerCalls += 1;
+      const pageY = innerCalls <= 2 ? (innerCalls === 1 ? 0 : 100) : 0;
+      callback(0, 0, 375, 1200, 0, pageY);
+    });
+    if (reveal.scrollRef.current) {
+      reveal.scrollRef.current.getInnerViewRef = () => ({ measure: innerMeasure });
+    }
+
+    await act(async () => {
+      result.current.registerRow(9, row.node);
+      result.current.requestReveal(9);
+    });
+
+    await waitFor(() => expect(reveal.scrollTo).toHaveBeenCalledWith({ y: 372, animated: true }));
+    expect(innerCalls).toBeGreaterThan(2);
+  });
+
+  it('waits until viewport metrics settle before scrolling', async () => {
+    const reveal = renderReveal();
+    const { result } = await reveal.render();
+    let calls = 0;
+    const measure = vi.fn((callback: (x: number, y: number, w: number, h: number, px: number, py: number) => void) => {
+      calls += 1;
+      if (calls === 2) reveal.metrics.viewportHeight = 700;
+      callback(0, 800, 300, 60, 0, 800);
+    });
+    const row = { node: { measure } as unknown as View, measure };
+
+    await act(async () => {
+      result.current.registerRow(9, row.node);
+      result.current.requestReveal(9);
+    });
+
+    await waitFor(() => expect(reveal.scrollTo).toHaveBeenCalledWith({ y: 172, animated: true }));
+    expect(reveal.scrollTo).not.toHaveBeenCalledWith({ y: 372, animated: true });
+  });
+
+  it('uses measureLayout relative to the content view when available', async () => {
+    const reveal = renderReveal();
+    const { result } = await reveal.render();
+    const measureLayout = vi.fn((
+      _relativeTo: unknown,
+      onSuccess: (x: number, y: number, width: number, height: number) => void,
+    ) => onSuccess(0, 800, 300, 60));
+    const row = { node: { measureLayout } as unknown as View };
+
+    await act(async () => {
+      result.current.registerRow(9, row.node);
+      result.current.requestReveal(9);
+    });
+
+    await waitFor(() => expect(reveal.scrollTo).toHaveBeenCalledWith({ y: 372, animated: true }));
+    expect(measureLayout).toHaveBeenCalled();
+  });
+
+  it('does not scroll when the row never settles before the timeout', async () => {
+    const reveal = renderReveal();
+    const { result } = await reveal.render();
+    const row = fakeRow(0, 0);
+
+    await act(async () => {
+      result.current.registerRow(9, row.node);
+      result.current.requestReveal(9);
+    });
+    await settle(1200);
 
     expect(reveal.scrollTo).not.toHaveBeenCalled();
   });

@@ -58,3 +58,125 @@ index a5b971e..7ef1b59 100644
    /**
     * Persist the state of the registry.
     */
+diff --git a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/BaseAsyncFunctionComponent.kt b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/BaseAsyncFunctionComponent.kt
+index 5429c42..6dd1463 100644
+--- a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/BaseAsyncFunctionComponent.kt
++++ b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/BaseAsyncFunctionComponent.kt
+@@ -1,5 +1,10 @@
+ package expo.modules.kotlin.functions
+ 
++import expo.modules.kotlin.AppContext
++import expo.modules.kotlin.jni.CppType
++import expo.modules.kotlin.jni.ExpectedType
++import expo.modules.kotlin.jni.JavaScriptObject
++import expo.modules.kotlin.sharedobjects.SharedObjectId
+ import expo.modules.kotlin.types.AnyType
+ import kotlinx.coroutines.CoroutineScope
+ 
+@@ -20,6 +25,43 @@ abstract class BaseAsyncFunctionComponent(
+ ) : AnyFunction(name, desiredArgsTypes) {
+   protected var queue: FunctionQueue = Queues.DEFAULT
+ 
++  /**
++   * Indexes of the arguments that JS passes as a shared object id.
++   */
++  private val sharedObjectArgsIndices: IntArray by lazy {
++    desiredArgsTypes
++      .indices
++      .filter { index -> desiredArgsTypes[index].getCppRequiredTypes().containsSharedObjectId() }
++      .toIntArray()
++  }
++
++  /**
++   * Async functions convert their arguments on another queue, after the JS call has returned.
++   * A shared object arrives as an id, so nothing keeps its JS object alive in the meantime.
++   * If the garbage collector takes that JS object first, the registry entry is removed and
++   * the conversion fails with [expo.modules.kotlin.exception.UsingReleasedSharedObjectException].
++   *
++   * This returns strong references to the JS objects behind the shared object arguments.
++   * The caller has to keep them until the arguments are converted.
++   * It has to be called on the JS thread, where the arguments are still reachable from JS.
++   */
++  protected fun retainSharedObjects(args: Array<Any?>, appContext: AppContext): MutableList<JavaScriptObject> {
++    if (sharedObjectArgsIndices.isEmpty()) {
++      return mutableListOf()
++    }
++
++    val runtime = appContext.runtime
++    val retained = mutableListOf<JavaScriptObject>()
++    for (index in sharedObjectArgsIndices) {
++      val id = args.getOrNull(index) as? Int ?: continue
++      val jsObject = runCatching { SharedObjectId(id).toJavaScriptObjectNull(runtime) }.getOrNull()
++      if (jsObject != null) {
++        retained.add(jsObject)
++      }
++    }
++    return retained
++  }
++
+   fun runOnQueue(queue: Queues) = apply {
+     this.queue = queue
+   }
+@@ -28,3 +70,14 @@ abstract class BaseAsyncFunctionComponent(
+     this.queue = CustomQueue(scope)
+   }
+ }
++
++/**
++ * Checks if the type, or one of the types it wraps, is passed from JS as a shared object id.
++ * A nullable shared object, for instance, wraps the id in [CppType.NULLABLE].
++ */
++private fun ExpectedType.containsSharedObjectId(): Boolean {
++  if (getCombinedTypes() and CppType.SHARED_OBJECT_ID.value != 0) {
++    return true
++  }
++  return getPossibleTypes().any { it.getFirstParameterType()?.containsSharedObjectId() == true }
++}
+diff --git a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionComponent.kt b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionComponent.kt
+index 2c3a825..3aebd68 100644
+--- a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionComponent.kt
++++ b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionComponent.kt
+@@ -38,6 +38,9 @@ abstract class AsyncFunctionComponent(
+         )
+       }
+ 
++      // This runs on the JS thread, so the shared object arguments are still alive here.
++      val retainedSharedObjects = retainSharedObjects(args, appContext)
++
+       val functionBody = {
+         try {
+           exceptionDecorator({
+@@ -51,6 +54,9 @@ abstract class AsyncFunctionComponent(
+             throw e
+           }
+           promiseImpl.reject(e.toCodedException())
++        } finally {
++          // The arguments are converted, so the JS objects don't have to be kept alive anymore.
++          retainedSharedObjects.clear()
+         }
+       }
+ 
+diff --git a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SuspendFunctionComponent.kt b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SuspendFunctionComponent.kt
+index 3d6c92d..f4c29a7 100644
+--- a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SuspendFunctionComponent.kt
++++ b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SuspendFunctionComponent.kt
+@@ -39,6 +39,9 @@ class SuspendFunctionComponent(
+         is CustomQueue -> queue.scope
+       }
+ 
++      // This runs on the JS thread, so the shared object arguments are still alive here.
++      val retainedSharedObjects = retainSharedObjects(args, appContext)
++
+       scope.launch {
+         try {
+           exceptionDecorator({
+@@ -54,6 +57,9 @@ class SuspendFunctionComponent(
+             throw e
+           }
+           promiseImpl.reject(e.toCodedException())
++        } finally {
++          // The arguments are converted, so the JS objects don't have to be kept alive anymore.
++          retainedSharedObjects.clear()
+         }
+       }
+     }

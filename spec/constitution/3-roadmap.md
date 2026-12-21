@@ -3571,6 +3571,19 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List reveal stability, item uniqueness and DB serialization
+
+Status: done.
+
+- Harden the just-added row reveal: `useRowReveal` rejects zero-height/negative row measurements, measures relative to the content view via `measureLayout` when available (or validates paired page measurements by re-measuring the content view around the row), waits for row top/height and scroll metrics to stay stable for 4 frames, resets stability when metrics move, and drops an unstable reveal on timeout instead of scrolling with a stale value; `useItemScroll` cancels/skips the keyboard-open anchor while a reveal is pending, and `ListDetailItemRow` keeps its row ref callback stable across rerenders.
+- Enforce item-name uniqueness at the write boundary: `itemRepo.create`/`update` check case-insensitively within the list inside the write transaction and throw `DuplicateItemNameError`; `useVaultSession` add/update enforce the same invariant for locked lists; `useAddItemSubmit`/`useItemFormModal` map duplicates to the inline `item_name_duplicate` error without a generic toast; `useAddItemSubmit` resets/reports the row after a successful insert even if post-insert cleanup fails and blocks a rapid resubmit until the draft changes.
+- Backport Expo PR #49807 into `patches/expo-modules-core+57.0.26.patch` (async functions retain shared-object argument JS objects until conversion completes) and serialize all database reads/writes through `runSerialized` as a second defence against the Android `NativeDatabase.prepareAsync ... shared object was already released` race.
+- Tests: `useRowReveal.test.ts` (zero-height transient wait, paired-measure drift retry, metrics settle wait, measureLayout path, timeout no-scroll), `useItemScroll.test.ts` (pending reveal skips keyboard anchor), `itemScroll.test.ts` (`isValidRevealMeasurement`), `ListDetailItemRow.test.tsx` (stable ref callback), `itemRepo.test.ts` (case-insensitive create/update uniqueness), `useVaultSession.test.ts` (duplicate add/update rejection), `useAddItemSubmit.test.ts` (inline duplicate/no toast, post-insert cleanup reset, rapid resubmit guard), `useItemFormModal.test.ts` (duplicate save inline), `transaction.test.ts` (read/write serialization), `domainErrors.test.ts` and copy test fixture updates. Baseline 399 files / 2574 tests; gate `npm run test:all` green.
+- Phone smoke (release APK on `R5CX303MYNH`): created a temporary standard list, added 12 items using keyboard Done, hide-keyboard + Add and rapid keyboard toggles; every new item appeared at the bottom with no jump to the top; typing an existing name (`A1`) showed the inline duplicate error with count unchanged and no toast; logcat had no `NativeDatabase` rejections; deleted the temporary list, Home counts unchanged (`Compras` 76/79, `Viajes` 9/10, `Test` 0/16), app force-stopped at OS font scale 1.0.
+- Web 375 check: created a temporary list, added 8 items via Enter; the last row scrolled into view (`scrollTop` 66 = max); typing duplicate `A1` showed the inline duplicate error, kept count `0/8` and left one `A1` row; deleted the temporary list; no console errors.
+
+Spec: spec/features/003-list-detail-screen/1-spec.md, spec/features/002-db-design/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

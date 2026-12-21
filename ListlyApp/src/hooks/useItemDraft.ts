@@ -73,6 +73,10 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
     return err;
   }, [name, existingNames]);
 
+  const setNameError = useCallback((err: ItemNameError | null) => {
+    setError(err);
+  }, []);
+
   const applySeed = useCallback(
     (seed: ItemDraftSeed) => {
       const values = resolveItemDraftSeed(seed);
@@ -125,6 +129,7 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
     finalizePhotos,
     discardPhotos,
     validate,
+    setNameError,
     applySeed,
     reset,
     buildPayload,

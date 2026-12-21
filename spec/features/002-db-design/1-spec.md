@@ -39,7 +39,7 @@
 
 ### 3. Uniqueness
 - List names unique globally, case-insensitive (`COLLATE NOCASE`).
-- Item names unique within their list, case-insensitive.
+- Item names unique within their list, case-insensitive. `itemRepo.create` and `itemRepo.update` enforce this inside the write transaction and throw `DuplicateItemNameError`; `useVaultSession` enforces the same invariant for locked-list items.
 
 ### 4. Migrations
 - Migrations run from `PRAGMA user_version` in `src/database/database.ts`, each step applied once inside a transaction.
@@ -54,9 +54,9 @@
 
 ### 6. Repositories
 - `listRepo`: `list()`, `get(id)`, `create()`, `update()`, `delete()` (cascades items), `existsByName(name, excludeId?)`, `withCounts()`.
-- `itemRepo`: `listByList(listId)`, `create()`, `update()`, `delete()`, `toggle(id)`, `existsByName(listId, name, excludeId?)`. `create()` computes the next position at the end of the list inside the same write when the caller omits it (callers no longer pass a client-computed `max + 1`).
+- `itemRepo`: `listByList(listId)`, `create()`, `update()`, `delete()`, `toggle(id)`, `existsByName(listId, name, excludeId?)`. `create()` checks for a case-insensitive duplicate name in the same list inside the write, computes the next position at the end of the list inside the same write when the caller omits it (callers no longer pass a client-computed `max + 1`), and `update()` rejects renaming to another existing name while allowing a row to keep its own name.
 - `configRepo`: `get()`, `update(key, value)` (or `updateAll`).
-- **Every mutation runs through `write()`** (`withTransaction`): single-statement writes and multi-statement ones alike, so `create()` computes `MAX(position)+1` and inserts atomically and no write can land inside another caller's transaction. `read()` is reserved for queries; `tests/tooling/noWritesInRead.test.ts` fails if `.insert`/`.update`/`.delete` appears inside a `read()` callback.
+- **Every mutation runs through `write()`** (`withTransaction`): single-statement writes and multi-statement ones alike, so `create()` computes `MAX(position)+1` and inserts atomically and no write can land inside another caller's transaction. `read()` is reserved for queries; `tests/tooling/noWritesInRead.test.ts` fails if `.insert`/`.update`/`.delete` appears inside a `read()` callback. Reads and writes share the serialized database chain (`runSerialized`), so a native handle never sees concurrent queries/transactions (avoiding the Android `expo-modules-core` shared-object release race).
 - **Photo files are deleted only after the commit**: deletes collect the affected `pictures` inside the transaction (`writeDeletingPhotos` in `repositories/shared.ts`) and remove the files once it resolves, so a rolled-back write never leaves rows pointing at missing files. Duplicating a list/item copies each photo; if a copy fails the photo is dropped instead of sharing the original file with two rows.
 - **App data is loaded in two slices**: `loadAppData()` reads lists/collections/locked ids plus an `itemRepo.searchNames()` projection (`list_id`, `name`, validated by `itemSearchRowSchema`) for search, but never the full item rows. `AppContext.ensureListItems(listId)` loads one list's items on demand (`itemRepo.listByList`), `dataVersion` re-fetches the open list after a refresh, and the search filter works from item names only.
 

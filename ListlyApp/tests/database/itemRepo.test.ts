@@ -3,6 +3,7 @@ import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
 import { migrateTestDatabase } from './migrateTestDatabase';
 import { dbTimestamp } from '../../src/utils/formatters';
+import { DOMAIN_ERRORS } from '../../src/constants/domainErrors';
 import type { collectionRepo } from '../../src/database/repositories/collectionRepo';
 import type { listRepo } from '../../src/database/repositories/listRepo';
 import type { itemRepo } from '../../src/database/repositories/itemRepo';
@@ -119,6 +120,48 @@ describe('itemRepo.updated_at', () => {
     expectStamped(second!.updated_at, updatedBefore, updatedAfter);
     expect(first!.created_at).toBe('2020-01-01 00:00:00');
     expectStamped(second!.created_at, createdBefore, createdAfter);
+  });
+});
+
+describe('itemRepo name uniqueness', () => {
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('rejects creating a duplicate name in the same list case-insensitively', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    await b.items.create({ list_id: list.id, name: 'Milk', checked: 0, note: null, position: 0, pictures: null });
+
+    await expect(
+      b.items.create({ list_id: list.id, name: ' milk ', checked: 0, note: null, pictures: null }),
+    ).rejects.toThrow(DOMAIN_ERRORS.itemNameDuplicate);
+    expect(await b.items.listByList(list.id)).toHaveLength(1);
+  });
+
+  it('allows the same name in another list', async () => {
+    const first = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const second = await b.lists.create({ name: 'B', color: '#34D399', icon: 'gift-outline', collection_id: null });
+    await b.items.create({ list_id: first.id, name: 'Milk', checked: 0, note: null, pictures: null });
+    await b.items.create({ list_id: second.id, name: 'milk', checked: 0, note: null, pictures: null });
+
+    expect(await b.items.listByList(first.id)).toHaveLength(1);
+    expect(await b.items.listByList(second.id)).toHaveLength(1);
+  });
+
+  it('rejects renaming to another existing name but allows keeping its own name', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const first = await b.items.create({ list_id: list.id, name: 'Milk', checked: 0, note: null, position: 0, pictures: null });
+    await b.items.create({ list_id: list.id, name: 'Eggs', checked: 0, note: null, position: 1, pictures: null });
+
+    await expect(b.items.update(first.id, { name: 'EGGS' })).rejects.toThrow(DOMAIN_ERRORS.itemNameDuplicate);
+    await b.items.update(first.id, { name: 'MILK' });
+    expect((await b.items.get(first.id))?.name).toBe('MILK');
   });
 });
 
@@ -287,7 +330,13 @@ describe('itemRepo.duplicateItems', () => {
     const a = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
     const target = await b.lists.create({ name: 'B', color: '#34D399', icon: 'gift-outline', collection_id: null });
     await b.items.create({ list_id: a.id, name: 'dup', checked: 0, note: null, position: 0, pictures: null });
-    await b.items.create({ list_id: a.id, name: 'dup', checked: 0, note: null, position: 1, pictures: null });
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync(
+      'INSERT INTO items (list_id, name, checked, note, position, pictures, amount_minor, quantity) VALUES (?, ?, 0, NULL, ?, NULL, NULL, 0)',
+      a.id,
+      'dup',
+      1,
+    );
     await b.items.create({ list_id: a.id, name: 'a2', checked: 0, note: null, position: 2, pictures: null });
 
     await b.items.duplicateItems(a.id, target.id);

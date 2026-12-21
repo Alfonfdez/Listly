@@ -91,7 +91,17 @@ describe('ListDetailItemRow', () => {
     expect(props.onToggle).not.toHaveBeenCalled();
   });
 
-  it('forwards numeric/amount-format props to the item row', async () => {
+  it('keeps the row ref callback stable across rerenders', async () => {
+    const props = rowProps(makeItem());
+    const view = await render(<ListDetailItemRow {...props} />);
+    props.registerRow.mockClear();
+
+    await view.rerender(<ListDetailItemRow {...props} />);
+
+    expect(props.registerRow).not.toHaveBeenCalled();
+  });
+
+  it('routes numeric/amount-format props to the item row', async () => {
     const props = rowProps(
       makeItem({ amount_minor: 250, quantity: 2 }),
       {
