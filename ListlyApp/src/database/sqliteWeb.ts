@@ -2,6 +2,7 @@ import initSqlJs from 'sql.js';
 import type { Database, SqlJsStatic } from 'sql.js';
 import type { DatabaseBindValue, DatabaseHandle, DatabaseRunResult } from './types';
 import { DB_STORE_NAME, FOREIGN_KEYS_SQL } from './constants';
+import { DOMAIN_ERRORS } from '../constants/domainErrors';
 import {
   SqlJsPersistence,
   type DatabaseStorage,
@@ -72,7 +73,7 @@ export class SqlJsDatabase implements DatabaseHandle {
 
   async withTransactionAsync(task: () => Promise<void>): Promise<void> {
     if (this.inTransaction > 0) {
-      throw new Error('Nested transaction detected; runExclusive serializes transactions');
+      throw new Error(DOMAIN_ERRORS.nestedTransaction);
     }
     // BEGIN first: if it throws, the counter must stay at 0 or persistence would
     // be disabled for the rest of the session.

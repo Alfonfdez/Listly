@@ -4,13 +4,50 @@ import {
   TILE_META_GAP,
   TILE_PIN_SLOT_WIDTH,
 } from '../constants/layout';
-import { PILL_RADIUS, TILE_CORNER_INSET } from './componentStyles';
+import { CARD_BORDER_RADIUS, PILL_RADIUS, TILE_CORNER_INSET } from './componentStyles';
+import { TRANSPARENT } from '../constants/themes';
 import { FONT_WEIGHT } from '../constants/typography';
 
 export const TILE_BADGE_SIZE = 40;
 export const TILE_LOCK_BADGE_SIZE = 16;
 
 export const tileStyles = StyleSheet.create({
+  shellCard: {
+    borderRadius: CARD_BORDER_RADIUS,
+    paddingVertical: 16,
+    paddingHorizontal: 14,
+    alignItems: 'flex-start',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: TRANSPARENT,
+  },
+  shellRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: CARD_BORDER_RADIUS,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: TRANSPARENT,
+  },
+  shellClip: {
+    overflow: 'hidden',
+  },
+  accentTop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 3,
+  },
+  accentLeft: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
+  },
   cardBadgeCluster: {
     position: 'absolute',
     top: TILE_CORNER_INSET,

@@ -3,10 +3,8 @@ import { StyleSheet, TouchableOpacity } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { HIT_SLOP } from './componentStyles';
 import { ICON_SIZES } from '../constants/icons';
+import { QUANTITY_STEPPER_METRICS } from '../constants/layout';
 import type { IconName } from '../constants/types';
-
-const BUTTON_SIZE = 32;
-const COMPACT_BUTTON_WIDTH = 24;
 
 interface Props {
   icon: IconName;
@@ -42,12 +40,12 @@ export default function QuantityStepperButton({
 
 const styles = StyleSheet.create({
   button: {
-    width: BUTTON_SIZE,
-    height: BUTTON_SIZE,
+    width: QUANTITY_STEPPER_METRICS.buttonSize,
+    height: QUANTITY_STEPPER_METRICS.buttonSize,
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonCompact: {
-    width: COMPACT_BUTTON_WIDTH,
+    width: QUANTITY_STEPPER_METRICS.compactButtonWidth,
   },
 });

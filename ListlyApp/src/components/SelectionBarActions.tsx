@@ -1,8 +1,8 @@
 import { SELECTION_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { SELECTION_BAR_GAP } from '../utils/selectionBar';
+import { SELECTION_BAR_GAP, SELECTION_BAR_TOP_MARGIN } from '../utils/selectionBar';
 import { STACKED_COLUMN } from './componentStyles';
-import type { IconName } from '../constants/types';
+import { SELECTION_ACTION_VARIANTS, type IconName } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import SelectionBarActionButton from './SelectionBarActionButton';
 
@@ -51,7 +51,7 @@ export default function SelectionBarActions({
       onLayout={onRowLayout}
     >
       <SelectionBarActionButton
-        variant="delete"
+        variant={SELECTION_ACTION_VARIANTS.delete}
         label={deleteLabel}
         accessibilityLabel={deleteAccessibilityLabel ?? deleteLabel}
         disabled={disabled}
@@ -62,7 +62,7 @@ export default function SelectionBarActions({
       />
       {onPin ? (
         <SelectionBarActionButton
-          variant="pin"
+          variant={SELECTION_ACTION_VARIANTS.pin}
           label={pinLabel ?? ''}
           accessibilityLabel={pinAccessibilityLabel ?? pinLabel ?? ''}
           icon={pinIcon}
@@ -74,7 +74,7 @@ export default function SelectionBarActions({
         />
       ) : null}
       <SelectionBarActionButton
-        variant="cancel"
+        variant={SELECTION_ACTION_VARIANTS.cancel}
         label={cancelLabel}
         accessibilityLabel={cancelAccessibilityLabel ?? cancelLabel}
         compact={compact}
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     gap: SELECTION_BAR_GAP,
-    marginTop: 12,
+    marginTop: SELECTION_BAR_TOP_MARGIN,
   },
   actionsStacked: {
     ...STACKED_COLUMN,

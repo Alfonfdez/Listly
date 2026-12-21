@@ -6,6 +6,7 @@ import { useLabels } from '../../hooks/useLabels';
 import type { PhotoEntry, PhotoItem } from '../../utils/photoLibrary';
 import type { PhotoCard } from '../../utils/photoBands';
 import { PHOTO_CARD_METRICS } from '../../constants/layout';
+import { ENTITY_KINDS } from '../../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import PhotoCardShell from './PhotoCardShell';
 import PhotoListGroup from './PhotoListGroup';
@@ -72,7 +73,7 @@ function PhotoCollectionCard({
   return (
     <PhotoCardShell testID={PHOTO_TEST_IDS.collectionCard(band.id)} accentColor={band.color}>
       <PhotoSectionHeader
-        variant="collection"
+        variant={ENTITY_KINDS.collection}
         testID={PHOTO_TEST_IDS.collection(band.id)}
         name={band.name}
         icon={band.icon}

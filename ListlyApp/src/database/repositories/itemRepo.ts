@@ -9,6 +9,7 @@ import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
 import { countRows, nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, caseInsensitiveEquals } from './shared';
 import { writeDeletingPhotos } from './photoReferences';
+import { DOMAIN_ERRORS } from '../../constants/domainErrors';
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
@@ -166,7 +167,7 @@ export const itemRepo = {
 
   async mergeInto(sourceListId: number, targetListId: number): Promise<void> {
     if (sourceListId === targetListId) {
-      throw new Error('Cannot merge a list into itself');
+      throw new Error(DOMAIN_ERRORS.selfMerge);
     }
     await writeDeletingPhotos(async db => {
       await copyItemsInto(db, sourceListId, targetListId);

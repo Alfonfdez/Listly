@@ -10,6 +10,8 @@ import ModalHeader from './ModalHeader';
 import CollectionDeleteOption from './CollectionDeleteOption';
 import CollectionDeleteRow from './CollectionDeleteRow';
 import { ICONS } from '../constants/icons';
+import { MODAL_TONES } from '../constants/types';
+import { MODAL_PADDING } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 
 interface Props {
@@ -40,10 +42,10 @@ export default function CollectionDeleteModal({
   const labels = useLabels();
 
   return (
-    <ModalShell visible={visible} onClose={onCancel} padding={20}>
+    <ModalShell visible={visible} onClose={onCancel} padding={MODAL_PADDING.default}>
       <ModalHeader
         icon={ICONS.delete}
-        tone="danger"
+        tone={MODAL_TONES.danger}
         title={labels.collection_delete_many_title(collections.length)}
         style={styles.header}
       />

@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { DrizzleDb } from '../drizzle/engine';
 import { items } from '../drizzle/schema';
 import { parseRowOrNull } from '../validate';
+import { invalidInsertRowMessage } from '../../constants/domainErrors';
 import type { RepoTable } from './positions';
 
 export * from './positions';
@@ -19,7 +20,7 @@ export const countsSelection = {
  */
 export function requireCreatedRow<T>(schema: z.ZodType<T>, table: string, rows: unknown[]): T {
   const row = parseRowOrNull(schema, table, rows[0]);
-  if (!row) throw new Error(`Insert into ${table} did not return a valid row`);
+  if (!row) throw new Error(invalidInsertRowMessage(table));
   return row;
 }
 

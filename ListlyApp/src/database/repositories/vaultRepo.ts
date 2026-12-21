@@ -7,6 +7,7 @@ import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { parseItemPhotos } from '../../utils/itemPhotos';
 import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError, VAULT_ERROR } from '../../utils/vaultCrypto';
+import { DOMAIN_ERRORS } from '../../constants/domainErrors';
 import { itemInsertValues } from './shared';
 import {
   deserializeVaultItems,
@@ -16,10 +17,6 @@ import {
 } from './vaultPayload';
 
 export type { UnlockedItems, VaultItemRecord } from './vaultPayload';
-
-const VAULT_NOT_FOUND = 'vault not found';
-/** Photos are not encrypted in v1, so a photo item cannot enter a vault. */
-const VAULT_PHOTOS_NOT_ALLOWED = 'locked lists cannot contain photos';
 
 async function readVault(listId: number): Promise<Vault | null> {
   return read(async db =>
@@ -51,7 +48,7 @@ export const vaultRepo = {
     // Second line of defence behind the lock modal: photos are not encrypted
     // in v1, so a photo reference must never end up inside the ciphertext.
     if (unlocked.some(item => parseItemPhotos(item.pictures).length > 0)) {
-      throw new Error(VAULT_PHOTOS_NOT_ALLOWED);
+      throw new Error(DOMAIN_ERRORS.vaultPhotosNotAllowed);
     }
     const sealed = await vaultCrypto.seal(passphrase, serializeVaultItems(unlocked), KDF_ITERATIONS, KDF_DIGEST);
     const updatedAt = dbTimestamp();
@@ -76,7 +73,7 @@ export const vaultRepo = {
 
   async unlock(listId: number, passphrase: string): Promise<UnlockedItems> {
     const row = await readVault(listId);
-    if (!row) throw new Error(VAULT_NOT_FOUND);
+    if (!row) throw new Error(DOMAIN_ERRORS.vaultNotFound);
     return deserializeVaultItems(await vaultCrypto.unseal(sealedVaultOf(row), passphrase));
   },
 
@@ -84,7 +81,7 @@ export const vaultRepo = {
     // Deliberately not photo-guarded: an imported/legacy payload may already
     // carry pictures and must stay editable instead of blocking every save.
     const row = await readVault(listId);
-    if (!row) throw new Error(VAULT_NOT_FOUND);
+    if (!row) throw new Error(DOMAIN_ERRORS.vaultNotFound);
     const sealed = await vaultCrypto.seal(
       passphrase,
       serializeVaultItems(unlocked),
@@ -102,7 +99,7 @@ export const vaultRepo = {
 
   async changePassphrase(listId: number, currentPassphrase: string, newPassphrase: string): Promise<void> {
     const row = await readVault(listId);
-    if (!row) throw new Error(VAULT_NOT_FOUND);
+    if (!row) throw new Error(DOMAIN_ERRORS.vaultNotFound);
     const sealed = sealedVaultOf(row);
     if (!(await vaultCrypto.verify(sealed, currentPassphrase))) {
       throw new VaultCryptoError(VAULT_ERROR.wrongPassphrase);
@@ -125,7 +122,7 @@ export const vaultRepo = {
 
   async removeLock(listId: number, passphrase: string): Promise<void> {
     const row = await readVault(listId);
-    if (!row) throw new Error(VAULT_NOT_FOUND);
+    if (!row) throw new Error(DOMAIN_ERRORS.vaultNotFound);
     const unlocked = deserializeVaultItems(await vaultCrypto.unseal(sealedVaultOf(row), passphrase));
     await write(async tx => {
       for (const item of unlocked) {

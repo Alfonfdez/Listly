@@ -5,6 +5,7 @@ import { MAX_PHOTO_DIMENSION, PHOTO_QUALITY } from '../constants/types';
 import { JPEG_DATA_URI_PREFIX, parsePhotoField } from './photoUri';
 import { platformCrypto } from './vaultCrypto';
 import { appPhotoUri, itemPhotoFileName } from './photoStorage';
+import { DOMAIN_ERRORS } from '../constants/domainErrors';
 
 export * from './photoStorage';
 
@@ -52,7 +53,7 @@ export async function savePickedPhoto(asset: PickedPhoto): Promise<SavedPhoto> {
     base64: isWeb,
   });
   const base64 = isWeb ? saved.base64 : await new File(saved.uri).base64();
-  if (!base64) throw new Error('Photo could not be encoded');
+  if (!base64) throw new Error(DOMAIN_ERRORS.photoEncode);
   if (isWeb) {
     return { uri: `${JPEG_DATA_URI_PREFIX}${base64}`, created: false };
   }

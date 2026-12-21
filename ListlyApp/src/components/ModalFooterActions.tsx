@@ -1,4 +1,5 @@
 import { useConfig } from '../context/ConfigContext';
+import { MODAL_FOOTER_VARIANTS } from '../constants/types';
 import type { ModalFooterState } from '../utils/modalFooter';
 import ModalFooterButton from './ModalFooterButton';
 
@@ -39,14 +40,14 @@ export default function ModalFooterActions({
       label={closeLabel}
       onPress={onClose}
       stacked={stacked}
-      variant="neutral"
+      variant={MODAL_FOOTER_VARIANTS.neutral}
     />
   ) : footer.secondary === 'cancel' && cancelLabel ? (
     <ModalFooterButton
       label={cancelLabel}
       onPress={onCancel}
       stacked={stacked}
-      variant="neutral"
+      variant={MODAL_FOOTER_VARIANTS.neutral}
       disabled={cancelDisabled}
       dimWhenDisabled
       accessibilityState={{ disabled: cancelDisabled }}
@@ -58,7 +59,7 @@ export default function ModalFooterActions({
       label={confirmLabel}
       onPress={onConfirm}
       stacked={stacked}
-      variant="confirm"
+      variant={MODAL_FOOTER_VARIANTS.confirm}
       disabled={footer.confirmInactive}
       loading={confirmLoading}
       backgroundColor={confirmBg}

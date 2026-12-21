@@ -66,6 +66,34 @@ export const TILE_LAYOUTS = {
 
 export type TileLayout = keyof typeof TILE_LAYOUTS;
 
+/** Dialog header icon tones. */
+export const MODAL_TONES = {
+  primary: 'primary',
+  accent: 'accent',
+  warning: 'warning',
+  danger: 'danger',
+  neutral: 'neutral',
+} as const;
+
+export type ModalTone = keyof typeof MODAL_TONES;
+
+/** Shared modal footer button variants. */
+export const MODAL_FOOTER_VARIANTS = {
+  neutral: 'neutral',
+  confirm: 'confirm',
+} as const;
+
+export type ModalFooterVariant = keyof typeof MODAL_FOOTER_VARIANTS;
+
+/** Selection action bar button variants. */
+export const SELECTION_ACTION_VARIANTS = {
+  delete: 'delete',
+  pin: 'pin',
+  cancel: 'cancel',
+} as const;
+
+export type SelectionActionVariant = keyof typeof SELECTION_ACTION_VARIANTS;
+
 /** Lock modal modes: create a lock or change its passphrase. */
 export const VAULT_MODES = {
   lock: 'lock',

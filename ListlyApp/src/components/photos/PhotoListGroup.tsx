@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import type { PhotoEntry, PhotoGroup, PhotoItem } from '../../utils/photoLibrary';
+import { ENTITY_KINDS } from '../../constants/types';
 import PhotoItemCard from './PhotoItemCard';
 import PhotoSectionHeader from './PhotoSectionHeader';
 import { PHOTO_TEST_IDS } from './testIds';
@@ -25,7 +26,7 @@ export default function PhotoListGroup({
   return (
     <View testID={PHOTO_TEST_IDS.listGroup(group.id)}>
       <PhotoSectionHeader
-        variant="list"
+        variant={ENTITY_KINDS.list}
         testID={PHOTO_TEST_IDS.listHeader(group.id)}
         name={group.name}
         icon={group.icon}
