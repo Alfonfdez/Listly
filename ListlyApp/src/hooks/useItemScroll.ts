@@ -57,10 +57,23 @@ export function useItemScroll({ scrollRef, keyboardOpen }: Options) {
   }, []);
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
-    viewportRef.current = event.nativeEvent.layout.height;
+    const nextViewport = event.nativeEvent.layout.height;
+    const previousViewport = viewportRef.current;
+    viewportRef.current = nextViewport;
     // The keyboard closing grows the viewport and the native view clamps the
     // offset (often to 0) without necessarily emitting a scroll event.
-    clampOffset(contentRef.current, viewportRef.current);
+    clampOffset(contentRef.current, nextViewport);
+    if (nextViewport > previousViewport) {
+      // A growing viewport (keyboard closing / layout expansion) can make the
+      // list fit or move the bottom; refresh the flag so a later keyboard open
+      // still anchors. A shrink is the keyboard opening and keeps the
+      // pre-keyboard value for the anchor effect.
+      atBottomRef.current = isListAtBottom({
+        offset: offsetRef.current,
+        contentHeight: contentRef.current,
+        viewportHeight: nextViewport,
+      });
+    }
   }, [clampOffset]);
 
   const onContentSizeChange = useCallback((_width: number, height: number) => {

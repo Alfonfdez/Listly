@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPACING } from '../../src/constants/layout';
-import { ACTION_TONES, MODAL_MESSAGE_TONES } from '../../src/constants/types';
+import { ACTION_TONES, MODAL_MESSAGE_SIZES, MODAL_MESSAGE_TONES } from '../../src/constants/types';
 import {
   MODAL_FOOTER_CONFIRM_BG,
   MODAL_FOOTER_CONFIRM_FG,
@@ -22,6 +22,7 @@ describe('UI literal constants', () => {
 
   it('pins the modal message tones and keeps them unique', () => {
     expect(MODAL_MESSAGE_TONES).toEqual({ secondary: 'secondary', danger: 'danger' });
+    expect(MODAL_MESSAGE_SIZES).toEqual({ body: 'body', label: 'label' });
     const values = Object.values(MODAL_MESSAGE_TONES);
     expect(new Set(values).size).toBe(values.length);
   });

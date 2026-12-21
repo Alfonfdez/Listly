@@ -1,3 +1,4 @@
+import { VAULT_MODES } from '../constants/types';
 import { useLabels } from '../hooks/useLabels';
 import LockListModal from './LockListModal';
 import InfoModal from './InfoModal';
@@ -30,7 +31,7 @@ export default function ListDetailLockModals({
       <LockListModal
         visible={lock.visible}
         hasPhotos={hasPhotos}
-        mode={locked ? 'change' : 'lock'}
+        mode={locked ? VAULT_MODES.change : VAULT_MODES.lock}
         onCancel={lock.onClose}
         onConfirm={lock.onConfirm}
       />

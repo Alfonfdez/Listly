@@ -1,6 +1,6 @@
 import { useLabels } from '../hooks/useLabels';
 import { useLockListForm } from '../hooks/useLockListForm';
-import { VAULT_MODES, MODAL_MESSAGE_TONES, type VaultMode } from '../constants/types';
+import { VAULT_MODES, MODAL_MESSAGE_SIZES, MODAL_MESSAGE_TONES, type VaultMode } from '../constants/types';
 import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
@@ -57,7 +57,7 @@ export default function LockListModal({ visible, hasPhotos, mode = VAULT_MODES.l
         <>
           <ModalMessage
             message={mode === VAULT_MODES.change ? labels.list_change_passphrase_title : labels.list_lock_message}
-            size="label"
+            size={MODAL_MESSAGE_SIZES.label}
           />
           <LockListFields
             mode={mode}

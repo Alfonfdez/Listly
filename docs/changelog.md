@@ -2933,3 +2933,11 @@ pm run test:all green.
 - Fix revealScrollTarget so a stale contentHeight cannot clamp a new row's reveal back to the top; clamp cached scroll offset on layout/content changes in useItemScroll when the keyboard closes/viewport grows.
 - Add stale-content itemScroll case and viewport-growth/stale-offset useItemScroll regression (+2 tests, 386 files / 2447 tests); clarify feature 003 new-item reveal requirement and update harness baseline.
 - Phone verified fresh list threshold flow: Item 09 via keyboard Enter now reveals at the bottom, Item 10 via Anadir also reveals; temporary test lists removed, original data unchanged at OS 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/ListDetailLockModals.tsx, ListlyApp/src/components/ModalMessage.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/src/hooks/useClipboardCopy.ts, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/hooks/useKeyboardEventHeight.ts, ListlyApp/src/hooks/useKeyboardHeight.ts, ListlyApp/src/hooks/useKeyboardInset.ts, ListlyApp/tests/constants/uiLiterals.test.ts, ListlyApp/tests/hooks/useItemScroll.test.ts, ListlyApp/tests/hooks/useKeyboardEventHeight.test.ts, spec/constitution/3-roadmap.md, spec/features/003-list-detail-screen/1-spec.md
+- Replace raw copy-action strings in useClipboardCopy with COPY_ACTIONS and raw lock modes in ListDetailLockModals with VAULT_MODES.
+- Add MODAL_MESSAGE_SIZES/ModalMessageSize in constants/types.ts, use them in ModalMessage/LockListModal and pin them in uiLiterals.test.ts.
+- Extract useKeyboardEventHeight(showEvent, hideEvent, enabled) so useKeyboardHeight and useKeyboardInset share listener/reset logic with unchanged APIs; add useKeyboardEventHeight.test.ts (5 cases).
+- Refresh useItemScroll's bottom flag when the viewport grows so a list that now fits or sits at the end re-anchors on the next keyboard open; add a close/grow/reopen regression in useItemScroll.test.ts.
+- Guard AppContext startup photo dedupe with an active flag so unmount during the merge skips the follow-up refresh.
+- Update harness baseline (387 files / 2453 tests) and feature 003 keyboard-anchor requirement for close/grow/reopen.
