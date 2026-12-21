@@ -7,8 +7,6 @@ import {
 } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
-import { ALPHA_TINT } from './componentStyles';
-import { withAlpha } from '../utils/color';
 import SortablePressable from './SortablePressable';
 
 interface TileShellProps {
@@ -17,7 +15,6 @@ interface TileShellProps {
   selected: boolean;
   locked?: boolean;
   onPress: () => void;
-  dropTarget?: boolean;
   accessibilityHint?: string;
   /** Screen-reader actions (e.g. Move up / Move down); ignored on web. */
   accessibilityActions?: AccessibilityActionInfo[];
@@ -32,7 +29,6 @@ export function TileShell({
   selected,
   locked = false,
   onPress,
-  dropTarget = false,
   accessibilityHint,
   accessibilityActions,
   onAccessibilityAction,
@@ -56,7 +52,6 @@ export function TileShell({
         // entity-coloured tint behind the card.
         selectMode && selected && { borderColor: c.primary },
         selectMode && !selected && { borderColor: c.border },
-        dropTarget && { borderColor: c.primary, backgroundColor: withAlpha(c.primary, ALPHA_TINT) },
       ]}
       onPress={onPress}
       accessibilityRole={selectMode ? 'checkbox' : undefined}

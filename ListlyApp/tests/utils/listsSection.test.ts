@@ -51,8 +51,6 @@ describe('resolveListsSectionState', () => {
     });
 
     expect(state).toMatchObject({
-      inHome: true,
-      inCollectionDetail: false,
       showCollectionsSection: true,
       showCollectionsTitle: true,
       showListsSection: true,
@@ -71,8 +69,6 @@ describe('resolveListsSectionState', () => {
     });
 
     expect(state).toMatchObject({
-      inHome: false,
-      inCollectionDetail: false,
       showCollectionsSection: true,
       showCollectionsTitle: false,
       showListsSection: false,
@@ -91,8 +87,6 @@ describe('resolveListsSectionState', () => {
     });
 
     expect(state).toMatchObject({
-      inHome: false,
-      inCollectionDetail: true,
       showCollectionsSection: false,
       showCollectionsTitle: false,
       showListsSection: true,
@@ -156,7 +150,16 @@ describe('resolveListsSectionState', () => {
     });
     expect(homeOne.canReorderLists).toBe(false);
     expect(homeOne.canReorderCollections).toBe(false);
-    expect(homeOne.sortEnabled).toBe(true);
+    expect(homeOne.sortEnabled).toBe(false);
+
+    const collectionOne = resolveListsSectionState({
+      mode: LIST_VIEW_MODES.collection,
+      collectionsCount: 1,
+      listsCount: 1,
+      selectMode: false,
+      searching: false,
+    });
+    expect(collectionOne.sortEnabled).toBe(false);
 
     const listsTwo = resolveListsSectionState({
       mode: LIST_VIEW_MODES.lists,

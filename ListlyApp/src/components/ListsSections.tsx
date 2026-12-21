@@ -27,9 +27,9 @@ interface Props {
 }
 
 /**
- * The sortable collections/lists grids, their section titles, the empty state
- * and the remove-from-collection drop target. Persistence stays in the hooks;
- * this component only turns data + drag state into tiles.
+ * The sortable collections/lists grids, their section titles and the empty
+ * state. Persistence stays in the hooks; this component only turns data + drag
+ * state into tiles.
  */
 export default function ListsSections(props: Props) {
   const content = useListsSectionsLayout(props);

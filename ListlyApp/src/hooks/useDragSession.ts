@@ -1,5 +1,6 @@
 import { useCallback, useReducer, useRef } from 'react';
 import { ENTITY_KINDS } from '../constants/types';
+import type { CollectionWithCounts } from '../database/types';
 import {
   dragSessionReducer,
   initialDragSession,
@@ -13,21 +14,23 @@ import {
 
 interface Options {
   refresh: () => Promise<boolean>;
-  inCollectionDetail: boolean;
   items?: PinnableItem[];
+  collections?: CollectionWithCounts[];
 }
 
 /**
- * One state machine for list/collection drags: the sortable grids and the drop
- * zones dispatch transitions, while persistence and refresh stay in the
- * handlers hook.
+ * One state machine for list/collection drags: the sortable grids dispatch
+ * transitions, while persistence and refresh stay in the handlers hook.
  *
- * `stateRef` mirrors the reducer synchronously because the library can fire
- * `onItemDrop` and then `onDragEnd` in the same tick: drag end must already see
- * the handled drop. It stays in sync because every transition goes through
+ * `stateRef` mirrors the reducer synchronously so handlers always see the
+ * latest transition; it stays in sync because every transition goes through
  * `dispatchSync` (never the raw dispatch).
  */
-export function useDragSession({ refresh, inCollectionDetail, items = [] }: Options) {
+export function useDragSession({
+  refresh,
+  items = [],
+  collections = [],
+}: Options) {
   const [state, dispatch] = useReducer(dragSessionReducer, initialDragSession);
   const stateRef = useRef<DragSessionState>(initialDragSession);
 
@@ -38,8 +41,8 @@ export function useDragSession({ refresh, inCollectionDetail, items = [] }: Opti
 
   const handlers = useDragSessionHandlers({
     refresh,
-    inCollectionDetail,
     items,
+    collections,
     stateRef,
     dispatchSync,
   });
@@ -47,9 +50,6 @@ export function useDragSession({ refresh, inCollectionDetail, items = [] }: Opti
   return {
     isDragging: state.phase !== 'idle',
     draggingId: state.kind === ENTITY_KINDS.list ? state.itemId : null,
-    hoverCollectionId: state.hoverCollectionId,
-    removeTargetActive: state.removeTargetActive,
-    removeHover: state.removeHover,
     ...handlers,
   };
 }

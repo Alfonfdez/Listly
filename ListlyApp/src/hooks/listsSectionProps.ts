@@ -5,7 +5,6 @@ import { LIST_LAYOUTS } from '../constants/types';
 
 type CollectionsSection = ListsSectionsContentProps['collectionsSection'];
 type ListsSection = ListsSectionsContentProps['listsSection'];
-type RemoveTarget = ListsSectionsContentProps['removeTarget'];
 
 interface CollectionsSectionOptions {
   showTitle: boolean;
@@ -18,6 +17,7 @@ interface CollectionsSectionOptions {
   sortEnabled: boolean;
   onDragEnd: CollectionsSection['onDragEnd'];
   onDragStart: CollectionsSection['onDragStart'];
+  onActiveItemDropped?: CollectionsSection['onActiveItemDropped'];
 }
 
 /** Props for the collections grid/list section of ListsSectionsContent. */
@@ -32,6 +32,7 @@ export function buildCollectionsSectionProps({
   sortEnabled,
   onDragEnd,
   onDragStart,
+  onActiveItemDropped,
 }: CollectionsSectionOptions): CollectionsSection {
   return {
     showTitle,
@@ -45,6 +46,7 @@ export function buildCollectionsSectionProps({
     rowGap: isCollectionsGrid ? GRID_GAP : LIST_ROW_GAP,
     onDragEnd,
     onDragStart,
+    ...(onActiveItemDropped ? { onActiveItemDropped } : {}),
   };
 }
 
@@ -89,30 +91,5 @@ export function buildListsSectionProps({
     onDragEnd,
     onDragStart,
     onActiveItemDropped,
-  };
-}
-
-interface RemoveTargetOptions {
-  active: boolean;
-  hover: boolean;
-  onItemEnter: () => void;
-  onItemLeave: () => void;
-  onItemDrop: () => void;
-}
-
-/** Props for the remove-from-collection drop target. */
-export function buildRemoveTargetProps({
-  active,
-  hover,
-  onItemEnter,
-  onItemLeave,
-  onItemDrop,
-}: RemoveTargetOptions): RemoveTarget {
-  return {
-    active,
-    hover,
-    onItemEnter,
-    onItemLeave,
-    onItemDrop,
   };
 }

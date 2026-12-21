@@ -83,14 +83,10 @@ function baseOptions(
     lockedListIds: new Set(),
     isDragging: false,
     draggingId: null,
-    hoverCollectionId: null,
     canReorderLists: true,
     canReorderCollections: true,
     handleListMove: vi.fn(),
     moveCollectionBy: vi.fn(),
-    handleZoneEnter: vi.fn(),
-    handleZoneLeave: vi.fn(),
-    handleZoneDrop: vi.fn(),
     ...overrides,
   };
 }
@@ -201,11 +197,10 @@ describe('useListsSectionTiles', () => {
     expect((captured.listTile as unknown as ListSectionTileProps).pinZoneHint).toBe(false);
   });
 
-  it('maps collection tile props, move actions and zone callbacks', async () => {
+  it('maps collection tile props and move actions', async () => {
     const options = baseOptions({
       selectedCollectionIds: new Set([COLLECTION.id]),
       isCollectionsGrid: false,
-      hoverCollectionId: COLLECTION2.id,
       displayCollections: [COLLECTION, COLLECTION2],
     });
     const { result } = await renderControls(options);
@@ -217,18 +212,13 @@ describe('useListsSectionTiles', () => {
       selectMode: false,
       selected: true,
       grid: false,
-      dropTarget: false,
       onPress: expect.any(Function),
-      onZoneEnter: options.handleZoneEnter,
-      onZoneLeave: options.handleZoneLeave,
-      onZoneDrop: options.handleZoneDrop,
     });
     first.moveActions?.down?.();
     expect(options.moveCollectionBy).toHaveBeenCalledWith(COLLECTION.id, 1);
 
     await render(<>{result.current.renderCollection({ item: COLLECTION2 } as never)}</>);
     const second = captured.collectionTile as unknown as CollectionSectionTileProps;
-    expect(second.dropTarget).toBe(true);
     expect(second.moveActions?.down).toBeUndefined();
     second.moveActions?.up?.();
     expect(options.moveCollectionBy).toHaveBeenCalledWith(COLLECTION2.id, -1);
@@ -247,7 +237,6 @@ describe('useListsSectionTiles', () => {
       selectedIds: new Set([LIST.id]),
       onToggleItem: vi.fn(),
       handleListMove: vi.fn(),
-      hoverCollectionId: COLLECTION.id,
       selectedCollectionIds: new Set([COLLECTION.id]),
     });
     await rerender(next);
@@ -264,6 +253,6 @@ describe('useListsSectionTiles', () => {
     expect(next.onToggleItem).toHaveBeenCalledWith(LIST.id);
 
     await render(<>{result.current.renderCollection({ item: COLLECTION } as never)}</>);
-    expect(captured.collectionTile).toMatchObject({ selected: true, dropTarget: true });
+    expect(captured.collectionTile).toMatchObject({ selected: true });
   });
 });

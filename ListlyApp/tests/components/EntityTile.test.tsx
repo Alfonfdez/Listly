@@ -214,14 +214,6 @@ describe('EntityTile', () => {
     expect(flattenStyle(dark.getByText('Shopping').props.style).color).toBe(contrastInk('#0F172A'));
   });
 
-  it('exposes the drop hint when it is a drop target', async () => {
-    const view = await renderTile(COLLECTION, { dropTarget: true });
-
-    expect(view.getByLabelText('Shopping').props.accessibilityHint).toBe(
-      'Drop to move the list into this collection',
-    );
-  });
-
   it('marks the tile as a selectable checkbox in select mode', async () => {
     const view = await renderTile(LIST, { selectMode: true, selected: true });
 

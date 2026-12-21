@@ -1,13 +1,10 @@
 import { DETAIL_TEST_IDS } from '../constants/testIds';
-import type { ComponentProps } from 'react';
 import { StyleSheet, type ScrollView } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
-import Sortable from 'react-native-sortables';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import { useLabels } from '../hooks/useLabels';
 import { ICONS } from '../constants/icons';
 import type { ListViewMode } from '../constants/types';
-import RemoveFromCollectionTarget from './RemoveFromCollectionTarget';
 import ListsEmptyState from './ListsEmptyState';
 import ListsGridSection, { type ListsGridSectionProps } from './ListsGridSection';
 import { GRID_GAP, LIST_BOTTOM_FAB_PADDING } from './componentStyles';
@@ -26,12 +23,10 @@ export interface ListsSectionsContentProps {
   onScrollBeginDrag: () => void;
   collectionsSection: GridSectionBase<CollectionWithCounts>;
   listsSection: GridSectionBase<ListWithCounts>;
-  inCollectionDetail: boolean;
-  removeTarget: Omit<ComponentProps<typeof RemoveFromCollectionTarget>, 'label' | 'hint'>;
 }
 
 /**
- * Scrollable collections/lists sections, empty state and remove target.
+ * Scrollable collections/lists sections and empty state.
  * Labels, section icons, the shared scroll ref and scroll styles live here;
  * state resolution and drag handlers stay in ListsSections.
  */
@@ -44,13 +39,11 @@ export default function ListsSectionsContent({
   onScrollBeginDrag,
   collectionsSection,
   listsSection,
-  inCollectionDetail,
-  removeTarget,
 }: ListsSectionsContentProps) {
   const labels = useLabels();
 
   return (
-    <Sortable.MultiZoneProvider>
+    <>
       {hasContent ? (
         <Animated.ScrollView
           ref={scrollRef}
@@ -75,15 +68,7 @@ export default function ListsSectionsContent({
       ) : (
         <ListsEmptyState mode={mode} searching={searching} />
       )}
-
-      {inCollectionDetail && (
-        <RemoveFromCollectionTarget
-          {...removeTarget}
-          label={labels.collection_remove_label}
-          hint={labels.collection_remove_hint}
-        />
-      )}
-    </Sortable.MultiZoneProvider>
+    </>
   );
 }
 

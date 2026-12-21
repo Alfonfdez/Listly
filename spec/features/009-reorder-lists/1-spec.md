@@ -20,6 +20,8 @@
 - Dragging an item and releasing it persists the new order (write-through to `reorder`, then refresh).
 - While a search query is active, dragging is disabled (search filters the set).
 - The sortable grid is keyed on the **ordered** item ids so any change to the sequence (drag, pin/unpin, add/remove) re-measures it cleanly; the key is **frozen during an active drag** so the gesture's own optimistic reorder never forces a mid-drag remount (see `021-pin-favorites` §5 and `useFrozenKey`).
+- Collection and list drag ends both run through the drag session: a reorder persists and refreshes before the session returns to idle, and unchanged or cancelled gestures (including an active item dropped without `onDragEnd`) also clear the drag state. The frozen grid keys then adopt the new sequence so both Home grids re-measure with no overlapping tiles after refresh.
+- Dragging a list over a collection only reorders lists; it never moves the list into a collection or highlights collection tiles as drop targets (moving lists is the list actions menu, feature 024).
 - Reorder is **pin-group aware**: because pinned items always render first, a drag that crosses the pinned boundary **toggles the dragged item's pin** (drop at/above the block pins; drop below unpins) rather than silently reverting — the dropped position is preserved (`listRepo.reorderFromDrag`).
 
 ### 3. Tapping still works
@@ -49,3 +51,5 @@
 - [x] Tap still opens list detail; searching keeps filtering; all theme/text-size behavior is unchanged.
 - [x] Dragging near the top/bottom edge auto-scrolls the screen so a list can be moved across a long screen in one gesture.
 - [x] Reordering a mixed order (Lists tab) numbers each container independently, so collection members never inherit base-list positions.
+- [x] Releasing a collection or list drag (reordered, unchanged or cancelled) clears the drag state and re-measures both Home grids so tiles never overlap after refresh.
+- [x] Dragging a list over a collection shows no drop highlight and never moves the list into it; moving lists is done from the list actions menu.

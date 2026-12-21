@@ -4,10 +4,10 @@ import { useListsViewData } from '../../src/hooks/useListsViewData';
 import { LIST_VIEW_MODES } from '../../src/constants/types';
 import type { CollectionWithCounts, ListWithCounts } from '../../src/database/types';
 
-const { reorder } = vi.hoisted(() => ({ reorder: vi.fn(async () => {}) }));
+const { reorderFromDrag } = vi.hoisted(() => ({ reorderFromDrag: vi.fn(async () => {}) }));
 
 vi.mock('../../src/database', () => ({
-  collectionRepo: { reorder },
+  collectionRepo: { reorderFromDrag },
 }));
 
 function list(id: number, name: string, collectionId: number | null = null): ListWithCounts {
@@ -69,7 +69,7 @@ describe('useListsViewData', () => {
   it('filters collections by name', async () => {
     const { result } = await renderHook(() =>
       useListsViewData({ ...base, mode: LIST_VIEW_MODES.home, query: 'stu' }));
-    expect(result.current.displayCollections.map(c => c.id)).toEqual([6]);
+    expect(result.current.filteredCollections.map(c => c.id)).toEqual([6]);
   });
 
   it('filters lists by their item names', async () => {
@@ -83,16 +83,16 @@ describe('useListsViewData', () => {
     expect(result.current.filteredLists.map(l => l.id)).toEqual([1]);
   });
 
-  it('reorders collections and refreshes', async () => {
+  it('moves collections accessibly by one slot and refreshes', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
       useListsViewData({ ...base, mode: LIST_VIEW_MODES.home, refresh }));
 
     await act(async () => {
-      result.current.handleCollectionsDragEnd({ data: [collection(6, 'Study'), collection(5, 'Home')] } as never);
+      result.current.moveCollectionBy(5, 1);
     });
 
-    expect(reorder).toHaveBeenCalledWith([6, 5]);
+    expect(reorderFromDrag).toHaveBeenCalledWith([6, 5], 5, null);
     expect(refresh).toHaveBeenCalled();
   });
 });

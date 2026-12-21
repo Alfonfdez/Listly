@@ -3609,6 +3609,31 @@ Status: done.
 
 Spec: spec/features/027-locked-lists/1-spec.md.
 
+## Collection drag session reset
+
+Status: done.
+
+- Route collection drag end through the drag session: `useDragSessionHandlers` now receives `collections`, exposes `handleCollectionsDragEnd` (pin-aware `collectionRepo.reorderFromDrag` / plain `collectionRepo.reorder`, refresh, then `endDrag` in `finally`) and `useListsDrag` owns the collections `useDragOrder` optimistic order; `useListsViewData` keeps only filtering and accessible `moveCollectionBy`.
+- Extend `useDragOrder` with an optional `onNoReorder` callback so unchanged-order and item-count-mismatch drag ends clear the session (`resetDragState`), and forward `onActiveItemDropped` to the collections grid through `buildCollectionsSectionProps` / `useListsSectionsLayout`, preventing a frozen `useFrozenKey` grid key from leaving stale measured positions that made Home collections/lists tiles overlap after refresh.
+- Tests: `useDragOrder.test.ts` unchanged-order/count-mismatch callbacks, `useDragSessionHandlers.test.ts` collection reorder + pin metadata + failed reorder endDrag, `useListsDrag.test.ts` collection reorder and unchanged drag clearing `isDragging`, `useListsSectionsLayout.test.tsx` collections active-item-dropped forwarding, `useListsView.test.tsx`/`useListsViewData.test.ts` wiring updates, `ListsView.test.tsx` collection drag-end/drop wiring plus per-test unmount cleanup. Gate: `npm run test:all` green (400 files / 2590 tests), harness baseline updated.
+- Web 375 check: created temporary collections (`Beta`, `Alpha`) and lists (`Second`, `First`), reordered a collection and a list by drag, released a collection drag unchanged, confirmed zero overlapping tile boxes and the same order after reload, and cleared the temporary web database; 0 console errors.
+- Phone smoke (release APK on `R5CX303MYNH`): created temporary collections/lists (`ZzCol1/2`, `ZzList1/2`), reordered a collection and a list by long-press drag, released a collection drag unchanged, left and returned Home with no overlapping tiles; deleted the temporary items, remaining Home counts unchanged (`Compras` 76/79, `Viajes` 9/10, `Develop` 0/2, `Hogar` 0/2, `Deuda` 8/9), app force-stopped at OS font scale 1.0, logcat clean.
+
+Spec: spec/features/009-reorder-lists/1-spec.md, spec/features/016-collections/1-spec.md.
+
+## Remove drag-to-collection and remove-from-collection targets
+
+Status: done.
+
+- Removed list drag-to-collection zones and the collection hover border/tint/accessibility hint: `CollectionSectionTile` renders `EntityTile` directly (no `Sortable.BaseZone`), `dropTarget` styling/hint removed from `EntityTile`/`TileShell`, and zone handlers/hover state removed from `useCollectionTileRenderer`, `useListsSectionTiles`, `useListsSectionsLayout` and `useListsSectionsContent` (no `Sortable.MultiZoneProvider`).
+- Removed the Collection-detail bottom remove-from-collection target (`RemoveFromCollectionTarget` deleted, removed from `ListsSectionsContent`/`useListsSectionsLayout`), and removed the `home_drop_hint`, `collection_remove_label` and `collection_remove_hint` keys from all nine language packs via the i18n script.
+- Simplified the drag session to reorder-only: `dragSessionReducer` keeps only idle/dragging list/collection state; deleted `useDragZoneHandlers` and `utils/listDragEnd`; `useDragSessionHandlers` always persists list/collection reorders (`reorderFromDrag`/`reorder`) and clears via `endDrag`; `sortEnabled` returns to the `> 1` guard on Home and Collection detail; moving lists remains in the list actions menu (feature 024).
+- Tests: removed the three zone/remove-target/list-drag-end suites and updated drag session, handlers, lists drag, section layout/tiles, tile/entity/tile-shell, lists view and list section state tests; added regression coverage that dragging a list over a collection shows no highlight and never moves it, and that Collection detail renders no remove target. Gate: `npm run test:all` green (398 files / 2557 tests), harness baseline updated.
+- Web 375 check: created temporary collections/lists (`Alpha`, `Beta`, `First`, `Second`), dragged `First` over `Alpha` with no border/hint change and no move, confirmed list/collection reorder still persists, moved lists into `Beta` via More actions -> Move to collection, dragged a member to the bottom in Collection detail with no remove target and no removal; cleared the temporary web database, 0 console errors.
+- Phone smoke (release APK on `R5CX303MYNH`): created temporary collections/lists (`ZzCol1/2`, `ZzList1/2`, `ZzM1/2`), dragged a list over collections with no highlight and no move, reordered within Collection detail to the bottom with no remove target and no removal; deleted the temporary items, remaining Home counts unchanged (`Compras` 76/79, `Viajes` 9/10, `Develop` 0/2, `Hogar` 0/2, `Deuda` 8/9), app force-stopped at OS font scale 1.0, logcat clean.
+
+Spec: spec/features/009-reorder-lists/1-spec.md, spec/features/016-collections/1-spec.md, spec/features/018-drag-list-into-collection/1-spec.md, spec/features/019-remove-list-from-collection/1-spec.md, spec/features/024-move-list-between-collections/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

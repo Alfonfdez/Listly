@@ -6,7 +6,6 @@ export const ICONS: {
   numeric: IconName;
   edit: IconName;
   notFound: IconName;
-  removeFromCollection: IconName;
   lock: IconName;
   lockFilled: IconName;
   unlock: IconName;
@@ -79,7 +78,6 @@ export const ICONS: {
   numeric: 'calculator-outline',
   edit: 'create-outline',
   notFound: 'help-circle-outline',
-  removeFromCollection: 'arrow-undo-outline',
   lock: 'lock-closed-outline',
   lockFilled: 'lock-closed',
   unlock: 'lock-open-outline',

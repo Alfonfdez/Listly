@@ -20,6 +20,8 @@
 ### 3. Home: Collections section and FAB chooser
 - Home renders a *Collections* section (uppercase section title) of `CollectionCard` tiles (icon, name, `N/total` progress across member lists) above the *Lists* section, only when collections exist; both sections are drag-reorderable and disabled during select mode or an active search.
 - Both sections' sortable grids are keyed on the **ordered** item ids so an order-only change (pin/unpin a collection, reorder) re-measures them cleanly, while the key is **frozen during an active drag** (see `021-pin-favorites` §5).
+- Collection drags run through the same drag session as lists: `onDragEnd` persists and refreshes before clearing the session, and `onActiveItemDropped` clears unchanged/cancelled gestures, so the frozen grid keys adopt the new sequence and the Collections/Lists tiles never overlap after refresh.
+- Collection tiles are not drop targets: dragging a list over a collection never highlights it or moves the list into it (moving lists is the list actions menu, feature 024).
 - Collection reorder is **pin-group aware** too: dropping a collection across the pinned boundary toggles its pin (drop at/above the block pins; drop below unpins) and keeps the dropped order (`collectionRepo.reorderFromDrag`).
 - Home search filters collections by name and lists by name + item names.
 - The Home FAB no longer navigates directly: it opens an "Add" chooser modal with *Add collection* and *Add list* rows; *Add collection* opens Create Collection, *Add list* opens Create List.
@@ -104,6 +106,8 @@
 - [x] Collection detail shows the header block (badge, colored name, N/total) and its member lists as a grid with an empty-state hint.
 - [x] Deleting a non-empty collection (from Edit Collection) offers *Move lists to Lists* (lists survive as standalone) and *Delete lists too* (lists and their items/photos are removed); deleting an empty collection uses a single confirmation.
 - [x] Collections reorder by drag on Home and the Collections screen, and the order persists across a reload; reordering is disabled during select mode or an active search.
+- [x] Releasing a collection drag (reordered, unchanged or cancelled) clears the drag session so the Home collections/lists grids re-measure without overlapping tiles.
+- [x] Collection tiles show no drop highlight and do not accept a dragged list; collection detail shows no remove-from-collection drop target.
 - [x] Search narrows collections by name (on Home alongside the list search, and on the Collections screen).
 - [x] Select-mode bulk delete of member lists works inside a collection.
 - [x] The drawer shows a *Collections* entry that opens a Collections screen showing only collections with the chosen layout, an empty state when none exist, and a FAB that creates a collection.

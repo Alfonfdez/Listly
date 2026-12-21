@@ -1,15 +1,12 @@
 import { useMemo } from 'react';
-import type { SortableGridDragEndParams } from 'react-native-sortables';
 import { filterCollectionsByQuery } from '../utils/collectionSearch';
 import { filterListsByQuery } from '../utils/search';
 import { resolveListsViewScope } from '../utils/listsViewScope';
 import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
-import { readDragMeta } from '../utils/dragParams';
 import { type ListViewMode } from '../constants/types';
 import { collectionRepo } from '../database';
 import { runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
-import { useDragOrder } from './useDragOrder';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 
 interface Options {
@@ -56,26 +53,6 @@ export function useListsViewData({
     [collections, query],
   );
 
-  const { display: displayCollections, onDragEnd: handleCollectionsDragEnd } = useDragOrder(
-    filteredCollections,
-    useMemo(
-      () => async (ids: number[], params: SortableGridDragEndParams<CollectionWithCounts>) => {
-        const meta = readDragMeta(params);
-        if (meta) {
-          const pin = resolvePinOnDrop(filteredCollections, meta.fromIndex, meta.toIndex);
-          await runSafelyAsync(
-            collectionRepo.reorderFromDrag(ids, meta.draggedId, pin),
-            ERROR_SCOPE.reorderCollections,
-          );
-        } else {
-          await runSafelyAsync(collectionRepo.reorder(ids), ERROR_SCOPE.reorderCollections);
-        }
-        await refresh();
-      },
-      [refresh, filteredCollections],
-    ),
-  );
-
   const moveCollectionBy = useMemo(
     () => (id: number, delta: -1 | 1) => {
       const target = moveWithinOrder(filteredCollections, id, delta);
@@ -92,5 +69,5 @@ export function useListsViewData({
     [refresh, filteredCollections],
   );
 
-  return { scopeLists, filteredLists, filteredCollections, displayCollections, handleCollectionsDragEnd, moveCollectionBy };
+  return { scopeLists, filteredLists, filteredCollections, moveCollectionBy };
 }

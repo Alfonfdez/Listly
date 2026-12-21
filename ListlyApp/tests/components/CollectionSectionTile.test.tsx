@@ -6,15 +6,10 @@ import {
 } from '../../src/components/CollectionSectionTile';
 import { resetStub } from '../helpers/configStub';
 import { flattenStyle } from '../helpers/style';
-import { ALPHA_TINT, ZONE_MIN_ACTIVATION_DISTANCE } from '../../src/components/componentStyles';
 import { ICONS } from '../../src/constants/icons';
 import { darkColors } from '../../src/constants/themes';
-import { withAlpha, contrastInk } from '../../src/utils/color';
+import { contrastInk } from '../../src/utils/color';
 import type { CollectionWithCounts } from '../../src/database/types';
-import {
-  getZoneHandlers,
-  resetZoneHandlers,
-} from '../mocks/react-native-sortables';
 
 const COLLECTION: CollectionWithCounts = {
   id: 10,
@@ -37,11 +32,7 @@ function baseProps(
     selectMode: false,
     selected: false,
     grid: true,
-    dropTarget: false,
     onPress: vi.fn(),
-    onZoneEnter: vi.fn(),
-    onZoneLeave: vi.fn(),
-    onZoneDrop: vi.fn(),
     ...overrides,
   };
 }
@@ -49,7 +40,6 @@ function baseProps(
 describe('CollectionSectionTile', () => {
   beforeEach(() => {
     resetStub();
-    resetZoneHandlers();
   });
 
   it('maps the collection item into an entity tile with name, icon, progress and type badge', async () => {
@@ -79,32 +69,7 @@ describe('CollectionSectionTile', () => {
     expect(row.getByText('1/3')).toBeTruthy();
   });
 
-  it('wraps the tile in a drop zone and forwards zone callbacks with the collection id', async () => {
-    const onZoneEnter = vi.fn();
-    const onZoneLeave = vi.fn();
-    const onZoneDrop = vi.fn();
-    await render(
-      <CollectionSectionTile
-        {...baseProps({ onZoneEnter, onZoneLeave, onZoneDrop })}
-      />,
-    );
-
-    const zones = getZoneHandlers();
-    expect(zones).toHaveLength(1);
-    expect(zones[0].minActivationDistance).toBe(ZONE_MIN_ACTIVATION_DISTANCE);
-
-    zones[0].onItemEnter?.();
-    zones[0].onItemLeave?.();
-    zones[0].onItemDrop?.();
-
-    expect(onZoneEnter).toHaveBeenCalledTimes(1);
-    expect(onZoneEnter).toHaveBeenCalledWith(COLLECTION.id);
-    expect(onZoneLeave).toHaveBeenCalledTimes(1);
-    expect(onZoneDrop).toHaveBeenCalledTimes(1);
-    expect(onZoneDrop).toHaveBeenCalledWith(COLLECTION.id);
-  });
-
-  it('applies selection, drop-target styling and move actions', async () => {
+  it('applies selection styling and move actions', async () => {
     const up = vi.fn();
     const down = vi.fn();
     const selected = await render(
@@ -122,16 +87,9 @@ describe('CollectionSectionTile', () => {
     ]);
     selectedTile.props.onAccessibilityAction({ nativeEvent: { actionName: 'moveUp' } });
     expect(up).toHaveBeenCalledTimes(1);
-
-    const dropped = await render(<CollectionSectionTile {...baseProps({ dropTarget: true })} />);
-    const droppedTile = dropped.getByLabelText('Home');
-    expect(flattenStyle(droppedTile.props.style).borderColor).toBe(darkColors.primary);
-    expect(flattenStyle(droppedTile.props.style).backgroundColor).toBe(
-      withAlpha(darkColors.primary, ALPHA_TINT),
-    );
   });
 
-  it('updates name, color, layout, selection and drop-target state on rerender', async () => {
+  it('updates name, color, layout and selection state on rerender', async () => {
     const props = baseProps();
     const view = await render(<CollectionSectionTile {...props} />);
     expect(view.getByText('Home')).toBeTruthy();
@@ -143,7 +101,6 @@ describe('CollectionSectionTile', () => {
         grid={false}
         selectMode
         selected
-        dropTarget
       />,
     );
     const tile = view.getByRole('checkbox');
@@ -154,8 +111,5 @@ describe('CollectionSectionTile', () => {
     expect(tile.props.accessibilityState).toEqual({ checked: true });
     expect(tile.props.accessibilityLabel).toBe('Office');
     expect(flattenStyle(tile.props.style).borderColor).toBe(darkColors.primary);
-    expect(flattenStyle(tile.props.style).backgroundColor).toBe(
-      withAlpha(darkColors.primary, ALPHA_TINT),
-    );
   });
 });

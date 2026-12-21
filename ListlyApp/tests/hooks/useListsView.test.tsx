@@ -106,11 +106,15 @@ describe('useListsView', () => {
 
     dataResult = {
       filteredLists: [LIST],
-      displayCollections: [COLLECTION],
-      handleCollectionsDragEnd: vi.fn(),
+      filteredCollections: [COLLECTION],
       moveCollectionBy: vi.fn(),
     };
-    dragResult = { displayLists: [LIST], resetDragState: vi.fn() };
+    dragResult = {
+      displayLists: [LIST],
+      displayCollections: [COLLECTION],
+      handleCollectionsDragEnd: vi.fn(),
+      resetDragState: vi.fn(),
+    };
     selectionResult = { allSelectedPinned: true, handlePinPress: vi.fn() };
     selectableResult = {
       selectableListIds: [1],
@@ -141,8 +145,8 @@ describe('useListsView', () => {
     });
     expect(mocks.useListsDrag).toHaveBeenCalledWith({
       refresh: mocks.app.refresh,
-      inCollectionDetail: false,
       filteredLists: dataResult.filteredLists,
+      filteredCollections: dataResult.filteredCollections,
     });
     expect(mocks.useListsSelection).toHaveBeenCalledWith({
       lists: mocks.app.lists,
@@ -154,7 +158,7 @@ describe('useListsView', () => {
     expect(mocks.useListsSelectable).toHaveBeenCalledWith({
       mode: 'home',
       filteredLists: dataResult.filteredLists,
-      displayCollections: dataResult.displayCollections,
+      displayCollections: dragResult.displayCollections,
       selectedIds: options.selectedIds,
       selectedCollectionIds: options.selectedCollectionIds,
     });
@@ -163,10 +167,10 @@ describe('useListsView', () => {
       loading: false,
       collections: mocks.app.collections,
       lockedListIds: mocks.app.lockedListIds,
-      displayCollections: dataResult.displayCollections,
+      displayCollections: dragResult.displayCollections,
       drag: dragResult,
       moveCollectionBy: dataResult.moveCollectionBy,
-      handleCollectionsDragEnd: dataResult.handleCollectionsDragEnd,
+      handleCollectionsDragEnd: dragResult.handleCollectionsDragEnd,
       allSelectedPinned: true,
       handlePinPress: selectionResult.handlePinPress,
       searching: false,
@@ -192,20 +196,24 @@ describe('useListsView', () => {
     expect(result.current.searching).toBe(true);
   });
 
-  it('marks collection detail mode for drag wiring and list/collection scopes', async () => {
+  it('passes the filtered scopes for collection detail mode', async () => {
     const { rerender } = await renderHook(
       (props: { mode: 'home' | 'collection'; collectionId?: number }) =>
         useListsView(baseOptions({ mode: props.mode, collectionId: props.collectionId })),
       { initialProps: { mode: 'home' as const, collectionId: undefined } },
     );
-    expect(mocks.useListsDrag).toHaveBeenLastCalledWith(expect.objectContaining({
-      inCollectionDetail: false,
-    }));
+    expect(mocks.useListsDrag).toHaveBeenLastCalledWith({
+      refresh: mocks.app.refresh,
+      filteredLists: dataResult.filteredLists,
+      filteredCollections: dataResult.filteredCollections,
+    });
 
     await rerender({ mode: 'collection', collectionId: 10 });
-    expect(mocks.useListsDrag).toHaveBeenLastCalledWith(expect.objectContaining({
-      inCollectionDetail: true,
-    }));
+    expect(mocks.useListsDrag).toHaveBeenLastCalledWith({
+      refresh: mocks.app.refresh,
+      filteredLists: dataResult.filteredLists,
+      filteredCollections: dataResult.filteredCollections,
+    });
     expect(mocks.useListsViewData).toHaveBeenLastCalledWith(expect.objectContaining({
       mode: 'collection',
       collectionId: 10,
@@ -248,12 +256,16 @@ describe('useListsView', () => {
     mocks.app.loading = true;
     const nextData = {
       filteredLists: [LIST],
-      displayCollections: [COLLECTION],
-      handleCollectionsDragEnd: vi.fn(),
+      filteredCollections: [COLLECTION],
       moveCollectionBy: vi.fn(),
     };
     mocks.useListsViewData.mockReturnValue(nextData);
-    const nextDrag = { displayLists: [LIST], resetDragState: vi.fn() };
+    const nextDrag = {
+      displayLists: [LIST],
+      displayCollections: [COLLECTION],
+      handleCollectionsDragEnd: vi.fn(),
+      resetDragState: vi.fn(),
+    };
     mocks.useListsDrag.mockReturnValue(nextDrag);
     const nextSelection = { allSelectedPinned: false, handlePinPress: vi.fn() };
     mocks.useListsSelection.mockReturnValue(nextSelection);
@@ -281,8 +293,8 @@ describe('useListsView', () => {
       query: 'q',
     }));
     expect(mocks.useListsDrag).toHaveBeenLastCalledWith(expect.objectContaining({
-      inCollectionDetail: true,
       filteredLists: nextData.filteredLists,
+      filteredCollections: nextData.filteredCollections,
     }));
     expect(mocks.useListsSelection).toHaveBeenLastCalledWith(expect.objectContaining({
       selectedIds: nextSelected,

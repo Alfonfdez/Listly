@@ -15,7 +15,6 @@ import { resetStub } from '../helpers/configStub';
 const { captured } = vi.hoisted(() => ({
   captured: {
     sections: {} as Record<string, Record<string, unknown>>,
-    removeTarget: null as Record<string, unknown> | null,
   },
 }));
 
@@ -23,13 +22,6 @@ vi.mock('../../src/components/ListsGridSection', () => ({
   default: (props: Record<string, unknown>) => {
     captured.sections[String(props.titleLabel)] = props;
     return <Text testID={`section-${String(props.titleLabel)}`}>{String(props.titleLabel)}</Text>;
-  },
-}));
-
-vi.mock('../../src/components/RemoveFromCollectionTarget', () => ({
-  default: (props: Record<string, unknown>) => {
-    captured.removeTarget = props;
-    return <Text testID="remove-target">{String(props.label)}</Text>;
   },
 }));
 
@@ -112,14 +104,6 @@ function baseProps(overrides: Partial<ListsSectionsContentProps> = {}): ListsSec
     onScrollBeginDrag: vi.fn(),
     collectionsSection: makeCollectionsSection(),
     listsSection: makeListsSection(),
-    inCollectionDetail: false,
-    removeTarget: {
-      active: false,
-      hover: false,
-      onItemEnter: vi.fn(),
-      onItemLeave: vi.fn(),
-      onItemDrop: vi.fn(),
-    },
     ...overrides,
   };
 }
@@ -128,17 +112,15 @@ describe('ListsSectionsContent', () => {
   beforeEach(() => {
     resetStub();
     captured.sections = {};
-    captured.removeTarget = null;
   });
 
-  it('renders the empty state without scroll, sections or remove target', async () => {
+  it('renders the empty state without scroll or sections', async () => {
     const view = await render(<ListsSectionsContent {...baseProps({ hasContent: false })} />);
 
     expect(view.getByText(en.home_empty_all)).toBeTruthy();
     expect(view.getByText(en.home_empty_all_hint)).toBeTruthy();
     expect(view.queryByTestId('lists-scroll')).toBeNull();
     expect(Object.keys(captured.sections)).toHaveLength(0);
-    expect(view.queryByTestId('remove-target')).toBeNull();
   });
 
   it('renders the scroll container with shared styles and reset callback', async () => {
@@ -204,36 +186,7 @@ describe('ListsSectionsContent', () => {
     });
   });
 
-  it('renders the remove target only in collection detail and forwards its props', async () => {
-    const removeTarget = {
-      active: true,
-      hover: true,
-      onItemEnter: vi.fn(),
-      onItemLeave: vi.fn(),
-      onItemDrop: vi.fn(),
-    };
-    const detail = await render(
-      <ListsSectionsContent
-        {...baseProps({ inCollectionDetail: true, removeTarget })}
-      />,
-    );
-
-    expect(detail.getByTestId('remove-target')).toBeTruthy();
-    expect(captured.removeTarget).toMatchObject({
-      ...removeTarget,
-      label: en.collection_remove_label,
-      hint: en.collection_remove_hint,
-    });
-
-    captured.removeTarget = null;
-    const normal = await render(
-      <ListsSectionsContent {...baseProps({ inCollectionDetail: false })} />,
-    );
-    expect(normal.queryByTestId('remove-target')).toBeNull();
-    expect(captured.removeTarget).toBeNull();
-  });
-
-  it('updates content, sections and target props on rerender', async () => {
+  it('updates content and section props on rerender', async () => {
     const view = await render(<ListsSectionsContent {...baseProps()} />);
     expect(view.getByTestId('lists-scroll')).toBeTruthy();
     expect(captured.sections[en.collection_section_title]).toMatchObject({
@@ -251,21 +204,12 @@ describe('ListsSectionsContent', () => {
       gridKey: 'lists-2',
       showTitle: false,
     });
-    const updatedTarget = {
-      active: true,
-      hover: true,
-      onItemEnter: vi.fn(),
-      onItemLeave: vi.fn(),
-      onItemDrop: vi.fn(),
-    };
     await view.rerender(
       <ListsSectionsContent
         {...baseProps({
           selectMode: true,
           collectionsSection: updatedCollections,
           listsSection: updatedLists,
-          inCollectionDetail: true,
-          removeTarget: updatedTarget,
         })}
       />,
     );
@@ -281,11 +225,6 @@ describe('ListsSectionsContent', () => {
       titleIcon: ICONS.list,
       scrollRef: expect.anything(),
     });
-    expect(captured.removeTarget).toMatchObject({
-      ...updatedTarget,
-      label: en.collection_remove_label,
-      hint: en.collection_remove_hint,
-    });
 
     await view.rerender(
       <ListsSectionsContent
@@ -293,12 +232,10 @@ describe('ListsSectionsContent', () => {
           hasContent: false,
           mode: 'collections',
           searching: true,
-          inCollectionDetail: false,
         })}
       />,
     );
     expect(view.queryByTestId('lists-scroll')).toBeNull();
     expect(view.getByText(en.home_no_results)).toBeTruthy();
-    expect(view.queryByTestId('remove-target')).toBeNull();
   });
 });

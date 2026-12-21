@@ -123,7 +123,6 @@ export const SCREEN_PADDING = GRID_GAP;
 export const LIST_ROW_GAP = 10;
 /** Top-right inset of a tile's corner overlay (type badge / selection chip). */
 export const TILE_CORNER_INSET = 8;
-export const ZONE_MIN_ACTIVATION_DISTANCE = 8;
 
 /** Border color for a form field: red when invalid, the theme border otherwise. */
 export function fieldBorderColor(colors: Pick<ColorPalette, 'border' | 'red'>, invalid: boolean): string {
