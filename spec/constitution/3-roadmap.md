@@ -3523,6 +3523,15 @@ Status: done.
 
 Spec: (bugfixes, no requirement changes).
 
+## Vault unlock same-tick guard
+
+Status: done.
+
+- Guard `VaultUnlockView.run` with a running ref so same-tick Unlock/Remove lock taps cannot start two PBKDF2/unseal operations before the busy state disables the buttons; add a component regression.
+- Tests: 394 files / 2517 tests. Phone: release APK smoke verified Home counts and Deuda detail unchanged; no data written at OS font scale 1.0.
+
+Spec: (bugfix, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, render, userEvent } from '@testing-library/react-native';
 import VaultUnlockView from '../../src/components/VaultUnlockView';
 import { resetStub } from '../helpers/configStub';
 
@@ -49,6 +49,43 @@ describe('VaultUnlockView', () => {
     expect(onUnlock).toHaveBeenCalledWith('listly');
     await user.press(remove);
     expect(onRemoveLock).toHaveBeenCalledWith('listly');
+  });
+
+  it('ignores a second same-tick unlock/remove action while the first is pending', async () => {
+    let finish!: () => void;
+    const onUnlock = vi.fn(() => new Promise<void>(resolve => {
+      finish = resolve;
+    }));
+    const onRemoveLock = vi.fn(async () => {});
+    const { view } = await renderView({ onUnlock, onRemoveLock });
+
+    await fireEvent.changeText(view.getByLabelText('Passphrase'), 'listly');
+    const unlock = view.getByLabelText('Unlock');
+    const remove = view.getByLabelText('Remove lock');
+    type FiberNode = { memoizedProps?: Record<string, unknown>; return?: FiberNode | null };
+    const findPress = (instance: typeof unlock): (() => void) => {
+      let fiber = (instance as unknown as { unstable_fiber?: FiberNode }).unstable_fiber;
+      while (fiber) {
+        const onPress = fiber.memoizedProps?.onPress;
+        if (typeof onPress === 'function') return onPress as () => void;
+        fiber = fiber.return ?? undefined;
+      }
+      throw new Error('Missing press handler');
+    };
+
+    await act(async () => {
+      findPress(unlock)();
+      findPress(remove)();
+    });
+    expect(onUnlock).toHaveBeenCalledTimes(1);
+    expect(onRemoveLock).not.toHaveBeenCalled();
+    expect(view.getByLabelText('Unlock').props.accessibilityState?.disabled).toBe(true);
+
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+    expect(view.getByLabelText('Unlock').props.accessibilityState?.disabled).toBe(false);
   });
 
   it('shows the wrong-passphrase error', async () => {
