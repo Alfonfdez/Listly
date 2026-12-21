@@ -2,12 +2,13 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, PRESSED_STYLE } from './componentStyles';
+import { ACTION_TONES, type ActionTone } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
 
 interface Props {
   label: string;
-  tone: 'primary' | 'warning' | 'danger';
+  tone: ActionTone;
   marginTop: number;
   onPress: () => void;
 }
@@ -21,7 +22,9 @@ export default function EntityFormOutlineButton({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const toneColor = tone === 'danger' ? c.red : tone === 'warning' ? c.warning : c.primary;
+  const toneColor = tone === ACTION_TONES.danger
+    ? c.red
+    : tone === ACTION_TONES.warning ? c.warning : c.primary;
 
   return (
     <Pressable

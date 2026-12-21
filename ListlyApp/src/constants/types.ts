@@ -94,6 +94,24 @@ export const SELECTION_ACTION_VARIANTS = {
 
 export type SelectionActionVariant = keyof typeof SELECTION_ACTION_VARIANTS;
 
+/** Modal message tones. */
+export const MODAL_MESSAGE_TONES = {
+  secondary: 'secondary',
+  danger: 'danger',
+} as const;
+
+export type ModalMessageTone = keyof typeof MODAL_MESSAGE_TONES;
+
+/** Action button tones shared by batch and entity-form actions. */
+export const ACTION_TONES = {
+  primary: 'primary',
+  danger: 'danger',
+  warning: 'warning',
+} as const;
+
+export type ActionTone = keyof typeof ACTION_TONES;
+export type BatchActionTone = Exclude<ActionTone, 'warning'>;
+
 /** Lock modal modes: create a lock or change its passphrase. */
 export const VAULT_MODES = {
   lock: 'lock',

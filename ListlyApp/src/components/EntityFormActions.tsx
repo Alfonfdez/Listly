@@ -1,3 +1,4 @@
+import { ACTION_TONES } from '../constants/types';
 import EntityFormSubmitButton from './EntityFormSubmitButton';
 import EntityFormOutlineButton from './EntityFormOutlineButton';
 
@@ -5,7 +6,7 @@ export interface SecondaryAction {
   key: string;
   label: string;
   onPress: () => void;
-  tone?: 'primary' | 'warning';
+  tone?: typeof ACTION_TONES.primary | typeof ACTION_TONES.warning;
 }
 
 interface Props {
@@ -33,7 +34,7 @@ export default function EntityFormActions({
       {hasDelete && deleteLabel && onDelete ? (
         <EntityFormOutlineButton
           label={deleteLabel}
-          tone="danger"
+          tone={ACTION_TONES.danger}
           marginTop={28}
           onPress={onDelete}
         />
@@ -43,7 +44,7 @@ export default function EntityFormActions({
         <EntityFormOutlineButton
           key={action.key}
           label={action.label}
-          tone={action.tone ?? 'primary'}
+          tone={action.tone ?? ACTION_TONES.primary}
           marginTop={hasDelete ? 12 : 28}
           onPress={action.onPress}
         />

@@ -3426,6 +3426,17 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## List detail header builder and final UI tokens
+
+Status: done.
+
+- Export the five `listDetailBodySections` option types and compose `buildListDetailBodyProps` options from their intersection plus `keyboardHeight`, removing the duplicated option declarations.
+- Add `hooks/listDetailHeaderProps.ts` (`buildListDetailHeaderProps`) and `ListDetailHeaderProps`; `useListDetailScreen` renders the header through the builder, wrapping copy names/notes callbacks.
+- Add `SPACING` tokens (re-exported from `componentStyles`) and adopt them in `ModalMessage`/`BatchActionButton`; add `MODAL_MESSAGE_TONES`, `ACTION_TONES`, modal footer role constants and `PHOTO_CARD_KEYS`, using them in the modal/action/photo components and utils.
+- Tests: new `listDetailHeaderProps.test.ts` and `uiLiterals.test.ts` with 5 cases each; existing listDetailBodyProps, useListDetailScreen, modal/footer, action, photoBands and photo screen suites stay integration gates. Gate: `npm run test:all` green (386 files / 2445 tests), harness baseline updated. Phone: verified Home tiles, Deuda header/search/select actions (cancelled), Regional Divisa picker footer (cancelled) and Fotos headers/cards; data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

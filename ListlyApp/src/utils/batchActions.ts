@@ -1,5 +1,5 @@
 import { ICONS } from '../constants/icons';
-import type { IconName } from '../constants/types';
+import { ACTION_TONES, type BatchActionTone, type IconName } from '../constants/types';
 import type { Translations } from '../i18n/en';
 
 export interface BatchAction {
@@ -8,7 +8,7 @@ export interface BatchAction {
   label: string;
   accessibilityLabel: string;
   disabled: boolean;
-  tone: 'primary' | 'danger';
+  tone: BatchActionTone;
   onPress: () => void;
 }
 
@@ -43,7 +43,7 @@ export function buildBatchActions({
       label: labels.item_complete_all,
       accessibilityLabel: labels.item_complete_all_a11y,
       disabled: done === total,
-      tone: 'primary',
+      tone: ACTION_TONES.primary,
       onPress: onCompleteAll,
     },
     {
@@ -52,7 +52,7 @@ export function buildBatchActions({
       label: labels.item_uncomplete_all,
       accessibilityLabel: labels.item_uncomplete_all_a11y,
       disabled: done === 0,
-      tone: 'primary',
+      tone: ACTION_TONES.primary,
       onPress: onUncompleteAll,
     },
     {
@@ -61,7 +61,7 @@ export function buildBatchActions({
       label: labels.item_clear_completed,
       accessibilityLabel: labels.item_clear_completed_a11y,
       disabled: done === 0,
-      tone: 'danger',
+      tone: ACTION_TONES.danger,
       onPress: onClearCompleted,
     },
   ];

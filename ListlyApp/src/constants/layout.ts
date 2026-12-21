@@ -7,6 +7,16 @@ import { ICONS } from './icons';
 export const MEDIUM_BREAKPOINT = 600;
 export const WIDE_BREAKPOINT = 900;
 
+/** Shared spacing scale for gaps and padding. */
+export const SPACING = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+} as const;
+
 // Edit-item modal text areas: the name wraps and the note shows several lines,
 // both with internal vertical scrolling. Heights derive from the scaled line
 // height plus vertical padding (and border). The add composer reuses the same

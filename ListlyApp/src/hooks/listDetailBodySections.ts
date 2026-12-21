@@ -20,7 +20,7 @@ type BottomBar = ListDetailBodyProps['bottomBar'];
 type BatchProps = StickyHeader['batch'];
 type AddItemProps = BottomBar['addItem'];
 
-interface SearchBarOptions {
+export interface SearchBarOptions {
   searchActive: boolean;
   selectMode: boolean;
   query: string;
@@ -43,7 +43,7 @@ export function buildSearchBarProps({
   };
 }
 
-interface StickyHeaderOptions {
+export interface StickyHeaderOptions {
   header: ReactNode;
   itemCount: number;
   selectMode: boolean;
@@ -93,7 +93,7 @@ export function buildStickyHeaderProps({
   };
 }
 
-interface SelectAllOptions {
+export interface SelectAllOptions {
   selectMode: boolean;
   selectableItemIds: readonly number[];
   selectedIds: ReadonlySet<number>;
@@ -114,7 +114,7 @@ export function buildSelectAllProps({
   };
 }
 
-interface ItemListOptions {
+export interface ItemListOptions {
   displayItems: Item[];
   renderItem: SortableGridRenderItem<Item>;
   selectMode: boolean;
@@ -163,7 +163,7 @@ export function buildItemListProps({
   };
 }
 
-interface BottomBarOptions {
+export interface BottomBarOptions {
   selectMode: boolean;
   listId: number;
   existingNames: ReadonlySet<string>;
