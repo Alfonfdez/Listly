@@ -14,6 +14,7 @@ const FIXTURE_PATH = path.join(APP_ROOT, 'scripts', 'fixtures', 'phone-battery.j
 const CANONICAL_PHOTO_RE = /^item_photo_([a-f0-9]{64})\.jpg$/;
 
 const readFixture = () => readFileSync(FIXTURE_PATH, 'utf8');
+const toLf = (text: string) => text.replace(/\r\n/g, '\n');
 const base64Of = (uri: string) => uri.slice(uri.indexOf(';base64,') + ';base64,'.length);
 
 describe('phone battery fixture', () => {
@@ -133,9 +134,9 @@ describe('phone battery fixture', () => {
     expect(missingItems).toHaveLength(1);
   });
 
-  it('matches the committed generator output byte-for-byte', () => {
+  it('matches the committed generator output regardless of checkout EOL', () => {
     const fixture = readFixture();
-    expect(fixture).toBe(serializePhoneBatteryFixture());
+    expect(toLf(fixture)).toBe(toLf(serializePhoneBatteryFixture()));
     expect(serializePhoneBatteryFixture()).toBe(serializePhoneBatteryFixture());
     expect(buildPhoneBatteryFixture().data.items).toHaveLength(29);
   });
