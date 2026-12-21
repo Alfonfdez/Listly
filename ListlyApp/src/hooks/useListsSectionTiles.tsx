@@ -23,14 +23,10 @@ interface Options {
   lockedListIds: ReadonlySet<number>;
   isDragging: boolean;
   draggingId: number | null;
-  hoverCollectionId: number | null;
   canReorderLists: boolean;
   canReorderCollections: boolean;
   handleListMove: (id: number, delta: -1 | 1) => void;
   moveCollectionBy: (id: number, delta: -1 | 1) => void;
-  handleZoneEnter: (id: number) => void;
-  handleZoneLeave: () => void;
-  handleZoneDrop: (id: number) => void;
 }
 
 /** Tile press routing, reorder actions and sortable renderers for ListsSections. */
@@ -49,14 +45,10 @@ export function useListsSectionTiles({
   lockedListIds,
   isDragging,
   draggingId,
-  hoverCollectionId,
   canReorderLists,
   canReorderCollections,
   handleListMove,
   moveCollectionBy,
-  handleZoneEnter,
-  handleZoneLeave,
-  handleZoneDrop,
 }: Options) {
   const navigation = useNavigation<NavigationProp<'Home'>>();
 
@@ -134,12 +126,8 @@ export function useListsSectionTiles({
     selectedCollectionIds,
     onToggleCollection,
     displayCollections,
-    hoverCollectionId,
     canReorderCollections,
     moveCollectionBy,
-    handleZoneEnter,
-    handleZoneLeave,
-    handleZoneDrop,
   });
 
   return { renderItem, renderCollection };

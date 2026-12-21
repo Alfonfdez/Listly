@@ -1,5 +1,5 @@
 import React, { Fragment, useLayoutEffect, type ElementType, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 
 interface GridProps {
   data?: unknown[];
@@ -65,36 +65,11 @@ const Touchable = ({ onTap, onTouchesDown, onTouchesUp, onLongPress, children, .
 
 const PassThrough = ({ children }: { children?: ReactNode }) => children as ReactNode;
 
-interface ZoneHandlersProps {
-  minActivationDistance?: number;
-  onItemEnter?: () => void;
-  onItemLeave?: () => void;
-  onItemDrop?: () => void;
-  children?: ReactNode;
-  [key: string]: unknown;
-}
-
-let lastZoneHandlerProps: ZoneHandlersProps[] = [];
-
-const BaseZone = (props: ZoneHandlersProps) => {
-  const { children, onItemEnter, onItemLeave, onItemDrop, minActivationDistance, ...viewProps } = props;
-  useLayoutEffect(() => {
-    lastZoneHandlerProps.push(props);
-  });
-  void onItemEnter;
-  void onItemLeave;
-  void onItemDrop;
-  void minActivationDistance;
-  return React.createElement(View, viewProps, children);
-};
-
 const HOLLOW_COMPONENTS: Record<string, ElementType> = {
   Flex: PassThrough,
   Handle: PassThrough,
   Layer: PassThrough,
   PortalProvider: PassThrough,
-  MultiZoneProvider: PassThrough,
-  BaseZone,
 };
 
 const Sortable = { Grid, Touchable, ...HOLLOW_COMPONENTS };
@@ -113,14 +88,6 @@ export function fireGridDragStart(params: unknown) {
 
 export function fireGridActiveItemDropped(params: unknown = {}) {
   lastGridProps?.onActiveItemDropped?.(params);
-}
-
-export function getZoneHandlers() {
-  return lastZoneHandlerProps;
-}
-
-export function resetZoneHandlers() {
-  lastZoneHandlerProps = [];
 }
 
 export default Sortable;

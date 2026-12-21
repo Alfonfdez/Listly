@@ -15,7 +15,6 @@ import {
 import {
   buildCollectionsSectionProps,
   buildListsSectionProps,
-  buildRemoveTargetProps,
 } from './listsSectionProps';
 
 interface Options {
@@ -60,20 +59,11 @@ export function useListsSectionsLayout({
     displayLists,
     isDragging,
     draggingId,
-    hoverCollectionId,
-    removeTargetActive,
-    removeHover,
     handleDragEnd,
     handleListsDragStart,
     handleCollectionsDragStart,
     handleListMove,
     handleActiveItemDropped,
-    handleZoneEnter,
-    handleZoneLeave,
-    handleZoneDrop,
-    handleRemoveZoneEnter,
-    handleRemoveZoneLeave,
-    handleRemoveZoneDrop,
     resetDragState,
   } = drag;
 
@@ -82,7 +72,6 @@ export function useListsSectionsLayout({
   const columns = columnCount(width);
 
   const {
-    inCollectionDetail,
     showCollectionsSection,
     showCollectionsTitle,
     showListsSection,
@@ -125,14 +114,10 @@ export function useListsSectionsLayout({
     lockedListIds,
     isDragging,
     draggingId,
-    hoverCollectionId,
     canReorderLists,
     canReorderCollections,
     handleListMove,
     moveCollectionBy,
-    handleZoneEnter,
-    handleZoneLeave,
-    handleZoneDrop,
   });
 
   const collectionsSection = buildCollectionsSectionProps({
@@ -146,6 +131,7 @@ export function useListsSectionsLayout({
     sortEnabled: canReorderCollections,
     onDragEnd: handleCollectionsDragEnd,
     onDragStart: handleCollectionsDragStart,
+    onActiveItemDropped: handleActiveItemDropped,
   });
 
   const listsSection = buildListsSectionProps({
@@ -162,14 +148,6 @@ export function useListsSectionsLayout({
     onActiveItemDropped: handleActiveItemDropped,
   });
 
-  const removeTarget = buildRemoveTargetProps({
-    active: removeTargetActive,
-    hover: removeHover,
-    onItemEnter: handleRemoveZoneEnter,
-    onItemLeave: handleRemoveZoneLeave,
-    onItemDrop: handleRemoveZoneDrop,
-  });
-
   return {
     hasContent,
     mode,
@@ -179,7 +157,5 @@ export function useListsSectionsLayout({
     onScrollBeginDrag: resetDragState,
     collectionsSection,
     listsSection,
-    inCollectionDetail,
-    removeTarget,
   };
 }

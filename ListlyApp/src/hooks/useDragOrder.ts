@@ -4,6 +4,8 @@ import type { SortableGridDragEndParams } from 'react-native-sortables';
 export function useDragOrder<T extends { id: number }>(
   items: T[],
   onReorder: (ids: number[], params: SortableGridDragEndParams<T>) => void | Promise<unknown>,
+  /** Called when the gesture ends without a reorder (same order or count mismatch). */
+  onNoReorder?: () => void,
 ) {
   const [order, setOrder] = useState<number[] | null>(null);
 
@@ -36,6 +38,7 @@ export function useDragOrder<T extends { id: number }>(
     (params: SortableGridDragEndParams<T>) => {
       const ids = params.data.map(item => item.id);
       if (ids.length !== items.length || ids.every((id, i) => id === items[i].id)) {
+        onNoReorder?.();
         return;
       }
       setOrder(ids);
@@ -49,7 +52,7 @@ export function useDragOrder<T extends { id: number }>(
         void Promise.resolve(pending).then(clearOrder, clearOrder);
       }
     },
-    [items, onReorder],
+    [items, onReorder, onNoReorder],
   );
 
   return { display, onDragEnd };

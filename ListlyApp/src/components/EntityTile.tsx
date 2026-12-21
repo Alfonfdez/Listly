@@ -25,7 +25,6 @@ interface Props {
   selected: boolean;
   onPress: () => void;
   reserveCollectionLine?: boolean;
-  dropTarget?: boolean;
   // While dragging a non-pinned card, the pinned block is tinted to hint
   // "drop here to pin" (spec 021 §5).
   pinZoneHint?: boolean;
@@ -45,7 +44,6 @@ export default function EntityTile({
   selected,
   onPress,
   reserveCollectionLine = false,
-  dropTarget = false,
   pinZoneHint = false,
   moveActions,
 }: Props) {
@@ -76,8 +74,6 @@ export default function EntityTile({
       selected={selected}
       locked={entity.locked}
       onPress={onPress}
-      dropTarget={dropTarget}
-      accessibilityHint={dropTarget ? labels.home_drop_hint : undefined}
       accessibilityActions={actions.length > 0 ? actions.map(action => ({ name: action.name, label: action.label })) : undefined}
       onAccessibilityAction={actions.length > 0
         ? event => actions.find(action => action.name === event.nativeEvent.actionName)?.run()

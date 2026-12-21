@@ -45,12 +45,8 @@ function baseOptions(
     selectedCollectionIds: new Set(),
     onToggleCollection: vi.fn(),
     displayCollections: [COLLECTION, COLLECTION2],
-    hoverCollectionId: null,
     canReorderCollections: true,
     moveCollectionBy: vi.fn(),
-    handleZoneEnter: vi.fn(),
-    handleZoneLeave: vi.fn(),
-    handleZoneDrop: vi.fn(),
     ...overrides,
   };
 }
@@ -88,12 +84,11 @@ describe('useCollectionTileRenderer', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('maps collection tile props and hover drop target', async () => {
+  it('maps collection tile props', async () => {
     const options = baseOptions({
       selectMode: true,
       selectedCollectionIds: new Set([COLLECTION.id]),
       isCollectionsGrid: false,
-      hoverCollectionId: COLLECTION2.id,
     });
     const { result } = await renderRenderer(options);
 
@@ -104,7 +99,6 @@ describe('useCollectionTileRenderer', () => {
       selectMode: true,
       selected: true,
       grid: false,
-      dropTarget: false,
       onPress: expect.any(Function),
     });
 
@@ -115,7 +109,6 @@ describe('useCollectionTileRenderer', () => {
       selectMode: true,
       selected: false,
       grid: false,
-      dropTarget: true,
     });
   });
 
@@ -140,37 +133,22 @@ describe('useCollectionTileRenderer', () => {
     expect((captured.tile as unknown as CollectionSectionTileProps).moveActions).toBeUndefined();
   });
 
-  it('forwards zone callbacks unchanged to the collection tile', async () => {
-    const options = baseOptions();
-    const { result } = await renderRenderer(options);
-
-    await render(<>{result.current.renderCollection({ item: COLLECTION } as never)}</>);
-    const tile = captured.tile as unknown as CollectionSectionTileProps;
-    expect(tile.onZoneEnter).toBe(options.handleZoneEnter);
-    expect(tile.onZoneLeave).toBe(options.handleZoneLeave);
-    expect(tile.onZoneDrop).toBe(options.handleZoneDrop);
-  });
-
   it('updates outputs and callbacks when options change on rerender', async () => {
     const first = baseOptions();
     const { result, rerender } = await renderRenderer(first);
     await render(<>{result.current.renderCollection({ item: COLLECTION } as never)}</>);
-    expect(captured.tile).toMatchObject({ selected: false, dropTarget: false, grid: true });
+    expect(captured.tile).toMatchObject({ selected: false, grid: true });
 
     const next = baseOptions({
       selectMode: true,
       selectedCollectionIds: new Set([COLLECTION.id]),
-      hoverCollectionId: COLLECTION.id,
       isCollectionsGrid: false,
       onToggleCollection: vi.fn(),
-      handleZoneEnter: vi.fn(),
     });
     await rerender(next);
     await render(<>{result.current.renderCollection({ item: COLLECTION } as never)}</>);
     const updated = captured.tile as unknown as CollectionSectionTileProps;
-    expect(updated).toMatchObject({ selected: true, dropTarget: true, grid: false, selectMode: true });
-    expect(updated.onZoneEnter).toBe(next.handleZoneEnter);
-    expect(updated.onZoneEnter).not.toBe(first.handleZoneEnter);
+    expect(updated).toMatchObject({ selected: true, grid: false, selectMode: true });
     updated.onPress(COLLECTION);
     expect(first.onToggleCollection).not.toHaveBeenCalled();
     expect(next.onToggleCollection).toHaveBeenCalledWith(COLLECTION.id);

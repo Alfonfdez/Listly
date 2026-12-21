@@ -12,12 +12,8 @@ interface Options {
   selectedCollectionIds: ReadonlySet<number>;
   onToggleCollection: (id: number) => void;
   displayCollections: CollectionWithCounts[];
-  hoverCollectionId: number | null;
   canReorderCollections: boolean;
   moveCollectionBy: (id: number, delta: -1 | 1) => void;
-  handleZoneEnter: (id: number) => void;
-  handleZoneLeave: () => void;
-  handleZoneDrop: (id: number) => void;
 }
 
 /** Collection press routing, reorder actions and sortable renderer for ListsSections. */
@@ -27,12 +23,8 @@ export function useCollectionTileRenderer({
   selectedCollectionIds,
   onToggleCollection,
   displayCollections,
-  hoverCollectionId,
   canReorderCollections,
   moveCollectionBy,
-  handleZoneEnter,
-  handleZoneLeave,
-  handleZoneDrop,
 }: Options) {
   const navigation = useNavigation<NavigationProp<'Home'>>();
 
@@ -70,12 +62,8 @@ export function useCollectionTileRenderer({
         selectMode={selectMode}
         selected={selectedCollectionIds.has(item.id)}
         grid={isCollectionsGrid}
-        dropTarget={hoverCollectionId === item.id}
         moveActions={collectionMoveActions(item.id)}
         onPress={handleCollectionPress}
-        onZoneEnter={handleZoneEnter}
-        onZoneLeave={handleZoneLeave}
-        onZoneDrop={handleZoneDrop}
       />
     ),
     [
@@ -83,10 +71,6 @@ export function useCollectionTileRenderer({
       selectMode,
       selectedCollectionIds,
       handleCollectionPress,
-      handleZoneEnter,
-      handleZoneLeave,
-      handleZoneDrop,
-      hoverCollectionId,
       collectionMoveActions,
     ],
   );

@@ -57,20 +57,11 @@ function makeDrag(overrides: Partial<ListsDragHandlers> = {}): ListsDragHandlers
     displayLists: [LIST, LIST2],
     isDragging: false,
     draggingId: null,
-    hoverCollectionId: null,
-    removeTargetActive: false,
-    removeHover: false,
     handleDragEnd: vi.fn(),
     handleListsDragStart: vi.fn(),
     handleCollectionsDragStart: vi.fn(),
     handleListMove: vi.fn(),
     handleActiveItemDropped: vi.fn(),
-    handleZoneEnter: vi.fn(),
-    handleZoneLeave: vi.fn(),
-    handleZoneDrop: vi.fn(),
-    handleRemoveZoneEnter: vi.fn(),
-    handleRemoveZoneLeave: vi.fn(),
-    handleRemoveZoneDrop: vi.fn(),
     resetDragState: vi.fn(),
     ...overrides,
   } as unknown as ListsDragHandlers;
@@ -103,7 +94,7 @@ describe('useListsSectionsLayout', () => {
     captured.options = null;
   });
 
-  it('builds home grid section props and remove target from drag state', async () => {
+  it('builds home grid section props from drag state', async () => {
     const options = baseOptions();
     const { result } = await renderHook(() => useListsSectionsLayout(options));
     const content = result.current;
@@ -113,7 +104,6 @@ describe('useListsSectionsLayout', () => {
     expect(content.mode).toBe('home');
     expect(content.searching).toBe(false);
     expect(content.selectMode).toBe(false);
-    expect(content.inCollectionDetail).toBe(false);
     expect(content.scrollRef).toBeDefined();
     expect(content.onScrollBeginDrag).toBe(drag.resetDragState);
 
@@ -129,6 +119,7 @@ describe('useListsSectionsLayout', () => {
       rowGap: GRID_GAP,
       onDragEnd: options.handleCollectionsDragEnd,
       onDragStart: drag.handleCollectionsDragStart,
+      onActiveItemDropped: drag.handleActiveItemDropped,
     });
     expect(content.listsSection).toMatchObject({
       showTitle: true,
@@ -144,13 +135,6 @@ describe('useListsSectionsLayout', () => {
       onDragStart: drag.handleListsDragStart,
       onActiveItemDropped: drag.handleActiveItemDropped,
     });
-    expect(content.removeTarget).toEqual({
-      active: false,
-      hover: false,
-      onItemEnter: drag.handleRemoveZoneEnter,
-      onItemLeave: drag.handleRemoveZoneLeave,
-      onItemDrop: drag.handleRemoveZoneDrop,
-    });
 
     expect(captured.options).toMatchObject({
       mode: 'home',
@@ -165,14 +149,10 @@ describe('useListsSectionsLayout', () => {
       lockedListIds: options.lockedListIds,
       isDragging: false,
       draggingId: null,
-      hoverCollectionId: null,
       canReorderLists: true,
       canReorderCollections: true,
       handleListMove: drag.handleListMove,
       moveCollectionBy: options.moveCollectionBy,
-      handleZoneEnter: drag.handleZoneEnter,
-      handleZoneLeave: drag.handleZoneLeave,
-      handleZoneDrop: drag.handleZoneDrop,
     });
   });
 
@@ -209,23 +189,35 @@ describe('useListsSectionsLayout', () => {
     expect(captured.options).toMatchObject({ isGrid: false, isCollectionsGrid: false });
   });
 
-  it('marks collection detail and forwards active remove target state', async () => {
+  it('marks collection detail with member lists and no collections section', async () => {
     const options = baseOptions({
       mode: 'collection',
       displayCollections: [COLLECTION],
       collections: [COLLECTION],
-      drag: makeDrag({ removeTargetActive: true, removeHover: true }),
     });
     const { result } = await renderHook(() => useListsSectionsLayout(options));
     const content = result.current;
 
-    expect(content.inCollectionDetail).toBe(true);
     expect(content.collectionsSection.showTitle).toBe(false);
     expect(content.collectionsSection.showGrid).toBe(false);
     expect(content.listsSection.showTitle).toBe(false);
     expect(content.listsSection.showGrid).toBe(true);
     expect(content.listsSection.sortEnabled).toBe(true);
-    expect(content.removeTarget).toMatchObject({ active: true, hover: true });
+  });
+
+  it('disables sorting for a single list on Home and Collection detail', async () => {
+    const home = await renderHook(() => useListsSectionsLayout(baseOptions({
+      drag: makeDrag({ displayLists: [LIST] }),
+    })));
+    expect(home.result.current.listsSection.sortEnabled).toBe(false);
+
+    const detail = await renderHook(() => useListsSectionsLayout(baseOptions({
+      mode: 'collection',
+      displayCollections: [COLLECTION],
+      collections: [COLLECTION],
+      drag: makeDrag({ displayLists: [LIST] }),
+    })));
+    expect(detail.result.current.listsSection.sortEnabled).toBe(false);
   });
 
   it('forwards selection/drag options to tile renderers and disables sorting while selecting or searching', async () => {
@@ -238,9 +230,6 @@ describe('useListsSectionsLayout', () => {
       drag: makeDrag({
         isDragging: true,
         draggingId: 1,
-        hoverCollectionId: 11,
-        removeTargetActive: true,
-        removeHover: true,
       }),
     });
     const { result } = await renderHook(() => useListsSectionsLayout(options));
@@ -252,13 +241,11 @@ describe('useListsSectionsLayout', () => {
       lockedListIds: options.lockedListIds,
       isDragging: true,
       draggingId: 1,
-      hoverCollectionId: 11,
       canReorderLists: false,
       canReorderCollections: false,
     });
     expect(result.current.collectionsSection.sortEnabled).toBe(false);
     expect(result.current.listsSection.sortEnabled).toBe(false);
-    expect(result.current.removeTarget).toMatchObject({ active: true, hover: true });
     expect(result.current.onScrollBeginDrag).toBe(options.drag.resetDragState);
   });
 

@@ -6,19 +6,23 @@ import {
 } from '../../src/hooks/dragSessionReducer';
 import { useDragSessionHandlers } from '../../src/hooks/useDragSessionHandlers';
 
-const { reorder, reorderFromDrag, moveToCollection, removeFromCollection } = vi.hoisted(() => ({
+const {
+  reorder,
+  reorderFromDrag,
+  collectionReorder,
+  collectionReorderFromDrag,
+} = vi.hoisted(() => ({
   reorder: vi.fn(async () => {}),
   reorderFromDrag: vi.fn(async () => {}),
-  moveToCollection: vi.fn(async () => {}),
-  removeFromCollection: vi.fn(async () => {}),
+  collectionReorder: vi.fn(async () => {}),
+  collectionReorderFromDrag: vi.fn(async () => {}),
 }));
 
 vi.mock('../../src/database', () => ({
-  listRepo: {
-    reorder,
-    reorderFromDrag,
-    moveToCollection,
-    removeFromCollection,
+  listRepo: { reorder, reorderFromDrag },
+  collectionRepo: {
+    reorder: collectionReorder,
+    reorderFromDrag: collectionReorderFromDrag,
   },
 }));
 
@@ -34,8 +38,8 @@ function state(patch: Partial<DragSessionState>): DragSessionState {
 
 function renderHandlers({
   refresh = vi.fn(async () => true),
-  inCollectionDetail = false,
   items = [] as { id: number; pinned: 0 | 1 }[],
+  collections = [] as { id: number; pinned: 0 | 1 }[],
   stateRef = { current: initialDragSession },
   dispatchSync = vi.fn(),
 } = {}) {
@@ -45,8 +49,8 @@ function renderHandlers({
     stateRef,
     render: () => renderHook(() => useDragSessionHandlers({
       refresh,
-      inCollectionDetail,
       items,
+      collections: collections as never,
       stateRef,
       dispatchSync,
     })),
@@ -65,111 +69,21 @@ describe('useDragSessionHandlers', () => {
     errorSpy.mockRestore();
   });
 
-  it('dispatches start, zone, remove and reset actions', async () => {
-    const { dispatchSync, render } = renderHandlers({ inCollectionDetail: true });
+  it('dispatches start and reset actions', async () => {
+    const { dispatchSync, render } = renderHandlers();
     const { result } = await render();
 
     await act(async () => {
       result.current.handleListsDragStart(dragStart('7'));
       result.current.handleCollectionsDragStart();
-      result.current.handleZoneEnter(10);
-      result.current.handleZoneLeave();
-      result.current.handleRemoveZoneEnter();
-      result.current.handleRemoveZoneLeave();
       result.current.handleActiveItemDropped();
       result.current.resetDragState();
     });
 
-    expect(dispatchSync).toHaveBeenNthCalledWith(1, {
-      type: 'startList',
-      itemId: 7,
-      inCollectionDetail: true,
-    });
+    expect(dispatchSync).toHaveBeenNthCalledWith(1, { type: 'startList', itemId: 7 });
     expect(dispatchSync).toHaveBeenNthCalledWith(2, { type: 'startCollection' });
-    expect(dispatchSync).toHaveBeenNthCalledWith(3, { type: 'zoneEnter', collectionId: 10 });
-    expect(dispatchSync).toHaveBeenNthCalledWith(4, { type: 'zoneLeave' });
-    expect(dispatchSync).toHaveBeenNthCalledWith(5, { type: 'removeEnter' });
-    expect(dispatchSync).toHaveBeenNthCalledWith(6, { type: 'removeLeave' });
-    expect(dispatchSync).toHaveBeenNthCalledWith(7, { type: 'reset' });
-    expect(dispatchSync).toHaveBeenNthCalledWith(8, { type: 'reset' });
-  });
-
-  it('persists zone and remove drops, refreshes and settles, ignoring non-list drags', async () => {
-    const stateRef = { current: state({ phase: 'dragging', kind: 'list', itemId: 5 }) };
-    const { refresh, dispatchSync, render } = renderHandlers({ stateRef });
-    const { result } = await render();
-
-    await act(async () => {
-      result.current.handleZoneDrop(10);
-    });
-    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
-    expect(moveToCollection).toHaveBeenCalledWith(5, 10);
-    expect(dispatchSync).toHaveBeenCalledWith({ type: 'zoneDrop' });
-    expect(dispatchSync).toHaveBeenCalledWith({ type: 'moveSettled' });
-
-    stateRef.current = state({ phase: 'dragging', kind: 'list', itemId: 7 });
-    await act(async () => {
-      result.current.handleRemoveZoneDrop();
-    });
-    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
-    expect(removeFromCollection).toHaveBeenCalledWith(7);
-    expect(dispatchSync).toHaveBeenCalledWith({ type: 'removeDrop' });
-
-    moveToCollection.mockClear();
-    removeFromCollection.mockClear();
-    dispatchSync.mockClear();
-    stateRef.current = state({ phase: 'dragging', kind: 'collection' });
-    await act(async () => {
-      result.current.handleZoneDrop(10);
-      result.current.handleRemoveZoneDrop();
-    });
-    expect(moveToCollection).not.toHaveBeenCalled();
-    expect(removeFromCollection).not.toHaveBeenCalled();
-    expect(dispatchSync).not.toHaveBeenCalled();
-  });
-
-  it('handles plain reorder, handled zone-drop and hovered drag-end branches', async () => {
-    const stateRef = { current: initialDragSession };
-    const { refresh, dispatchSync, render } = renderHandlers({ stateRef });
-    const { result } = await render();
-
-    await act(async () => {
-      result.current.handleListsDragEnd([3, 1, 2]);
-    });
-    await waitFor(() => expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' }));
-    expect(reorder).toHaveBeenCalledWith([3, 1, 2]);
-    expect(refresh).toHaveBeenCalled();
-
-    reorder.mockClear();
-    refresh.mockClear();
-    dispatchSync.mockClear();
-    stateRef.current = state({ handledZoneDrop: true, pendingMove: false });
-    await act(async () => {
-      result.current.handleListsDragEnd([5]);
-    });
-    expect(reorder).not.toHaveBeenCalled();
-    expect(refresh).toHaveBeenCalledTimes(1);
-    expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' });
-
-    refresh.mockClear();
-    dispatchSync.mockClear();
-    stateRef.current = state({ handledZoneDrop: true, pendingMove: true });
-    await act(async () => {
-      result.current.handleListsDragEnd([5]);
-    });
-    expect(reorder).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
-    expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' });
-
-    refresh.mockClear();
-    dispatchSync.mockClear();
-    stateRef.current = state({ hoverCollectionId: 10 });
-    await act(async () => {
-      result.current.handleListsDragEnd([5]);
-    });
-    expect(reorder).not.toHaveBeenCalled();
-    expect(refresh).toHaveBeenCalledTimes(1);
-    expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' });
+    expect(dispatchSync).toHaveBeenNthCalledWith(3, { type: 'reset' });
+    expect(dispatchSync).toHaveBeenNthCalledWith(4, { type: 'reset' });
   });
 
   it('reorders with computed pin metadata and falls back to plain reorder', async () => {
@@ -216,10 +130,78 @@ describe('useDragSessionHandlers', () => {
     expect(reorderFromDrag).not.toHaveBeenCalled();
   });
 
+  it('uses the dragged list id from the session when drag metadata is missing', async () => {
+    const stateRef = { current: state({ phase: 'dragging', kind: 'list', itemId: 5 }) };
+    const { dispatchSync, render } = renderHandlers({ stateRef });
+    const { result } = await render();
+
+    await act(async () => {
+      result.current.handleListsDragEnd([5, 2, 1]);
+    });
+    await waitFor(() => expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' }));
+    expect(reorderFromDrag).toHaveBeenCalledWith([5, 2, 1], 5, null);
+  });
+
+  it('always clears the drag session even when a list reorder fails', async () => {
+    reorder.mockRejectedValueOnce(new Error('boom'));
+    const { dispatchSync, render } = renderHandlers();
+    const { result } = await render();
+
+    await act(async () => {
+      result.current.handleListsDragEnd([2, 1]);
+    });
+    await waitFor(() => expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' }));
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('reorders collections with pin metadata and always clears the drag session', async () => {
+    const collections = [
+      { id: 10, pinned: 1 as const },
+      { id: 11, pinned: 0 as const },
+      { id: 12, pinned: 0 as const },
+    ];
+    const { refresh, dispatchSync, render } = renderHandlers({ collections });
+    const { result } = await render();
+
+    await act(async () => {
+      result.current.handleCollectionsDragEnd([11, 10, 12], {
+        key: '11',
+        fromIndex: 1,
+        toIndex: 0,
+        indexToKey: ['11', '10', '12'],
+        keyToIndex: { 11: 0, 10: 1, 12: 2 },
+        data: [],
+      } as never);
+    });
+    await waitFor(() => expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' }));
+    expect(collectionReorderFromDrag).toHaveBeenCalledWith([11, 10, 12], 11, true);
+    expect(collectionReorder).not.toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalled();
+
+    collectionReorderFromDrag.mockClear();
+    refresh.mockClear();
+    dispatchSync.mockClear();
+    await act(async () => {
+      result.current.handleCollectionsDragEnd([12, 10, 11]);
+    });
+    await waitFor(() => expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' }));
+    expect(collectionReorder).toHaveBeenCalledWith([12, 10, 11]);
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    collectionReorder.mockRejectedValueOnce(new Error('boom'));
+    refresh.mockClear();
+    dispatchSync.mockClear();
+    await act(async () => {
+      result.current.handleCollectionsDragEnd([11, 10, 12]);
+    });
+    await waitFor(() => expect(dispatchSync).toHaveBeenCalledWith({ type: 'endDrag' }));
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
   it('moves accessibly at pin boundaries and settles/logs failed moves', async () => {
     const items = [{ id: 1, pinned: 0 as const }, { id: 2, pinned: 0 as const }];
     const stateRef = { current: initialDragSession };
-    const { refresh, dispatchSync, render } = renderHandlers({ items, stateRef });
+    const { refresh, render } = renderHandlers({ items, stateRef });
     const { result } = await render();
 
     await act(async () => {
@@ -236,15 +218,11 @@ describe('useDragSessionHandlers', () => {
     expect(reorderFromDrag).not.toHaveBeenCalled();
     expect(refresh).not.toHaveBeenCalled();
 
-    moveToCollection.mockRejectedValueOnce(new Error('boom'));
+    reorderFromDrag.mockRejectedValueOnce(new Error('boom'));
     refresh.mockClear();
-    dispatchSync.mockClear();
-    stateRef.current = state({ phase: 'dragging', kind: 'list', itemId: 5 });
     await act(async () => {
-      result.current.handleZoneDrop(10);
+      result.current.handleListMove(1, 1);
     });
-    await waitFor(() => expect(dispatchSync).toHaveBeenCalledWith({ type: 'moveSettled' }));
-    expect(errorSpy).toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
   });
 });

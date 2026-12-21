@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildCollectionsSectionProps,
   buildListsSectionProps,
-  buildRemoveTargetProps,
 } from '../../src/hooks/listsSectionProps';
 import { GRID_GAP, LIST_ROW_GAP } from '../../src/components/componentStyles';
 import type { CollectionWithCounts, ListWithCounts } from '../../src/database/types';
@@ -149,27 +148,6 @@ describe('listsSectionProps', () => {
       sortEnabled: false,
       columnGap: 0,
       rowGap: LIST_ROW_GAP,
-    });
-  });
-
-  it('forwards remove-target state and zone callbacks', () => {
-    const onItemEnter = vi.fn();
-    const onItemLeave = vi.fn();
-    const onItemDrop = vi.fn();
-    const props = buildRemoveTargetProps({
-      active: true,
-      hover: false,
-      onItemEnter,
-      onItemLeave,
-      onItemDrop,
-    });
-
-    expect(props).toEqual({
-      active: true,
-      hover: false,
-      onItemEnter,
-      onItemLeave,
-      onItemDrop,
     });
   });
 });

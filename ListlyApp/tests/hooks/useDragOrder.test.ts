@@ -49,11 +49,25 @@ describe('useDragOrder', () => {
   it('ignores a drag end whose item count differs', async () => {
     const items = [item(1), item(2)];
     const onReorder = vi.fn();
-    const { result } = await renderHook(() => useDragOrder(items, onReorder));
+    const onNoReorder = vi.fn();
+    const { result } = await renderHook(() => useDragOrder(items, onReorder, onNoReorder));
 
     await act(() => result.current.onDragEnd(dragParams([item(1)])));
 
     expect(onReorder).not.toHaveBeenCalled();
+    expect(onNoReorder).toHaveBeenCalledTimes(1);
+  });
+
+  it('notifies when a drag ends with the unchanged order', async () => {
+    const items = [item(1), item(2)];
+    const onReorder = vi.fn();
+    const onNoReorder = vi.fn();
+    const { result } = await renderHook(() => useDragOrder(items, onReorder, onNoReorder));
+
+    await act(() => result.current.onDragEnd(dragParams([item(1), item(2)])));
+
+    expect(onReorder).not.toHaveBeenCalled();
+    expect(onNoReorder).toHaveBeenCalledTimes(1);
   });
 
   it('drops a stale optimistic order when an item leaves the set (moved out)', async () => {

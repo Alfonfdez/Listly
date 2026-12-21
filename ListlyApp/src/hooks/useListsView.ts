@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
-import { LIST_VIEW_MODES, type ListViewMode } from '../constants/types';
+import type { ListViewMode } from '../constants/types';
 import { useListsViewData } from './useListsViewData';
 import { useListsDrag } from './useListsDrag';
 import { useListsSelection } from './useListsSelection';
@@ -44,7 +44,7 @@ export function useListsView({
     }, [refresh]),
   );
 
-  const { filteredLists, displayCollections, handleCollectionsDragEnd, moveCollectionBy } =
+  const { filteredLists, filteredCollections, moveCollectionBy } =
     useListsViewData({
       mode,
       collectionId,
@@ -59,13 +59,13 @@ export function useListsView({
 
   const drag = useListsDrag({
     refresh,
-    inCollectionDetail: mode === LIST_VIEW_MODES.collection,
     filteredLists,
+    filteredCollections,
   });
-  const { resetDragState } = drag;
+  const { displayCollections, handleCollectionsDragEnd, resetDragState } = drag;
 
-  // Safety net: never leave the remove target / hovered zone visible after the
-  // screen loses focus (a drag gesture interrupted by navigation).
+  // Safety net: never leave the drag session active after the screen loses
+  // focus (a drag gesture interrupted by navigation).
   useFocusEffect(
     useCallback(() => {
       return () => resetDragState();

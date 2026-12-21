@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
 import type { DragStartParams, SortableGridDragEndParams } from 'react-native-sortables';
-import { listRepo } from '../database';
-import { logError, runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
+import { collectionRepo, listRepo } from '../database';
+import type { CollectionWithCounts } from '../database/types';
+import { runSafelyAsync, ERROR_SCOPE } from '../utils/errors';
+import { readDragMeta } from '../utils/dragParams';
 import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
-import { resolveListDragEnd } from '../utils/listDragEnd';
 import type { Flag } from '../utils/flags';
 import type { DragSessionAction, DragSessionState } from './dragSessionReducer';
-import { useDragZoneHandlers } from './useDragZoneHandlers';
 
 export interface PinnableItem {
   id: number;
@@ -16,35 +16,23 @@ export interface PinnableItem {
 
 interface Options {
   refresh: () => Promise<boolean>;
-  inCollectionDetail: boolean;
   items: PinnableItem[];
+  collections: CollectionWithCounts[];
   stateRef: { current: DragSessionState };
   dispatchSync: (action: DragSessionAction) => void;
 }
 
 /**
- * Drag start/end/move/zone handlers and their persistence side effects.
+ * Drag start/end/move handlers and their persistence side effects.
  * The reducer state and synchronous dispatch mirror stay in useDragSession.
  */
 export function useDragSessionHandlers({
   refresh,
-  inCollectionDetail,
   items,
+  collections,
   stateRef,
   dispatchSync,
 }: Options) {
-  const runPendingMove = useCallback(
-    (move: Promise<void>) => {
-      void move
-        .then(() => {
-          void refresh();
-        })
-        .catch(error => logError(ERROR_SCOPE.moveList, error))
-        .finally(() => dispatchSync({ type: 'moveSettled' }));
-    },
-    [refresh, dispatchSync],
-  );
-
   const resetDragState = useCallback(() => {
     dispatchSync({ type: 'reset' });
   }, [dispatchSync]);
@@ -54,28 +42,22 @@ export function useDragSessionHandlers({
       dispatchSync({
         type: 'startList',
         itemId: Number(params.key),
-        inCollectionDetail,
       });
     },
-    [dispatchSync, inCollectionDetail],
+    [dispatchSync],
   );
+
+  const handleCollectionsDragStart = useCallback(() => {
+    dispatchSync({ type: 'startCollection' });
+  }, [dispatchSync]);
 
   const handleListsDragEnd = useCallback(
     (ids: number[], params?: SortableGridDragEndParams<PinnableItem>) => {
-      const plan = resolveListDragEnd({ state: stateRef.current, params, items });
-      if (plan.kind === 'zoneHandled') {
-        dispatchSync({ type: 'endDrag' });
-        if (plan.refresh) void refresh();
-        return;
-      }
-      if (plan.kind === 'hover') {
-        dispatchSync({ type: 'endDrag' });
-        void refresh();
-        return;
-      }
       // A cross-boundary drop toggles the dragged item's pin (spec 021 "A2").
       // Requires valid drag metadata; otherwise fall back to a plain reorder.
-      const { draggedId, pin } = plan;
+      const meta = readDragMeta(params);
+      const draggedId = meta ? meta.draggedId : stateRef.current.itemId;
+      const pin = meta ? resolvePinOnDrop(items, meta.fromIndex, meta.toIndex) : null;
       return (async () => {
         try {
           if (draggedId !== null) {
@@ -95,6 +77,29 @@ export function useDragSessionHandlers({
       })();
     },
     [refresh, items, stateRef, dispatchSync],
+  );
+
+  const handleCollectionsDragEnd = useCallback(
+    (ids: number[], params?: SortableGridDragEndParams<CollectionWithCounts>) => {
+      return (async () => {
+        try {
+          const meta = readDragMeta(params);
+          if (meta) {
+            const pin = resolvePinOnDrop(collections, meta.fromIndex, meta.toIndex);
+            await runSafelyAsync(
+              collectionRepo.reorderFromDrag(ids, meta.draggedId, pin),
+              ERROR_SCOPE.reorderCollections,
+            );
+          } else {
+            await runSafelyAsync(collectionRepo.reorder(ids), ERROR_SCOPE.reorderCollections);
+          }
+          await refresh();
+        } finally {
+          dispatchSync({ type: 'endDrag' });
+        }
+      })();
+    },
+    [collections, refresh, dispatchSync],
   );
 
   // The library does not always fire `onDragEnd` (e.g. a long-press released
@@ -121,14 +126,13 @@ export function useDragSessionHandlers({
     [items, refresh],
   );
 
-  const zoneHandlers = useDragZoneHandlers({ stateRef, dispatchSync, runPendingMove });
-
   return {
     resetDragState,
     handleListsDragStart,
     handleListsDragEnd,
+    handleCollectionsDragStart,
+    handleCollectionsDragEnd,
     handleListMove,
     handleActiveItemDropped,
-    ...zoneHandlers,
   };
 }

@@ -1,7 +1,7 @@
 # 024 — Move list between collections
 
 - **Objective**
-  Let the user assign a list to a collection (or move it between collections / back to standalone) from Edit List, complementing the drag-in/drag-out flows (features 018/019) with a picker.
+  Let the user assign a list to a collection (or move it between collections / back to standalone) from the list actions menu; this is the only path for moving lists, since drag gestures are reorder-only.
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### 2. Persistence
 - On Save, Edit List calls `listRepo.update(id, { name, icon, color })` and, if the collection changed:
-  - to a collection → `listRepo.moveToCollection(id, collectionId)` (append at the collection's end — parity with drag),
+  - to a collection → `listRepo.moveToCollection(id, collectionId)` (append at the collection's end),
   - to standalone → `listRepo.removeFromCollection(id)` (append at the end of the standalone lists).
 - Then `refresh()` and `goBack()`.
 - Unchanged: drag-in (018) and drag-out (019) keep working.
