@@ -3437,6 +3437,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Reveal new item after stale scroll metrics
+
+Status: done.
+
+- Fix `revealScrollTarget` so the scrollable range is at least the new row's bottom edge + gap; a lagging cached `contentHeight` can no longer clamp the reveal target back to the top.
+- Clamp the cached offset in `useItemScroll` on layout/content-size changes so a native offset clamp after the keyboard closes cannot make the new row look already visible.
+- Tests: `itemScroll.test.ts` updated for stale-content clamping plus a new below-viewport stale-content case; `useItemScroll.test.ts` adds a viewport-growth/stale-offset reveal regression (+2 tests, 386 files / 2447 tests). Spec: clarified feature 003 new-item reveal requirement for the first-time scrollable/keyboard-close case. Phone: recreated the 8-item threshold flow; adding Item 09 via keyboard Enter now reveals it at the bottom (previously hidden) and Item 10 via Añadir also reveals; temporary `TestScroll`/`RevealFix` lists deleted, original data unchanged at OS 1.0.
+
+Spec: 003-list-detail-screen — new-item reveal also covers stale cached metrics when the row first makes the list scrollable or the keyboard closes during submit.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

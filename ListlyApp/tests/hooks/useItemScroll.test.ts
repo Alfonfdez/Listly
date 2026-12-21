@@ -91,6 +91,21 @@ describe('useItemScroll', () => {
       expect(scrollTo).not.toHaveBeenCalled();
     });
 
+    it('reveals a row when the viewport grows and the cached offset is stale', async () => {
+      const { result, scrollTo } = await ready({ offset: 300, height: 800, viewport: 500 });
+      await act(async () => {
+        result.current.onLayout(layoutEvent(900));
+      });
+      const row = fakeRow(788, 176);
+
+      await act(async () => {
+        result.current.registerRow(9, row.node);
+        result.current.requestReveal(9);
+      });
+
+      await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ y: 76, animated: true }));
+    });
+
     it('does nothing when the row was never mounted', async () => {
       const { result, scrollTo } = await ready();
 

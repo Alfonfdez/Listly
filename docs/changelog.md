@@ -2928,3 +2928,8 @@ pm run test:all green.
 - Add hooks/listDetailHeaderProps.ts (buildListDetailHeaderProps) and use it from useListDetailScreen; export ListDetailHeaderProps.
 - Add SPACING tokens and adopt in ModalMessage/BatchActionButton; add MODAL_MESSAGE_TONES, ACTION_TONES, modal footer role constants and PHOTO_CARD_KEYS across components/utils.
 - Add listDetailHeaderProps.test.ts and uiLiterals.test.ts (5 cases each) and update harness baseline (386 files / 2445 tests). Phone smoke verified Home, Deuda header/search/select, Regional picker and Fotos without writes at OS 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/tests/hooks/useItemScroll.test.ts, ListlyApp/tests/utils/itemScroll.test.ts, spec/constitution/3-roadmap.md, spec/features/003-list-detail-screen/1-spec.md
+- Fix revealScrollTarget so a stale contentHeight cannot clamp a new row's reveal back to the top; clamp cached scroll offset on layout/content changes in useItemScroll when the keyboard closes/viewport grows.
+- Add stale-content itemScroll case and viewport-growth/stale-offset useItemScroll regression (+2 tests, 386 files / 2447 tests); clarify feature 003 new-item reveal requirement and update harness baseline.
+- Phone verified fresh list threshold flow: Item 09 via keyboard Enter now reveals at the bottom, Item 10 via Anadir also reveals; temporary test lists removed, original data unchanged at OS 1.0.

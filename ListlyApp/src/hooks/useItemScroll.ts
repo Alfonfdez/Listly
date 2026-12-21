@@ -42,6 +42,11 @@ export function useItemScroll({ scrollRef, keyboardOpen }: Options) {
     gap: ITEM_LIST_EDGE_GAP,
   });
 
+  const clampOffset = useCallback((contentHeight: number, viewportHeight: number) => {
+    const maxOffset = Math.max(0, contentHeight - viewportHeight);
+    if (offsetRef.current > maxOffset) offsetRef.current = maxOffset;
+  }, []);
+
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     offsetRef.current = event.nativeEvent.contentOffset.y;
     atBottomRef.current = isListAtBottom({
@@ -53,16 +58,20 @@ export function useItemScroll({ scrollRef, keyboardOpen }: Options) {
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     viewportRef.current = event.nativeEvent.layout.height;
-  }, []);
+    // The keyboard closing grows the viewport and the native view clamps the
+    // offset (often to 0) without necessarily emitting a scroll event.
+    clampOffset(contentRef.current, viewportRef.current);
+  }, [clampOffset]);
 
   const onContentSizeChange = useCallback((_width: number, height: number) => {
     contentRef.current = height;
+    clampOffset(contentRef.current, viewportRef.current);
     atBottomRef.current = isListAtBottom({
       offset: offsetRef.current,
       contentHeight: height,
       viewportHeight: viewportRef.current,
     });
-  }, []);
+  }, [clampOffset]);
 
   // Keep the last rows above the add bar when the keyboard shrinks the list.
   // Only anchors a list that was already at the bottom; a mid-list position
