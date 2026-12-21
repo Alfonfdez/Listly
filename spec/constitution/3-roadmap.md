@@ -3559,6 +3559,18 @@ Status: done.
 
 Spec: spec/constitution/4-design-system.md.
 
+## Selected option scroll hook
+
+Status: done.
+
+- Extracted the selected-row measurement, viewport/content tracking and once-per-open scroll effect from `OptionPickerModal` into `hooks/useSelectedOptionScroll.ts` (`scrollRef`, `onSelectedRowLayout`, `onScrollLayout`, `onContentSizeChange`); `OptionPickerModal` keeps the same props, modal shell, search slot, empty state and footer and only wires the hook handlers.
+- Preserve the stale-content-height guard, centered/clamped instant scroll and close/reopen reset; `PickerModal`, `PickerRow`, `OptionPickerOptionRow`, `utils/pickerScroll.ts` and i18n stay unchanged.
+- Tests: new `useSelectedOptionScroll.test.ts` (5 cases: offscreen open scroll, visible/consumed no-op, stale content height wait, close/reopen reset, missing row layout skip); existing `OptionPickerModal.test.tsx` (7 cases), `PickerModal`, `pickerScroll`, `NumericFormatPicker`, `RegionalScreen` and `ListDetailModals` suites stay integration gates. Gate: `npm run test:all` green (399 files / 2554 tests), harness baseline updated.
+- Phone smoke (release APK on `R5CX303MYNH`): currency picker opened with current `Yuan chino` scrolled into view; selected `Riyal saudí`, reopened scrolled to it; searched `Euro` + cancelled and reopened still scrolled to `Riyal saudí` with cleared search; restored `Yuan chino`; Home counts unchanged (`Compras` 76/79, `Viajes` 9/10) and app force-stopped at OS font scale 1.0 with no ReactNativeJS/AndroidRuntime errors.
+- Web 375 check: selected `Saudi Riyal`, reopened at max scroll with the row visible and search fixed; search no-match and filtered match + cancel + reopen both re-scrolled to the selected row with empty search and disabled Select; restored `Euro`; no console errors.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
