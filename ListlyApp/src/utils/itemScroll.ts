@@ -42,6 +42,8 @@ export function revealScrollTarget({
   const rowBottom = rowTop + rowHeight;
   if (rowTop >= visibleTop && rowBottom <= visibleBottom) return null;
   const target = rowTop < visibleTop ? rowTop - gap : rowBottom - viewportHeight + gap;
-  const maxOffset = Math.max(0, contentHeight - viewportHeight);
+  // The cached content height can lag the just-added row (or predate a
+  // keyboard/viewport resize); never clamp below the row's own bottom edge.
+  const maxOffset = Math.max(0, Math.max(contentHeight, rowBottom + gap) - viewportHeight);
   return Math.min(Math.max(0, target), maxOffset);
 }

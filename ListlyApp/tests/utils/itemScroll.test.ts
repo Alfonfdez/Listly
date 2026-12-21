@@ -36,13 +36,19 @@ describe('revealScrollTarget', () => {
     expect(revealScrollTarget({ ...base, rowTop: 800, rowHeight: 60 })).toBe(372);
   });
 
-  it('clamps to the scrollable range', () => {
+  it('does not clamp below a row whose bottom exceeds the cached content height', () => {
     expect(
       revealScrollTarget({ ...base, rowTop: 1100, rowHeight: 100, contentHeight: 1100 }),
-    ).toBe(600);
+    ).toBe(712);
     expect(
       revealScrollTarget({ ...base, rowTop: 0, rowHeight: 60, offset: 700, viewportHeight: 500 }),
     ).toBe(0);
+  });
+
+  it('reveals a below-viewport row when the cached content height still fits the viewport', () => {
+    expect(
+      revealScrollTarget({ ...base, contentHeight: 500, viewportHeight: 500, rowTop: 500, rowHeight: 60 }),
+    ).toBe(72);
   });
 
   it('waits until the list has been measured', () => {
