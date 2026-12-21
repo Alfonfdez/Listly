@@ -1,0 +1,94 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+type NumericFieldsVariant = 'add' | 'form';
+type NumericFieldsMode = 'inline' | 'stacked' | 'wide';
+
+interface Props {
+  testID: string;
+  variant: NumericFieldsVariant;
+  layout: NumericFieldsMode;
+  amount: ReactNode;
+  quantity: ReactNode;
+  total: ReactNode;
+}
+
+const METRICS = {
+  add: {
+    gap: 8,
+    marginTop: 4,
+    alignItems: 'center' as const,
+    stackAmountAlone: true,
+    wrapStackedRow: true,
+  },
+  form: {
+    gap: 6,
+    marginTop: 0,
+    alignItems: 'flex-end' as const,
+    stackAmountAlone: false,
+    wrapStackedRow: false,
+  },
+} as const;
+
+/** Shared inline/stacked/wide layout for the amount, quantity and total fields. */
+export default function NumericFieldsLayout({
+  testID,
+  variant,
+  layout,
+  amount,
+  quantity,
+  total,
+}: Props) {
+  const metrics = METRICS[variant];
+  const rowStyle = {
+    flexDirection: 'row' as const,
+    alignItems: metrics.alignItems,
+    gap: metrics.gap,
+  };
+  const stackStyle = variant === 'add'
+    ? { gap: metrics.gap, marginTop: metrics.marginTop }
+    : { gap: metrics.gap };
+  const quantityRowStyle = metrics.wrapStackedRow
+    ? { ...rowStyle, flexWrap: 'wrap' as const, rowGap: metrics.gap }
+    : rowStyle;
+
+  if (layout === 'inline') {
+    return (
+      <View
+        testID={testID}
+        style={variant === 'add' ? [rowStyle, { marginTop: metrics.marginTop }] : rowStyle}
+      >
+        {amount}
+        {quantity}
+        {total}
+      </View>
+    );
+  }
+
+  if (layout === 'wide') {
+    return (
+      <View testID={testID} style={stackStyle}>
+        {amount}
+        {quantity}
+        {total}
+      </View>
+    );
+  }
+
+  return (
+    <View testID={testID} style={stackStyle}>
+      {metrics.stackAmountAlone ? <View style={rowStyle}>{amount}</View> : amount}
+      <View style={quantityRowStyle}>
+        {quantity}
+        <View style={styles.spacer} />
+        {total}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  spacer: {
+    flex: 1,
+  },
+});

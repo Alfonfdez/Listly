@@ -130,3 +130,15 @@ export function useItemDraft({ existingNames, numeric = false, validateOnChange 
     buildPayload,
   };
 }
+
+/** Draft slice consumed by the add-bar and edit-modal numeric field groups. */
+export type ItemNumericDraft = Pick<
+  ReturnType<typeof useItemDraft>,
+  | 'amountDisplay'
+  | 'onAmountChange'
+  | 'onAmountFocus'
+  | 'onAmountBlur'
+  | 'amountMinor'
+  | 'quantity'
+  | 'setQuantity'
+>;
