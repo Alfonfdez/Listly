@@ -1,6 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { filterOptionsByQuery } from '../utils/optionFilter';
-import { useResetOnOpen } from './useResetOnOpen';
 
 export interface OptionPickerStateOption<T extends string> {
   label: string;
@@ -28,23 +27,34 @@ export function useOptionPickerState<T extends string>({
 }: Options<T>) {
   const [temp, setTemp] = useState<T>(selected);
   const [query, setQuery] = useState('');
+  const [wasVisible, setWasVisible] = useState(visible);
+  const [lastSelected, setLastSelected] = useState(selected);
 
-  const resetOnOpen = useCallback(() => {
+  // Reset synchronously when opening (or when the selected value changes while
+  // open) so the first committed render already shows the full list with an
+  // empty search, instead of a stale filtered render before an effect runs.
+  const opening = visible && !wasVisible;
+  const selectionChanged = visible && selected !== lastSelected;
+  if (visible !== wasVisible) setWasVisible(visible);
+  if (selected !== lastSelected) setLastSelected(selected);
+  if (opening || selectionChanged) {
     setTemp(selected);
     setQuery('');
-  }, [selected]);
-  useResetOnOpen(visible, resetOnOpen);
+  }
 
   const visibleOptions = filterOptionsByQuery(options, query, searchable);
+  const canConfirm = temp !== selected
+    && visibleOptions.some(option => option.value === temp);
 
   const selectOption = useCallback((value: T) => {
     setTemp(value);
   }, []);
 
   const confirm = useCallback(() => {
+    if (!canConfirm) return;
     onSelect(temp);
     onClose();
-  }, [onSelect, onClose, temp]);
+  }, [canConfirm, onSelect, onClose, temp]);
 
   return {
     temp,
@@ -53,5 +63,6 @@ export function useOptionPickerState<T extends string>({
     visibleOptions,
     selectOption,
     confirm,
+    canConfirm,
   };
 }

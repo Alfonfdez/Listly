@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Text } from 'react-native';
-import { render, userEvent, within } from '@testing-library/react-native';
+import { fireEvent, render, userEvent, within } from '@testing-library/react-native';
 import OptionPickerOptionRow from '../../src/components/settings/OptionPickerOptionRow';
 import { resetStub } from '../helpers/configStub';
 import { flattenStyle } from '../helpers/style';
@@ -95,5 +95,18 @@ describe('OptionPickerOptionRow', () => {
     await user.press(row);
     expect(firstPress).not.toHaveBeenCalled();
     expect(secondPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards onLayout to the option row', async () => {
+    const onLayout = vi.fn();
+    const view = await render(<OptionPickerOptionRow {...baseProps({ onLayout })} />);
+    const row = view.getByLabelText('Euro');
+
+    fireEvent(row, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 12, width: 240, height: 48 } },
+    });
+
+    expect(onLayout).toHaveBeenCalledTimes(1);
+    expect(onLayout.mock.calls[0][0].nativeEvent.layout.y).toBe(12);
   });
 });

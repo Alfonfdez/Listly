@@ -97,6 +97,8 @@ export const gl: Translations = {
   home_empty_all: 'Aínda non hai coleccións nin listas',
   home_empty_all_hint: 'Toca + para crear a túa primeira colección ou lista',
   home_no_results: 'Non se atoparon resultados',
+  picker_no_results: 'Non se atoparon resultados',
+  picker_no_results_hint: 'Proba outra busca',
   home_drop_hint: 'Solta para mover a lista a esta colección',
   list_move_up: 'Subir',
   list_move_down: 'Baixar',

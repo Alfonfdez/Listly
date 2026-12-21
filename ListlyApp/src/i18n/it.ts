@@ -97,6 +97,8 @@ export const it: Translations = {
   home_empty_all: 'Ancora nessuna collezione o lista',
   home_empty_all_hint: 'Tocca + per creare la tua prima collezione o lista',
   home_no_results: 'Nessun risultato trovato',
+  picker_no_results: 'Nessun risultato trovato',
+  picker_no_results_hint: 'Prova un\'altra ricerca',
   home_drop_hint: 'Rilascia per spostare la lista in questa collezione',
   list_move_up: 'Sposta su',
   list_move_down: 'Sposta giù',

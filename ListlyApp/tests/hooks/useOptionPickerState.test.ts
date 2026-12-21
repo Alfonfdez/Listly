@@ -41,6 +41,7 @@ describe('useOptionPickerState', () => {
     expect(result.current.temp).toBe('a');
     expect(result.current.query).toBe('');
     expect(result.current.visibleOptions).toEqual(OPTIONS);
+    expect(result.current.canConfirm).toBe(false);
   });
 
   it('filters options case-insensitively only when searchable', async () => {
@@ -137,6 +138,74 @@ describe('useOptionPickerState', () => {
     expect(onSelect.mock.invocationCallOrder[0]).toBeLessThan(onClose.mock.invocationCallOrder[0]);
   });
 
+  it('allows confirming only a different visible draft option', async () => {
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+    const { result } = await renderState({
+      visible: true,
+      options: OPTIONS,
+      selected: 'a',
+      searchable: true,
+      onSelect,
+      onClose,
+    });
+
+    expect(result.current.canConfirm).toBe(false);
+
+    await act(async () => {
+      result.current.selectOption('b');
+    });
+    expect(result.current.canConfirm).toBe(true);
+
+    await act(async () => {
+      result.current.selectOption('a');
+    });
+    expect(result.current.canConfirm).toBe(false);
+
+    await act(async () => {
+      result.current.confirm();
+    });
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('disables confirm when the search has no matches or hides the draft', async () => {
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+    const { result } = await renderState({
+      visible: true,
+      options: OPTIONS,
+      selected: 'a',
+      searchable: true,
+      onSelect,
+      onClose,
+    });
+
+    await act(async () => {
+      result.current.setQuery('zzz');
+    });
+    expect(result.current.visibleOptions).toEqual([]);
+    expect(result.current.canConfirm).toBe(false);
+
+    await act(async () => {
+      result.current.setQuery('');
+      result.current.selectOption('b');
+    });
+    expect(result.current.canConfirm).toBe(true);
+
+    await act(async () => {
+      result.current.setQuery('alp');
+    });
+    expect(result.current.visibleOptions).toEqual([OPTIONS[0]]);
+    expect(result.current.canConfirm).toBe(false);
+
+    await act(async () => {
+      result.current.confirm();
+    });
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('uses updated options, selection and callbacks after rerender', async () => {
     const firstSelect = vi.fn();
     const firstClose = vi.fn();
@@ -173,6 +242,16 @@ describe('useOptionPickerState', () => {
     await act(async () => {
       result.current.selectOption('a');
     });
+    expect(result.current.canConfirm).toBe(false);
+    await act(async () => {
+      result.current.confirm();
+    });
+    expect(nextSelect).not.toHaveBeenCalled();
+
+    await act(async () => {
+      result.current.setQuery('');
+    });
+    expect(result.current.canConfirm).toBe(true);
     await act(async () => {
       result.current.confirm();
     });

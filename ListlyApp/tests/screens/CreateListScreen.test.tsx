@@ -134,12 +134,16 @@ describe('CreateListScreen', () => {
 
     await user.press(view.getByLabelText('Currency: Use global (None)'));
     expect(view.getByText('€')).toBeTruthy();
+    expect(view.getByLabelText('Select').props.accessibilityState?.disabled).toBe(true);
     await user.press(view.getByLabelText('Euro'));
+    expect(view.getByLabelText('Select').props.accessibilityState?.disabled).toBe(false);
     await user.press(view.getByLabelText('Select'));
 
     await user.press(view.getByLabelText('Decimal separator: Use global (Plain)'));
     expect(view.getByText('Plain (1234.56)')).toBeTruthy();
+    expect(view.getByLabelText('Select').props.accessibilityState?.disabled).toBe(true);
     await user.press(view.getByLabelText('Comma (1.234,56)'));
+    expect(view.getByLabelText('Select').props.accessibilityState?.disabled).toBe(false);
     await user.press(view.getByLabelText('Select'));
 
     await user.press(view.getByLabelText('Create'));
