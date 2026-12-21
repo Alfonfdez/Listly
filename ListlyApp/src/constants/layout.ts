@@ -1,5 +1,6 @@
 // UI layout tokens: line counts, field heights and photo-section metrics.
-// Behavioural constants (MAX_*, LIST_KINDS, timings) stay in `types.ts`.
+// Behavioural constants (MAX_*, LIST_KINDS, timings) live in the constants
+// modules re-exported by `types.ts`.
 
 import { ICONS } from './icons';
 

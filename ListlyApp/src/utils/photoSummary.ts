@@ -2,10 +2,12 @@ import {
   BACKUP_DANGER_PERCENT,
   BACKUP_FILL_SLIVER_PERCENT,
   BACKUP_WARN_PERCENT,
+  PHOTO_BACKUP_TONES,
+  type PhotoBackupTone,
 } from '../constants/types';
 import { backupPercent, type PhotoSummary } from './photoLibrary';
 
-export type PhotoBackupTone = 'danger' | 'warning' | 'primary';
+export type { PhotoBackupTone } from '../constants/types';
 
 export interface PhotoSummaryProgress {
   photoCount: number;
@@ -22,9 +24,9 @@ export function resolvePhotoSummaryProgress(
   const percent = backupPercent(summary?.backupEstimate ?? 0);
   const fillPercent = photoCount > 0 ? Math.max(BACKUP_FILL_SLIVER_PERCENT, percent) : 0;
   const tone: PhotoBackupTone = percent >= BACKUP_DANGER_PERCENT
-    ? 'danger'
+    ? PHOTO_BACKUP_TONES.danger
     : percent >= BACKUP_WARN_PERCENT
-      ? 'warning'
-      : 'primary';
+      ? PHOTO_BACKUP_TONES.warning
+      : PHOTO_BACKUP_TONES.primary;
   return { photoCount, percent, fillPercent, tone };
 }

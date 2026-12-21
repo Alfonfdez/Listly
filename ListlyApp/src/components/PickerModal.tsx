@@ -4,7 +4,7 @@ import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader, { type ModalTone } from './ModalHeader';
 import { ICONS } from '../constants/icons';
-import type { IconName } from '../constants/types';
+import { MODAL_TONES, type IconName } from '../constants/types';
 
 export { PickerRow, pickerStyles } from './PickerRow';
 
@@ -23,7 +23,7 @@ interface PickerModalProps {
 export function PickerModal({
   visible,
   icon = ICONS.list,
-  iconTone = 'primary',
+  iconTone = MODAL_TONES.primary,
   title,
   subtitle,
   onClose,

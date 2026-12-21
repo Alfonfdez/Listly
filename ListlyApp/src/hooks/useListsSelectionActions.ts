@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
-import { isSelectAllClear, resolveListsDeleteIntent } from '../utils/listsSelection';
+import { isSelectAllClear, LISTS_DELETE_INTENTS, resolveListsDeleteIntent } from '../utils/listsSelection';
 import { toggleInSet } from '../utils/set';
 import { useCollectionDeleteFlow } from './useCollectionDeleteFlow';
 
@@ -77,8 +77,8 @@ export function useListsSelectionActions({
       selectedCollectionCount: selectedCollectionIds.size,
       selectedCollectionsHaveLists,
     });
-    if (intent === 'list') openDeleteConfirm();
-    else if (intent === 'collection') openCollectionDelete();
+    if (intent === LISTS_DELETE_INTENTS.list) openDeleteConfirm();
+    else if (intent === LISTS_DELETE_INTENTS.collection) openCollectionDelete();
     else openCombinedDelete();
   }, [selectedCollectionIds.size, selectedCollectionsHaveLists, openDeleteConfirm, openCollectionDelete, openCombinedDelete]);
 

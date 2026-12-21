@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { SPACING } from '../../src/constants/layout';
-import { ACTION_TONES, MODAL_MESSAGE_SIZES, MODAL_MESSAGE_TONES } from '../../src/constants/types';
+import {
+  ACTION_TONES,
+  CALC_KEY_BG_TONES,
+  CALC_KEY_FG_TONES,
+  MODAL_MESSAGE_SIZES,
+  MODAL_MESSAGE_TONES,
+  MODAL_TONES,
+  PHOTO_BACKUP_TONES,
+  VAULT_ACTION_VARIANTS,
+} from '../../src/constants/types';
 import {
   MODAL_FOOTER_CONFIRM_BG,
   MODAL_FOOTER_CONFIRM_FG,
   MODAL_FOOTER_SECONDARY,
 } from '../../src/utils/modalFooter';
 import { PHOTO_CARD_KEYS } from '../../src/utils/photoBands';
+import { LISTS_DELETE_INTENTS } from '../../src/utils/listsSelection';
 
 describe('UI literal constants', () => {
   it('pins the shared spacing scale', () => {
@@ -52,6 +62,34 @@ describe('UI literal constants', () => {
     expect(PHOTO_CARD_KEYS).toEqual({
       collectionPrefix: 'collection-',
       standalone: 'standalone',
+    });
+  });
+
+  it('pins the modal, calculator, vault, photo backup and list intent tokens', () => {
+    expect(MODAL_TONES).toEqual({
+      primary: 'primary',
+      accent: 'accent',
+      warning: 'warning',
+      danger: 'danger',
+      neutral: 'neutral',
+    });
+    expect(CALC_KEY_BG_TONES).toEqual({
+      primary: 'primary',
+      green: 'green',
+      red: 'red',
+      surface: 'surface',
+    });
+    expect(CALC_KEY_FG_TONES).toEqual({ white: 'white', text: 'text' });
+    expect(VAULT_ACTION_VARIANTS).toEqual({ primary: 'primary', link: 'link' });
+    expect(PHOTO_BACKUP_TONES).toEqual({
+      primary: 'primary',
+      warning: 'warning',
+      danger: 'danger',
+    });
+    expect(LISTS_DELETE_INTENTS).toEqual({
+      list: 'list',
+      collection: 'collection',
+      combined: 'combined',
     });
   });
 });

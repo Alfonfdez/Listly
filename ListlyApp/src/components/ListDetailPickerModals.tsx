@@ -1,5 +1,6 @@
 import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
+import { MODAL_TONES } from '../constants/types';
 import { ICONS } from '../constants/icons';
 import ListPickerModal from './ListPickerModal';
 import CollectionPickerModal from './CollectionPickerModal';
@@ -70,7 +71,7 @@ export default function ListDetailPickerModals({
         visible={mergePicker.visible}
         title={labels.list_merge_into}
         icon={ICONS.merge}
-        iconTone="warning"
+        iconTone={MODAL_TONES.warning}
         options={unlockedLists}
         excludeListId={list.id}
         cancelLabel={labels.common_cancel}

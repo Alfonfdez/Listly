@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import ConfirmModal from '../ConfirmModal';
 import { matchesConfirmationText } from '../../utils/confirmText';
 import { ICONS } from '../../constants/icons';
-import type { IconName } from '../../constants/types';
+import { MODAL_TONES, type IconName } from '../../constants/types';
 import type { ModalTone } from '../ModalHeader';
 import ConfirmTextField from './ConfirmTextField';
 
@@ -34,7 +34,7 @@ export default function ConfirmWithTextModal({
   onConfirm,
   busy = false,
   icon = ICONS.warning,
-  iconTone = 'warning',
+  iconTone = MODAL_TONES.warning,
 }: Props) {
   const [typed, setTyped] = useState('');
 

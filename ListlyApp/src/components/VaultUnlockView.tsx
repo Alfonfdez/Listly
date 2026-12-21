@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import { ICONS } from '../constants/icons';
+import { VAULT_ACTION_VARIANTS } from '../constants/types';
 import VaultActionButton from './VaultActionButton';
 import VaultUnlockFields from './VaultUnlockFields';
 
@@ -47,7 +48,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
         label={labels.list_remove_lock}
         icon={ICONS.removeLock}
         disabled={!canSubmit}
-        variant="link"
+        variant={VAULT_ACTION_VARIANTS.link}
         onPress={() => void run(onRemoveLock)}
       />
     </View>

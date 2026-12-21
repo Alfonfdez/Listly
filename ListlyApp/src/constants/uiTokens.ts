@@ -51,3 +51,37 @@ export const ACTION_TONES = {
 
 export type ActionTone = keyof typeof ACTION_TONES;
 export type BatchActionTone = Exclude<ActionTone, 'warning'>;
+
+/** Calculator keypad background and foreground color roles. */
+export const CALC_KEY_BG_TONES = {
+  primary: 'primary',
+  green: 'green',
+  red: 'red',
+  surface: 'surface',
+} as const;
+
+export type CalcKeyBgTone = keyof typeof CALC_KEY_BG_TONES;
+
+export const CALC_KEY_FG_TONES = {
+  white: 'white',
+  text: 'text',
+} as const;
+
+export type CalcKeyFgTone = keyof typeof CALC_KEY_FG_TONES;
+
+/** Vault action button variants. */
+export const VAULT_ACTION_VARIANTS = {
+  primary: 'primary',
+  link: 'link',
+} as const;
+
+export type VaultActionVariant = keyof typeof VAULT_ACTION_VARIANTS;
+
+/** Backup usage tones for the photos summary bar. */
+export const PHOTO_BACKUP_TONES = {
+  primary: 'primary',
+  warning: 'warning',
+  danger: 'danger',
+} as const;
+
+export type PhotoBackupTone = keyof typeof PHOTO_BACKUP_TONES;

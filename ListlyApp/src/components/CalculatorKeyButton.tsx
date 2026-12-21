@@ -13,6 +13,7 @@ import {
 } from './componentStyles';
 import { WHITE } from '../constants/themes';
 import { TYPE_SCALE } from '../constants/typography';
+import { CALC_KEY_BG_TONES, CALC_KEY_FG_TONES } from '../constants/types';
 import { calcKeyPresentation, isCalcKeyDisabled } from '../utils/calculatorKeys';
 import { textWeightStyles } from './textStyles';
 
@@ -37,10 +38,12 @@ export default function CalculatorKeyButton({
   const labels = useLabels();
   const { label, background, foreground, isBackspace } =
     calcKeyPresentation(calcKey, decimalSeparator);
-  const backgroundValue = background === 'primary'
+  const backgroundValue = background === CALC_KEY_BG_TONES.primary
     ? c.primary
-    : background === 'green' ? c.green : background === 'red' ? c.red : c.surface;
-  const foregroundValue = foreground === 'white' ? WHITE : c.text;
+    : background === CALC_KEY_BG_TONES.green
+      ? c.green
+      : background === CALC_KEY_BG_TONES.red ? c.red : c.surface;
+  const foregroundValue = foreground === CALC_KEY_FG_TONES.white ? WHITE : c.text;
   const disabled = isCalcKeyDisabled(calcKey, expression, hasError);
 
   return (

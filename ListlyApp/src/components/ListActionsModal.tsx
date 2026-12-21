@@ -3,6 +3,7 @@ import { useLabels } from '../hooks/useLabels';
 import { PickerModal } from './PickerModal';
 import ModalFooter from './ModalFooter';
 import ListActionRow from './ListActionRow';
+import { MODAL_TONES } from '../constants/types';
 import { ICONS } from '../constants/icons';
 
 interface Props {
@@ -48,7 +49,7 @@ export default function ListActionsModal({
     <PickerModal
       visible={visible}
       icon={ICONS.more}
-      iconTone="neutral"
+      iconTone={MODAL_TONES.neutral}
       title={labels.list_more_actions}
       onClose={onClose}
       footer={<ModalFooter closeLabel={labels.common_cancel} onClose={onClose} />}

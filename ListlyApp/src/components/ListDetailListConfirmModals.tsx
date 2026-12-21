@@ -2,6 +2,7 @@ import { useLabels } from '../hooks/useLabels';
 import type { ListWithCounts } from '../database/types';
 import type { ConfirmState } from './ListDetailItemModals';
 import ConfirmModal from './ConfirmModal';
+import { MODAL_TONES } from '../constants/types';
 import { ICONS } from '../constants/icons';
 
 export interface MergeConfirmState {
@@ -31,7 +32,7 @@ export default function ListDetailListConfirmModals({
         visible={mergeConfirm.target !== null}
         title={labels.list_merge_confirm_title}
         icon={ICONS.merge}
-        iconTone="warning"
+        iconTone={MODAL_TONES.warning}
         message={
           mergeConfirm.target
             ? labels.list_merge_confirm_message(
