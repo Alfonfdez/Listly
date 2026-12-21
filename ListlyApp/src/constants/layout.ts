@@ -160,4 +160,12 @@ export const PHOTO_CARD_METRICS = {
     buttonPaddingHorizontal: 10,
     buttonPaddingVertical: 8,
   },
+  owners: {
+    listMarginTop: 12,
+    rowGap: 8,
+    rowInnerGap: 10,
+    textGap: 1,
+    closeMarginTop: 14,
+    closePaddingVertical: 10,
+  },
 } as const;

@@ -3405,6 +3405,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Photo owner row and owners metrics
+
+Status: done.
+
+- Extract the owner list/item row from `components/photos/PhotoOwnersSheet.tsx` into `components/photos/PhotoOwnerRow.tsx`; the sheet keeps the modal shell, scroll list and close button.
+- Add `PHOTO_CARD_METRICS.owners` (list margin, row/text gaps, close spacing) and use it in both the row and sheet styles instead of hardcoded numbers.
+- Tests: new `PhotoOwnerRow.test.tsx` with 5 cases; existing PhotoOwnersSheet and PhotosScreenModals suites stay integration gates. Gate: `npm run test:all` green (382 files / 2425 tests), harness baseline updated. Phone: opened Fotos, confirmed summary, missing card and list groups render unchanged; the owners-sheet trigger is not reachable on current single-owner data, so that path is covered by tests; data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

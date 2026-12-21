@@ -1,15 +1,16 @@
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import type { PhotoOwnersTarget } from '../../utils/photoLibrary';
-import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { ICONS } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
-import { BUTTON_BORDER_RADIUS, FIELD_BOX, MODAL_MAX_HEIGHT } from '../componentStyles';
+import { BUTTON_BORDER_RADIUS, MODAL_MAX_HEIGHT } from '../componentStyles';
+import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import ModalHeader from '../ModalHeader';
 import ModalShell from '../ModalShell';
 import { textWeightStyles } from '../textStyles';
+import PhotoOwnerRow from './PhotoOwnerRow';
 
 interface Props {
   ownersFor: PhotoOwnersTarget | null;
@@ -32,35 +33,15 @@ export default function PhotoOwnersSheet({ ownersFor, onClose, onOpenList }: Pro
       <ModalHeader icon={ICONS.images} title={labels.photos_used_in} />
       <ScrollView style={styles.ownerList} contentContainerStyle={styles.ownerListContent}>
         {ownersFor?.photo.owners.map(owner => (
-          <TouchableOpacity
+          <PhotoOwnerRow
             key={`${owner.listId}:${owner.itemId}`}
+            owner={owner}
+            selected={owner.itemId === ownersFor.currentItemId}
             onPress={() => {
               onClose();
               onOpenList(owner.listId);
             }}
-            style={[
-              styles.ownerRow,
-              { borderColor: owner.itemId === ownersFor.currentItemId ? c.primary : c.border },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={`${owner.listName}, ${owner.itemName}`}
-          >
-            <View style={styles.ownerText}>
-              <Text
-                numberOfLines={1}
-                style={[textWeightStyles.semibold, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]}
-              >
-                {owner.itemName}
-              </Text>
-              <Text
-                numberOfLines={1}
-                style={[textWeightStyles.medium, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
-              >
-                {owner.listName}
-              </Text>
-            </View>
-            <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
-          </TouchableOpacity>
+          />
         ))}
       </ScrollView>
       <TouchableOpacity
@@ -79,26 +60,16 @@ export default function PhotoOwnersSheet({ ownersFor, onClose, onOpenList }: Pro
 
 const styles = StyleSheet.create({
   ownerList: {
-    marginTop: 12,
+    marginTop: PHOTO_CARD_METRICS.owners.listMarginTop,
   },
   ownerListContent: {
-    gap: 8,
-  },
-  ownerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    ...FIELD_BOX,
-  },
-  ownerText: {
-    flex: 1,
-    gap: 1,
+    gap: PHOTO_CARD_METRICS.owners.rowGap,
   },
   ownerClose: {
-    marginTop: 14,
+    marginTop: PHOTO_CARD_METRICS.owners.closeMarginTop,
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingVertical: 10,
+    paddingVertical: PHOTO_CARD_METRICS.owners.closePaddingVertical,
   },
 });
