@@ -6,8 +6,7 @@ import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
-import { pickDefined } from '../../utils/pickDefined';
-import { nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, nameExists } from './shared';
+import { nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, nameExists, updateWithTimestamp } from './shared';
 import { deleteItemsWithPhotos, picturesOfLists, writeDeletingPhotos } from './photoReferences';
 import { DOMAIN_ERRORS } from '../../constants/domainErrors';
 
@@ -90,18 +89,14 @@ export const itemRepo = {
   },
 
   async update(id: number, data: Partial<Omit<Item, 'id' | 'created_at'>>): Promise<void> {
-    await write(async db => {
-      const set = pickDefined({
-        name: data.name,
-        checked: data.checked,
-        note: data.note,
-        pictures: data.pictures,
-        amount_minor: data.amount_minor,
-        quantity: data.quantity,
-        position: data.position,
-      });
-      if (Object.keys(set).length === 0) return;
-      await db.update(items).set({ ...set, updated_at: dbTimestamp() }).where(eq(items.id, id)).run();
+    await updateWithTimestamp(items, items.id, id, {
+      name: data.name,
+      checked: data.checked,
+      note: data.note,
+      pictures: data.pictures,
+      amount_minor: data.amount_minor,
+      quantity: data.quantity,
+      position: data.position,
     });
   },
 

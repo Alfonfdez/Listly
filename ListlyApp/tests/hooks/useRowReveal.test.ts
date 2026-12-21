@@ -110,6 +110,40 @@ describe('useRowReveal', () => {
     await waitFor(() => expect(reveal.scrollTo).toHaveBeenCalledWith({ y: 372, animated: true }));
   });
 
+  it('supersedes an in-flight reveal when a newer row is requested', async () => {
+    const reveal = renderReveal();
+    const { result } = await reveal.render();
+    let resolveFirstMeasure: ((x: number, y: number, w: number, h: number, px: number, py: number) => void) | null = null;
+    const first = {
+      node: {
+        measure: vi.fn((callback: (x: number, y: number, w: number, h: number, px: number, py: number) => void) => {
+          resolveFirstMeasure = callback;
+        }),
+      } as unknown as View,
+    };
+    const second = fakeRow(800, 60);
+
+    await act(async () => {
+      result.current.registerRow(1, first.node);
+      result.current.requestReveal(1);
+    });
+    await waitFor(() => expect(first.node.measure).toHaveBeenCalled());
+
+    await act(async () => {
+      result.current.registerRow(2, second.node);
+      result.current.requestReveal(2);
+    });
+    await waitFor(() => expect(reveal.scrollTo).toHaveBeenCalledWith({ y: 372, animated: true }));
+    reveal.scrollTo.mockClear();
+
+    await act(async () => {
+      resolveFirstMeasure?.(0, 500, 300, 60, 0, 500);
+    });
+    await settle();
+
+    expect(reveal.scrollTo).not.toHaveBeenCalled();
+  });
+
   it('uses an updated gap, ignores unregistered rows and cleans up on unmount', async () => {
     const reveal = renderReveal();
     const { result, rerender, unmount } = await reveal.render();

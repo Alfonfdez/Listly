@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { CommonActions } from '@react-navigation/native';
 import {
+  resetToMergedList,
   resolveListDetailActions,
   resolveListDetailFeedback,
 } from '../../src/utils/listDetailState';
+import { MERGE_NOTICE, ROUTES, type NavigationProp } from '../../src/constants/types';
 import type { ListWithCounts } from '../../src/database/types';
 
 type DetailList = Pick<ListWithCounts, 'collection_id' | 'total'>;
@@ -98,5 +101,24 @@ describe('resolveListDetailFeedback', () => {
       passphraseChangedNotice: 'Changed',
     })).toBe('Changed');
     expect(resolveListDetailFeedback({})).toBeUndefined();
+  });
+});
+
+describe('resetToMergedList', () => {
+  it('resets the stack to Home and the merged list with its notice', () => {
+    const dispatch = vi.fn();
+    const navigation = { dispatch } as unknown as NavigationProp<'ListDetail'>;
+
+    resetToMergedList(navigation, 42);
+
+    expect(dispatch).toHaveBeenCalledWith(
+      CommonActions.reset({
+        index: 1,
+        routes: [
+          { name: ROUTES.Home },
+          { name: ROUTES.ListDetail, params: { listId: 42, notice: MERGE_NOTICE } },
+        ],
+      }),
+    );
   });
 });

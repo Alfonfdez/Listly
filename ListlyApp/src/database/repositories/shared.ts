@@ -1,9 +1,12 @@
 import { and, eq, ne, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
+import { write } from '../access';
 import type { DrizzleDb } from '../drizzle/engine';
 import { items } from '../drizzle/schema';
 import { parseRowOrNull } from '../validate';
 import { invalidInsertRowMessage } from '../../constants/domainErrors';
+import { dbTimestamp } from '../../utils/formatters';
+import { pickDefined } from '../../utils/pickDefined';
 import type { RepoTable } from './positions';
 
 export * from './positions';
@@ -61,4 +64,22 @@ export async function nameExists(
   const conditions: SQL[] = [...where, caseInsensitiveEquals(nameColumn, name)];
   if (excludeId !== undefined) conditions.push(ne(idColumn, excludeId));
   return (await countRows(db, table, conditions)) > 0;
+}
+
+/** Applies only defined fields plus `updated_at`; an empty patch is a no-op. */
+export async function updateWithTimestamp<T extends RepoTable>(
+  table: T,
+  idColumn: AnyColumn,
+  id: number,
+  values: Partial<T['$inferInsert']>,
+): Promise<void> {
+  const set = pickDefined(values);
+  if (Object.keys(set).length === 0) return;
+  await write(async db => {
+    await db
+      .update(table)
+      .set({ ...set, updated_at: dbTimestamp() } as never)
+      .where(eq(idColumn, id))
+      .run();
+  });
 }

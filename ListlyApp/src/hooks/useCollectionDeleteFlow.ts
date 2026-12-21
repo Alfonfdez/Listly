@@ -36,8 +36,10 @@ export function useCollectionDeleteFlow({
       const ids = [...selectedCollectionIds];
       const listIds = [...selectedIds];
       closeModal();
+      let collectionsDeleted = false;
       try {
         await collectionRepo.deleteMany(ids, deleteMode);
+        collectionsDeleted = true;
         if (listIds.length > 0) {
           await listRepo.deleteMany(listIds);
         }
@@ -46,6 +48,7 @@ export function useCollectionDeleteFlow({
         exitSelectMode();
       } catch (error) {
         logError(scope, error);
+        if (collectionsDeleted) await refresh();
         clearSelectedCollections();
         exitSelectMode();
       }

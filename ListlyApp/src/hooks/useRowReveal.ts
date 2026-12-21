@@ -57,6 +57,9 @@ export function useRowReveal({ scrollRef, getMetrics, gap }: Options) {
   const pendingIdRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const frameRef = useRef<number | null>(null);
+  // Bumped by every request so an older measurement loop stops instead of
+  // swallowing or scrolling over a newer reveal.
+  const revealTokenRef = useRef(0);
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -68,8 +71,10 @@ export function useRowReveal({ scrollRef, getMetrics, gap }: Options) {
   /** Scrolls to the pending row once it is mounted and laid out. */
   const flushReveal = useCallback(() => {
     if (pendingIdRef.current === null || frameRef.current !== null) return;
+    const token = revealTokenRef.current;
     frameRef.current = requestFrame(() => {
       frameRef.current = null;
+      if (revealTokenRef.current !== token) return;
       const id = pendingIdRef.current;
       if (id === null) return;
       const row = rowRefs.current.get(id);
@@ -85,6 +90,7 @@ export function useRowReveal({ scrollRef, getMetrics, gap }: Options) {
       clearTimer();
 
       const finish = (rowTop: number, rowHeight: number) => {
+        if (revealTokenRef.current !== token) return;
         const { offset, contentHeight, viewportHeight } = getMetrics();
         const target = revealScrollTarget({
           rowTop,
@@ -101,8 +107,11 @@ export function useRowReveal({ scrollRef, getMetrics, gap }: Options) {
       // out. Measure until the content-relative top stops moving, comparing
       // page coordinates (immune to an animated scroll in flight).
       const step = (previousTop: number | null, stable: number, remaining: number) => {
+        if (revealTokenRef.current !== token) return;
         row.measure((_x, _y, _width, rowHeight, _pageX, rowPageY) => {
+          if (revealTokenRef.current !== token) return;
           inner.measure!((_ix, _iy, _iw, _ih, _innerPageX, innerPageY) => {
+            if (revealTokenRef.current !== token) return;
             const rowTop = rowPageY - innerPageY;
             const nextStable = previousTop !== null && Math.abs(rowTop - previousTop) <= ROW_STABLE_TOLERANCE_PX
               ? stable + 1
@@ -110,6 +119,7 @@ export function useRowReveal({ scrollRef, getMetrics, gap }: Options) {
             if (remaining > 0 && nextStable < ROW_STABLE_FRAMES) {
               frameRef.current = requestFrame(() => {
                 frameRef.current = null;
+                if (revealTokenRef.current !== token) return;
                 step(rowTop, nextStable, remaining - 1);
               });
               return;
@@ -135,18 +145,31 @@ export function useRowReveal({ scrollRef, getMetrics, gap }: Options) {
 
   const requestReveal = useCallback((id: number | null | undefined) => {
     if (id === null || id === undefined) return;
+    const token = revealTokenRef.current + 1;
+    revealTokenRef.current = token;
+    if (frameRef.current !== null) {
+      cancelFrame(frameRef.current);
+      frameRef.current = null;
+    }
     pendingIdRef.current = id;
     clearTimer();
     timerRef.current = setTimeout(() => {
       timerRef.current = null;
-      if (pendingIdRef.current === id) pendingIdRef.current = null;
+      if (pendingIdRef.current === id && revealTokenRef.current === token) {
+        pendingIdRef.current = null;
+      }
     }, REVEAL_TIMEOUT_MS);
     flushReveal();
   }, [clearTimer, flushReveal]);
 
   useEffect(() => () => {
+    revealTokenRef.current += 1;
+    pendingIdRef.current = null;
     clearTimer();
-    if (frameRef.current !== null) cancelFrame(frameRef.current);
+    if (frameRef.current !== null) {
+      cancelFrame(frameRef.current);
+      frameRef.current = null;
+    }
   }, [clearTimer]);
 
   return { registerRow, requestReveal };

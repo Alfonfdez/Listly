@@ -88,8 +88,8 @@ export function useItemScroll({ scrollRef, keyboardOpen }: Options) {
 
   // Keep the last rows above the add bar when the keyboard shrinks the list.
   // Only anchors a list that was already at the bottom; a mid-list position
-  // must not jump. `atBottomRef` comes from scroll/content events, not from
-  // the resize itself, so it still reflects the pre-keyboard position.
+  // must not jump. A shrinking viewport (keyboard opening) does not update
+  // `atBottomRef`, so it still reflects the pre-keyboard position.
   const wasKeyboardOpenRef = useRef(keyboardOpen);
   useEffect(() => {
     const wasOpen = wasKeyboardOpenRef.current;

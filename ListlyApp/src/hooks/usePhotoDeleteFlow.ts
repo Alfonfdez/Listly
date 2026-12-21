@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { itemPhotoRepo } from '../database';
 import { ERROR_SCOPE, logError } from '../utils/errors';
 import { PHOTO_CONFIRM, type PhotoConfirm } from '../constants/types';
@@ -38,18 +38,21 @@ export function usePhotoDeleteFlow({
 }: Options): PhotoDeleteFlow {
   const [confirm, setConfirm] = useState<PhotoConfirm | null>(null);
   const [busy, setBusy] = useState(false);
+  // Blocks a second confirm landing in the same tick before `busy` renders.
+  const busyRef = useRef(false);
 
   const openDeleteConfirm = useCallback(() => setConfirm(PHOTO_CONFIRM.delete), []);
   const openMissingConfirm = useCallback(() => setConfirm(PHOTO_CONFIRM.missing), []);
   const closeConfirm = useCallback(() => setConfirm(null), []);
 
   const acceptDelete = useCallback(async () => {
-    if (busy || confirm === null) return;
+    if (busy || busyRef.current || confirm === null) return;
     const target = resolvePhotoDeleteTargets({ confirm, selectedIds, refsByKey, missingUris });
     if (target.kind === 'empty') {
       setConfirm(null);
       return;
     }
+    busyRef.current = true;
     setBusy(true);
     try {
       if (target.kind === 'refs') {
@@ -67,6 +70,7 @@ export function usePhotoDeleteFlow({
       logError(ERROR_SCOPE.deletePhotos, error);
       setConfirm(null);
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }, [

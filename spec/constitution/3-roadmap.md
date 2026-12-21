@@ -3496,6 +3496,20 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Final robustness cleanup
+
+Status: done.
+
+- Guard `useVaultPersistence` unlock/changePassphrase against relock races, serialize passphrase rotation on the write queue and resolve the sealing passphrase when queued saves run; add relock/rotation regressions.
+- Refresh `useCollectionDeleteFlow` after a partial delete failure once collections were removed; add regression.
+- Add same-tick busy guards to `useBackupImport`, `useDataActions` (shared busy ref) and `usePhotoDeleteFlow`; add `useDataActions.test.ts` (5 cases) and regressions.
+- Reschedule `SqlJsPersistence` flushes when a write lands in the drain/finally window and make `flush()` await it; add regression.
+- Add a reveal token to `useRowReveal` so newer reveals supersede in-flight measurement; add regression; refresh the `useItemScroll` resize comment.
+- Add `updateWithTimestamp` repo helper for list/item/collection updates and move `resetToMergedList` into `utils/listDetailState.ts`; extend `repoHelpers.test.ts` and `listDetailState.test.ts`.
+- Tests: 391 files / 2492 tests. Phone: release APK smoke verified Home counts, Deuda detail and Settings Data delete-all confirm open+cancel unchanged; no data written at OS font scale 1.0.
+
+Spec: (bugfixes and refactors, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

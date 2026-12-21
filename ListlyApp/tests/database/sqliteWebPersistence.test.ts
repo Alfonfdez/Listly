@@ -90,6 +90,28 @@ describe('SqlJsPersistence', () => {
     expect(storage.set).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]));
   });
 
+  it('reschedules a write that lands between drain completion and cleanup', async () => {
+    const storage = makeStorage();
+    const { db, exportFn } = makeDb();
+    let resolveSet!: () => void;
+    const pendingSet = new Promise<void>(resolve => {
+      resolveSet = resolve;
+    });
+    storage.set.mockReturnValueOnce(pendingSet);
+    const persistence = new SqlJsPersistence(db, storage);
+
+    persistence.requestPersist(false);
+    await Promise.resolve();
+    pendingSet.then(() => {
+      queueMicrotask(() => persistence.requestPersist(false));
+    });
+    resolveSet();
+    await persistence.flush();
+
+    expect(exportFn).toHaveBeenCalledTimes(2);
+    expect(storage.set).toHaveBeenCalledTimes(2);
+  });
+
   it('retries a transient storage failure once and stays quiet', async () => {
     const storage = makeStorage();
     const { db, exportFn } = makeDb();

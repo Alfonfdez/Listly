@@ -1,3 +1,5 @@
+import { CommonActions } from '@react-navigation/native';
+import { MERGE_NOTICE, ROUTES, type NavigationProp } from '../constants/types';
 import type { ListWithCounts } from '../database/types';
 
 export interface ListDetailActions {
@@ -38,4 +40,17 @@ export function resolveListDetailFeedback({
   passphraseChangedNotice?: string | null;
 }): string | undefined {
   return moveNotice ?? mergeNotice ?? passphraseChangedNotice ?? undefined;
+}
+
+/** Replaces the stack with Home -> merged target list carrying the merge notice. */
+export function resetToMergedList(navigation: NavigationProp<'ListDetail'>, targetId: number): void {
+  navigation.dispatch(
+    CommonActions.reset({
+      index: 1,
+      routes: [
+        { name: ROUTES.Home },
+        { name: ROUTES.ListDetail, params: { listId: targetId, notice: MERGE_NOTICE } },
+      ],
+    }),
+  );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from './useLabels';
@@ -33,6 +33,13 @@ export function useDataActions() {
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
   const [typedAction, setTypedAction] = useState<TypedAction | null>(null);
   const [busy, setBusy] = useState(false);
+  // Shared by reset actions and import so a same-tick confirm cannot start two
+  // workflows before the `busy` state renders.
+  const busyRef = useRef(false);
+  const setBusyState = useCallback((next: boolean) => {
+    busyRef.current = next;
+    setBusy(next);
+  }, []);
 
   const closeConfirm = useCallback(() => setConfirmAction(null), []);
   const openImportConfirm = useCallback(() => setConfirmAction(CONFIRM_ACTIONS.import), []);
@@ -40,7 +47,7 @@ export function useDataActions() {
   const { handleImport, runImport, clearPendingImport } = useBackupImport({
     labels,
     busy,
-    setBusy,
+    setBusy: setBusyState,
     refresh,
     reload,
     clearListItemsCache,
@@ -49,27 +56,27 @@ export function useDataActions() {
   });
 
   const runDeleteAll = useCallback(async () => {
-    if (busy) return;
-    setBusy(true);
+    if (busyRef.current) return;
+    setBusyState(true);
     try {
       await runResetDeleteAll();
     } finally {
       closeConfirm();
       setTypedAction(null);
-      setBusy(false);
+      setBusyState(false);
     }
-  }, [busy, runResetDeleteAll, closeConfirm]);
+  }, [runResetDeleteAll, closeConfirm, setBusyState]);
 
   const runFactoryReset = useCallback(async () => {
-    if (busy) return;
-    setBusy(true);
+    if (busyRef.current) return;
+    setBusyState(true);
     try {
       await runResetFactoryReset();
     } finally {
       setTypedAction(null);
-      setBusy(false);
+      setBusyState(false);
     }
-  }, [busy, runResetFactoryReset]);
+  }, [runResetFactoryReset, setBusyState]);
 
   const cancelConfirm = useCallback(() => {
     closeConfirm();

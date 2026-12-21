@@ -38,9 +38,10 @@ export class SqlJsPersistence {
    */
   async flush(): Promise<void> {
     if (!this.storage) return;
-    if (this.flushing) return this.flushing;
-    if (!this.dirty) return;
-    return this.startFlush();
+    while (this.flushing || this.dirty) {
+      if (this.flushing) await this.flushing;
+      else if (this.dirty) await this.startFlush();
+    }
   }
 
   /**
@@ -61,6 +62,9 @@ export class SqlJsPersistence {
       .then(() => this.drain())
       .finally(() => {
         this.flushing = null;
+        // A write landing between drain() finishing and this cleanup would
+        // otherwise stay dirty with no scheduled flush.
+        if (this.dirty) void this.startFlush();
       });
     return this.flushing;
   }

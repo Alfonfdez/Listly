@@ -6,11 +6,10 @@ import type { List, ListWithCounts } from '../types';
 import { LIST_KINDS, type AmountFormat, type ListKind } from '../../constants/types';
 import { toFlag } from '../../utils/flags';
 import { dbTimestamp } from '../../utils/formatters';
-import { pickDefined } from '../../utils/pickDefined';
 import type { CurrencyId } from '../../constants/currencies';
 import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
-import { countsSelection, nextPosition, positionsPerContainer, copyItemsInto, requireCreatedRow, inCollection, nameExists } from './shared';
+import { countsSelection, nextPosition, positionsPerContainer, copyItemsInto, requireCreatedRow, inCollection, nameExists, updateWithTimestamp } from './shared';
 import { deleteListsWithPhotos, writeDeletingPhotos } from './photoReferences';
 
 export type NewList = Omit<
@@ -178,17 +177,13 @@ export const listRepo = {
   },
 
   async update(id: number, data: Partial<Omit<NewList, 'collection_id'>>): Promise<void> {
-    await write(async db => {
-      const set = pickDefined({
-        name: data.name,
-        color: data.color,
-        icon: data.icon,
-        kind: data.kind,
-        currency: data.currency,
-        amount_format: data.amount_format,
-      });
-      if (Object.keys(set).length === 0) return;
-      await db.update(lists).set({ ...set, updated_at: dbTimestamp() }).where(eq(lists.id, id)).run();
+    await updateWithTimestamp(lists, lists.id, id, {
+      name: data.name,
+      color: data.color,
+      icon: data.icon,
+      kind: data.kind,
+      currency: data.currency,
+      amount_format: data.amount_format,
     });
   },
 

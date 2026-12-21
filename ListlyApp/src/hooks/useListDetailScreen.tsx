@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
-import { CommonActions, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { MERGE_NOTICE, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
 import type { ListWithCounts } from '../database/types';
 import { useApp } from '../context/AppContext';
 import { useLabels } from './useLabels';
@@ -17,7 +17,7 @@ import { buildListDetailHeaderProps } from './listDetailHeaderProps';
 import { buildListDetailBodyProps } from './listDetailBodyProps';
 import { buildListDetailModalProps } from './listDetailModalProps';
 import { otherUnlockedLists } from '../utils/listFilters';
-import { resolveListDetailActions, resolveListDetailFeedback } from '../utils/listDetailState';
+import { resetToMergedList, resolveListDetailActions, resolveListDetailFeedback } from '../utils/listDetailState';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { resolveListAmountFormat } from '../utils/numeric';
 import type { ListDetailBodyProps } from '../components/ListDetailBody';
@@ -88,17 +88,7 @@ export function useListDetailScreen(): ListDetailScreenState {
     list,
     refresh,
     onMerged: useCallback(
-      (target: ListWithCounts) => {
-        navigation.dispatch(
-          CommonActions.reset({
-            index: 1,
-            routes: [
-              { name: ROUTES.Home },
-              { name: ROUTES.ListDetail, params: { listId: target.id, notice: MERGE_NOTICE } },
-            ],
-          }),
-        );
-      },
+      (target: ListWithCounts) => resetToMergedList(navigation, target.id),
       [navigation],
     ),
   });

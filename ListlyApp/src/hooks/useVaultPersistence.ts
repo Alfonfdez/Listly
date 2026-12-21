@@ -27,11 +27,14 @@ export function useVaultPersistence(listId: number) {
 
   const persist = useCallback(
     async (nextItems: UnlockedItems) => {
-      const passphrase = passphraseRef.current;
-      if (!passphrase) return;
+      const captured = passphraseRef.current;
+      if (!captured) return;
       const session = sessionRef.current;
       itemsRef.current = nextItems;
-      const run = writeQueue.current.then(() => vaultRepo.saveUnlocked(listId, passphrase, nextItems));
+      // Resolve the passphrase when the queued write runs so a mutation queued
+      // behind a passphrase change seals with the new passphrase.
+      const run = writeQueue.current.then(() =>
+        vaultRepo.saveUnlocked(listId, passphraseRef.current ?? captured, nextItems));
       writeQueue.current = run.then(
         () => undefined,
         () => undefined,
@@ -53,8 +56,10 @@ export function useVaultPersistence(listId: number) {
 
   const unlock = useCallback(
     async (passphrase: string) => {
+      const session = sessionRef.current;
       try {
         const decrypted = await vaultRepo.unlock(listId, passphrase);
+        if (sessionRef.current !== session) return;
         sessionRef.current += 1;
         passphraseRef.current = passphrase;
         itemsRef.current = decrypted;
@@ -102,11 +107,19 @@ export function useVaultPersistence(listId: number) {
 
   const changePassphrase = useCallback(
     async (currentPassphrase: string, newPassphrase: string) => {
-      // A queued save was sealed with the current passphrase; applying it after
-      // the change would leave a payload that the new passphrase cannot open.
-      await writeQueue.current;
-      await vaultRepo.changePassphrase(listId, currentPassphrase, newPassphrase);
-      passphraseRef.current = newPassphrase;
+      const session = sessionRef.current;
+      // Queue the rotation behind pending saves so a mutation queued after it
+      // seals with the new passphrase; update the ref inside the task before
+      // that next save starts.
+      const run = writeQueue.current.then(async () => {
+        await vaultRepo.changePassphrase(listId, currentPassphrase, newPassphrase);
+        if (sessionRef.current === session) passphraseRef.current = newPassphrase;
+      });
+      writeQueue.current = run.then(
+        () => undefined,
+        () => undefined,
+      );
+      await run;
     },
     [listId],
   );
