@@ -3395,6 +3395,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Shared numeric fields layout
+
+Status: done.
+
+- Export `ItemNumericDraft` from `hooks/useItemDraft.ts` and add `components/NumericFieldsLayout.tsx` to share the inline/stacked/wide arrangement and metrics between the add composer and edit modal numeric field groups.
+- Slim `AddItemNumericFields.tsx` and `ItemFormNumericFields.tsx` to build their own field slots and delegate layout to `NumericFieldsLayout`, keeping the same testIDs, gaps, margins, alignment and callbacks.
+- Tests: new `NumericFieldsLayout.test.tsx` with 5 cases; existing AddItemNumericFields, ItemFormNumericFields, AddItemBar and ItemFormFields suites stay exact-layout integration gates. Gate: `npm run test:all` green (381 files / 2420 tests), harness baseline updated. Phone: opened Deuda add bar and an item edit modal, confirmed numeric fields render and cancelled without saving; data unchanged at OS 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
