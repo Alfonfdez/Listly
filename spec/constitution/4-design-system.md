@@ -168,7 +168,7 @@ interface ColorPalette {
 - `OptionPickerModal` (language, currency, decimal separator, sort and per-list currency/format) confirms only a changed, visible option: Select is disabled when the draft equals the current value, when the search hides the draft, or when no options are visible. Cancel stays available.
 - The selected row's radio/tint communicates the current value; the Select button communicates a pending change, not the current selection.
 - Searchable pickers keep the search field fixed below the header (`PickerModal` `top` slot, outside the `ScrollView`); option rows and the no-results state scroll beneath it, so the search stays reachable on long lists.
-- On open, the selected option is scrolled into view only when it is outside the picker viewport: centered when possible, clamped to the content bounds, instant (`animated: false`) and once per open. Already-visible rows do not move; later search/selection changes do not re-trigger it.
+- On open, the selected option is scrolled into view only when it is outside the picker viewport: centered when possible, clamped to the content bounds, instant (`animated: false`) and once per open. Already-visible rows do not move; later search/selection changes do not re-trigger it. `useSelectedOptionScroll` owns the selected-row/viewport/content measurements and scroll callbacks; `OptionPickerModal` wires them to the selected row and `PickerModal`.
 - Picker open reset is synchronous during render (empty query + current selection), so reopening after a search never renders a stale filtered list; the pending scroll also waits until the measured content height covers the selected row before consuming, so layout event order cannot lose it.
 
 ### Viewers
