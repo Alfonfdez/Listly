@@ -81,8 +81,11 @@ describe('useListsDrag', () => {
     expect(removeFromCollection).toHaveBeenCalledWith(3);
   });
 
-  it('keeps the optimistic display order after a drag', async () => {
-    const refresh = vi.fn(async () => true);
+  it('keeps the optimistic display order while the reorder is pending and falls back when it settles', async () => {
+    let finish!: (value: boolean) => void;
+    const refresh = vi.fn(() => new Promise<boolean>(resolve => {
+      finish = resolve;
+    }));
     const { result } = await renderHook(() =>
       useListsDrag({ refresh, inCollectionDetail: false, filteredLists: [list(1), list(2)] }));
 
@@ -91,5 +94,11 @@ describe('useListsDrag', () => {
     });
 
     expect(result.current.displayLists.map(l => l.id)).toEqual([2, 1]);
+
+    await act(async () => {
+      finish(true);
+      await Promise.resolve();
+    });
+    expect(result.current.displayLists.map(l => l.id)).toEqual([1, 2]);
   });
 });

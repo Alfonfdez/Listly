@@ -3,7 +3,7 @@ import type { SortableGridDragEndParams } from 'react-native-sortables';
 
 export function useDragOrder<T extends { id: number }>(
   items: T[],
-  onReorder: (ids: number[], params: SortableGridDragEndParams<T>) => void,
+  onReorder: (ids: number[], params: SortableGridDragEndParams<T>) => void | Promise<unknown>,
 ) {
   const [order, setOrder] = useState<number[] | null>(null);
 
@@ -39,7 +39,15 @@ export function useDragOrder<T extends { id: number }>(
         return;
       }
       setOrder(ids);
-      onReorder(ids, params);
+      const pending = onReorder(ids, params);
+      if (pending !== undefined) {
+        // Once the write + refresh settle, the incoming items are authoritative:
+        // a successful reorder matches the optimistic order and a failed one
+        // restores the stored order instead of sticking on the dragged one.
+        const clearOrder = () => setOrder(current =>
+          (current && current.join(',') === ids.join(',') ? null : current));
+        void Promise.resolve(pending).then(clearOrder, clearOrder);
+      }
     },
     [items, onReorder],
   );

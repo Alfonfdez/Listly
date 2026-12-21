@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useColorSelection } from './useColorSelection';
 import { DEBOUNCE_MS, type IconName } from '../constants/types';
 import type { Translations } from '../i18n/en';
@@ -50,6 +50,9 @@ export function useEntityForm<TError extends StringTranslationKey>({
   const [duplicateCheck, setDuplicateCheck] = useState<{ name: string; exists: boolean } | null>(null);
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Blocks a second press landing in the same tick before the state update
+  // that disables the button has rendered.
+  const submittingRef = useRef(false);
 
   // Required/max validation is derived during render instead of being stored
   // from an effect: otherwise the first keystroke paints the previous value's
@@ -89,8 +92,9 @@ export function useEntityForm<TError extends StringTranslationKey>({
   const closePicker = useCallback(() => setPickerVisible(false), []);
 
   const submit = async () => {
-    if (submitting) return;
+    if (submittingRef.current) return;
     if (error !== null || trimmed.length === 0) return;
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const exists = await existsByName(trimmed, excludeId);
@@ -103,6 +107,7 @@ export function useEntityForm<TError extends StringTranslationKey>({
     } catch (failure) {
       logError(ERROR_SCOPE.saveEntity, failure);
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };

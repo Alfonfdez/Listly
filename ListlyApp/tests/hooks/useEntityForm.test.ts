@@ -198,6 +198,26 @@ describe('useEntityForm', () => {
     expect(result.current.canSubmit).toBe(true);
   });
 
+  it('ignores a second submit landing in the same tick', async () => {
+    let resolveExists!: (value: boolean) => void;
+    const existsByName = vi.fn(() => new Promise<boolean>(resolve => {
+      resolveExists = resolve;
+    }));
+    const onSubmit = vi.fn(async () => {});
+    const { result } = await renderForm({ initialName: 'Weekend', existsByName, onSubmit });
+
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.submit();
+      await result.current.submit();
+      resolveExists(false);
+      await first;
+    });
+
+    expect(existsByName).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it('logs failures and restores submitting state', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const onSubmit = vi.fn(async () => {

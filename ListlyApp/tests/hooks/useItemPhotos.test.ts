@@ -189,6 +189,20 @@ describe('useItemPhotos', () => {
       expect(itemPhotoMocks.deleteItemPhotos).not.toHaveBeenCalled();
     });
 
+    it('logs a failed committed-photo cleanup without rejecting', async () => {
+      const { result } = await seeded();
+      await act(async () => {
+        await result.current.handleRemovePhoto(SAVED);
+      });
+      itemRepoMocks.deletePhotosIfUnreferenced.mockRejectedValueOnce(new Error('db down'));
+
+      await act(async () => {
+        await expect(result.current.finalizePhotos()).resolves.toBeUndefined();
+      });
+
+      expect(errorSpy).toHaveBeenCalled();
+    });
+
     it('keeps the file on discard because the row still references it', async () => {
       const { result } = await seeded();
 

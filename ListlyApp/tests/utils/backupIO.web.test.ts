@@ -62,8 +62,12 @@ function installWebDom(): FakeDom {
   vi.stubGlobal('URL', FakeUrl);
   vi.stubGlobal('window', {
     setTimeout: (callback: () => void, ms: number) => setTimeout(callback, ms),
+    clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
     addEventListener: (_event: string, callback: () => void) => {
       focus.current = callback;
+    },
+    removeEventListener: (_event: string, callback: () => void) => {
+      if (focus.current === callback) focus.current = null;
     },
   });
 
@@ -133,6 +137,40 @@ describe('backupIO (web)', () => {
 
     await expect(result).resolves.toBe('{"ok":1}');
     expect(dom.input.remove).toHaveBeenCalled();
+  });
+
+  it('does not treat window focus as a cancel while a slow file read is pending', async () => {
+    const dom = installWebDom();
+    vi.useFakeTimers();
+    class SlowFileReader {
+      static instance: SlowFileReader | null = null;
+      result: string | null = null;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+
+      constructor() {
+        SlowFileReader.instance = this;
+      }
+
+      readAsText() {}
+    }
+    vi.stubGlobal('FileReader', SlowFileReader);
+    const { pickBackupFile } = await import('../../src/utils/backupIO.web');
+
+    const result = pickBackupFile();
+    dom.focus?.();
+    dom.input.files = [{ size: 10 }];
+    dom.input.onchange?.();
+    vi.advanceTimersByTime(400);
+
+    let settled = false;
+    void result.then(() => { settled = true; });
+    await Promise.resolve();
+    expect(settled).toBe(false);
+
+    SlowFileReader.instance!.result = '{"slow":1}';
+    SlowFileReader.instance!.onload?.();
+    await expect(result).resolves.toBe('{"slow":1}');
   });
 
   it('treats a picker cancel (window focus) as null', async () => {

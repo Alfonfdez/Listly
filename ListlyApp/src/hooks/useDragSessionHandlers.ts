@@ -76,7 +76,7 @@ export function useDragSessionHandlers({
       // A cross-boundary drop toggles the dragged item's pin (spec 021 "A2").
       // Requires valid drag metadata; otherwise fall back to a plain reorder.
       const { draggedId, pin } = plan;
-      void (async () => {
+      return (async () => {
         try {
           if (draggedId !== null) {
             await runSafelyAsync(

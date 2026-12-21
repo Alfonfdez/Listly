@@ -16,6 +16,9 @@ interface ItemCache {
  */
 export function useItemCache(): ItemCache {
   const [itemsByListId, setItemsByListId] = useState<Map<number, Item[]>>(new Map());
+  // Monotonic across cache clears so an old in-flight fetch can never match a
+  // newer fetch's sequence number after the per-list map is reset.
+  const fetchSeq = useRef(0);
   // Guards against an older per-list fetch resolving after a newer one.
   const listFetchSeq = useRef<Map<number, number>>(new Map());
 
@@ -40,7 +43,8 @@ export function useItemCache(): ItemCache {
   }, []);
 
   const ensureListItems = useCallback(async (listId: number): Promise<void> => {
-    const seq = (listFetchSeq.current.get(listId) ?? 0) + 1;
+    const seq = fetchSeq.current + 1;
+    fetchSeq.current = seq;
     listFetchSeq.current.set(listId, seq);
     try {
       const rows = await itemRepo.listByList(listId);
@@ -56,7 +60,8 @@ export function useItemCache(): ItemCache {
   }, []);
 
   const clearListItemsCache = useCallback(() => {
-    // Clearing the sequence map also makes any in-flight fetch land as stale.
+    // Dropping the per-list entries makes any in-flight fetch stale; the
+    // monotonic counter keeps later fetches from reusing its sequence number.
     listFetchSeq.current.clear();
     setItemsByListId(current => (current.size === 0 ? current : new Map()));
   }, []);

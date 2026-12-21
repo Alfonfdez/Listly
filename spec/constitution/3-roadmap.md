@@ -3472,6 +3472,19 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Cache, drag, import and submit edge-case fixes
+
+Status: done.
+
+- Give `useItemCache` a monotonic fetch sequence so a fetch started after `clearListItemsCache` cannot be overwritten by an older in-flight read; add a post-clear refetch race regression.
+- Keep `useDragOrder`'s optimistic order until the reorder callback settles, then drop it so a failed reorder/refresh restores the stored order instead of sticking; thread the promise through list detail, lists drag and collection reorder; add failed-refresh regressions.
+- Cancel the web backup picker's focus timer on file change and remove its listener so a slow `FileReader` is not treated as a cancel; add a slow-read regression.
+- Make `useItemPhotos.finalizePhotos` log cleanup failures instead of rejecting after a successful insert/update; add a regression.
+- Add same-tick ref guards to `useEntityForm`, `useItemFormModal`, `useLockListForm` and `useMergeFlow`; add direct 5-case `useMergeFlow.test.ts` plus same-tick regressions.
+- Tests: 389 files / 2470 tests. Phone: release APK smoke verified Home counts and Deuda detail/edit-modal open+cancel unchanged; no data written at OS font scale 1.0.
+
+Spec: (bugfixes, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

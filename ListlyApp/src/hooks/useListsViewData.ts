@@ -59,20 +59,18 @@ export function useListsViewData({
   const { display: displayCollections, onDragEnd: handleCollectionsDragEnd } = useDragOrder(
     filteredCollections,
     useMemo(
-      () => (ids: number[], params: SortableGridDragEndParams<CollectionWithCounts>) => {
-        void (async () => {
-          const meta = readDragMeta(params);
-          if (meta) {
-            const pin = resolvePinOnDrop(filteredCollections, meta.fromIndex, meta.toIndex);
-            await runSafelyAsync(
-              collectionRepo.reorderFromDrag(ids, meta.draggedId, pin),
-              ERROR_SCOPE.reorderCollections,
-            );
-          } else {
-            await runSafelyAsync(collectionRepo.reorder(ids), ERROR_SCOPE.reorderCollections);
-          }
-          await refresh();
-        })();
+      () => async (ids: number[], params: SortableGridDragEndParams<CollectionWithCounts>) => {
+        const meta = readDragMeta(params);
+        if (meta) {
+          const pin = resolvePinOnDrop(filteredCollections, meta.fromIndex, meta.toIndex);
+          await runSafelyAsync(
+            collectionRepo.reorderFromDrag(ids, meta.draggedId, pin),
+            ERROR_SCOPE.reorderCollections,
+          );
+        } else {
+          await runSafelyAsync(collectionRepo.reorder(ids), ERROR_SCOPE.reorderCollections);
+        }
+        await refresh();
       },
       [refresh, filteredCollections],
     ),
