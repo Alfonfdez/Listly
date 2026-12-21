@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, type SQL } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, lists } from '../drizzle/schema';
 import type { Item, ItemSearchRow } from '../types';
@@ -7,8 +7,8 @@ import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
 import { pickDefined } from '../../utils/pickDefined';
-import { countRows, nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, caseInsensitiveEquals } from './shared';
-import { writeDeletingPhotos } from './photoReferences';
+import { nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, nameExists } from './shared';
+import { deleteItemsWithPhotos, picturesOfLists, writeDeletingPhotos } from './photoReferences';
 import { DOMAIN_ERRORS } from '../../constants/domainErrors';
 
 export const itemRepo = {
@@ -106,20 +106,12 @@ export const itemRepo = {
   },
 
   async delete(id: number): Promise<void> {
-    await writeDeletingPhotos(async db => {
-      const row = await db.select({ pictures: items.pictures }).from(items).where(eq(items.id, id)).get();
-      await db.delete(items).where(eq(items.id, id)).run();
-      return row ? [row] : [];
-    });
+    await writeDeletingPhotos(db => deleteItemsWithPhotos(db, eq(items.id, id)));
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    await writeDeletingPhotos(async db => {
-      const rows = await db.select({ pictures: items.pictures }).from(items).where(inArray(items.id, ids)).all();
-      await db.delete(items).where(inArray(items.id, ids)).run();
-      return rows;
-    });
+    await writeDeletingPhotos(db => deleteItemsWithPhotos(db, inArray(items.id, ids)));
   },
 
   async toggle(id: number): Promise<void> {
@@ -145,18 +137,8 @@ export const itemRepo = {
   },
 
   async deleteCompleted(listId: number): Promise<void> {
-    await writeDeletingPhotos(async db => {
-      const rows = await db
-        .select({ pictures: items.pictures })
-        .from(items)
-        .where(and(eq(items.list_id, listId), eq(items.checked, 1)))
-        .all();
-      await db
-        .delete(items)
-        .where(and(eq(items.list_id, listId), eq(items.checked, 1)))
-        .run();
-      return rows;
-    });
+    await writeDeletingPhotos(db =>
+      deleteItemsWithPhotos(db, and(eq(items.list_id, listId), eq(items.checked, 1))));
   },
 
   async duplicateItems(sourceListId: number, targetListId: number): Promise<void> {
@@ -171,21 +153,17 @@ export const itemRepo = {
     }
     await writeDeletingPhotos(async db => {
       await copyItemsInto(db, sourceListId, targetListId);
-      const sourceRows = await db
-        .select({ pictures: items.pictures })
-        .from(items)
-        .where(eq(items.list_id, sourceListId))
-        .all();
+      const sourceRows = await picturesOfLists(db, [sourceListId]);
       await db.delete(lists).where(eq(lists.id, sourceListId)).run();
       return sourceRows;
     });
   },
 
   async existsByName(listId: number, name: string, excludeId?: number): Promise<boolean> {
-    return read(async db => {
-      const conditions: SQL[] = [eq(items.list_id, listId), caseInsensitiveEquals(items.name, name)];
-      if (excludeId !== undefined) conditions.push(ne(items.id, excludeId));
-      return (await countRows(db, items, conditions)) > 0;
-    });
+    return read(db =>
+      nameExists(db, items, items.name, items.id, name, {
+        excludeId,
+        where: [eq(items.list_id, listId)],
+      }));
   },
 };

@@ -1,4 +1,4 @@
-import { desc, eq, inArray, ne, type SQL } from 'drizzle-orm';
+import { desc, eq, inArray } from 'drizzle-orm';
 import { read, write } from '../access';
 import { collections, items, lists } from '../drizzle/schema';
 import type { Collection, CollectionWithCounts } from '../types';
@@ -8,8 +8,8 @@ import { toFlag } from '../../utils/flags';
 import { dbTimestamp } from '../../utils/formatters';
 import { pickDefined } from '../../utils/pickDefined';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
-import { countRows, countsSelection, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, caseInsensitiveEquals, inCollection } from './shared';
-import { picturesOfLists, writeDeletingPhotos } from './photoReferences';
+import { countsSelection, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, inCollection, nameExists } from './shared';
+import { deleteListsWithPhotos, writeDeletingPhotos } from './photoReferences';
 import type { DrizzleDb } from '../drizzle/engine';
 
 type NewCollection = Omit<Collection, 'id' | 'created_at' | 'updated_at' | 'position' | 'pinned'>;
@@ -52,10 +52,7 @@ async function deleteCollectionsCascade(
   const listIds = (
     await db.select({ id: lists.id }).from(lists).where(inArray(lists.collection_id, ids)).all()
   ).map(row => row.id);
-  const photos = await picturesOfLists(db, listIds);
-  if (listIds.length > 0) {
-    await db.delete(lists).where(inArray(lists.id, listIds)).run();
-  }
+  const photos = await deleteListsWithPhotos(db, listIds);
   await db.delete(collections).where(inArray(collections.id, ids)).run();
   return photos;
 }
@@ -168,10 +165,6 @@ export const collectionRepo = {
   },
 
   async existsByName(name: string, excludeId?: number): Promise<boolean> {
-    return read(async db => {
-      const conditions: SQL[] = [caseInsensitiveEquals(collections.name, name)];
-      if (excludeId !== undefined) conditions.push(ne(collections.id, excludeId));
-      return (await countRows(db, collections, conditions)) > 0;
-    });
+    return read(db => nameExists(db, collections, collections.name, collections.id, name, { excludeId }));
   },
 };

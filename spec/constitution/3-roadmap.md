@@ -3461,6 +3461,17 @@ Status: done.
 
 Spec: 003-list-detail-screen - keyboard anchor also survives closing and reopening the keyboard after the viewport grows.
 
+## Repository helpers and constants split
+
+Status: done.
+
+- Add `nameExists` in `database/repositories/shared.ts` and `deleteItemsWithPhotos`/`deleteListsWithPhotos` in `database/repositories/photoReferences.ts`; use them across the list, item and collection repositories without changing public APIs.
+- Split `constants/types.ts` into `domainTokens.ts`, `uiTokens.ts`, `limits.ts` and `routes.ts` behind a compatibility barrel so existing imports stay unchanged.
+- Tests: `repoHelpers.test.ts` (5 cases: nameExists case-insensitive/missing, edit exclusion + extra conditions, deleteItemsWithPhotos picture return, composite condition/empty, deleteListsWithPhotos nested pictures/empty ids); baseline 388 files / 2458 tests.
+- Phone: release APK smoke verified Home counts, Deuda detail header/items/add bar and Fotos summary unchanged; no data written and OS font scale stayed 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

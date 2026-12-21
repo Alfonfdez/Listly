@@ -1,7 +1,7 @@
-import { inArray } from 'drizzle-orm';
+import { inArray, type SQL } from 'drizzle-orm';
 import { read, write } from '../access';
 import type { DrizzleDb } from '../drizzle/engine';
-import { items } from '../drizzle/schema';
+import { items, lists } from '../drizzle/schema';
 import { deleteItemPhotos, isAppPhotoUri, parseItemPhotos, serializeItemPhotos } from '../../utils/itemPhotos';
 import { isWeb } from '../../utils/platform';
 
@@ -62,6 +62,31 @@ export async function picturesOfLists(
     .from(items)
     .where(inArray(items.list_id, listIds))
     .all();
+}
+
+/** Deletes items matching `where` and returns their picture payloads. */
+export async function deleteItemsWithPhotos(
+  db: DrizzleDb,
+  where: SQL | undefined,
+): Promise<{ pictures: string | null }[]> {
+  const rows = await db
+    .select({ pictures: items.pictures })
+    .from(items)
+    .where(where)
+    .all();
+  await db.delete(items).where(where).run();
+  return rows;
+}
+
+/** Deletes lists and returns the picture payloads of their items. */
+export async function deleteListsWithPhotos(
+  db: DrizzleDb,
+  ids: number[],
+): Promise<{ pictures: string | null }[]> {
+  if (ids.length === 0) return [];
+  const photos = await picturesOfLists(db, ids);
+  await db.delete(lists).where(inArray(lists.id, ids)).run();
+  return photos;
 }
 
 export async function duplicateItemPictures(pictures: string | null): Promise<string | null> {

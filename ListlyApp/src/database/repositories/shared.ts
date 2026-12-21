@@ -1,4 +1,4 @@
-import { and, eq, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { and, eq, ne, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { DrizzleDb } from '../drizzle/engine';
 import { items } from '../drizzle/schema';
@@ -41,4 +41,24 @@ export async function countRows(db: DrizzleDb, table: RepoTable, conditions: SQL
     .where(and(...conditions))
     .all();
   return rows[0]?.count ?? 0;
+}
+
+export interface NameExistsOptions {
+  excludeId?: number;
+  /** Additional conditions the row must also satisfy (e.g. a parent list). */
+  where?: SQL[];
+}
+
+/** Case-insensitive uniqueness check with an optional row to exclude (update-self). */
+export async function nameExists(
+  db: DrizzleDb,
+  table: RepoTable,
+  nameColumn: AnyColumn,
+  idColumn: AnyColumn,
+  name: string,
+  { excludeId, where = [] }: NameExistsOptions = {},
+): Promise<boolean> {
+  const conditions: SQL[] = [...where, caseInsensitiveEquals(nameColumn, name)];
+  if (excludeId !== undefined) conditions.push(ne(idColumn, excludeId));
+  return (await countRows(db, table, conditions)) > 0;
 }

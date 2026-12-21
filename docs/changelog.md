@@ -2941,3 +2941,9 @@ pm run test:all green.
 - Refresh useItemScroll's bottom flag when the viewport grows so a list that now fits or sits at the end re-anchors on the next keyboard open; add a close/grow/reopen regression in useItemScroll.test.ts.
 - Guard AppContext startup photo dedupe with an active flag so unmount during the merge skips the follow-up refresh.
 - Update harness baseline (387 files / 2453 tests) and feature 003 keyboard-anchor requirement for close/grow/reopen.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/constants/domainTokens.ts, ListlyApp/src/constants/limits.ts, ListlyApp/src/constants/routes.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/uiTokens.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/photoReferences.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/tests/database/repoHelpers.test.ts, spec/constitution/3-roadmap.md
+- Add nameExists in repositories/shared.ts and deleteItemsWithPhotos/deleteListsWithPhotos in repositories/photoReferences.ts; use them in listRepo/itemRepo/collectionRepo (including mergeInto photo lookup) with unchanged public APIs.
+- Split constants/types.ts into domainTokens.ts, uiTokens.ts, limits.ts and routes.ts behind a compatibility barrel.
+- Add repoHelpers.test.ts (5 cases) and update harness baseline (388 files / 2458 tests).
+- Phone smoke verified Home counts, Deuda detail header/items/add bar and Fotos summary unchanged without writes at OS font scale 1.0.
