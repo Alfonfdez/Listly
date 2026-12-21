@@ -3597,6 +3597,18 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Remove lock confirmation
+
+Status: done.
+
+- `VaultUnlockView` opens `ConfirmModal` (warning icon `lock-open-outline`, title `list_remove_lock_confirm`, message `list_remove_lock_message`) when *Remove lock* is pressed with a non-empty passphrase; Cancel closes it and keeps the lock screen/passphrase, Confirm closes it and runs the existing `onRemoveLock(passphrase)` path with the same busy/same-tick guard. Unlock stays immediate; wrong passphrases still show the inline error after confirming.
+- Added `list_remove_lock_confirm` and `list_remove_lock_message` to all nine language packs via the i18n script.
+- Tests: `VaultUnlockView.test.tsx` now covers the confirmation opening without invoking the callback, Cancel preserving the passphrase and not removing, Confirm forwarding once, empty-passphrase disabled state, same-tick unlock/remove guard and wrong-passphrase error; `ListDetailScreen.test.tsx` confirms the modal in the wrong-passphrase removal flow. Gate: `npm run test:all` green (400 files / 2586 tests), harness baseline updated.
+- Web 375 check: created/locked a temporary list, Remove lock showed the warning confirmation, Cancel kept the lock screen and passphrase, Confirm removed the lock and restored the normal list; deleted the temporary list; no console errors.
+- Phone smoke (release APK on `R5CX303MYNH`): locked a temporary list, Remove lock showed the Spanish warning modal, Cancel kept `Lista bloqueada` and the passphrase, Confirm unlocked the list; deleted the temporary list, remaining Home counts unchanged (`Compras` 76/79, `Viajes` 9/10, `Deuda` 8/9), app force-stopped at OS font scale 1.0, logcat clean.
+
+Spec: spec/features/027-locked-lists/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

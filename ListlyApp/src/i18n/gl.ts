@@ -358,6 +358,8 @@ export const gl: Translations = {
   list_unlock_action: 'Desbloquear',
   vault_wrong_passphrase: 'Contrasinal incorrecta',
   list_remove_lock: 'Quitar o bloqueo',
+  list_remove_lock_confirm: 'Quitar o bloqueo?',
+  list_remove_lock_message: 'Os elementos desta lista deixarán de estar cifrados neste dispositivo e en futuras copias de seguridade.',
   home_locked: 'Lista bloqueada',
   list_change_passphrase: 'Cambiar o contrasinal',
   list_change_passphrase_title: 'Cambiar o contrasinal',

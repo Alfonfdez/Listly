@@ -358,6 +358,8 @@ export const fr: Translations = {
   list_unlock_action: 'Déverrouiller',
   vault_wrong_passphrase: 'Phrase secrète incorrecte',
   list_remove_lock: 'Retirer le verrou',
+  list_remove_lock_confirm: 'Retirer le verrou ?',
+  list_remove_lock_message: 'Les éléments de cette liste ne seront plus chiffrés sur cet appareil ni dans les futures sauvegardes.',
   home_locked: 'Liste verrouillée',
   list_change_passphrase: 'Changer la phrase secrète',
   list_change_passphrase_title: 'Changer la phrase secrète',

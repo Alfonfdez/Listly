@@ -358,6 +358,8 @@ export const de: Translations = {
   list_unlock_action: 'Entsperren',
   vault_wrong_passphrase: 'Falsche Passphrase',
   list_remove_lock: 'Sperre entfernen',
+  list_remove_lock_confirm: 'Sperre entfernen?',
+  list_remove_lock_message: 'Die Einträge dieser Liste werden auf diesem Gerät und in künftigen Sicherungen nicht mehr verschlüsselt.',
   home_locked: 'Gesperrte Liste',
   list_change_passphrase: 'Passphrase ändern',
   list_change_passphrase_title: 'Passphrase ändern',

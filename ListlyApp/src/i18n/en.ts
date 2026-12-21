@@ -356,6 +356,8 @@ export const en = {
   list_unlock_action: 'Unlock',
   vault_wrong_passphrase: 'Wrong passphrase',
   list_remove_lock: 'Remove lock',
+  list_remove_lock_confirm: 'Remove lock?',
+  list_remove_lock_message: 'This list\'s items will no longer be encrypted on this device or in future backups.',
   home_locked: 'Locked list',
   list_change_passphrase: 'Change passphrase',
   list_change_passphrase_title: 'Change passphrase',

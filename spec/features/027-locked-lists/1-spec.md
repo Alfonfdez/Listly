@@ -38,7 +38,7 @@
 - Photos remain disallowed while unlocked in a locked list (consistent with §1): the add bar and the edit-item modal hide the photo affordance whenever the list is locked (`locked`, regardless of the unlocked session), so a photo can never enter a locked list — the v1 rule is enforced at the add/edit step, not only at lock time.
 
 ### 4. Removing the lock
-- An *Unlock permanently* / *Remove lock* action (from the locked/unlocked list) requires the passphrase, then decrypts and re-inserts the items as plaintext rows and deletes the vault row in one transaction; the list becomes a normal list again.
+- An *Unlock permanently* / *Remove lock* action (from the locked/unlocked list) requires the passphrase. Tapping *Remove lock* with a non-empty passphrase opens a confirmation modal warning that the list's items will no longer be encrypted on this device or in future backups; *Cancel* closes it and keeps the lock screen/passphrase, while confirming decrypts and re-inserts the items as plaintext rows and deletes the vault row in one transaction, so the list becomes a normal list again. A wrong passphrase is still rejected inline after confirming and changes no data.
 
 ### 4b. Changing the passphrase
 - A locked list (once unlocked) offers a *Change passphrase* action instead of *Lock list*. It requires the **current** passphrase plus the new passphrase (entered twice) and the unrecoverable warning; a wrong current passphrase is rejected inline.
@@ -86,7 +86,7 @@
 - [x] Unlocking decrypts into memory only; the unlocked session re-locks automatically when leaving the list screen and when the app goes to the background (not on transient `inactive`).
 - [x] The lock screen keeps *Unlock* and *Remove lock* disabled (dimmed) while the passphrase field is empty, so neither action can no-op silently.
 - [x] Edits to an unlocked locked list are persisted encrypted (no plaintext item rows are created).
-- [x] *Remove lock* (with the correct passphrase) restores the items as plaintext rows and deletes the vault row.
+- [x] *Remove lock* (with the correct passphrase) asks for confirmation that the items will no longer be encrypted; Cancel keeps the lock screen and passphrase, and Confirm restores the items as plaintext rows and deletes the vault row.
 - [x] A locked list offers *Change passphrase* (current + new ×2 + warning, wrong current rejected); it re-seals with a fresh salt, keeps the items, and the unlocked session continues with the new passphrase. The action is shown even when the list has no items.
 - [x] An unlocked locked list renders as a normal list (bottom-pinned add bar, search, sort, batch actions, edit/delete) while writes stay encrypted.
 - [x] Copy-to-list, merge, and full duplicate are unavailable for a locked list (as source or target) while locked.
