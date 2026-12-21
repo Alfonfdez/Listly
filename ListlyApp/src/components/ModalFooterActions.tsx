@@ -1,6 +1,11 @@
 import { useConfig } from '../context/ConfigContext';
 import { MODAL_FOOTER_VARIANTS } from '../constants/types';
-import type { ModalFooterState } from '../utils/modalFooter';
+import {
+  MODAL_FOOTER_CONFIRM_BG,
+  MODAL_FOOTER_CONFIRM_FG,
+  MODAL_FOOTER_SECONDARY,
+  type ModalFooterState,
+} from '../utils/modalFooter';
 import ModalFooterButton from './ModalFooterButton';
 
 interface Props {
@@ -30,19 +35,19 @@ export default function ModalFooterActions({
   confirmLoading,
 }: Props) {
   const { activeColors: c } = useConfig();
-  const confirmBg = footer.confirmBg === 'surface'
+  const confirmBg = footer.confirmBg === MODAL_FOOTER_CONFIRM_BG.surface
     ? c.surface
-    : footer.confirmBg === 'danger' ? c.red : c.primary;
-  const confirmFg = footer.confirmFg === 'textSecondary' ? c.textSecondary : c.background;
+    : footer.confirmBg === MODAL_FOOTER_CONFIRM_BG.danger ? c.red : c.primary;
+  const confirmFg = footer.confirmFg === MODAL_FOOTER_CONFIRM_FG.textSecondary ? c.textSecondary : c.background;
 
-  const secondary = footer.secondary === 'close' && closeLabel ? (
+  const secondary = footer.secondary === MODAL_FOOTER_SECONDARY.close && closeLabel ? (
     <ModalFooterButton
       label={closeLabel}
       onPress={onClose}
       stacked={stacked}
       variant={MODAL_FOOTER_VARIANTS.neutral}
     />
-  ) : footer.secondary === 'cancel' && cancelLabel ? (
+  ) : footer.secondary === MODAL_FOOTER_SECONDARY.cancel && cancelLabel ? (
     <ModalFooterButton
       label={cancelLabel}
       onPress={onCancel}

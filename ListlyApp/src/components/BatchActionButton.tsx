@@ -3,8 +3,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { PILL_RADIUS } from './componentStyles';
+import { SPACING } from '../constants/layout';
 import { FONT_WEIGHT } from '../constants/typography';
-import type { IconName } from '../constants/types';
+import { ACTION_TONES, type BatchActionTone, type IconName } from '../constants/types';
 
 const ICON_SIZE = 16;
 const LABEL_FONT_SIZE = 13;
@@ -14,7 +15,7 @@ interface Props {
   label: string;
   accessibilityLabel: string;
   disabled: boolean;
-  tone: 'primary' | 'danger';
+  tone: BatchActionTone;
   stacked: boolean;
   onPress: () => void;
 }
@@ -33,7 +34,7 @@ export default function BatchActionButton({
   const fs = useFontSize();
   const color = disabled
     ? c.textSecondary
-    : tone === 'danger' ? c.red : c.primary;
+    : tone === ACTION_TONES.danger ? c.red : c.primary;
 
   return (
     <TouchableOpacity
@@ -66,7 +67,7 @@ const styles = StyleSheet.create({
     gap: 6,
     borderWidth: 1,
     borderRadius: PILL_RADIUS,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
   },
   bulkButton: {

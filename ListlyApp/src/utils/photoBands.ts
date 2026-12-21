@@ -25,18 +25,20 @@ export interface PhotoCard {
   lists: PhotoGroup[];
 }
 
-const COLLECTION_CARD_KEY = 'collection-';
-const STANDALONE_CARD_KEY = 'standalone';
+export const PHOTO_CARD_KEYS = {
+  collectionPrefix: 'collection-',
+  standalone: 'standalone',
+} as const;
 
 /** Turns the collection bands into the list of cards the screen renders. */
 export function photoCards(bands: PhotoCollectionBands): PhotoCard[] {
   const cards: PhotoCard[] = bands.collections.map(band => ({
-    key: `${COLLECTION_CARD_KEY}${band.id}`,
+    key: `${PHOTO_CARD_KEYS.collectionPrefix}${band.id}`,
     collection: band,
     lists: band.lists,
   }));
   if (bands.standalone.length > 0) {
-    cards.push({ key: STANDALONE_CARD_KEY, collection: null, lists: bands.standalone });
+    cards.push({ key: PHOTO_CARD_KEYS.standalone, collection: null, lists: bands.standalone });
   }
   return cards;
 }

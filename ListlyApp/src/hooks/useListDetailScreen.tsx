@@ -13,6 +13,7 @@ import { useItemStore } from './useItemStore';
 import { useMergeFlow } from './useMergeFlow';
 import { useListDetailItemControls } from './useListDetailItemControls';
 import { useListDetailLockSubmit } from './useListDetailLockSubmit';
+import { buildListDetailHeaderProps } from './listDetailHeaderProps';
 import { buildListDetailBodyProps } from './listDetailBodyProps';
 import { buildListDetailModalProps } from './listDetailModalProps';
 import { otherUnlockedLists } from '../utils/listFilters';
@@ -220,23 +221,24 @@ export function useListDetailScreen(): ListDetailScreenState {
 
   const header = (
     <ListDetailHeader
-      list={list}
-      done={done}
-      total={total}
-      pct={pct}
-      countPercentText={countPercentText}
-      valueProgress={valueProgress}
-      copiedAction={copiedAction}
-      copiedToName={copiedToName}
-      notice={feedbackNotice}
-      keyboardOpen={keyboardOpen}
-      locked={locked}
-      hasItems={items.length > 0}
-      onEdit={() => navigation.navigate(ROUTES.EditList, { listId })}
-      onCopyNames={() => copyList(false)}
-      onCopyNotes={() => copyList(true)}
-      onLock={openLock}
-      onMore={() => setActionsMenuVisible(true)}
+      {...buildListDetailHeaderProps({
+        list,
+        done,
+        total,
+        pct,
+        countPercentText,
+        valueProgress,
+        copiedAction,
+        copiedToName,
+        notice: feedbackNotice,
+        keyboardOpen,
+        locked,
+        hasItems: items.length > 0,
+        onEditList: () => navigation.navigate(ROUTES.EditList, { listId }),
+        onCopyList: copyList,
+        onLock: openLock,
+        onOpenActions: () => setActionsMenuVisible(true),
+      })}
     />
   );
 

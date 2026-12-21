@@ -1,6 +1,6 @@
 import type { ColorPalette } from '../constants/themes';
 
-export { MEDIUM_BREAKPOINT, WIDE_BREAKPOINT } from '../constants/layout';
+export { MEDIUM_BREAKPOINT, SPACING, WIDE_BREAKPOINT } from '../constants/layout';
 
 export const CARD_BORDER_RADIUS = 12;
 export const BUTTON_BORDER_RADIUS = 10;

@@ -6,7 +6,7 @@ import DetailHeader from './DetailHeader';
 import { CopyActions } from './CopyActions';
 import { CopyFeedback } from './CopyFeedback';
 
-interface Props {
+export interface ListDetailHeaderProps {
   list: ListWithCounts;
   done: number;
   total: number;
@@ -50,7 +50,7 @@ export default function ListDetailHeader({
   onCopyNotes,
   onLock,
   onMore,
-}: Props) {
+}: ListDetailHeaderProps) {
   const labels = useLabels();
 
   return (
