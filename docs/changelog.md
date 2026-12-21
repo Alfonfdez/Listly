@@ -2977,3 +2977,8 @@ pm run test:all green.
 - Add same-tick guards to select mode, collection delete, batch clear, item edit delete, list pin and backup export; add useBatchItemActions.test.ts and useBackupExport.test.ts (5 cases each) and regressions.
 - Invalidate usePhotoLibrary load on unmount; add regression; update harness baseline (394 files / 2516 tests).
 - Phone smoke verified Home counts, Deuda delete-list confirm open+cancel and Data delete-all confirm open+cancel unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/tests/components/VaultUnlockView.test.tsx, spec/constitution/3-roadmap.md
+- Add running ref guard in VaultUnlockView so same-tick unlock/remove-lock actions only run once; add component regression.
+- Update harness baseline (394 files / 2517 tests), roadmap and changelog.
+- Phone smoke verified Home counts and Deuda detail unchanged without writes at OS font scale 1.0.
