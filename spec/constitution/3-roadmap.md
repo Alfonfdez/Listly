@@ -3485,6 +3485,17 @@ Status: done.
 
 Spec: (bugfixes, no requirement changes).
 
+## Literal tokens and shared flag shapes
+
+Status: done.
+
+- Add `CALC_KEY_BG_TONES`/`CALC_KEY_FG_TONES`, `VAULT_ACTION_VARIANTS` and `PHOTO_BACKUP_TONES` to `constants/uiTokens.ts` and `LISTS_DELETE_INTENTS` to `utils/listsSelection.ts`; adopt them across calculator, vault, photo summary, list selection and modal components (plus `MODAL_TONES` in the remaining `iconTone` defaults and `DATA_URI_PREFIX` in `photoLibraryBuild`).
+- Extract shared `SenyeraFlag`/`GalicianFlag`/`BasqueFlag` into `components/settings/flagShapes.tsx` used by native `FlagIcon` and web `flagRenderers`, removing duplicated SVG drawings.
+- Tests: `flagShapes.test.tsx` (5 cases) and `uiLiterals.test.ts` token pinning; baseline 390 files / 2476 tests.
+- Phone: release APK smoke verified Regional language flags/picker and Deuda More actions modal unchanged; no data written at OS font scale 1.0.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

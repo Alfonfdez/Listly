@@ -1,6 +1,12 @@
 import { everyInSet } from './set';
 
-export type ListsDeleteIntent = 'list' | 'collection' | 'combined';
+export const LISTS_DELETE_INTENTS = {
+  list: 'list',
+  collection: 'collection',
+  combined: 'combined',
+} as const;
+
+export type ListsDeleteIntent = (typeof LISTS_DELETE_INTENTS)[keyof typeof LISTS_DELETE_INTENTS];
 
 export function resolveListsDeleteIntent({
   selectedCollectionCount,
@@ -9,8 +15,10 @@ export function resolveListsDeleteIntent({
   selectedCollectionCount: number;
   selectedCollectionsHaveLists: boolean;
 }): ListsDeleteIntent {
-  if (selectedCollectionCount === 0) return 'list';
-  return selectedCollectionsHaveLists ? 'collection' : 'combined';
+  if (selectedCollectionCount === 0) return LISTS_DELETE_INTENTS.list;
+  return selectedCollectionsHaveLists
+    ? LISTS_DELETE_INTENTS.collection
+    : LISTS_DELETE_INTENTS.combined;
 }
 
 export function isSelectAllClear({

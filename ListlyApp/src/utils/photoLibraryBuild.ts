@@ -1,5 +1,5 @@
 import { parseItemPhotos } from './itemPhotos';
-import { dataUriPayload, parsePhotoFilePath } from './photoUri';
+import { DATA_URI_PREFIX, dataUriPayload, parsePhotoFilePath } from './photoUri';
 import {
   BACKUP_JSON_OVERHEAD_BYTES,
   base64DecodedBytes,
@@ -26,7 +26,7 @@ function photoEntry(
   web: boolean,
   owners: PhotoOwner[],
 ): PhotoEntry {
-  if (uri.startsWith('data:')) {
+  if (uri.startsWith(DATA_URI_PREFIX)) {
     return { uri, bytes: dataUriBytes(uri), missing: false, sharedWith: owners.length, owners };
   }
   const parsed = parsePhotoFilePath(uri);

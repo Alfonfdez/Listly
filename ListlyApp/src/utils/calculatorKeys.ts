@@ -1,8 +1,13 @@
-import { CALC_KEYS } from '../constants/types';
+import {
+  CALC_KEYS,
+  CALC_KEY_BG_TONES,
+  CALC_KEY_FG_TONES,
+  type CalcKeyBgTone,
+  type CalcKeyFgTone,
+} from '../constants/types';
 import { isCalcOperator } from './calculator';
 
-export type CalcKeyBgTone = 'primary' | 'green' | 'red' | 'surface';
-export type CalcKeyFgTone = 'white' | 'text';
+export type { CalcKeyBgTone, CalcKeyFgTone } from '../constants/types';
 
 export interface CalcKeyPresentation {
   label: string;
@@ -25,17 +30,17 @@ export function calcKeyPresentation(
         ? decimalSeparator
         : key;
   const background: CalcKeyBgTone = isCalcOperator(key)
-    ? 'primary'
+    ? CALC_KEY_BG_TONES.primary
     : key === CALC_KEYS.equals
-      ? 'green'
+      ? CALC_KEY_BG_TONES.green
       : key === CALC_KEYS.clear
-        ? 'red'
-        : 'surface';
+        ? CALC_KEY_BG_TONES.red
+        : CALC_KEY_BG_TONES.surface;
   const foreground: CalcKeyFgTone = isCalcOperator(key)
     || key === CALC_KEYS.equals
     || key === CALC_KEYS.clear
-    ? 'white'
-    : 'text';
+    ? CALC_KEY_FG_TONES.white
+    : CALC_KEY_FG_TONES.text;
 
   return { label, background, foreground, isBackspace };
 }

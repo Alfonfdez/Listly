@@ -4,7 +4,7 @@ import type { Option } from './SelectorInline';
 import OptionPickerOptionRow from './OptionPickerOptionRow';
 import OptionPickerSearchField from './OptionPickerSearchField';
 import { useOptionPickerState } from '../../hooks/useOptionPickerState';
-import type { IconName } from '../../constants/types';
+import { MODAL_TONES, type IconName } from '../../constants/types';
 import { ICONS } from '../../constants/icons';
 import type { ModalTone } from '../ModalHeader';
 
@@ -33,7 +33,7 @@ export default function OptionPickerModal<T extends string>({
   onClose,
   searchable = false,
   icon = ICONS.list,
-  iconTone = 'primary',
+  iconTone = MODAL_TONES.primary,
 }: Props<T>) {
   const {
     temp,

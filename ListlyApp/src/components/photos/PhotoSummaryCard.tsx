@@ -8,7 +8,7 @@ import { PHOTO_CARD_METRICS } from '../../constants/layout';
 import type { PhotoSummary } from '../../utils/photoLibrary';
 import { resolvePhotoSummaryProgress } from '../../utils/photoSummary';
 import { ensureContrast, withAlpha } from '../../utils/color';
-import { MAX_BACKUP_BYTES } from '../../constants/types';
+import { PHOTO_BACKUP_TONES, MAX_BACKUP_BYTES } from '../../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ALPHA_TRACK, ALPHA_TRACK_BORDER, CARD_BORDER_RADIUS } from '../componentStyles';
 import ProgressBar from '../ProgressBar';
@@ -28,7 +28,9 @@ function PhotoSummaryCard({ summary }: Props) {
 
   const { photoCount, fillPercent, tone } = resolvePhotoSummaryProgress(summary);
   const barColor = ensureContrast(
-    tone === 'danger' ? c.red : tone === 'warning' ? c.warning : c.primary,
+    tone === PHOTO_BACKUP_TONES.danger
+      ? c.red
+      : tone === PHOTO_BACKUP_TONES.warning ? c.warning : c.primary,
     c.surface,
   );
 

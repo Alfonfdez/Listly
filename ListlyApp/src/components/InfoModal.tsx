@@ -4,7 +4,7 @@ import ModalHeader, { type ModalTone } from './ModalHeader';
 import ModalMessage from './ModalMessage';
 import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import { ICONS } from '../constants/icons';
-import type { IconName } from '../constants/types';
+import { MODAL_TONES, type IconName } from '../constants/types';
 
 interface Props {
   visible: boolean;
@@ -23,7 +23,7 @@ export default function InfoModal({
   closeLabel,
   onClose,
   icon = ICONS.info,
-  iconTone = 'primary',
+  iconTone = MODAL_TONES.primary,
 }: Props) {
   return (
     <ModalShell
