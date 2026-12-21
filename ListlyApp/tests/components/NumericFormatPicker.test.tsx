@@ -56,6 +56,21 @@ describe('NumericFormatPicker', () => {
     const input = searchable.getByPlaceholderText(en.common_search);
     expect(searchable.getByText('Dollar')).toBeTruthy();
 
+    let scroll: ReturnType<typeof searchable.getByText> | null = searchable.getByText('Dollar');
+    while (scroll && scroll.props.keyboardShouldPersistTaps === undefined) {
+      scroll = scroll.parent;
+    }
+    let current: ReturnType<typeof searchable.getByText> | null = input;
+    let insideScroll = false;
+    while (current) {
+      if (current === scroll) {
+        insideScroll = true;
+        break;
+      }
+      current = current.parent;
+    }
+    expect(insideScroll).toBe(false);
+
     await user.type(input, 'Dol');
     expect(searchable.queryByText('Euro')).toBeNull();
     expect(searchable.getByText('Dollar')).toBeTruthy();
@@ -85,6 +100,74 @@ describe('NumericFormatPicker', () => {
     await user.press(view.getByLabelText(en.common_cancel));
     expect(onSelect).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables confirm until a different option is picked and when returning to the original', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+    const view = await render(
+      <NumericFormatPicker<'EUR' | 'USD'>
+        {...baseProps({ onSelect, onClose })}
+      />,
+    );
+    const select = () => view.getByLabelText(en.common_select);
+
+    expect(select().props.accessibilityState?.disabled).toBe(true);
+    await user.press(select());
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.press(view.getByText('Dollar'));
+    expect(select().props.accessibilityState?.disabled).toBe(false);
+
+    await user.press(view.getByText('Euro'));
+    expect(select().props.accessibilityState?.disabled).toBe(true);
+    await user.press(select());
+    expect(onSelect).not.toHaveBeenCalled();
+
+    await user.press(view.getByText('Dollar'));
+    await user.press(select());
+    expect(onSelect).toHaveBeenCalledWith('USD');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the no-results state with the modal icon and disables confirm', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const view = await render(
+      <NumericFormatPicker<'EUR' | 'USD'>
+        {...baseProps({ searchable: true, onSelect })}
+      />,
+    );
+    const input = view.getByPlaceholderText(en.common_search);
+
+    await user.type(input, 'zzz');
+    expect(view.queryByText('Euro')).toBeNull();
+    expect(view.queryByText('Dollar')).toBeNull();
+    expect(view.getByText(ICONS.cash)).toBeTruthy();
+    expect(view.getByText(en.picker_no_results)).toBeTruthy();
+    expect(view.getByText(en.picker_no_results_hint)).toBeTruthy();
+    expect(view.getByLabelText(en.common_select).props.accessibilityState?.disabled).toBe(true);
+    await user.press(view.getByLabelText(en.common_select));
+    expect(onSelect).not.toHaveBeenCalled();
+
+    await user.clear(input);
+    expect(view.getByText('Euro')).toBeTruthy();
+    expect(view.queryByText(en.picker_no_results)).toBeNull();
+    expect(view.getByLabelText(en.common_select).props.accessibilityState?.disabled).toBe(true);
+  });
+
+  it('shows only the no-results message for a non-searchable picker with no options', async () => {
+    const view = await render(
+      <NumericFormatPicker<'EUR' | 'USD'>
+        {...baseProps({ options: [], searchable: false })}
+      />,
+    );
+
+    expect(view.getByText(en.picker_no_results)).toBeTruthy();
+    expect(view.queryByText(en.picker_no_results_hint)).toBeNull();
+    expect(view.getByLabelText(en.common_select).props.accessibilityState?.disabled).toBe(true);
   });
 
   it('updates visibility, title, options, selected value and callbacks on rerender', async () => {

@@ -3544,6 +3544,21 @@ Status: done.
 
 Spec: (test tooling and bugfixes, no requirement changes).
 
+## Picker select state and no-results
+
+Status: done.
+
+- Option pickers confirm only a changed visible draft: `useOptionPickerState` returns `canConfirm` (`temp !== selected` and the draft is in `visibleOptions`) and `confirm()` no-ops otherwise; `OptionPickerModal` passes `confirmDisabled={!canConfirm}` to `ModalFooter`. Returning to the original option, a search with no matches, or a search that hides the draft disables Select; Cancel always remains available.
+- Add `OptionPickerEmptyState`: compact centered inline no-results state using the picker's own icon, localized message and searchable-only hint (`picker_no_results` / `picker_no_results_hint` added to all 9 language packs via the i18n script); no `flex: 1` so it fits the keyboard-shrunk modal.
+- Keep the picker search field fixed below the header: `PickerModal` gains an optional `top` slot rendered outside the `ScrollView` (`marginTop: 12`; scroll top margin drops to 0 because the search field keeps its 8px bottom margin); `OptionPickerModal` passes the search field there so only options/empty state scroll.
+- Scroll the selected option into view when opening an option picker: `utils/pickerScroll.ts` computes a centered, content-clamped offset only when the selected row is outside the viewport; `OptionPickerModal` measures the selected row (`onLayout`), scroll viewport and content height via `PickerModal`'s optional scroll ref/layout/content-size props and calls `scrollTo({ y, animated: false })` once per open.
+- Reset `useOptionPickerState` synchronously on open/selected change (render-time state adjustment, no passive effect) so reopening after a search renders the full list with an empty query; `OptionPickerModal` drops the query ref workaround and ignores undersized/stale content heights until the selected row fits inside the measured content, so search + cancel + reopen still scrolls to the selected option.
+- Tests: `useOptionPickerState` canConfirm/no-match/hidden-draft/confirm-no-op cases, new `OptionPickerEmptyState.test.tsx` (5 cases), `NumericFormatPicker` disabled/back/empty-state/icon/hint cases and search-outside-scroll check, `RegionalScreen` currency/language disabled + no-results cases, `PickerModal` fixed-top regression, `OptionPickerOptionRow` onLayout forwarding, new `pickerScroll.test.ts` (5 cases), new `OptionPickerModal.test.tsx` (7 scroll-to-selected cases incl. filtered reopen and stale content height), and sort/per-list picker assertions. Baseline 398 files / 2549 tests.
+- Phone smoke (release APK on `R5CX303MYNH`): verified currency/language/sort pickers disabled initial, enabled on change, disabled on return, no-results icon/message/hint and disabled Select, the search field stays fixed while scrolling the currency list, and reopening with an offscreen selected currency (`Riyal saudí`) scrolled it into view — including after searching (`Euro`) and cancelling, which reopens scrolled to the selected row with the search cleared; restored currency to Euro, cancelled without data writes; original data unchanged at OS font scale 1.0.
+- Web 375 check: verified currency, language, separator and per-list currency pickers disabled initial/enabled on change/disabled on return, the no-results icon/message/hint with disabled Select, the search field staying at the same position outside the scrollable list after scrolling it (300px), and reopening with a bottom selected currency scrolling it into view while a top currency opens at scrollTop 0; search + cancel + reopen also re-scrolls to the bottom selection with an empty search; no console errors.
+
+Spec: spec/constitution/4-design-system.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -231,11 +231,13 @@ describe('ListDetailModals', () => {
     const view = await render(<ListDetailItemModals {...itemProps({ sort })} />);
 
     expect(view.getByText(en.item_sort)).toBeTruthy();
+    expect(view.getByLabelText(en.common_select).props.accessibilityState?.disabled).toBe(true);
     await user.press(view.getByLabelText(en.common_cancel));
     expect(sort.onSelect).not.toHaveBeenCalled();
     expect(sort.onClose).toHaveBeenCalledTimes(1);
 
     await user.press(view.getByLabelText('Name'));
+    expect(view.getByLabelText(en.common_select).props.accessibilityState?.disabled).toBe(false);
     await user.press(view.getByLabelText(en.common_select));
     expect(sort.onSelect).toHaveBeenCalledWith('name-asc');
     expect(sort.onClose).toHaveBeenCalledTimes(2);

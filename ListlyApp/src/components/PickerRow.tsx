@@ -3,6 +3,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  type LayoutChangeEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -29,6 +30,7 @@ export interface PickerRowProps {
   description?: string;
   /** Colors the label red (destructive rows). */
   destructive?: boolean;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 export function PickerRow({
@@ -42,6 +44,7 @@ export function PickerRow({
   style,
   description,
   destructive = false,
+  onLayout,
 }: PickerRowProps) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
@@ -59,6 +62,7 @@ export function PickerRow({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={accessibilityLabel}
+      onLayout={onLayout}
     >
       {leading}
       <View style={pickerStyles.text}>

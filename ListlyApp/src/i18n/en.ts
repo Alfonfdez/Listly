@@ -95,6 +95,8 @@ export const en = {
   home_empty_all: 'No collections or lists yet',
   home_empty_all_hint: 'Tap + to create your first collection or list',
   home_no_results: 'No results found',
+  picker_no_results: 'No results found',
+  picker_no_results_hint: 'Try a different search',
   home_drop_hint: 'Drop to move the list into this collection',
   list_move_up: 'Move up',
   list_move_down: 'Move down',

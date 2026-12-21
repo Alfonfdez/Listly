@@ -104,6 +104,7 @@ interface ColorPalette {
 ## Empty states
 - The 64px icon, message and hint all use `c.textSecondary`, so the placeholder reads in both themes. Empty states never paint the icon with the entity colour (it can match the surface); the colour identity stays in the header badge and name.
 - A no-results search state uses the same neutral `EmptyState` with a search glyph.
+- Picker no-results: a compact centered inline state inside the picker scroll (not the full `EmptyState`), with the dialog's own 40px icon in `c.textSecondary`, `fs(14)`/500 message and `fs(12)` hint in `c.textSecondary`, `SPACING.xxl` vertical / `SPACING.lg` horizontal padding and `SPACING.sm` gap. The hint is shown only for searchable pickers; the block never uses `flex: 1` so it works with the keyboard-shrunk modal.
 
 ## Action buttons
 
@@ -162,6 +163,13 @@ interface ColorPalette {
 | Confirm delete (item, selection, list, collection) | `trash-outline` | danger |
 | Delete all / factory reset | `warning-outline` | warning |
 | Vault unsupported info | `lock-closed-outline` | primary |
+
+### Picker confirm state
+- `OptionPickerModal` (language, currency, decimal separator, sort and per-list currency/format) confirms only a changed, visible option: Select is disabled when the draft equals the current value, when the search hides the draft, or when no options are visible. Cancel stays available.
+- The selected row's radio/tint communicates the current value; the Select button communicates a pending change, not the current selection.
+- Searchable pickers keep the search field fixed below the header (`PickerModal` `top` slot, outside the `ScrollView`); option rows and the no-results state scroll beneath it, so the search stays reachable on long lists.
+- On open, the selected option is scrolled into view only when it is outside the picker viewport: centered when possible, clamped to the content bounds, instant (`animated: false`) and once per open. Already-visible rows do not move; later search/selection changes do not re-trigger it.
+- Picker open reset is synchronous during render (empty query + current selection), so reopening after a search never renders a stale filtered list; the pending scroll also waits until the measured content height covers the selected row before consuming, so layout event order cannot lose it.
 
 ### Viewers
 - `NoteViewer` and `PhotoViewer` stay fullscreen: no title header, backdrop tap or X closes them.

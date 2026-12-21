@@ -97,6 +97,8 @@ export const ca: Translations = {
   home_empty_all: 'Encara no hi ha col·leccions ni llistes',
   home_empty_all_hint: 'Toca + per crear la teva primera col·lecció o llista',
   home_no_results: "No s'ha trobat cap resultat",
+  picker_no_results: 'No s\'ha trobat cap resultat',
+  picker_no_results_hint: 'Prova una altra cerca',
   home_drop_hint: 'Deixa anar per moure la llista a aquesta col·lecció',
   list_move_up: 'Apuja',
   list_move_down: 'Baixa',

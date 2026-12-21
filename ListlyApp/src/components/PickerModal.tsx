@@ -1,5 +1,12 @@
-import { type ReactNode } from 'react';
-import { ScrollView, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { type ReactNode, type RefObject } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader, { type ModalTone } from './ModalHeader';
@@ -15,9 +22,14 @@ interface PickerModalProps {
   title: string;
   subtitle?: string;
   onClose: () => void;
+  /** Optional content fixed below the header, outside the scrollable list. */
+  top?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   scrollStyle?: StyleProp<ViewStyle>;
+  scrollRef?: RefObject<ScrollView | null>;
+  onScrollLayout?: (event: LayoutChangeEvent) => void;
+  onScrollContentSizeChange?: (width: number, height: number) => void;
 }
 
 export function PickerModal({
@@ -27,9 +39,13 @@ export function PickerModal({
   title,
   subtitle,
   onClose,
+  top,
   children,
   footer,
   scrollStyle,
+  scrollRef,
+  onScrollLayout,
+  onScrollContentSizeChange,
 }: PickerModalProps) {
   return (
     <ModalShell
@@ -39,10 +55,14 @@ export function PickerModal({
       padding={MODAL_PADDING.default}
     >
       <ModalHeader icon={icon} tone={iconTone} title={title} subtitle={subtitle} />
+      {top ? <View style={styles.top}>{top}</View> : null}
       <ScrollView
-        style={[styles.scroll, scrollStyle]}
+        ref={scrollRef}
+        style={[styles.scroll, top ? styles.scrollAfterTop : null, scrollStyle]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        onLayout={onScrollLayout}
+        onContentSizeChange={onScrollContentSizeChange}
       >
         {children}
       </ScrollView>
@@ -52,8 +72,14 @@ export function PickerModal({
 }
 
 const styles = StyleSheet.create({
+  top: {
+    marginTop: 12,
+  },
   scroll: {
     marginTop: 12,
     flexGrow: 0,
+  },
+  scrollAfterTop: {
+    marginTop: 0,
   },
 });

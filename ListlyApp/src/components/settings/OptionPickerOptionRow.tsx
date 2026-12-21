@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { View } from 'react-native';
+import { View, type LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { PickerRow, pickerStyles } from '../PickerModal';
@@ -10,6 +10,7 @@ interface Props {
   selected: boolean;
   onPress: () => void;
   icon?: ReactNode;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 /** Radio option row used by the shared option picker modal. */
@@ -18,6 +19,7 @@ export default function OptionPickerOptionRow({
   selected,
   onPress,
   icon,
+  onLayout,
 }: Props) {
   const { activeColors: c } = useConfig();
 
@@ -27,6 +29,7 @@ export default function OptionPickerOptionRow({
       selected={selected}
       onPress={onPress}
       accessibilityLabel={label}
+      onLayout={onLayout}
       leading={
         <View style={pickerStyles.leading}>
           <Ionicons

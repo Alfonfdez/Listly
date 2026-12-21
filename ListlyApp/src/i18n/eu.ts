@@ -97,6 +97,8 @@ export const eu: Translations = {
   home_empty_all: 'Oraindik ez dago bildumarik edo zerrendarik',
   home_empty_all_hint: 'Sakatu + zure lehen bilduma edo zerrenda sortzeko',
   home_no_results: 'Ez da emaitzarik aurkitu',
+  picker_no_results: 'Ez da emaitzarik aurkitu',
+  picker_no_results_hint: 'Saiatu beste bilaketa batekin',
   home_drop_hint: 'Utzi zerrenda bilduma honetara eramateko',
   list_move_up: 'Igo',
   list_move_down: 'Jaitsi',
