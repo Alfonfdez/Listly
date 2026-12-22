@@ -20,10 +20,8 @@ export function filterListsByQuery(
 ): ListWithCounts[] {
   const terms = searchTerms(query);
   if (terms.length === 0) return lists;
-  return lists.filter(list => {
-    if (matchesTerms(terms, list.name)) return true;
-    return matchesTerms(terms, ...(itemNamesByListId.get(list.id) ?? []));
-  });
+  return lists.filter(list =>
+    matchesTerms(terms, list.name, ...(itemNamesByListId.get(list.id) ?? [])));
 }
 
 export function filterItemsByQuery(items: Item[], query: string): Item[] {

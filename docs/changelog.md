@@ -3160,3 +3160,7 @@ pm run test:all green.
 - Reconcile list-detail item selection with the filtered item ids while select mode is active.
 - Reconcile selected collections and pass list/collection reconciliation callbacks through ListsView/useListsView so hidden selections are dropped.
 - Add regression tests, update roadmap and harness baseline (403 files / 2616 tests).
+
+[2026-12-22] fix | ListlyApp/src/utils/search.ts, ListlyApp/tests/utils/search.test.ts
+- Combine list name and item names into one multi-term haystack in filterListsByQuery so queries like 'groceries milk' match.
+- Add cross-field multi-term list search tests; suite stays green (403 files / 2616 tests).

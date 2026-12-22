@@ -74,6 +74,9 @@ describe('filterListsByQuery', () => {
   it('supports multi-term AND across name and items', () => {
     expect(filterListsByQuery(LISTS, ITEM_NAMES, 'milk honey').map(l => l.id)).toEqual([3]);
     expect(filterListsByQuery(LISTS, ITEM_NAMES, 'milk coffee').map(l => l.id)).toEqual([1]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'groceries milk').map(l => l.id)).toEqual([1]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'work report').map(l => l.id)).toEqual([2]);
+    expect(filterListsByQuery(LISTS, ITEM_NAMES, 'groceries report')).toEqual([]);
     expect(filterListsByQuery(LISTS, ITEM_NAMES, 'milk briefcase')).toEqual([]);
   });
 });
