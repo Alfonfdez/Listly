@@ -1,9 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { FONT_WEIGHT } from '../constants/typography';
 
-export const SECTION_TITLE_FONT_SIZE = 15;
-export const SECTION_SUBTITLE_FONT_SIZE = 13;
-
 const SECTION_TITLE_STYLE = { fontWeight: FONT_WEIGHT.semibold, marginBottom: 10 } as const;
 const SECTION_SUBTITLE_STYLE = { fontWeight: FONT_WEIGHT.regular, marginBottom: 8 } as const;
 

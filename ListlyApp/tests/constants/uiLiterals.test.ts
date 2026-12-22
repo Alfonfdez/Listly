@@ -4,6 +4,7 @@ import {
   ACTION_TONES,
   CALC_KEY_BG_TONES,
   CALC_KEY_FG_TONES,
+  CALCULATOR_TRIGGER_VARIANTS,
   MODAL_FOOTER_CONFIRM_BG,
   MODAL_FOOTER_CONFIRM_FG,
   MODAL_FOOTER_SECONDARY,
@@ -50,6 +51,7 @@ describe('UI literal constants', () => {
   it('pins the numeric layout, photo delete and item duplicate tokens', () => {
     expect(NUMERIC_LAYOUTS).toEqual({ inline: 'inline', stacked: 'stacked', wide: 'wide' });
     expect(PHOTO_DELETE_TARGET_KINDS).toEqual({ refs: 'refs', uris: 'uris', empty: 'empty' });
+    expect(CALCULATOR_TRIGGER_VARIANTS).toEqual({ field: 'field', inline: 'inline' });
     expect(ITEM_NAME_DUPLICATE).toBe('item_name_duplicate');
   });
 

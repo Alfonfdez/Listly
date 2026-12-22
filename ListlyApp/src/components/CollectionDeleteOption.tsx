@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import {
   CARD_BORDER_RADIUS,
   MODAL_OPTION_ROW,
+  OPTION_ICON_BADGE_SIZE,
   PRESSED_STYLE,
   fieldSurface,
 } from './componentStyles';
@@ -12,8 +13,6 @@ import { ICON_SIZES } from '../constants/icons';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
 import type { IconName } from '../constants/types';
-
-const OPTION_ICON_SIZE = 28;
 
 interface Props {
   icon: IconName;
@@ -60,9 +59,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   optionIcon: {
-    width: OPTION_ICON_SIZE,
-    height: OPTION_ICON_SIZE,
-    borderRadius: OPTION_ICON_SIZE / 2,
+    width: OPTION_ICON_BADGE_SIZE,
+    height: OPTION_ICON_BADGE_SIZE,
+    borderRadius: OPTION_ICON_BADGE_SIZE / 2,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

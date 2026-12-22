@@ -1,7 +1,8 @@
 import { Text, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
-import { SECTION_SUBTITLE_FONT_SIZE, SECTION_TITLE_FONT_SIZE, textStyles } from '../textStyles';
+import { TYPE_SCALE } from '../../constants/typography';
+import { textStyles } from '../textStyles';
 import CheckboxRow from './CheckboxRow';
 import { settingsStyles } from './settingsStyles';
 
@@ -19,11 +20,11 @@ export default function OptionalFieldsCard({ title, subtitle, notes, photos }: O
 
   return (
     <View style={[settingsStyles.card, { backgroundColor: c.surface }]}>
-      <Text style={[textStyles.sectionTitle, { color: c.text, fontSize: fs(SECTION_TITLE_FONT_SIZE) }]}>
+      <Text style={[textStyles.sectionTitle, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
         {title}
       </Text>
       <Text
-        style={[textStyles.sectionSubtitle, { color: c.textSecondary, fontSize: fs(SECTION_SUBTITLE_FONT_SIZE) }]}
+        style={[textStyles.sectionSubtitle, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.label) }]}
       >
         {subtitle}
       </Text>

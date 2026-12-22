@@ -43,3 +43,6 @@ export const TEXT_SIZE_SCALE: Record<TextSize, number> = {
 
 /** Effective scale (app text × OS font scale) above which controls stack full-width. */
 export const STACKED_LAYOUT_FONT_SCALE = 1.5;
+
+/** Line-height multiplier shared by scaled control heights and tile names. */
+export const LINE_HEIGHT_RATIO = 1.25;

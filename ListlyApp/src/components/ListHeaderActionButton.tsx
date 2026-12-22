@@ -1,9 +1,9 @@
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HIT_SLOP } from './componentStyles';
+import { ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 
-const ACTION_ICON_SIZE = 20;
 const ACTION_PADDING = 4;
 
 interface Props {
@@ -28,7 +28,7 @@ export default function ListHeaderActionButton({
       accessibilityLabel={accessibilityLabel}
       hitSlop={HIT_SLOP}
     >
-      <Ionicons name={icon} size={ACTION_ICON_SIZE} color={color} />
+      <Ionicons name={icon} size={ICON_SIZES.md} color={color} />
     </TouchableOpacity>
   );
 }

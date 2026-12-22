@@ -1,9 +1,8 @@
 import { StyleSheet, Text } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { FONT_WEIGHT } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
-const COUNTER_FONT_SIZE = 11;
 const COUNTER_MARGIN_TOP = 2;
 
 interface Props {
@@ -18,7 +17,7 @@ interface Props {
  * only moment the field stops accepting input, so it reads as "you can't type
  * more" rather than "this is invalid".
  */
-export default function CharCounter({ current, max, fontSize = COUNTER_FONT_SIZE }: Props) {
+export default function CharCounter({ current, max, fontSize = TYPE_SCALE.micro }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const atMax = current >= max;

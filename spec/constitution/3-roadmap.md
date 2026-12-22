@@ -3769,6 +3769,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## UI literal tokens
+
+Status: done.
+
+- Replaced remaining typography/icon literals with shared tokens: `BatchActionButton`, `CharCounter`, `textStyles` callers (`TYPE_SCALE`), `SortChip`, `ListHeaderActionButton`, `NumericBadge`/`TypeBadge` (`ICON_SIZES.badge`) and shared `LINE_HEIGHT_RATIO` for tile names and control heights.
+- Added shared component size tokens (`BADGE_SIZE`, `COLOR_SWATCH_SIZE`, `DETAIL_ICON_BADGE_SIZE`, `OPTION_ICON_BADGE_SIZE`) and reused them across badges, color swatches, detail header/title and collection delete rows/options.
+- Added `CALCULATOR_TRIGGER_VARIANTS`, used `LIST_VISIBLE_ROWS` for the collection delete scroll indicator, and updated `uiLiterals.test.ts`; existing suites stay green (402 files / 2612 tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

@@ -152,6 +152,7 @@ export const ICONS: {
  */
 export const ICON_SIZES = {
   meta: 11, // dense date/time marks (entity metadata)
+  badge: 13, // compact numeric/type badge glyphs
   xxs: 14, // selection check inside a compact box
   xs: 16, // inline marks, compact badges, secondary actions
   sm: 18, // controls and picker rows

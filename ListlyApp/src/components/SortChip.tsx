@@ -2,13 +2,10 @@ import { DETAIL_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
-import { ICONS } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
 import { withAlpha } from '../utils/color';
 import { SORT_DIRECTIONS, type SortDirection } from '../utils/itemSort';
-
-const SORT_ICON_SIZE = 16;
-const SORT_DIRECTION_ICON_SIZE = 14;
 
 interface Props {
   label: string;
@@ -37,15 +34,15 @@ export default function SortChip({ label, active, direction, onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Ionicons name={ICONS.sort} size={SORT_ICON_SIZE} color={active ? c.primary : c.textSecondary} />
+      <Ionicons name={ICONS.sort} size={ICON_SIZES.xs} color={active ? c.primary : c.textSecondary} />
       {active ? (
         <Ionicons
           name={direction === SORT_DIRECTIONS.asc ? ICONS.sortAsc : ICONS.sortDesc}
-          size={SORT_DIRECTION_ICON_SIZE}
+          size={ICON_SIZES.xxs}
           color={c.primary}
         />
       ) : null}
-      <Ionicons name={ICONS.chevronDown} size={SORT_DIRECTION_ICON_SIZE} color={c.textSecondary} />
+      <Ionicons name={ICONS.chevronDown} size={ICON_SIZES.xxs} color={c.textSecondary} />
     </TouchableOpacity>
   );
 }

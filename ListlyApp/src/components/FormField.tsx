@@ -2,7 +2,8 @@ import { type ReactNode } from 'react';
 import { Text, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { SECTION_TITLE_FONT_SIZE, textStyles } from './textStyles';
+import { TYPE_SCALE } from '../constants/typography';
+import { textStyles } from './textStyles';
 import FieldError from './FieldError';
 
 interface Props {
@@ -21,7 +22,7 @@ export default function FormField({ label, right, error, style, children }: Prop
   return (
     <View style={style}>
       <View style={styles.header}>
-        <Text style={[textStyles.sectionTitle, styles.label, { color: c.text, fontSize: fs(SECTION_TITLE_FONT_SIZE) }]}>
+        <Text style={[textStyles.sectionTitle, styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
           {label}
         </Text>
         {right ?? null}

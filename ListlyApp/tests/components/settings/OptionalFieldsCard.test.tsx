@@ -5,7 +5,7 @@ import { resetStub } from '../../helpers/configStub';
 import { flattenStyle } from '../../helpers/style';
 import { darkColors } from '../../../src/constants/themes';
 import { ICONS } from '../../../src/constants/icons';
-import { SECTION_SUBTITLE_FONT_SIZE, SECTION_TITLE_FONT_SIZE } from '../../../src/components/textStyles';
+import { TYPE_SCALE } from '../../../src/constants/typography';
 
 function baseProps(overrides: Partial<Parameters<typeof OptionalFieldsCard>[0]> = {}) {
   return {
@@ -26,9 +26,9 @@ describe('OptionalFieldsCard', () => {
     const subtitle = view.getByText('Optional fields');
 
     expect(flattenStyle(title.props.style).color).toBe(darkColors.text);
-    expect(flattenStyle(title.props.style).fontSize).toBeGreaterThanOrEqual(SECTION_TITLE_FONT_SIZE);
+    expect(flattenStyle(title.props.style).fontSize).toBeGreaterThanOrEqual(TYPE_SCALE.control);
     expect(flattenStyle(subtitle.props.style).color).toBe(darkColors.textSecondary);
-    expect(flattenStyle(subtitle.props.style).fontSize).toBeGreaterThanOrEqual(SECTION_SUBTITLE_FONT_SIZE);
+    expect(flattenStyle(subtitle.props.style).fontSize).toBeGreaterThanOrEqual(TYPE_SCALE.label);
     expect(flattenStyle(title.parent?.props.style).backgroundColor).toBe(darkColors.surface);
   });
 

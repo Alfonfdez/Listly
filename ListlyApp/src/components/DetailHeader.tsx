@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import DetailActionsSlot from './DetailActionsSlot';
 import DetailProgressSection, { type DetailValueProgress } from './DetailProgressSection';
 import DetailTitleRow from './DetailTitleRow';
+import { DETAIL_ICON_BADGE_SIZE } from './componentStyles';
 import type { IconName } from '../constants/types';
 
 interface Props {
@@ -58,8 +59,6 @@ export default function DetailHeader({
   );
 }
 
-const ICON_BADGE_SIZE = 44;
-
 const styles = StyleSheet.create({
   headerBlock: {
     marginBottom: 0,
@@ -70,6 +69,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    paddingLeft: ICON_BADGE_SIZE + 12,
+    paddingLeft: DETAIL_ICON_BADGE_SIZE + 12,
   },
 });

@@ -4,8 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { TRANSPARENT } from '../constants/themes';
 import { contrastInk } from '../utils/color';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-
-const SWATCH_SIZE = 36;
+import { COLOR_SWATCH_SIZE } from './componentStyles';
 
 interface Props {
   color: string;
@@ -44,9 +43,9 @@ export default function ColorSwatchButton({
 
 const styles = StyleSheet.create({
   circle: {
-    width: SWATCH_SIZE,
-    height: SWATCH_SIZE,
-    borderRadius: SWATCH_SIZE / 2,
+    width: COLOR_SWATCH_SIZE,
+    height: COLOR_SWATCH_SIZE,
+    borderRadius: COLOR_SWATCH_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,

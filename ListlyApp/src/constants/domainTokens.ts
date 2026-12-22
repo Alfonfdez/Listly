@@ -123,6 +123,13 @@ export const CALC_KEYS = {
   divide: '/',
 } as const;
 
+/** Calculator trigger presentations: field square or inline label icon. */
+export const CALCULATOR_TRIGGER_VARIANTS = {
+  field: 'field',
+  inline: 'inline',
+} as const;
+export type CalculatorTriggerVariant = keyof typeof CALCULATOR_TRIGGER_VARIANTS;
+
 /** Photos screen confirmation targets. */
 export const PHOTO_CONFIRM = {
   delete: 'delete',

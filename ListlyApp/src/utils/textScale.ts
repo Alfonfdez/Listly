@@ -1,11 +1,10 @@
 import type { TextSize } from '../constants/types';
-import { STACKED_LAYOUT_FONT_SCALE, TEXT_SIZE_SCALE } from '../constants/typography';
+import { LINE_HEIGHT_RATIO, STACKED_LAYOUT_FONT_SCALE, TEXT_SIZE_SCALE } from '../constants/typography';
 
 export function scaleFontSize(size: number, textSize: TextSize): number {
   return Math.round(size * TEXT_SIZE_SCALE[textSize]);
 }
 
-const CONTROL_LINE_HEIGHT_RATIO = 1.25;
 const CONTROL_VERTICAL_PADDING = 12;
 
 function normalizedFontScale(fontScale: number): number {
@@ -35,6 +34,6 @@ export function scaledControlHeight(fontSize: number, fontScale: number, minHeig
   const scale = normalizedFontScale(fontScale);
   return Math.max(
     minHeight,
-    Math.ceil(fontSize * scale * CONTROL_LINE_HEIGHT_RATIO) + CONTROL_VERTICAL_PADDING,
+    Math.ceil(fontSize * scale * LINE_HEIGHT_RATIO) + CONTROL_VERTICAL_PADDING,
   );
 }

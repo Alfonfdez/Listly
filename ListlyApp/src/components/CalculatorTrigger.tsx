@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 import { FIELD_HEIGHT } from '../constants/layout';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import { CALCULATOR_TRIGGER_VARIANTS, type CalculatorTriggerVariant } from '../constants/types';
 import { BUTTON_BORDER_RADIUS, HIT_SLOP_LARGE, fieldSurface } from './componentStyles';
 
 const INLINE_SIZE = 20;
@@ -11,15 +12,18 @@ const INLINE_SIZE = 20;
 interface Props {
   onPress: () => void;
   /** 'field': bordered square in the add bar. 'inline': small icon in a form label. */
-  variant?: 'field' | 'inline';
+  variant?: CalculatorTriggerVariant;
 }
 
 /** Opens the calculator from a numeric field; the accepted value replaces it. */
-export default function CalculatorTrigger({ onPress, variant = 'field' }: Props) {
+export default function CalculatorTrigger({
+  onPress,
+  variant = CALCULATOR_TRIGGER_VARIANTS.field,
+}: Props) {
   const { activeColors: c } = useConfig();
   const labels = useLabels();
 
-  if (variant === 'inline') {
+  if (variant === CALCULATOR_TRIGGER_VARIANTS.inline) {
     return (
       <TouchableOpacity
         onPress={onPress}

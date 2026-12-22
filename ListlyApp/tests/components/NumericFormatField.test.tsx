@@ -4,7 +4,6 @@ import NumericFormatField from '../../src/components/NumericFormatField';
 import { resetStub, setConfig } from '../helpers/configStub';
 import { flattenStyle } from '../helpers/style';
 import { FIELD_BOX } from '../../src/components/componentStyles';
-import { SECTION_TITLE_FONT_SIZE } from '../../src/components/textStyles';
 import { ICONS } from '../../src/constants/icons';
 import { FONT_WEIGHT, TEXT_SIZE_SCALE, TYPE_SCALE } from '../../src/constants/typography';
 import { darkColors } from '../../src/constants/themes';
@@ -98,7 +97,7 @@ describe('NumericFormatField', () => {
     expect(headerStyle.gap).toBe(8);
     expect(labelStyle.fontWeight).toBe(FONT_WEIGHT.semibold);
     expect(labelStyle.fontSize).toBe(
-      Math.round(SECTION_TITLE_FONT_SIZE * TEXT_SIZE_SCALE.large),
+      Math.round(TYPE_SCALE.control * TEXT_SIZE_SCALE.large),
     );
     expect(triggerStyle.flexDirection).toBe('row');
     expect(triggerStyle.alignItems).toBe('center');
