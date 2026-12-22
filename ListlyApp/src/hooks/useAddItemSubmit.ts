@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { itemRepo } from '../database';
+import { useBusyGuard } from './useBusyGuard';
 import type { Item } from '../database/types';
 import { DuplicateItemNameError, ITEM_NAME_DUPLICATE } from '../constants/domainErrors';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -34,10 +35,7 @@ export function useAddItemSubmit({
   onSubmitOverride,
   onSubmitted,
 }: Options): { adding: boolean; submit: () => Promise<void> } {
-  const [adding, setAdding] = useState(false);
-  // The ref blocks a second press landing in the same tick, before the state
-  // update that disables the button has rendered.
-  const addingRef = useRef(false);
+  const { busy: adding, run } = useBusyGuard();
   // A rapid second submit can land after the insert resolves but before the
   // reset draft has rendered; keep the just-created name blocked until the
   // draft actually changes.
@@ -52,14 +50,11 @@ export function useAddItemSubmit({
   const submit = useCallback(async () => {
     // The draft is only cleared after the insert resolves, so a second tap (or
     // Enter) while it runs would add the same item twice.
-    if (addingRef.current) return;
     const submittedName = (draft.name ?? '').trim().toLowerCase();
     if (submittedName !== '' && completedNameRef.current === submittedName) return;
     if (draft.validate()) return;
     const payload = draft.buildPayload();
-    addingRef.current = true;
-    setAdding(true);
-    try {
+    await run(async () => {
       let created: Item | null;
       try {
         const data: AddItemSubmitData = {
@@ -97,11 +92,8 @@ export function useAddItemSubmit({
       } catch (err) {
         logError(ERROR_SCOPE.addItem, err);
       }
-    } finally {
-      addingRef.current = false;
-      setAdding(false);
-    }
-  }, [draft, photosAllowed, onSubmitOverride, listId, onSubmitted, onAdded]);
+    });
+  }, [draft, photosAllowed, onSubmitOverride, listId, onSubmitted, onAdded, run]);
 
   return { adding, submit };
 }

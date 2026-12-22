@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useBusyGuard } from './useBusyGuard';
 import { ROUTES, type NavigationProp } from '../constants/types';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import { listRepo } from '../database';
@@ -35,9 +36,8 @@ export function useListDetailActions({
   const [movePickerVisible, setMovePickerVisible] = useState(false);
   const [actionsMenuVisible, setActionsMenuVisible] = useState(false);
   const [deleteListVisible, setDeleteListVisible] = useState(false);
-  const [deleteListBusy, setDeleteListBusy] = useState(false);
+  const { busy: deleteListBusy, run: runDeleteList } = useBusyGuard();
   const { value: moveNotice, show: showMoveNotice } = useTransientValue<string>();
-  const deletingRef = useRef(false);
   const movingRef = useRef(false);
 
   const openLock = useCallback(() => {
@@ -46,21 +46,17 @@ export function useListDetailActions({
   }, [vaultReady]);
 
   const deleteList = useCallback(async () => {
-    if (deletingRef.current) return;
-    deletingRef.current = true;
-    setDeleteListBusy(true);
-    try {
-      await listRepo.delete(listId);
-      await refresh();
-      navigation.popToTop();
-    } catch (error) {
-      logError(ERROR_SCOPE.deleteList, error);
-      setDeleteListVisible(false);
-    } finally {
-      deletingRef.current = false;
-      setDeleteListBusy(false);
-    }
-  }, [listId, refresh, navigation]);
+    await runDeleteList(async () => {
+      try {
+        await listRepo.delete(listId);
+        await refresh();
+        navigation.popToTop();
+      } catch (error) {
+        logError(ERROR_SCOPE.deleteList, error);
+        setDeleteListVisible(false);
+      }
+    });
+  }, [runDeleteList, listId, refresh, navigation]);
 
   const duplicateList = useCallback(() => {
     navigation.navigate(ROUTES.CreateList, { duplicateFromListId: listId });

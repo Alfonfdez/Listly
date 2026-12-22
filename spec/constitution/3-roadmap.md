@@ -3740,6 +3740,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Busy guard hook refactor
+
+Status: done.
+
+- Added `useBusyGuard` (`busy`, synchronous `isBusy`, `setBusy`, and `run`) and migrated `useEntityForm`, `useAddItemSubmit`, `usePhotoDeleteFlow`, `useDataActions`, `useListDetailActions` (delete flow), `useMergeFlow`, and `useLockListForm` (manual busy lifecycle preserved) to it.
+- Tests: new `tests/hooks/useBusyGuard.test.ts`; all migrated hook suites stay green. Gate: `npm run test:all` green (401 files / 2609 tests), harness baseline updated.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
