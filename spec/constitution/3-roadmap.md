@@ -604,6 +604,18 @@ Status: released (2026-12-05).
 
 Spec: spec/features/027-locked-lists/, spec/features/003-list-detail-screen/, spec/constitution/4-design-system.md.
 
+## Release 1.4.0
+Status: prepared.
+
+- Version bumped to **1.4.0** (`app.json` version + `ios.buildNumber`, `android.versionCode 5`, `package.json`, `package-lock.json`); the 9 READMEs show `1.4.0`.
+- Screenshot set re-captured as `v1.4.0-*` (**24** screens, 375x812, English, dark) from the enriched schema-11 fixture: adds the **Photos library** screen (`07-e-photos`), 4 photo-bearing items / 3 distinct data-URI photos with a shared photo, entity `updated_at` metadata, and the book title `The Hitchhiker's Guide to the Galaxy`. The previous `v1.3.0` set was removed; `SET`, READMEs, docs and AGENTS updated.
+- Release contents since 1.3.0: features 038–045 (entity metadata, calculator, quantity input, photo backup, Photos library, content-addressed photos, photo sharing/owners, selection UX), plus filtered selection reconciliation, multi-term list search, search clear/focus polish and pre-release hardening.
+- Added the frozen `v1.3.0.sql` upgrade fixture and test for the schema 10 → 11 migration.
+- Gate: `npm run test:all` green (406 files / 2639 tests); screenshot capture green (24 screens).
+- EAS artifacts, tag and in-place 1.3.0 → 1.4.0 upgrade result to be recorded after the release build.
+
+Spec: spec/features/038-entity-metadata/, spec/features/039-calculator/, spec/features/040-quantity-input/, spec/features/041-photo-backup/, spec/features/042-photos-library/, spec/features/043-photo-content-addressing/, spec/features/044-photo-sharing/, spec/features/045-selection-ux/.
+
 ## Keyboard-aware modals
 Status: done.
 
