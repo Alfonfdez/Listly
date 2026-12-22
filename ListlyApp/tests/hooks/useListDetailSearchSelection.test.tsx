@@ -106,7 +106,6 @@ describe('useListDetailSearchSelection', () => {
       searchActive: true,
       query: 'milk',
       setQuery: mocks.search.setQuery,
-      openSearch: mocks.search.openSearch,
       closeSearch: mocks.search.closeSearch,
       select: mocks.select,
       selectMode: true,
