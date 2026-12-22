@@ -3839,6 +3839,15 @@ Status: done.
 
 Spec: spec/features/010-bulk-select-delete/1-spec.md.
 
+## Multi-term list search across names and items
+
+Status: done.
+
+- Combined each list's name and item names into one `matchesTerms` haystack in `filterListsByQuery`, so multi-term queries can span the list name and its items (`groceries milk`).
+- Added cross-field multi-term cases to `search.test.ts`; existing union/AND cases stay green (403 files / 2616 tests).
+
+Spec: spec/features/001-home-screen/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
