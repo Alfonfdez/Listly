@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addVaultItem,
+  releasedVaultPhotos,
   removeCompletedVaultItems,
   removeVaultItem,
   removeVaultItems,
@@ -134,6 +135,21 @@ describe('vaultItems', () => {
   it('keeps only unchecked rows when removing completed items', () => {
     const current = [record(1, { checked: 1 }), record(2, { checked: 0 }), record(3, { checked: 1 })];
     expect(removeCompletedVaultItems(current).map(i => i.id)).toEqual([2]);
+  });
+
+  it('collects released app photo files from removed vault items', () => {
+    const photoA = 'file:///item_photo_1700000000000_1.jpg';
+    const photoB = 'file:///item_photo_1700000000001_2.jpg';
+    const dataUri = 'data:image/png;base64,abc';
+    const removed = [
+      record(1, { pictures: JSON.stringify([photoA, photoB, dataUri]) }),
+      record(2, { pictures: JSON.stringify([photoA]) }),
+    ];
+
+    expect(releasedVaultPhotos(removed, [record(3)])).toEqual([photoA, photoB]);
+    expect(releasedVaultPhotos(removed, [record(3, { pictures: JSON.stringify([photoB]) })])).toEqual([photoA]);
+    expect(releasedVaultPhotos([record(1, { pictures: JSON.stringify([dataUri]) })], [])).toEqual([]);
+    expect(releasedVaultPhotos([], [record(1)])).toEqual([]);
   });
 
   it('reorders mentioned ids, skips unknown ids and appends the rest', () => {

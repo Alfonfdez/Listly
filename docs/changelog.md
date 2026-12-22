@@ -3090,3 +3090,8 @@ pm run test:all green.
 - Queue rapid accessible moves so each one computes from the latest order, stops at edges and continues after failed writes.
 - Clear the delayed note-focus scroll timer on unmount and replace it on re-focus.
 - Seed EditListScreen kind/currency/format from the loaded list and remount on list switches, updating specs, roadmap, changelog and harness baseline (399 files / 2591 tests).
+
+[2026-12-22] fix | ListlyApp/src/utils/vaultItems.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/tests/utils/vaultItems.test.ts, ListlyApp/tests/hooks/useVaultSession.test.ts
+- Release legacy/imported vault item photo files after successful unlocked item, selected-item or completed-item deletes, skipping URIs still referenced by remaining vault or plaintext items.
+- Keep vault deletes succeeding when photo cleanup fails by logging the cleanup error, and add pure/helper and hook regression tests.
+- Update locked-lists, item-pictures and photo-content-addressing specs, roadmap, changelog and harness baseline (399 files / 2596 tests).

@@ -24,7 +24,9 @@ the shared badge, per-reference deletion and the existing-duplicate merge live i
 3. **Reference-aware deletion**
    - Deleting items, selected items, completed items, lists or collections, and
      removing a photo in the add/edit form, deletes an app file only when no item
-     still references it.
+     still references it. Deleting legacy vault items in an unlocked session
+     applies the same rule (remaining vault items + plaintext items); locked
+     vault payloads stay encrypted and wipe sweeps them.
    - The reference scan runs after the row mutation inside the transaction; the
      files are deleted after the commit, so a rollback deletes nothing.
    - Wipe (factory reset/delete all) still removes every stored app photo file —

@@ -2,9 +2,12 @@ import { useCallback } from 'react';
 import { dbTimestamp } from '../utils/formatters';
 import { DuplicateItemNameError } from '../constants/domainErrors';
 import { uniqueNormalizedNames } from '../utils/validation';
+import { ERROR_SCOPE, logError } from '../utils/errors';
+import { itemPhotoRepo } from '../database';
 import type { UnlockedItems } from '../database/repositories/vaultRepo';
 import {
   addVaultItem,
+  releasedVaultPhotos,
   removeCompletedVaultItems,
   removeVaultItem,
   removeVaultItems,
@@ -60,18 +63,40 @@ export function useVaultSession(listId: number) {
     [mutate, assertUniqueName],
   );
 
+  const releasePhotos = useCallback(async (
+    removed: readonly UnlockedItems[number][],
+    remaining: readonly UnlockedItems[number][],
+  ) => {
+    const uris = releasedVaultPhotos(removed, remaining);
+    if (uris.length === 0) return;
+    try {
+      await itemPhotoRepo.deletePhotosIfUnreferenced(uris);
+    } catch (error) {
+      // The vault row is already deleted; a cleanup failure must not undo it.
+      logError(ERROR_SCOPE.deletePhotos, error);
+    }
+  }, []);
+
   const deleteItem = useCallback(
     async (id: number) => {
-      await mutate(current => removeVaultItem(current, id));
+      const current = readItems();
+      const removed = current.filter(item => item.id === id);
+      const next = removeVaultItem(current, id);
+      await persist(next);
+      await releasePhotos(removed, next);
     },
-    [mutate],
+    [readItems, persist, releasePhotos],
   );
 
   const deleteMany = useCallback(
     async (ids: number[]) => {
-      await mutate(current => removeVaultItems(current, ids));
+      const current = readItems();
+      const removed = current.filter(item => ids.includes(item.id));
+      const next = removeVaultItems(current, ids);
+      await persist(next);
+      await releasePhotos(removed, next);
     },
-    [mutate],
+    [readItems, persist, releasePhotos],
   );
 
   const toggleItem = useCallback(
@@ -90,9 +115,13 @@ export function useVaultSession(listId: number) {
 
   const deleteCompleted = useCallback(
     async () => {
-      await mutate(current => removeCompletedVaultItems(current));
+      const current = readItems();
+      const removed = current.filter(item => item.checked === 1);
+      const next = removeCompletedVaultItems(current);
+      await persist(next);
+      await releasePhotos(removed, next);
     },
-    [mutate],
+    [readItems, persist, releasePhotos],
   );
 
   const reorder = useCallback(
