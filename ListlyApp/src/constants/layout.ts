@@ -73,7 +73,9 @@ export const LINE_TOTAL_SLOT_WIDTH = 86;
 // the app and OS font scales so counts and icons never move their neighbours.
 export const TILE_PIN_SLOT_WIDTH = 18;
 export const TILE_PROGRESS_SLOT_WIDTH = 60;
-export const TILE_BADGE_SLOT_SIZE = 22;
+/** Compact numeric/type badge diameter and its tile slot. */
+export const BADGE_SIZE = 22;
+export const TILE_BADGE_SLOT_SIZE = BADGE_SIZE;
 export const TILE_META_GAP = 4;
 export const TILE_META_ROW_GAP = 2;
 

@@ -4,6 +4,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { ICON_SIZES } from '../constants/icons';
 import EntityIconBadge from './EntityIconBadge';
 import DetailEditButton from './DetailEditButton';
+import { DETAIL_ICON_BADGE_SIZE } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
@@ -28,7 +29,7 @@ export default function DetailTitleRow({
 
   return (
     <View style={styles.titleRow}>
-      <EntityIconBadge icon={icon} color={color} size={ICON_BADGE_SIZE} iconSize={ICON_SIZES.xl} />
+      <EntityIconBadge icon={icon} color={color} size={DETAIL_ICON_BADGE_SIZE} iconSize={ICON_SIZES.xl} />
       <Text
         style={[styles.name, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}
         numberOfLines={2}
@@ -43,8 +44,6 @@ export default function DetailTitleRow({
     </View>
   );
 }
-
-const ICON_BADGE_SIZE = 44;
 
 const styles = StyleSheet.create({
   titleRow: {

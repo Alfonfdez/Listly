@@ -57,7 +57,7 @@ export default function CollectionDeleteModal({
           testID={MODAL_TEST_IDS.collectionDeleteList}
           style={styles.list}
           contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={collections.length > 4}
+          showsVerticalScrollIndicator={collections.length > LIST_VISIBLE_ROWS}
         >
           {collections.map(collection => (
             <CollectionDeleteRow

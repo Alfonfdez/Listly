@@ -105,6 +105,12 @@ export const MIN_TAP_TARGET = 44;
 export const DANGER_BUTTON_SIZE = 46;
 /** 64px empty/error illustration icon. */
 export const EMPTY_ICON_SIZE = 64;
+/** Quick/custom colour swatch diameter. */
+export const COLOR_SWATCH_SIZE = 36;
+/** Circular entity badge in the detail header/title row. */
+export const DETAIL_ICON_BADGE_SIZE = 44;
+/** Circular icon badge in compact option rows. */
+export const OPTION_ICON_BADGE_SIZE = 28;
 
 export const ALPHA_TINT = 13;
 export const ALPHA_SELECTED = 15;

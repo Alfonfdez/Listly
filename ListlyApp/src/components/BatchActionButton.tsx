@@ -2,13 +2,11 @@ import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { ICON_SIZES } from '../constants/icons';
 import { PILL_RADIUS } from './componentStyles';
 import { SPACING } from '../constants/layout';
-import { FONT_WEIGHT } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ACTION_TONES, type BatchActionTone, type IconName } from '../constants/types';
-
-const ICON_SIZE = 16;
-const LABEL_FONT_SIZE = 13;
 
 interface Props {
   icon: IconName;
@@ -49,10 +47,10 @@ export default function BatchActionButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
-      <Ionicons name={icon} size={ICON_SIZE} color={color} />
+      <Ionicons name={icon} size={ICON_SIZES.xs} color={color} />
       <Text
         numberOfLines={1}
-        style={[styles.label, { color, fontSize: fs(LABEL_FONT_SIZE) }]}
+        style={[styles.label, { color, fontSize: fs(TYPE_SCALE.label) }]}
       >
         {label}
       </Text>

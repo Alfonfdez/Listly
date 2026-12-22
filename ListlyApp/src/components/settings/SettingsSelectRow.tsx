@@ -1,7 +1,8 @@
 import { Text, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
-import { SECTION_TITLE_FONT_SIZE, textStyles } from '../textStyles';
+import { TYPE_SCALE } from '../../constants/typography';
+import { textStyles } from '../textStyles';
 import SelectorInline, { type Option } from './SelectorInline';
 
 interface Props<T extends string> {
@@ -17,7 +18,7 @@ export default function SettingsSelectRow<T extends string>({ label, options, se
 
   return (
     <View>
-      <Text style={[textStyles.sectionTitle, { color: c.text, fontSize: fs(SECTION_TITLE_FONT_SIZE) }]}>{label}</Text>
+      <Text style={[textStyles.sectionTitle, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{label}</Text>
       <SelectorInline options={options} selected={selected} onSelect={onSelect} />
     </View>
   );

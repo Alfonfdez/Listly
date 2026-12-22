@@ -6,6 +6,7 @@ import { QUICK_COLORS, QUICK_COLOR_LABELS } from '../constants/listColors';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
+import { COLOR_SWATCH_SIZE } from './componentStyles';
 import ColorSwatchButton from './ColorSwatchButton';
 
 interface Props {
@@ -56,8 +57,6 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
   );
 }
 
-const SWATCH_SIZE = 36;
-
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
@@ -65,9 +64,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   circle: {
-    width: SWATCH_SIZE,
-    height: SWATCH_SIZE,
-    borderRadius: SWATCH_SIZE / 2,
+    width: COLOR_SWATCH_SIZE,
+    height: COLOR_SWATCH_SIZE,
+    borderRadius: COLOR_SWATCH_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,

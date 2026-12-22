@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, SMALL_BORDER_RADIUS } from './componentStyles';
+import { ALPHA_TINT, OPTION_ICON_BADGE_SIZE, SMALL_BORDER_RADIUS } from './componentStyles';
 import EntityIconBadge from './EntityIconBadge';
 import { ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
@@ -23,7 +23,7 @@ export default function CollectionDeleteRow({ icon, color, name }: Props) {
       <EntityIconBadge
         icon={icon}
         color={color}
-        size={28}
+        size={OPTION_ICON_BADGE_SIZE}
         iconSize={ICON_SIZES.xs}
       />
       <Text style={[styles.rowName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={1}>
