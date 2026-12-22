@@ -18,16 +18,18 @@ Alles läuft **auf dem Gerät**: deine Daten liegen in einer lokalen SQLite-Date
 
 - **Listen** — erstelle so viele Listen wie du willst, jede mit eigenem Symbol und eigener Farbe, und wähle zwischen zwei Listenarten: **Standard** (Checkliste) oder **Numerisch**, mit einem Betrag und einer Menge pro Eintrag.
 - **Einträge** — füge Einträge schnell über die untere Leiste hinzu, hake sie ab und öffne einen Eintrag, um eine **Notiz** oder ein **Foto** anzuhängen (Galerie auf allen Plattformen, Kamera unter iOS und Android).
-- **Numerische Listen** — gib jedem Eintrag einen Betrag und eine Menge; der Listenkopf zeigt einen **Wertfortschrittsbalken** (immer sichtbar, z. B. `3.20 / 22.17 · 14.43 %`) und jeder Eintrag zeigt seine Zeilensumme (Betrag × Menge). Tippst du den Betrag eines Eintrags an, wenn er leer oder `0.00` ist, wird das Feld geleert, damit du einen Preis direkt eingeben kannst.
+- **Numerische Listen** — gib jedem Eintrag einen Betrag und eine Menge; der Listenkopf zeigt einen **Wertfortschrittsbalken** (immer sichtbar, z. B. `3.20 / 22.17 · 14.43 %`) und jeder Eintrag zeigt seine Zeilensumme (Betrag × Menge). Tippst du den Betrag eines Eintrags an, wenn er leer oder `0.00` ist, wird das Feld geleert, damit du einen Preis direkt eingeben kannst; passe Mengen mit den Tasten oder der Tastatur an und nutze den integrierten **Taschenrechner** für schnelle Summen.
 - **Sammlungen** — gruppiere Listen in Sammlungen (Ordner) wie *Zuhause* oder *Arbeit*, und ziehe eine Liste auf eine Sammlung, um sie hineinzulegen.
 - **Drag & Drop** — sortiere Listen und Einträge per Langdrücken und Ziehen neu; gespeichert über eine Spalte `position`.
 - **Gesperrte Listen** — schütze eine Liste mit einer Passphrase; ihre Einträge werden **auf dem Gerät** mit AES-256-GCM verschlüsselt. Wenn du die Passphrase vergisst, gibt es keine Wiederherstellung.
 - **Duplizieren, Kopieren & Zusammenführen** — dupliziere eine ganze Liste, kopiere eine Liste mit oder ohne ihre Notizen, kopiere ausgewählte Einträge in eine andere Liste oder führe Einträge in eine andere Liste zusammen. Beim Kopieren einer numerischen Liste werden auch Betrag × Menge = Zeilensumme je Eintrag sowie die Gesamt-/Erledigt-Summen übernommen.
 - **Sortierung** — sortiere eine Liste manuell, nach Name oder nach dem Zeitpunkt, an dem jeder Eintrag hinzugefügt wurde, auf- oder absteigend.
-- **Auswahlmodus** — wechsle über den Kopf in den Auswahlmodus, um mehrere Einträge auszuwählen und zu löschen (oder mehrere Listen auf einmal auszuwählen).
-- **Suche** — filtere Listen und Einträge über die Kopf-Suche auf Start, Listen und innerhalb einer Liste.
-- **Einstellungen** — Theme, Textgröße, Sprache, Layouts pro Bildschirm (Raster oder Zeilen) und optionale Felder pro Listenart (Notizen und Fotos in der Eintragsansicht und im Bearbeiten-Bildschirm).
-- **Datensicherung** — exportiere deine gesamte Datenbank als JSON-Snapshot und importiere sie jederzeit zurück, mit abgesicherten Aktionen zum vollständigen Löschen und zum Zurücksetzen auf Werkseinstellungen.
+- **Auswahlmodus** — wechsle über den Kopf in den Auswahlmodus, um alles Sichtbare mit **Alle auswählen / Auswahl aufheben** zu markieren und Einträge, Listen, Sammlungen oder Fotos auf einmal zu löschen; Auswahl und „Alle auswählen“ wirken nur auf die gefilterte sichtbare Menge.
+- **Suche** — filtere Listen, Sammlungen, Einträge und Fotos über die Kopf-Suche; Suchbegriffe mit mehreren Wörtern passen auf Listen- und Eintragsnamen, und die Löschen-Schaltfläche im Feld leert die Suche, ohne sie zu schließen.
+- **Fotobibliothek** — durchstöbere alle Eintragsfotos nach Sammlung und Liste, mit einer Übersicht über Gesamtgröße und Sicherungsnutzung, Bereinigung fehlender Referenzen, Suche, gemeinsamen Eigentümern, Vollbildbetrachter sowie Mehrfachauswahl/Löschen.
+- **Einstellungen** — Theme, Textgröße, Sprache, **Geldformat** (Währung und Dezimaltrennzeichen), Layouts pro Bildschirm (Raster oder Zeilen) und optionale Felder pro Listenart (Notizen und Fotos in der Eintragsansicht und im Bearbeiten-Bildschirm).
+- **Datensicherung** — exportiere und importiere eine JSON-Sicherung mit eingebetteten verkleinerten Fotos und verschlüsselten Tresoren (bis 100 MB), mit abgesicherten Aktionen zum vollständigen Löschen und zum Zurücksetzen auf Werkseinstellungen.
+- **Metadaten** — Bearbeitungsformulare zeigen Erstellt- und Aktualisiert-Zeitstempel für Listen, Sammlungen und Einträge.
 
 ## Screenshots
 
@@ -70,7 +72,9 @@ Alles läuft **auf dem Gerät**: deine Daten liegen in einer lokalen SQLite-Date
 | ORM | Drizzle ORM (Query-Builder über ein gemeinsames `DatabaseHandle`) |
 | Validierung | Zod-Schemas als einzige Quelle der Wahrheit für gespeicherte Zeilen |
 | Web | react-native-web |
-| State | Context API (AppContext + ConfigContext) |
+| State | Context API (AppContext + ConfigContext + ToastContext) |
+| Fotos | expo-image-picker, expo-image-manipulator, expo-file-system |
+| Datensicherung | expo-sharing, expo-document-picker, lokales Modul listly-share |
 | i18n | Eigenes System (en, es, ca, gl, eu, fr, de, pt, it) |
 
 ## Entwicklung
@@ -114,6 +118,8 @@ Dies startet Metro Bundler. Danach:
 | `npm test` | Führt die Vitest-Suite aus |
 | `npm run test:watch` | Führt Vitest im Watch-Modus aus |
 | `npm run test:all` | typecheck + lint + tests (das vollständige lokale Gate) |
+| `npm run screenshots` | Erstellt den Screenshot-Satz der Version (Playwright) |
+| `npm run i18n` | Verwaltet Übersetzungsschlüssel in allen 9 Sprachpaketen |
 
 ### Tests
 
@@ -127,16 +133,19 @@ Dies startet Metro Bundler. Danach:
 
 ```
 ListlyApp/
+  modules/       — lokales Expo-Modul (listly-share)
+  patches/       — native Patch-package-Korrekturen
+  scripts/       — Werkzeuge für Assets, i18n, Screenshots und Fixtures
   src/
     components/    — wiederverwendbare UI-Komponenten
     constants/     — Themes, Typen, Farben, Symbole
-    context/       — AppContext, ConfigContext (globaler Zustand)
+    context/       — AppContext, ConfigContext, ToastContext (globaler Zustand)
     database/      — SQLite/sql.js-Engines, Repositories, Migrationen, Drizzle-Schema
     hooks/         — eigene Hooks
     i18n/          — Übersetzungen (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — Bildschirmkomponenten (PascalCase)
-    utils/         — Formatierer, Plattform, Sprache
+    utils/         — Formatierer, Suche, Numerik, Fotos, Plattform
 ```
 
 ### Datenbank

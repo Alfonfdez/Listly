@@ -20,7 +20,7 @@ export default function Greeting() {
 
 ## Expo
 **Definition:** Platform and set of tools that simplifies development with React Native.
-**Explanation:** Provides a preconfigured SDK, build management, OTA updates, and access to device APIs without native configurations. Listly uses the Expo managed workflow.
+**Explanation:** Provides a preconfigured SDK, build management, OTA updates, and access to device APIs without native configurations. Listly uses Expo with Continuous Native Generation (CNG / `expo prebuild`).
 **Example:**
 ```bash
 npx create-expo-app@latest ListlyApp --template blank-typescript
@@ -145,7 +145,7 @@ const Stack = createNativeStackNavigator({
 
 ## React Navigation (Drawer Navigator)
 **Definition:** Side menu that slides from the left edge of the screen.
-**Explanation:** Shows navigation options in a hidden panel. In Listly, the drawer contains Home, Lists, and Settings.
+**Explanation:** Shows navigation options in a hidden panel. In Listly, the drawer contains Home, Collections, Lists, Photos, and Settings.
 **Example:**
 ```tsx
 const Drawer = createDrawerNavigator({
@@ -195,7 +195,7 @@ export type List = z.infer<typeof listSchema>;
 
 ## SQLite (expo-sqlite)
 **Definition:** Embedded relational database for React Native with native support in Expo.
-**Explanation:** Stores data in a local file with a schema of tables, relationships, and SQL queries. Listly uses it on mobile devices (Android/iOS) to persist lists, items, and config. Web runs the same SQLite schema through sql.js (a WebAssembly build of SQLite) persisted to IndexedDB, so both platforms share the same migrations and repositories.
+**Explanation:** Stores data in a local file with a schema of tables, relationships, and SQL queries. Listly uses it on mobile devices (Android/iOS) to persist lists, collections, items, photos and vaults. Web runs the same SQLite schema through sql.js (a WebAssembly build of SQLite) persisted to IndexedDB, so both platforms share the same migrations and repositories.
 **Example:**
 ```tsx
 import { openDatabaseSync } from 'expo-sqlite';
@@ -250,7 +250,7 @@ await db.runAsync(
 
 ## Centralized language checks
 **Definition:** Patterns for storing the active language and looking up translations from a single i18n module.
-**Explanation:** All user-facing strings go through `src/i18n/`. Listly ships nine languages (`en, es, ca, gl, eu, fr, de, pt, it`); each is a flat object of keys and `t()` returns the active language object so components read `t.hello_world`. Key naming is `lowercase.with.dots`.
+**Explanation:** All user-facing strings go through `src/i18n/`. Listly ships nine languages (`en, es, ca, gl, eu, fr, de, pt, it`); each is a flat object of keys and `t()` returns the active language object so components read `t.hello_world`. Key naming is `snake_case`.
 **Example:**
 ```tsx
 // src/i18n/en.ts
@@ -274,7 +274,7 @@ export const es: Translations = { /* must match en exactly */ };
 
 ## FlatList
 **Definition:** React Native component for efficiently rendering long lists.
-**Explanation:** Only renders elements visible on screen (virtualization), which saves memory. Accepts `data`, `renderItem`, and `keyExtractor`. Used in the Home screen, list detail, and search results.
+**Explanation:** Only renders elements visible on screen (virtualization), which saves memory. Accepts `data`, `renderItem`, and `keyExtractor`. Used in the Photos screen and other scrollable lists.
 **Example:**
 ```tsx
 <FlatList
@@ -328,7 +328,7 @@ const scrollRef = useAnimatedRef<ScrollView>();
 
 ## SafeAreaView
 **Definition:** React Native component that respects the safe areas of the screen (notch, status bar, etc.).
-**Explanation:** Prevents content from being hidden behind operating system elements. Used in all Listly screens.
+**Explanation:** Prevents content from being hidden behind operating system elements. In Listly, screens use the shared `ScreenShell` wrapper, which applies the safe-area insets.
 **Example:**
 ```tsx
 <SafeAreaView style={{ flex: 1 }}>

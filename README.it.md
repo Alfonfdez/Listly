@@ -9,7 +9,7 @@ Tutto funziona **sul dispositivo**: i tuoi dati vivono in un database SQLite loc
 | | |
 |---|---|
 | **Piattaforme** | iOS, Android e Web |
-| **Versione** | 1.2.0 |
+| **Versione** | 1.3.0 |
 | **Lingue** | Inglese, Spagnolo, Catalano, Galiziano, Basco, Francese, Tedesco, Portoghese, Italiano |
 | **Dati** | 100 % locali (SQLite su nativo, sql.js + IndexedDB sul web) |
 | **Temi** | Scuro, Chiaro e Automatico (segue il sistema) |
@@ -18,16 +18,18 @@ Tutto funziona **sul dispositivo**: i tuoi dati vivono in un database SQLite loc
 
 - **Liste** — crea tutte le liste che vuoi, ciascuna con la propria icona e il proprio colore, e scegli tra due tipi di lista: **Standard** (lista di controllo) o **Numerica**, con un importo e una quantità per elemento.
 - **Elementi** — aggiungi elementi rapidamente dalla barra inferiore, spuntali e apri un elemento per aggiungere una **nota** o una **foto** (galleria su tutte le piattaforme, fotocamera su iOS e Android).
-- **Liste numeriche** — assegna a ogni elemento un importo e una quantità; l'intestazione della lista mostra una **barra di avanzamento per valore** (sempre visibile, ad es. `3.20 / 22.17 · 14.43 %`) e ogni elemento mostra il proprio totale di riga (importo × quantità). Toccando l'importo di un elemento quando è vuoto o a `0.00` il campo si svuota, così puoi digitare subito un prezzo.
+- **Liste numeriche** — assegna a ogni elemento un importo e una quantità; l'intestazione della lista mostra una **barra di avanzamento per valore** (sempre visibile, ad es. `3.20 / 22.17 · 14.43 %`) e ogni elemento mostra il proprio totale di riga (importo × quantità). Toccando l'importo di un elemento quando è vuoto o a `0.00` il campo si svuota, così puoi digitare subito un prezzo; regola le quantità con i pulsanti o la tastiera e usa la **calcolatrice** integrata per somme rapide.
 - **Raccolte** — raggruppa le liste in raccolte (cartelle) come *Casa* o *Lavoro*, e trascina una lista su una raccolta per spostarla dentro.
 - **Trascina e rilascia** — riordina liste ed elementi con pressione prolungata e trascinamento; salvato tramite una colonna `position`.
 - **Liste bloccate** — proteggi una lista con una passphrase; i suoi elementi vengono cifrati **sul dispositivo** con AES-256-GCM. Se dimentichi la passphrase, non c'è recupero.
 - **Duplica, copia e unisci** — duplica un'intera lista, copia una lista con o senza le sue note, copia gli elementi selezionati in un'altra lista, oppure unisci elementi in un'altra lista. Copiando una lista numerica vengono inclusi anche importo × quantità = totale di ogni elemento e le somme Totale/Fatto.
 - **Ordinamento** — ordina una lista manualmente, per nome o per il momento in cui è stato aggiunto ogni elemento, in modo crescente o decrescente.
-- **Modalità selezione** — entra in modalità selezione dall'intestazione per selezionare più elementi ed eliminarli (o selezionare più liste insieme) in un colpo solo.
-- **Ricerca** — filtra liste ed elementi dalla ricerca dell'intestazione su Home, Liste e all'interno di una lista.
-- **Impostazioni** — tema, dimensione del testo, lingua, layout per schermata (griglia o righe) e campi opzionali per tipo di lista (note e foto nella vista dell'elemento e nella schermata di modifica).
-- **Backup** — esporta l'intero database come file JSON e reimportalo quando vuoi, con azioni protette di eliminazione totale e ripristino di fabbrica.
+- **Modalità selezione** — entra in modalità selezione dall'intestazione per scegliere tutto ciò che è visibile con **Seleziona tutto / Deseleziona tutto**, poi elimina in blocco elementi, liste, raccolte o foto; la selezione e «seleziona tutto» agiscono solo sull'insieme visibile filtrato.
+- **Ricerca** — filtra liste, raccolte, elementi e foto dalla ricerca dell'intestazione; le query con più termini corrispondono a nomi di liste e elementi, e il pulsante di cancellazione nel campo azzera la query senza chiudere la ricerca.
+- **Libreria foto** — sfoglia tutte le foto degli elementi per raccolta e lista, con un riepilogo di dimensione totale e utilizzo del backup, pulizia dei riferimenti mancanti, ricerca, proprietari condivisi, visualizzatore a schermo intero e selezione/eliminazione in blocco.
+- **Impostazioni** — tema, dimensione del testo, lingua, **Formato valuta** (valuta e separatore decimale), layout per schermata (griglia o righe) e campi opzionali per tipo di lista (note e foto nella vista dell'elemento e nella schermata di modifica).
+- **Backup** — esporta e importa un file JSON che include foto ridimensionate e casseforti cifrate (fino a 100 MB), con azioni protette di eliminazione totale e ripristino di fabbrica.
+- **Metadati** — i moduli di modifica mostrano le date di creazione e aggiornamento di liste, raccolte ed elementi.
 
 ## Screenshot
 
@@ -70,7 +72,9 @@ Tutto funziona **sul dispositivo**: i tuoi dati vivono in un database SQLite loc
 | ORM | Drizzle ORM (query builder su un `DatabaseHandle` condiviso) |
 | Validazione | Schemi Zod come unica fonte di verità per le righe memorizzate |
 | Web | react-native-web |
-| Stato | Context API (AppContext + ConfigContext) |
+| Stato | Context API (AppContext + ConfigContext + ToastContext) |
+| Foto | expo-image-picker, expo-image-manipulator, expo-file-system |
+| Backup | expo-sharing, expo-document-picker, modulo locale listly-share |
 | i18n | Sistema proprietario (en, es, ca, gl, eu, fr, de, pt, it) |
 
 ## Sviluppo
@@ -114,6 +118,8 @@ Questo avvia Metro Bundler. Poi:
 | `npm test` | Esegue la suite Vitest |
 | `npm run test:watch` | Esegue Vitest in modalità watch |
 | `npm run test:all` | typecheck + lint + tests (il gate locale completo) |
+| `npm run screenshots` | Cattura il set di screenshot della versione (Playwright) |
+| `npm run i18n` | Gestisce le chiavi di traduzione nei 9 pacchetti lingua |
 
 ### Test
 
@@ -127,16 +133,19 @@ Questo avvia Metro Bundler. Poi:
 
 ```
 ListlyApp/
+  modules/       — modulo Expo locale (listly-share)
+  patches/       — correzioni native di patch-package
+  scripts/       — strumenti per asset, i18n, screenshot e fixture
   src/
     components/    — componenti UI riutilizzabili
     constants/     — temi, tipi, colori, icone
-    context/       — AppContext, ConfigContext (stato globale)
+    context/       — AppContext, ConfigContext, ToastContext (stato globale)
     database/      — engine SQLite/sql.js, repository, migrazioni, schema Drizzle
     hooks/         — hook proprietari
     i18n/          — traduzioni (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — componenti schermata (PascalCase)
-    utils/         — formattatori, piattaforma, lingua
+    utils/         — formattatori, ricerca, numerico, foto, piattaforma
 ```
 
 ### Database

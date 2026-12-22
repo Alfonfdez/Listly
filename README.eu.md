@@ -9,7 +9,7 @@ Dena **gailuan** exekutatzen da: zure datuak tokiko SQLite datu-basean bizi dira
 | | |
 |---|---|
 | **Plataformak** | iOS, Android eta Web |
-| **Bertsioa** | 1.2.0 |
+| **Bertsioa** | 1.3.0 |
 | **Hizkuntzak** | Ingelesa, Gaztelania, Katalana, Galiziera, Euskara, Frantsesa, Alemana, Portugesa eta Italiera |
 | **Datuak** | % 100 lokalak (SQLite natiboan, sql.js + IndexedDB webean) |
 | **Gaiak** | Iluna, Argia eta Automatikoa (sistema jarraitzen du) |
@@ -18,16 +18,18 @@ Dena **gailuan** exekutatzen da: zure datuak tokiko SQLite datu-basean bizi dira
 
 - **Zerrendak** — ahal adina zerrenda sortu, bakoitza bere ikono eta kolorearekin, eta aukeratu bi zerrenda motaren artean: **Estandarra** (kontrol-zerrenda) edo **Numerikoa**, elementu bakoitzeko zenbateko batekin eta kantitate batekin.
 - **Elementuak** — elementuak azkar gehitzen dira beheko barratik, markatu, eta ireki elementu bat **ohar** bat edo **argazki** bat gehitzeko (galeria plataforma guztietan, kamera iOS eta Android-en).
-- **Zerrenda numerikoak** — esleitu elementu bakoitzari zenbateko bat eta kantitate bat; zerrendaren goiburukoak **balioaren aurrerapen-barra** bat (beti ikusgai, adib. `3.20 / 22.17 · 14.43 %`) erakusten du, eta elementu bakoitzak bere lerro-totala (zenbatekoa × kantitatea). Elementu baten zenbatekoa hutsik edo `0.00` denean ukitzean eremua husten da, prezioa zuzenean idatzi ahal izateko.
+- **Zerrenda numerikoak** — esleitu elementu bakoitzari zenbateko bat eta kantitate bat; zerrendaren goiburukoak **balioaren aurrerapen-barra** bat (beti ikusgai, adib. `3.20 / 22.17 · 14.43 %`) erakusten du, eta elementu bakoitzak bere lerro-totala (zenbatekoa × kantitatea). Elementu baten zenbatekoa hutsik edo `0.00` denean ukitzean eremua husten da, prezioa zuzenean idatzi ahal izateko; kantitatea botoiekin edo teklatuarekin doitu eta **kalkulagailu** integratua erabili batuketa azkarretarako.
 - **Kolekzioak** — zerrendak kolekzio (karpeta)etan multzokatu, hala nola *Etxea* edo *Lana*, eta arrastatu zerrenda bat kolekzio baten gainera hara eramateko.
 - **Arrastatu eta jaregin** — berrantolatu zerrendak eta elementuak luze sakatuta eta arrastatuta; `position` zutabe baten bidez gordetzen da.
 - **Blokeatutako zerrendak** — babestu zerrenda bat pasahitz batekin; bere elementuak **gailuan** zifratzen dira AES-256-GCM-rekin. Pasahitza ahazten baduzu, ez dago berreskuratzerik.
 - **Bikoiztu, kopiatu eta batu** — bikoiztu zerrenda oso bat, kopiatu zerrenda bat oharrekin edo hauek gabe, kopiatu hautatutako elementuak beste zerrenda batera, edo batu elementuak beste zerrenda batean. Zerrenda numeriko bat kopiatzean elementu bakoitzaren zenbatekoa × kantitatea = totala eta Guztira/Eginda baturak ere sartzen dira.
 - **Ordenatzea** — ordenatu zerrenda bat eskuz, izenaren arabera edo elementu bakoitza gehitu zen unekoaren arabera, gorantz edo beherantz.
-- **Hautapen modua** — sartu hautapen moduan goiburutik hainbat elementu hautatu eta ezabatzeko (edo hainbat zerrenda aldi berean hautatzeko) batean.
-- **Bilaketa** — iragazi zerrendak eta elementuak goiburuko bilaketatik Hasiera, Zerrendak eta zerrenda baten barruan.
-- **Ezarpenak** — gaia, testu-tamaina, hizkuntza, pantaila bakoitzeko diseinuak (sareta edo errenkadak) eta zerrenda mota bakoitzeko eremu aukerakoak (oharrak eta argazkiak elementuaren ikuspegian eta edizio-pantailan).
-- **Babeskopia** — esportatu datu-base osoa JSON fitxategi gisa eta inportatu berriro nahi duzunean, ezabaketa osoa eta fabrikako berrezarpena babestutako ekintzekin.
+- **Hautapen modua** — sartu hautapen moduan goiburutik ikusgai dagoen guztia **Hautatu guztiak / Deshautatu guztiak** botoiarekin hautatzeko, eta elementuak, zerrendak, kolekzioak edo argazkiak blokean ezabatzeko; hautapenak eta «hautatu guztiak» ekintzak ikusgai dagoen multzo iragazian soilik eragiten dute.
+- **Bilaketa** — iragazi zerrendak, kolekzioak, elementuak eta argazkiak goiburuko bilaketatik; termino anitzeko kontsultak zerrenda-izenetan eta elementu-izenetan bat datoz, eta eremuko ezabatzeko botoiak kontsulta garbitzen du bilaketa itxi gabe.
+- **Argazki-biblioteka** — arakatu elementu guztien argazkiak kolekzio eta zerrendaren arabera, tamaina osoaren eta babeskopiaren erabileraren laburpenarekin, erreferentzia hautsiak garbitzea, bilaketa, jabe partekatuak, pantaila osoko ikuslea eta bloke-hautapena/ezabaketa.
+- **Ezarpenak** — gaia, testu-tamaina, hizkuntza, **Diru-formatua** (moneta eta dezimal bereizlea), pantaila bakoitzeko diseinuak (sareta edo errenkadak) eta zerrenda mota bakoitzeko eremu aukerakoak (oharrak eta argazkiak elementuaren ikuspegian eta edizio-pantailan).
+- **Babeskopia** — esportatu eta inportatu JSON fitxategi bat, tamaina aldatuetako argazkiak eta kriptatutako kutxazainak barne (100 MB arte), ezabaketa osoa eta fabrikako berrezarpena babestutako ekintzekin.
+- **Metadatuak** — edizio-inprimakiek zerrenden, kolekzioen eta elementuen sorrera- eta eguneratze-datak erakusten dituzte.
 
 ## Pantaila-argazkiak
 
@@ -70,7 +72,9 @@ Dena **gailuan** exekutatzen da: zure datuak tokiko SQLite datu-basean bizi dira
 | ORM | Drizzle ORM (query builder `DatabaseHandle` partekatu baten gainean) |
 | Balidazioa | Zod eskemak gordetako errenkaden egia-iturri bakarra gisa |
 | Web | react-native-web |
-| Egoera | Context API (AppContext + ConfigContext) |
+| Egoera | Context API (AppContext + ConfigContext + ToastContext) |
+| Argazkiak | expo-image-picker, expo-image-manipulator, expo-file-system |
+| Babeskopia | expo-sharing, expo-document-picker, listly-share modulu lokala |
 | i18n | Sistema propioa (en, es, ca, gl, eu, fr, de, pt, it) |
 
 ## Garapena
@@ -114,6 +118,8 @@ Honek Metro Bundler abiarazten du. Ondoren:
 | `npm test` | Vitest suitea exekutatu |
 | `npm run test:watch` | Vitest watch moduan exekutatu |
 | `npm run test:all` | typecheck + lint + tests (tokiko ate osoa) |
+| `npm run screenshots` | Bertsioaren pantaila-argazki multzoa harrapatu (Playwright) |
+| `npm run i18n` | Kudeatu itzulpen-gakoak 9 hizkuntza-paketeetan |
 
 ### Probak
 
@@ -127,16 +133,19 @@ Honek Metro Bundler abiarazten du. Ondoren:
 
 ```
 ListlyApp/
+  modules/       — Expo modulu lokala (listly-share)
+  patches/       — patch-package adabaki natiboak
+  scripts/       — assets, i18n, pantaila-argazki eta fixture tresnak
   src/
     components/    — berrerabilgarriak diren UI osagaiak
     constants/     — gaiak, motak, koloreak, ikonoak
-    context/       — AppContext, ConfigContext (egoera globala)
+    context/       — AppContext, ConfigContext, ToastContext (egoera globala)
     database/      — SQLite/sql.js motorrak, biltegiak, migrazioak, Drizzle eskema
     hooks/         — hook propioak
     i18n/          — itzulpenak (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — pantaila-osagaiak (PascalCase)
-    utils/         — formatzaileak, plataforma, hizkuntza
+    utils/         — formatzaileak, bilaketa, numerikoa, argazkiak, plataforma
 ```
 
 ### Datu-basea

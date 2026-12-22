@@ -9,7 +9,7 @@ Tudo funciona **no dispositivo**: os teus dados vivem numa base de dados SQLite 
 | | |
 |---|---|
 | **Plataformas** | iOS, Android e Web |
-| **Versão** | 1.2.0 |
+| **Versão** | 1.3.0 |
 | **Idiomas** | Inglês, Espanhol, Catalão, Galego, Basco, Francês, Alemão, Português e Italiano |
 | **Dados** | 100 % locais (SQLite em nativo, sql.js + IndexedDB na web) |
 | **Temas** | Escuro, Claro e Automático (segue o sistema) |
@@ -18,16 +18,18 @@ Tudo funciona **no dispositivo**: os teus dados vivem numa base de dados SQLite 
 
 - **Listas** — cria tantas listas quantas quiseres, cada uma com o seu ícone e cor, e escolhe entre dois tipos de lista: **Padrão** (lista de verificação) ou **Numérica**, com um valor e uma quantidade por item.
 - **Itens** — adiciona itens rapidamente pela barra inferior, marca-os e abre um item para adicionar uma **nota** ou uma **foto** (galeria em todas as plataformas, câmara em iOS e Android).
-- **Listas numéricas** — atribui a cada item um valor e uma quantidade; o cabeçalho da lista mostra uma **barra de progresso por valor** (sempre visível, p. ex. `3.20 / 22.17 · 14.43 %`) e cada item mostra o seu total de linha (valor × quantidade). Tocar no valor de um item quando está vazio ou a `0.00` limpa o campo para poderes escrever um preço diretamente.
+- **Listas numéricas** — atribui a cada item um valor e uma quantidade; o cabeçalho da lista mostra uma **barra de progresso por valor** (sempre visível, p. ex. `3.20 / 22.17 · 14.43 %`) e cada item mostra o seu total de linha (valor × quantidade). Tocar no valor de um item quando está vazio ou a `0.00` limpa o campo para poderes escrever um preço diretamente, ajusta a quantidade com os botões ou o teclado e usa a **calculadora** integrada para somas rápidas.
 - **Coleções** — agrupa listas em coleções (pastas) como *Casa* ou *Trabalho*, e arrasta uma lista para cima de uma coleção para a mover para lá.
 - **Arrastar e largar** — reordena listas e itens com toque longo e arrasto; guardado através de uma coluna `position`.
 - **Listas bloqueadas** — protege uma lista com uma palavra-passe; os seus itens são cifrados **no dispositivo** com AES-256-GCM. Se esqueceres a palavra-passe, não há recuperação.
 - **Duplicar, copiar e fundir** — duplica uma lista inteira, copia uma lista com ou sem as suas notas, copia os itens selecionados para outra lista, ou funde itens noutra lista. Ao copiar uma lista numérica também se inclui o valor × quantidade = total de cada item e as somas Total/Feito.
 - **Ordenação** — ordena uma lista manualmente, por nome ou pelo momento em que cada item foi adicionado, de forma ascendente ou descendente.
-- **Modo de seleção** — entra em modo de seleção pelo cabeçalho para selecionar vários itens e eliminá-los (ou selecionar várias listas de uma vez) de uma só vez.
-- **Pesquisa** — filtra listas e itens através da pesquisa do cabeçalho no Início, Listas e dentro de uma lista.
-- **Definições** — tema, tamanho do texto, idioma, layouts por ecrã (grelha ou linhas) e campos opcionais por tipo de lista (notas e fotos na vista do item e no ecrã de edição).
-- **Cópia de segurança** — exporta toda a base de dados como um ficheiro JSON e importa-a novamente quando quiseres, com ações protegidas de eliminação total e reposição de fábrica.
+- **Modo de seleção** — entra em modo de seleção pelo cabeçalho para escolher tudo o que está visível com **Selecionar tudo / Desmarcar tudo** e eliminar em lote itens, listas, coleções ou fotos; a seleção e «selecionar tudo» atuam apenas no conjunto visível filtrado.
+- **Pesquisa** — filtra listas, coleções, itens e fotos através da pesquisa do cabeçalho; consultas com vários termos correspondem a nomes de listas e itens, e o botão de limpar do campo repõe a consulta sem fechar a pesquisa.
+- **Biblioteca de fotos** — explora todas as fotos dos itens por coleção e lista, com um resumo do tamanho total e da utilização da cópia de segurança, limpeza de referências em falta, pesquisa, proprietários partilhados, visualizador em ecrã inteiro e seleção/eliminação em lote.
+- **Definições** — tema, tamanho do texto, idioma, **Formato monetário** (moeda e separador decimal), layouts por ecrã (grelha ou linhas) e campos opcionais por tipo de lista (notas e fotos na vista do item e no ecrã de edição).
+- **Cópia de segurança** — exporta e importa um ficheiro JSON que inclui fotos redimensionadas e cofres cifrados (até 100 MB), com ações protegidas de eliminação total e reposição de fábrica.
+- **Metadados** — os formulários de edição mostram as datas de criação e atualização de listas, coleções e itens.
 
 ## Capturas de ecrã
 
@@ -70,7 +72,9 @@ Tudo funciona **no dispositivo**: os teus dados vivem numa base de dados SQLite 
 | ORM | Drizzle ORM (query builder sobre um `DatabaseHandle` partilhado) |
 | Validação | Esquemas Zod como única fonte de verdade para as linhas guardadas |
 | Web | react-native-web |
-| Estado | Context API (AppContext + ConfigContext) |
+| Estado | Context API (AppContext + ConfigContext + ToastContext) |
+| Fotos | expo-image-picker, expo-image-manipulator, expo-file-system |
+| Cópia de segurança | expo-sharing, expo-document-picker, módulo local listly-share |
 | i18n | Sistema próprio (en, es, ca, gl, eu, fr, de, pt, it) |
 
 ## Desenvolvimento
@@ -114,6 +118,8 @@ Isto inicia o Metro Bundler. Depois:
 | `npm test` | Executa a suite do Vitest |
 | `npm run test:watch` | Executa o Vitest em modo watch |
 | `npm run test:all` | typecheck + lint + tests (a porta local completa) |
+| `npm run screenshots` | Captura o conjunto de capturas da versão (Playwright) |
+| `npm run i18n` | Gere as chaves de tradução nos 9 idiomas |
 
 ### Testes
 
@@ -127,16 +133,19 @@ Isto inicia o Metro Bundler. Depois:
 
 ```
 ListlyApp/
+  modules/       — módulo local do Expo (listly-share)
+  patches/       — correções nativas do patch-package
+  scripts/       — ferramentas de assets, i18n, capturas e fixtures
   src/
     components/    — componentes de UI reutilizáveis
     constants/     — temas, tipos, cores, ícones
-    context/       — AppContext, ConfigContext (estado global)
+    context/       — AppContext, ConfigContext, ToastContext (estado global)
     database/      — motores SQLite/sql.js, repositórios, migrações, esquema Drizzle
     hooks/         — hooks próprios
     i18n/          — traduções (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — componentes de ecrã (PascalCase)
-    utils/         — formatadores, plataforma, idioma
+    utils/         — formatadores, pesquisa, numérico, fotos, plataforma
 ```
 
 ### Base de dados

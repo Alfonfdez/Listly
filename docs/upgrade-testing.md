@@ -43,9 +43,10 @@ per-list format columns and the nullable entity `updated_at`) and the version is
 
 The automated test proves the SQL logic; the device check proves the packaging:
 
-1. Install the published previous version (for 1.1.0: the EAS `versionCode 1`
-   APK) and create real data: a few lists, a pinned list, a numeric list, notes,
-   a photo, and change theme/language/text size.
+1. Install the published previous release build (for example, for 1.4.0 use the
+   published 1.3.0 build, `versionCode 4`) and create real data: a few lists, a
+   pinned list, a numeric list, notes, a photo, and change theme/language/text
+   size.
 2. Export a backup from Settings -> Data and keep it.
 3. Install the new EAS build **over** it, without uninstalling (same EAS signing
    key; `versionCode` must be higher).
