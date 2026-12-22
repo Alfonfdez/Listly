@@ -37,6 +37,11 @@ export function listStoredPhotoFiles(): StoredPhotoFile[] {
   }
 }
 
+/** Absolute URIs of every stored app photo file (empty on web). */
+export function listStoredPhotoUris(): string[] {
+  return listStoredPhotoFiles().map(file => appPhotoUri(file.name));
+}
+
 export async function readStoredPhotoBase64(name: string): Promise<string> {
   return new File(appPhotoUri(name)).base64();
 }

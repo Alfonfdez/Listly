@@ -27,9 +27,11 @@ the shared badge, per-reference deletion and the existing-duplicate merge live i
      still references it.
    - The reference scan runs after the row mutation inside the transaction; the
      files are deleted after the commit, so a rollback deletes nothing.
-   - Wipe (factory reset/delete all) still removes every app photo; a failed
-     import removes only the files it created; the import cleanup treats every
-     embedded or written file as referenced.
+   - Wipe (factory reset/delete all) still removes every stored app photo file —
+     including orphan files and legacy vault photos, not only item-referenced
+     URIs — after the row wipe commits; a failed import removes only the files
+     it created; the import cleanup treats every embedded or written file as
+     referenced.
 4. **Backups**
    - `data.photos` keeps one entry per file name; both name formats are
      importable. No format bump and no schema change.
@@ -44,6 +46,7 @@ the shared badge, per-reference deletion and the existing-duplicate merge live i
       the last owner removes it.
 - [x] Legacy timestamp names still list, delete and import correctly.
 - [x] Backups export a shared file once and import both name formats.
+- [x] Delete-all and factory reset delete every stored app photo file (item references, orphans and legacy vault photos) only after the wipe commits.
 - [x] `npm run test:all` is green and the flows are checked on the web and phone.
 
 Spec: spec/features/043-photo-content-addressing/.

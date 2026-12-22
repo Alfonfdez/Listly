@@ -3064,3 +3064,8 @@ pm run test:all green.
 - Reject backup snapshots where a vaulted list also has plaintext items rows, preserving the locked-list invariant and preventing remove-lock conflicts or hidden plaintext data on import.
 - Add backupFormat tests for rejecting vault + plaintext items and accepting a vault-only list, plus an applyBackup guard test proving existing data is untouched.
 - Update locked-lists spec, roadmap and harness baseline (398 files / 2561 tests).
+
+[2026-12-22] fix | ListlyApp/src/database/wipe.ts, ListlyApp/src/utils/photoStorage.ts, ListlyApp/tests/database/wipe.test.ts, ListlyApp/tests/utils/photoStorage.test.ts
+- Sweep every stored app photo file during delete-all/factory-reset, including orphan files and legacy vault photos, deduped with item-referenced URIs and deleted only after the wipe commits.
+- Add listStoredPhotoUris to photoStorage and cover stored orphan cleanup, dedupe, failed-wipe preservation and listing failure tolerance in tests.
+- Update content-addressing and settings-sections specs, roadmap and harness baseline (398 files / 2563 tests).

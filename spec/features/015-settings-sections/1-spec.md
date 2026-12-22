@@ -44,7 +44,7 @@
 - Delete all lists keeps a single confirmation.
 - Factory reset uses a second modal that requires typing `DELETE` (`FACTORY_RESET_CONFIRMATION`); the confirm button stays disabled until the input matches exactly. Modals lift above the keyboard (shared `ModalShell` avoidance) so the input and both buttons stay visible while typing.
 - While a destructive action (or an import) runs, the confirm button shows a spinner, Cancel is disabled, the modal cannot be dismissed and the typed input is read-only. **No success dialog is shown after deleting/resetting** - the empty data is the feedback, and it avoids the alert fighting the keyboard dismissal; errors still alert.
-- Both wipes collect the item photo URIs first and delete the files only after the row deletion commits (`database/wipe.ts`), so a failed wipe never leaves rows pointing at missing files.
+- Both wipes collect the item photo URIs plus every stored app photo file URI (including orphans and legacy vault photos) first and delete the files only after the row deletion commits (`database/wipe.ts`), so a failed wipe never leaves rows pointing at missing files.
 - `refresh()` and `reload()` report whether they succeeded. If a data action lands but the screen cannot reload (import, delete all lists, factory reset), the app says so with `settings_refresh_error_*` ("Change saved" + restart hint) instead of pretending it succeeded: a "clean import" dialog would invite a duplicating retry, and a silently stale screen looks like a failed wipe. A wipe that throws still shows its own error, because then nothing changed.
 - An import that exceeds the backup limits (50 MB / 250k rows) shows its own `settings_import_too_large_*` message, whether the size is caught by the picker or by `parseBackup`.
 
@@ -82,7 +82,7 @@
 - [x] Data keeps export/import/delete-all, and factory reset requires typing DELETE in a second modal.
 - [x] The typed-confirmation modals lift above the keyboard so the input and buttons stay visible.
 - [x] Destructive actions buffer the confirm button (spinner, Cancel disabled) and show no success dialog afterwards; import uses the same busy state.
-- [x] Photo files are removed only after the wipe commits, so a failed delete-all/reset leaves no broken photo references.
+- [x] Photo files (item references plus every stored app photo file, including orphans and legacy vault photos) are removed only after the wipe commits, so a failed delete-all/reset leaves no broken photo references.
 - [x] A failed refresh after an import reports "import finished, reload failed" instead of a clean import.
 - [x] A delete-all or factory reset that lands but cannot reload reports the same "Change saved" message, while a wipe that fails keeps its own data error.
 - [x] `npm run test:all` passes.
