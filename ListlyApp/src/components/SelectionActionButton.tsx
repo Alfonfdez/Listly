@@ -13,6 +13,7 @@ import { ICON_SIZES } from '../constants/icons';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
 import type { IconName } from '../constants/types';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -70,10 +71,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: SPACING.mdMid,
+    paddingVertical: SPACING.smMid,
   },
 });

@@ -7,9 +7,10 @@ import SelectionCheckbox from './SelectionCheckbox';
 import { GRID_GAP, STACKED_CONTROL } from './componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
+import { SPACING } from '../constants/layout';
 
-const ROW_PADDING_VERTICAL = 10;
-const ROW_PADDING_HORIZONTAL = 16;
+const ROW_PADDING_VERTICAL = SPACING.smMid;
+const ROW_PADDING_HORIZONTAL = SPACING.lg;
 const DIVIDER_WIDTH = 1;
 
 interface Props {
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
   contentStacked: {
     flexDirection: 'column',
     alignItems: 'flex-start',
-    gap: 4,
+    gap: SPACING.xs,
   },
   label: {
     flex: 1,

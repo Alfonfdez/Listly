@@ -6,14 +6,15 @@ import {
   SMALL_BORDER_RADIUS,
 } from './componentStyles';
 import { FONT_WEIGHT } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 export const pickerStyles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    gap: SPACING.md,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.sm,
     borderBottomWidth: 1,
     borderRadius: SMALL_BORDER_RADIUS,
   },
@@ -22,7 +23,7 @@ export const pickerStyles = StyleSheet.create({
   },
   description: {
     fontWeight: FONT_WEIGHT.medium,
-    marginTop: 2,
+    marginTop: SPACING.xxs,
   },
   iconBadge: {
     width: 36,
@@ -34,7 +35,7 @@ export const pickerStyles = StyleSheet.create({
   leading: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   leadingIconWrap: {
     justifyContent: 'center',

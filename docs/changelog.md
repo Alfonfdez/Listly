@@ -3140,3 +3140,8 @@ pm run test:all green.
 - Replace spacing literals with SPACING tokens across 47 top-level components A-L, preserving exact values.
 - Handle expression and local-constant spacing in DetailHeader, DrawerFooter, CollectionDeleteModal, ItemFormFields and DetailProgressSection.
 - Refresh roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/components/ModalFooterButton.tsx, ListlyApp/src/components/ModalHeader.tsx, ListlyApp/src/components/NoteViewer.tsx, ListlyApp/src/components/NumericFieldsLayout.tsx, ListlyApp/src/components/NumericFormatTrigger.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/components/PhotoSourceModal.tsx, ListlyApp/src/components/PhotoSourceOption.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/SearchBar.tsx, ListlyApp/src/components/SectionTitle.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/SelectionActionButton.tsx, ListlyApp/src/components/SortChip.tsx, ListlyApp/src/components/Toast.tsx, ListlyApp/src/components/VaultAcknowledgeRow.tsx, ListlyApp/src/components/VaultActionButton.tsx, ListlyApp/src/components/VaultUnlockFields.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/pickerRowStyles.ts, ListlyApp/src/components/tileStyles.ts
+- Replace spacing literals with SPACING tokens across top-level components M-Z, preserving exact values.
+- Tokenize NumericFieldsLayout metrics, derive SelectAllRow row padding from SPACING and merge the multiline SPACING import in tileStyles.
+- Refresh roadmap and changelog; test suite stays green (402 files / 2612 tests).

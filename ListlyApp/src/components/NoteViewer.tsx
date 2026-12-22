@@ -4,6 +4,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import FullscreenViewer from './FullscreenViewer';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 const NOTE_BODY_LINE_HEIGHT = 22;
 
@@ -36,6 +37,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   scrollContent: {
-    padding: 20,
+    padding: SPACING.xl,
   },
 });

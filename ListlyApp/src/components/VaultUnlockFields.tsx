@@ -8,6 +8,7 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import FieldError from './FieldError';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
+import { SPACING } from '../constants/layout';
 
 const BADGE_SIZE = 72;
 
@@ -78,6 +79,6 @@ const styles = StyleSheet.create({
   input: {
     alignSelf: 'stretch',
     ...FIELD_BOX,
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
 });

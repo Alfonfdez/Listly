@@ -7,6 +7,7 @@ import { MODAL_TONES, VAULT_ACTION_VARIANTS } from '../constants/types';
 import ConfirmModal from './ConfirmModal';
 import VaultActionButton from './VaultActionButton';
 import VaultUnlockFields from './VaultUnlockFields';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   onUnlock: (passphrase: string) => Promise<void>;
@@ -78,8 +79,8 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
 const styles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 24,
-    paddingHorizontal: 12,
+    gap: SPACING.smMid,
+    paddingVertical: SPACING.xxl,
+    paddingHorizontal: SPACING.md,
   },
 });

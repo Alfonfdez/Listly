@@ -13,6 +13,7 @@ import NumericFormatPicker from './NumericFormatPicker';
 import { buildCurrencyOptions, buildFormatOptions } from './settings/regionalOptions';
 import type { Option } from './settings/SelectorInline';
 import { TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 const FORMAT_INHERIT = 'inherit' as const;
 
@@ -91,7 +92,7 @@ export default function NumericListFormatFields({
 
 const styles = StyleSheet.create({
   fields: {
-    gap: 16,
-    marginTop: 16,
+    gap: SPACING.lg,
+    marginTop: SPACING.lg,
   },
 });

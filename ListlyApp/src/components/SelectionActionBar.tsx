@@ -7,6 +7,7 @@ import type { IconName } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
 import SelectionBarActions from './SelectionBarActions';
+import { SPACING } from '../constants/layout';
 
 export { initialCompactSelectionBar, selectionBarNeedsCompact } from '../utils/selectionBar';
 
@@ -77,9 +78,9 @@ export default function SelectionActionBar({
 
 const styles = StyleSheet.create({
   bar: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 16,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.lg,
     borderTopWidth: 1,
   },
 });

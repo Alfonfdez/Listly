@@ -7,6 +7,7 @@ import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import PhotoSourceOption from './PhotoSourceOption';
 import { ICONS } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   visible: boolean;
@@ -55,6 +56,6 @@ export default function PhotoSourceModal({
 
 const styles = StyleSheet.create({
   sourceHeader: {
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
 });

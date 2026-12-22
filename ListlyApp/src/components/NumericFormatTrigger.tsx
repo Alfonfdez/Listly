@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { FIELD_BOX, PRESSED_STYLE } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: SPACING.md,
     ...FIELD_BOX,
   },
   triggerText: {
