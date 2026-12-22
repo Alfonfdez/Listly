@@ -5,6 +5,7 @@ import type { Item } from '../database/types';
 import { formatAmount, type AmountFormatOptions } from '../utils/numeric';
 import { ItemLineTotal } from './ItemFields';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   item: Item;
@@ -52,13 +53,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 4,
-    gap: 8,
+    marginTop: SPACING.xs,
+    gap: SPACING.sm,
   },
   numericStack: {
     alignItems: 'flex-end',
-    marginTop: 4,
-    gap: 4,
+    marginTop: SPACING.xs,
+    gap: SPACING.xs,
   },
   numericDetail: {
     flexShrink: 1,

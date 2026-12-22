@@ -8,6 +8,7 @@ import { ICONS } from '../constants/icons';
 import { KEEP_MONTH_CASE_LANGUAGES } from '../constants/languages';
 import { TYPE_SCALE } from '../constants/typography';
 import EntityTimestampRow from './EntityTimestampRow';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   createdAt: string;
@@ -61,12 +62,12 @@ export default function EntityTimestamps({ createdAt, updatedAt, compact = false
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: 2,
-    paddingTop: 10,
-    paddingBottom: 4,
+    gap: SPACING.xxs,
+    paddingTop: SPACING.smMid,
+    paddingBottom: SPACING.xs,
   },
   compact: {
-    paddingTop: 4,
+    paddingTop: SPACING.xs,
     paddingBottom: 0,
   },
 });

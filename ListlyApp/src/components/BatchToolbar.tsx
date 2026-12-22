@@ -6,6 +6,7 @@ import BatchActionButton from './BatchActionButton';
 import SortChip from './SortChip';
 import type { SortDirection } from '../utils/itemSort';
 import { buildBatchActions } from '../utils/batchActions';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   sortLabel: string;
@@ -74,9 +75,9 @@ export default function BatchToolbar({
 
 const styles = StyleSheet.create({
   area: {
-    paddingHorizontal: 12,
-    paddingTop: 6,
-    paddingBottom: 8,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.xsMid,
+    paddingBottom: SPACING.sm,
   },
   // Sort + All/None/Clear on a single line: no wrapping, tighter gap, and the
   // three label pills share the remaining width evenly (`flex: 1`), so the row
@@ -84,7 +85,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'nowrap',
-    gap: 6,
+    gap: SPACING.xsMid,
   },
   rowStacked: {
     flexWrap: 'wrap',

@@ -8,6 +8,7 @@ import EntityFormActions, { type SecondaryAction } from './EntityFormActions';
 import EntityNameField from './EntityNameField';
 import EntityTimestamps from './EntityTimestamps';
 import { SURFACE_BOTTOM_PADDING, SURFACE_PADDING } from './componentStyles';
+import { SPACING } from '../constants/layout';
 
 export type { SecondaryAction } from './EntityFormActions';
 
@@ -132,9 +133,9 @@ const styles = StyleSheet.create({
     paddingBottom: SURFACE_BOTTOM_PADDING,
   },
   field: {
-    marginTop: 16,
+    marginTop: SPACING.lg,
   },
   metadata: {
-    marginTop: 20,
+    marginTop: SPACING.xl,
   },
 });

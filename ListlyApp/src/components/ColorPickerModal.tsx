@@ -8,6 +8,7 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import { ICONS } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   visible: boolean;
@@ -70,11 +71,11 @@ const SLIDER_HEIGHT = 30;
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   pickerContainer: {
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
   },
   picker: {
     width: '100%',
@@ -84,12 +85,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: COLOR_PREVIEW_HEIGHT,
     borderRadius: CARD_BORDER_RADIUS,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   slider: {
     width: '100%',
     height: SLIDER_HEIGHT,
     borderRadius: SLIDER_HEIGHT / 2,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
 });

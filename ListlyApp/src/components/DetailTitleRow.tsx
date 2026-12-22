@@ -7,6 +7,7 @@ import DetailEditButton from './DetailEditButton';
 import { DETAIL_ICON_BADGE_SIZE } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   icon: IconName;
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: SPACING.md,
   },
   name: {
     flex: 1,

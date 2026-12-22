@@ -5,6 +5,7 @@ import DetailProgressSection, { type DetailValueProgress } from './DetailProgres
 import DetailTitleRow from './DetailTitleRow';
 import { DETAIL_ICON_BADGE_SIZE } from './componentStyles';
 import type { IconName } from '../constants/types';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   icon: IconName;
@@ -62,13 +63,13 @@ export default function DetailHeader({
 const styles = StyleSheet.create({
   headerBlock: {
     marginBottom: 0,
-    gap: 6,
+    gap: SPACING.xsMid,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
-    paddingLeft: DETAIL_ICON_BADGE_SIZE + 12,
+    gap: SPACING.sm,
+    paddingLeft: DETAIL_ICON_BADGE_SIZE + SPACING.md,
   },
 });

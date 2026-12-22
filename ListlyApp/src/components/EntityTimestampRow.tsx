@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHT } from '../constants/typography';
 import type { IconName } from '../constants/types';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   icon: IconName;
@@ -41,7 +42,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: SPACING.xs,
   },
   text: {
     flexShrink: 1,

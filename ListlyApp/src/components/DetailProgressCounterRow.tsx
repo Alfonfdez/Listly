@@ -3,6 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   left: string;
@@ -38,6 +39,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: SPACING.sm,
   },
 });

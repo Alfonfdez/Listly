@@ -6,6 +6,7 @@ import { ItemNameField } from './ItemFields';
 import { fieldSurface } from './componentStyles';
 import AddItemDetailsToggle from './AddItemDetailsToggle';
 import AddItemSubmitButton from './AddItemSubmitButton';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   draft: Pick<ReturnType<typeof useItemDraft>, 'name' | 'onNameChange' | 'error'>;
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 8,
+    gap: SPACING.sm,
   },
   nameColumn: {
     flex: 1,

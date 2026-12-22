@@ -9,10 +9,11 @@ import ItemFormNumericFields from './ItemFormNumericFields';
 import PhotoSection from './PhotoSection';
 import EntityTimestamps from './EntityTimestamps';
 import CalculatorModal from './CalculatorModal';
+import { SPACING } from '../constants/layout';
 
 // The web focus ring is painted outside the field; the scroller clips
 // horizontally, so it needs this much room on each side.
-const FOCUS_RING_ROOM = 4;
+const FOCUS_RING_ROOM = SPACING.xs;
 
 interface Props {
   draft: ReturnType<typeof useItemDraft>;
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -FOCUS_RING_ROOM,
   },
   fieldsContent: {
-    gap: 8,
+    gap: SPACING.sm,
     paddingHorizontal: FOCUS_RING_ROOM,
   },
   photoSection: {

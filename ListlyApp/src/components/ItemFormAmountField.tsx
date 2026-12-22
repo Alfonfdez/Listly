@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
-import { FIELD_HEIGHT } from '../constants/layout';
+import { SPACING, FIELD_HEIGHT } from '../constants/layout';
 import { fieldSurface } from './componentStyles';
 import { ItemAmountField } from './ItemFields';
 import CalculatorTrigger from './CalculatorTrigger';
@@ -49,7 +49,7 @@ export default function ItemFormAmountField({
 
 const styles = StyleSheet.create({
   input: {
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
   },
   amountField: {
     flex: 1,

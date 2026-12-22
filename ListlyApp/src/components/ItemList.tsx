@@ -3,7 +3,7 @@ import { StyleSheet, type LayoutChangeEvent, type NativeScrollEvent, type Native
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import type { SortableGridDragEndCallback, SortableGridRenderItem } from 'react-native-sortables';
 import { SCROLL_EVENT_THROTTLE_MS, type IconName } from '../constants/types';
-import { ITEM_LIST_EDGE_GAP } from '../constants/layout';
+import { SPACING, ITEM_LIST_EDGE_GAP } from '../constants/layout';
 import type { Item } from '../database/types';
 import ItemListEmpty from './ItemListEmpty';
 import ItemListGrid from './ItemListGrid';
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingBottom: ITEM_LIST_EDGE_GAP,
   },
   selectContent: {

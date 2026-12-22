@@ -6,6 +6,7 @@ import { ALPHA_TINT, OPTION_ICON_BADGE_SIZE, SMALL_BORDER_RADIUS } from './compo
 import EntityIconBadge from './EntityIconBadge';
 import { ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   icon: string;
@@ -37,9 +38,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    gap: SPACING.sm,
+    paddingVertical: SPACING.xsMid,
+    paddingHorizontal: SPACING.smMid,
     borderRadius: SMALL_BORDER_RADIUS,
   },
   rowName: {

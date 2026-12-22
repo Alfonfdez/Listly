@@ -1,7 +1,7 @@
 import { StyleSheet, TextInput } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { FORM_INPUT_HEIGHT } from '../constants/layout';
+import { SPACING, FORM_INPUT_HEIGHT } from '../constants/layout';
 import { FIELD_BOX, fieldBorderColor } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 import CharCounter from './CharCounter';
@@ -63,6 +63,6 @@ export default function EntityNameField({
 
 const styles = StyleSheet.create({
   field: {
-    marginTop: 16,
+    marginTop: SPACING.lg,
   },
 });

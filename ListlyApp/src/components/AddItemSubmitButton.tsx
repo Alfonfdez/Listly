@@ -6,6 +6,7 @@ import { BUTTON_BORDER_RADIUS, DISABLED_STYLE, PRESSED_STYLE } from './component
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -53,8 +54,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 4,
+    gap: SPACING.xs,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 14,
+    paddingHorizontal: SPACING.mdMid,
   },
 });

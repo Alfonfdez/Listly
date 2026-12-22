@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import SelectionCheckbox from './SelectionCheckbox';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   selectMode: boolean;
@@ -28,6 +29,6 @@ export default function ItemRowCheckSlot({ selectMode, selected, isDone }: Props
 
 const styles = StyleSheet.create({
   checkbox: {
-    marginRight: 2,
+    marginRight: SPACING.xxs,
   },
 });

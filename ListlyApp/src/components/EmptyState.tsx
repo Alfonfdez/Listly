@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
 import { EMPTY_ICON_SIZE } from './componentStyles';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   icon?: IconName;
@@ -32,8 +33,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 32,
+    gap: SPACING.md,
+    paddingHorizontal: SPACING.xxxl,
   },
   text: {
     textAlign: 'center',

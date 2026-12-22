@@ -6,6 +6,7 @@ import { ensureContrast, withAlpha } from '../utils/color';
 import { ALPHA_TRACK, ALPHA_TRACK_BORDER } from './componentStyles';
 import DetailProgressCounterRow from './DetailProgressCounterRow';
 import ProgressBar, { PROGRESS_BAR_HEIGHT } from './ProgressBar';
+import { SPACING } from '../constants/layout';
 
 export interface DetailValueProgress {
   percent: number;
@@ -83,15 +84,15 @@ export default function DetailProgressSection({
 
 const VALUE_ROW_HEIGHT = 16;
 // Caption row + gap + track, so the slot is exactly the value bar's height.
-const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + 4 + PROGRESS_BAR_HEIGHT;
+const VALUE_BAR_SLOT_HEIGHT = VALUE_ROW_HEIGHT + SPACING.xs + PROGRESS_BAR_HEIGHT;
 
 const styles = StyleSheet.create({
   counterBlock: {
-    gap: 4,
+    gap: SPACING.xs,
   },
   valueBarSlot: {
     minHeight: VALUE_BAR_SLOT_HEIGHT,
-    gap: 4,
+    gap: SPACING.xs,
     justifyContent: 'flex-end',
   },
 });

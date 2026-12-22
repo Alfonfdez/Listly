@@ -5,6 +5,7 @@ import { useLabels } from '../hooks/useLabels';
 import ModalFooter from './ModalFooter';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   allowDelete: boolean;
@@ -68,7 +69,7 @@ export default function ItemFormFooter({
 
 const styles = StyleSheet.create({
   confirmBlock: {
-    marginTop: 12,
-    gap: 12,
+    marginTop: SPACING.md,
+    gap: SPACING.md,
   },
 });

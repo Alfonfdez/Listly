@@ -62,16 +62,16 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     borderWidth: 1,
     borderRadius: PILL_RADIUS,
     paddingHorizontal: SPACING.md,
-    paddingVertical: 6,
+    paddingVertical: SPACING.xsMid,
   },
   bulkButton: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: SPACING.xsMid,
     minWidth: 0,
   },
   bulkButtonStacked: {

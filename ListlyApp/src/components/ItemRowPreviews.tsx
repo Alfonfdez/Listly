@@ -6,6 +6,7 @@ import { MAX_ITEM_PICTURES } from '../constants/types';
 import { HIT_SLOP, HIT_SLOP_SMALL, PRESSED_OPACITY } from './componentStyles';
 import SortablePressable from './SortablePressable';
 import { TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 const NOTE_PREVIEW_LINES = 3;
 
@@ -75,12 +76,12 @@ export default function ItemRowPreviews({
 
 const styles = StyleSheet.create({
   notePreview: {
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
   thumbRow: {
     flexDirection: 'row',
-    gap: 6,
-    marginTop: 8,
+    gap: SPACING.xsMid,
+    marginTop: SPACING.sm,
   },
   thumb: {
     width: 36,
