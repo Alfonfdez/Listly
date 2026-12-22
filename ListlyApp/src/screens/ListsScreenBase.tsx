@@ -37,6 +37,7 @@ export default function ListsScreenBase({
     openDeleteConfirm,
     closeDeleteConfirm,
     confirmDelete,
+    reconcileSelection,
   } = useSelectMode({
     deleteMany: (ids) => listRepo.deleteMany(ids),
     afterDelete: refresh,
@@ -49,6 +50,7 @@ export default function ListsScreenBase({
     selectedCollections,
     selectedCount,
     toggleCollection,
+    reconcileCollections,
     handleToggleSelectMode,
     handleExitSelectMode,
     handleDeletePress,
@@ -106,6 +108,8 @@ export default function ListsScreenBase({
         onConfirmDelete={confirmDelete}
         selectedCount={selectedCount}
         onToggleSelectAll={handleToggleSelectAll}
+        onReconcileSelection={reconcileSelection}
+        onReconcileCollections={reconcileCollections}
       />
 
       <ListsSelectionModals

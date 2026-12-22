@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import { isSelectAllClear, LISTS_DELETE_INTENTS, resolveListsDeleteIntent } from '../utils/listsSelection';
+import { reconcileSelectedIds } from '../utils/selectionReconcile';
 import { toggleInSet } from '../utils/set';
 import { useCollectionDeleteFlow } from './useCollectionDeleteFlow';
 
@@ -86,6 +87,10 @@ export function useListsSelectionActions({
     setSelectedCollectionIds(prev => toggleInSet(prev, id));
   }, []);
 
+  const reconcileCollections = useCallback((visibleIds: readonly number[]) => {
+    setSelectedCollectionIds(previous => reconcileSelectedIds(previous, visibleIds));
+  }, []);
+
   const handleToggleSelectAll = useCallback(
     (listIds: readonly number[], collectionIds: readonly number[]) => {
       const clear = isSelectAllClear({
@@ -107,6 +112,7 @@ export function useListsSelectionActions({
     selectedCollections,
     selectedCount: selectedIds.size + selectedCollectionIds.size,
     toggleCollection,
+    reconcileCollections,
     handleToggleSelectMode,
     handleExitSelectMode,
     handleDeletePress,

@@ -34,6 +34,9 @@ interface Props {
   selectedCount: number;
   /** Selects/clears every visible entity of the screen (lists + collections). */
   onToggleSelectAll: (listIds: readonly number[], collectionIds: readonly number[]) => void;
+  /** Drops selected lists/collections hidden by search or mode changes. */
+  onReconcileSelection: (visibleIds: readonly number[]) => void;
+  onReconcileCollections: (visibleIds: readonly number[]) => void;
 }
 
 /**
@@ -63,6 +66,8 @@ export default function ListsView({
   onConfirmDelete,
   selectedCount,
   onToggleSelectAll,
+  onReconcileSelection,
+  onReconcileCollections,
 }: Props) {
   const {
     loading,
@@ -84,6 +89,8 @@ export default function ListsView({
     selectMode,
     selectedIds,
     selectedCollectionIds,
+    onReconcileSelection,
+    onReconcileCollections,
   });
 
   if (loading) {

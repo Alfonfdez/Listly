@@ -67,6 +67,8 @@ const props = {
   onConfirmDelete: () => {},
   selectedCount: 0,
   onToggleSelectAll: () => {},
+  onReconcileSelection: () => {},
+  onReconcileCollections: () => {},
 };
 
 describe('ListsView accessible reordering', () => {

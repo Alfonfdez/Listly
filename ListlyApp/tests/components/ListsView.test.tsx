@@ -81,6 +81,8 @@ async function renderView(overrides: Overrides = {}) {
     onConfirmDelete: vi.fn(),
     selectedCount: (overrides.selectedIds?.size ?? 0) + (overrides.selectedCollectionIds?.size ?? 0),
     onToggleSelectAll: vi.fn(),
+    onReconcileSelection: vi.fn(),
+    onReconcileCollections: vi.fn(),
   };
   lastViewProps = props;
   lastView = await render(<ListsView {...props} />);
@@ -88,7 +90,7 @@ async function renderView(overrides: Overrides = {}) {
 }
 
 // Re-render the last mounted ListsView (same instance) so it re-reads the
-// (mutated) app stub — used to simulate the post-pin refresh.
+// (mutated) app stub â€” used to simulate the post-pin refresh.
 async function rerenderView() {
   if (!lastView) throw new Error('renderView must run first');
   return lastView.rerender(
@@ -204,6 +206,8 @@ describe('ListsView', () => {
         onToggleItem={onToggleItem}
         onToggleCollection={vi.fn()}
         onToggleSelectAll={vi.fn()}
+        onReconcileSelection={vi.fn()}
+        onReconcileCollections={vi.fn()}
         onOpenDeleteConfirm={vi.fn()}
         onExitSelectMode={onExitSelectMode}
         deleteConfirmVisible={false}
@@ -234,6 +238,8 @@ describe('ListsView', () => {
         onToggleItem={vi.fn()}
         onToggleCollection={vi.fn()}
         onToggleSelectAll={vi.fn()}
+        onReconcileSelection={vi.fn()}
+        onReconcileCollections={vi.fn()}
         onOpenDeleteConfirm={onOpenDeleteConfirm}
         onExitSelectMode={vi.fn()}
         deleteConfirmVisible={false}
@@ -264,6 +270,8 @@ describe('ListsView', () => {
         onToggleItem={vi.fn()}
         onToggleCollection={vi.fn()}
         onToggleSelectAll={vi.fn()}
+        onReconcileSelection={vi.fn()}
+        onReconcileCollections={vi.fn()}
         onOpenDeleteConfirm={vi.fn()}
         onExitSelectMode={onExitSelectMode}
         deleteConfirmVisible={false}
@@ -496,7 +504,7 @@ describe('ListsView', () => {
     expect(gridIds()).toEqual([1, 2]);
 
     // Pin list 2. The repo pins it and the app refreshes with the pinned-first
-    // canonical order (desc(pinned), position, id) — 2 now floats above 1.
+    // canonical order (desc(pinned), position, id) â€” 2 now floats above 1.
     fireEvent.press(view.getByLabelText('Pin'));
     expect(listRepo.setPinned).toHaveBeenCalledWith(2, true);
 

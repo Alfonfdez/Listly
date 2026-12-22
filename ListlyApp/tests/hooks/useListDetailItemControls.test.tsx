@@ -63,6 +63,7 @@ const mocks = vi.hoisted(() => {
     deleteConfirmVisible: false,
     closeDeleteConfirm: vi.fn(),
     confirmDelete: vi.fn(),
+    reconcileSelection: vi.fn(),
   };
   const dragResult = { display: [] as Item[], onDragEnd: vi.fn() };
   const scroll = {

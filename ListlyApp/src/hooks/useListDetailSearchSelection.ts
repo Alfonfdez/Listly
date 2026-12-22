@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { NavigationProp } from '../constants/types';
 import type { Item } from '../database/types';
 import { uniqueNormalizedNames } from '../utils/validation';
@@ -34,6 +34,7 @@ export function useListDetailSearchSelection({
     toggleSelectAll,
     exitSelectMode,
     openDeleteConfirm,
+    reconcileSelection,
   } = select;
 
   useSelectSearchHeader({
@@ -50,6 +51,11 @@ export function useListDetailSearchSelection({
 
   const existingNames = useMemo(() => uniqueNormalizedNames(items.map(i => i.name)), [items]);
   const filteredItems = useMemo(() => filterItemsByQuery(items, query), [items, query]);
+
+  useEffect(() => {
+    if (!selectMode) return;
+    reconcileSelection(filteredItems.map(item => item.id));
+  }, [selectMode, filteredItems, reconcileSelection]);
 
   return {
     searchActive,

@@ -3155,3 +3155,8 @@ pm run test:all green.
 - Replace remaining local spacing constants with SPACING and centralize amount decimal separators and percent constants across formatting, calculator and progress utilities.
 - Add NUMERIC_FIELDS_VARIANTS and SETTINGS_PICKERS tokens, local photo-picker constants, and a tooling guard for raw non-zero spacing literals.
 - Update token tests, roadmap and harness baseline (403 files / 2613 tests).
+
+[2026-12-22] fix | ListlyApp/src/components/ListsView.tsx, ListlyApp/src/hooks/useListDetailSearchSelection.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/src/hooks/useListsView.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/tests/components/ListsView.test.tsx, ListlyApp/tests/components/ListsViewReorder.test.tsx, ListlyApp/tests/hooks/useListDetailItemControls.test.tsx, ListlyApp/tests/hooks/useListDetailSearchSelection.test.tsx, ListlyApp/tests/hooks/useListsSelectionActions.test.ts, ListlyApp/tests/hooks/useListsView.test.tsx, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, ListlyApp/tests/screens/HomeScreen.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/screens/ListsScreen.test.tsx
+- Reconcile list-detail item selection with the filtered item ids while select mode is active.
+- Reconcile selected collections and pass list/collection reconciliation callbacks through ListsView/useListsView so hidden selections are dropped.
+- Add regression tests, update roadmap and harness baseline (403 files / 2616 tests).

@@ -39,6 +39,7 @@ const mocks = vi.hoisted(() => ({
     deleteConfirmVisible: false,
     closeDeleteConfirm: vi.fn(),
     confirmDelete: vi.fn(),
+    reconcileSelection: vi.fn(),
   },
   selectModeHook: vi.fn(),
   selectSearchHeader: vi.fn(),
@@ -158,6 +159,24 @@ describe('useListDetailSearchSelection', () => {
     mocks.search.query = 'bre';
     await rerender(makeOptions({ items }));
     expect(result.current.filteredItems).toEqual([items[2]]);
+  });
+
+  it('reconciles selection to filtered item ids only while select mode is active', async () => {
+    const { rerender } = await renderHook(
+      (props: Parameters<typeof useListDetailSearchSelection>[0]) =>
+        useListDetailSearchSelection(props),
+      { initialProps: makeOptions() },
+    );
+    expect(mocks.select.reconcileSelection).not.toHaveBeenCalled();
+
+    mocks.select.selectMode = true;
+    mocks.search.query = 'milk';
+    await rerender(makeOptions());
+    expect(mocks.select.reconcileSelection).toHaveBeenLastCalledWith([1]);
+
+    mocks.search.query = 'bread';
+    await rerender(makeOptions());
+    expect(mocks.select.reconcileSelection).toHaveBeenLastCalledWith([2]);
   });
 
   it('updates returned search and selection state on rerender', async () => {

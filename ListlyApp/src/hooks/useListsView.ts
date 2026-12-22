@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import type { ListViewMode } from '../constants/types';
@@ -15,6 +15,8 @@ interface Options {
   selectMode: boolean;
   selectedIds: ReadonlySet<number>;
   selectedCollectionIds: ReadonlySet<number>;
+  onReconcileSelection: (visibleIds: readonly number[]) => void;
+  onReconcileCollections: (visibleIds: readonly number[]) => void;
 }
 
 /** Data, drag, selection and selectable wiring for the lists view screens. */
@@ -26,6 +28,8 @@ export function useListsView({
   selectMode,
   selectedIds,
   selectedCollectionIds,
+  onReconcileSelection,
+  onReconcileCollections,
 }: Options) {
   const {
     lists,
@@ -92,6 +96,18 @@ export function useListsView({
     selectedIds,
     selectedCollectionIds,
   });
+
+  useEffect(() => {
+    if (!selectMode) return;
+    onReconcileSelection(selectableListIds);
+    onReconcileCollections(selectableCollectionIds);
+  }, [
+    selectMode,
+    selectableListIds,
+    selectableCollectionIds,
+    onReconcileSelection,
+    onReconcileCollections,
+  ]);
 
   return {
     loading,
