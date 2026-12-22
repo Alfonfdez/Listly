@@ -3646,6 +3646,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Backup vault/plaintext validation
+
+Status: done.
+
+- `assertImportableBackup` now tracks the `list_id`s referenced by plaintext `items` and rejects any snapshot where a `vaults` row targets the same list (`List N has both a vault and plaintext items`), protecting the locked-list invariant that vaulted lists have no plaintext rows and preventing remove-lock PK conflicts or hidden unencrypted data on import.
+- Tests: `backupFormat.test.ts` covers rejecting a vault alongside plaintext items and accepting a vault when its list has no plaintext items; `backup.test.ts` verifies `applyBackup` refuses the inconsistent snapshot before deleting existing data. Gate: `npm run test:all` green (398 files / 2561 tests), harness baseline updated.
+- Phone smoke (release APK on `R5CX303MYNH`): built and installed the APK, verified Home counts unchanged, pushed a crafted backup with a vault + plaintext items for the same list to Downloads, imported it through Settings -> Data -> Import, confirmed the Spanish invalid-backup alert (`Copia de seguridad no válida`) and that existing data stayed untouched; removed the test file, force-stopped app at OS font scale 1.0, logcat clean.
+- Spec: spec/features/027-locked-lists/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

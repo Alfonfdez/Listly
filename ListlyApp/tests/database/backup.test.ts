@@ -467,4 +467,29 @@ describe('backup import guard', () => {
     });
     expect((await listRepo.list()).map(list => list.name)).toEqual(['Keep Me']);
   });
+
+  it('refuses a vault snapshot that still carries plaintext items for that list', async () => {
+    const { listRepo } = await import('../../src/database/repositories/listRepo');
+    const { applyBackup } = await import('../../src/database/backup');
+    const { getDatabase } = await import('../../src/database/database');
+
+    await listRepo.create({ name: 'Keep Me', color: '#22D3EE', icon: 'cart-outline' });
+
+    const snapshot = JSON.parse(JSON.stringify(makeSnapshot())) as BackupSnapshot;
+    snapshot.data.vaults = [{
+      list_id: snapshot.data.lists[0].id,
+      salt: 'salt',
+      kdf_iterations: 600000,
+      kdf_digest: 'sha512',
+      kdf_version: 1,
+      verifier: 'verifier',
+      payload: 'ciphertext',
+      updated_at: '2026-01-01 00:00:00',
+    }];
+
+    await expect(applyBackup(await getDatabase(), snapshot)).rejects.toMatchObject({
+      code: 'invalid_format',
+    });
+    expect((await listRepo.list()).map(list => list.name)).toEqual(['Keep Me']);
+  });
 });

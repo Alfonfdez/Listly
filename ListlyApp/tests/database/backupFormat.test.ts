@@ -83,6 +83,39 @@ describe('backup format', () => {
       expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
     });
 
+    it('rejects a vault alongside plaintext items for the same list', () => {
+      const json = badSnapshot(snapshot => {
+        snapshot.data.vaults = [{
+          list_id: snapshot.data.lists[0].id,
+          salt: 'salt',
+          kdf_iterations: 600000,
+          kdf_digest: 'sha512',
+          kdf_version: 1,
+          verifier: 'verifier',
+          payload: 'ciphertext',
+          updated_at: '2026-01-01 00:00:00',
+        }];
+      });
+      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
+    });
+
+    it('accepts a vault when its list has no plaintext items', () => {
+      const json = badSnapshot(snapshot => {
+        snapshot.data.items = [];
+        snapshot.data.vaults = [{
+          list_id: snapshot.data.lists[0].id,
+          salt: 'salt',
+          kdf_iterations: 600000,
+          kdf_digest: 'sha512',
+          kdf_version: 1,
+          verifier: 'verifier',
+          payload: 'ciphertext',
+          updated_at: '2026-01-01 00:00:00',
+        }];
+      });
+      expect(() => parseBackup(json)).not.toThrow();
+    });
+
     it('rejects duplicate ids in a table', () => {
       const duplicateList = badSnapshot(snapshot => {
         snapshot.data.lists.push({ ...snapshot.data.lists[0] });
