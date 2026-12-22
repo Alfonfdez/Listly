@@ -37,26 +37,22 @@ const LIST_FORMAT: Required<AmountFormatOptions> = {
 };
 
 describe('listDetailBodySections', () => {
-  it('builds search bar visibility and forwards query callbacks', () => {
+  it('builds search bar visibility and forwards query callback', () => {
     const setQuery = vi.fn();
-    const closeSearch = vi.fn();
     expect(buildSearchBarProps({
       searchActive: true,
       query: 'milk',
       setQuery,
-      closeSearch,
     })).toEqual({
       visible: true,
       query: 'milk',
       onQueryChange: setQuery,
-      onClose: closeSearch,
     });
 
     expect(buildSearchBarProps({
       searchActive: false,
       query: '',
       setQuery,
-      closeSearch,
     }).visible).toBe(false);
   });
 

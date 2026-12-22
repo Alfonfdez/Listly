@@ -29,7 +29,7 @@ export default function SelectSearchHeader({ selectMode, showSelect, showSearch 
           onPress={onToggleSearch}
           style={{ padding: ICON_BUTTON_PADDING }}
           accessibilityRole="button"
-          accessibilityLabel={labels.common_search}
+          accessibilityLabel={searchActive ? labels.common_close : labels.common_search}
         >
           <Ionicons
             name={searchActive ? ICONS.closeFilled : ICONS.search}

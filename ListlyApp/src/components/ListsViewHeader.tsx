@@ -10,7 +10,6 @@ interface Props {
   searchActive: boolean;
   query: string;
   onQueryChange: (text: string) => void;
-  onSearchClose: () => void;
   selectMode: boolean;
   selectableCount: number;
   allSelected: boolean;
@@ -25,7 +24,6 @@ export default function ListsViewHeader({
   searchActive,
   query,
   onQueryChange,
-  onSearchClose,
   selectMode,
   selectableCount,
   allSelected,
@@ -43,7 +41,6 @@ export default function ListsViewHeader({
           placeholder={labels.home_search_placeholder}
           value={query}
           onChangeText={onQueryChange}
-          onClose={onSearchClose}
           autoFocus
         />
       ) : null}

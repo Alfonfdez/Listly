@@ -68,7 +68,6 @@ async function renderView(overrides: Overrides = {}) {
     searchActive: overrides.searchActive ?? false,
     query: overrides.query ?? '',
     onQueryChange: vi.fn(),
-    onSearchClose: vi.fn(),
     selectMode: overrides.selectMode ?? false,
     selectedIds: overrides.selectedIds ?? new Set<number>(),
     selectedCollectionIds: overrides.selectedCollectionIds ?? new Set<number>(),
@@ -199,7 +198,6 @@ describe('ListsView', () => {
         searchActive={false}
         query=""
         onQueryChange={vi.fn()}
-        onSearchClose={vi.fn()}
         selectMode
         selectedIds={new Set([1])}
         selectedCollectionIds={new Set()}
@@ -231,7 +229,6 @@ describe('ListsView', () => {
         searchActive={false}
         query=""
         onQueryChange={vi.fn()}
-        onSearchClose={vi.fn()}
         selectMode
         selectedIds={new Set([1])}
         selectedCollectionIds={new Set()}
@@ -263,7 +260,6 @@ describe('ListsView', () => {
         searchActive={false}
         query=""
         onQueryChange={vi.fn()}
-        onSearchClose={vi.fn()}
         selectMode
         selectedIds={new Set([1])}
         selectedCollectionIds={new Set()}

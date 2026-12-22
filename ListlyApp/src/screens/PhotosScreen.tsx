@@ -26,7 +26,6 @@ export default function PhotosScreen() {
     searchActive,
     query,
     setQuery,
-    closeSearch,
     missingOnly,
     toggleMissingFilter,
     openMissingConfirm,
@@ -66,7 +65,6 @@ export default function PhotosScreen() {
       searchActive={searchActive}
       query={query}
       onQueryChange={setQuery}
-      onSearchClose={closeSearch}
     />
   );
 

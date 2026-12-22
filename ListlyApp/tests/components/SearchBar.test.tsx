@@ -14,7 +14,6 @@ function baseProps(overrides: Partial<Parameters<typeof SearchBar>[0]> = {}) {
     placeholder: 'Search items',
     value: 'milk',
     onChangeText: vi.fn(),
-    onClose: vi.fn(),
     autoFocus: false,
     ...overrides,
   };
@@ -34,27 +33,32 @@ describe('SearchBar', () => {
     expect(props.onChangeText).toHaveBeenCalledWith('bread');
   });
 
-  it('renders search and close icons with accessible close button', async () => {
+  it('renders the search icon and a clear button that clears text only', async () => {
     const user = userEvent.setup();
     const props = baseProps();
     const view = await render(<SearchBar {...props} />);
-    const close = view.getByLabelText(en.common_close);
+    const clear = view.getByLabelText(en.common_clear_search);
     const searchIcon = view.getByText(ICONS.search);
-    const closeIcon = within(close).getByText(ICONS.closeCircle);
+    const clearIcon = within(clear).getByText(ICONS.closeCircle);
 
-    expect(close.props.accessibilityRole).toBe('button');
+    expect(clear.props.accessibilityRole).toBe('button');
     expect(searchIcon.props.size).toBe(ICON_SIZES.md);
     expect(searchIcon.props.color).toBe(darkColors.textSecondary);
-    expect(closeIcon.props.size).toBe(ICON_SIZES.md);
-    expect(closeIcon.props.color).toBe(darkColors.textSecondary);
-    await user.press(close);
-    expect(props.onClose).toHaveBeenCalledTimes(1);
+    expect(clearIcon.props.size).toBe(ICON_SIZES.md);
+    expect(clearIcon.props.color).toBe(darkColors.textSecondary);
+    await user.press(clear);
+    expect(props.onChangeText).toHaveBeenCalledWith('');
+  });
+
+  it('hides the clear button while the query is empty', async () => {
+    const view = await render(<SearchBar {...baseProps({ value: '' })} />);
+    expect(view.queryByLabelText(en.common_clear_search)).toBeNull();
   });
 
   it('applies surface colors and container layout styles', async () => {
     const view = await render(<SearchBar {...baseProps()} />);
     const style = flattenStyle(view.getByPlaceholderText('Search items').parent?.props.style);
-    const closeStyle = flattenStyle(view.getByLabelText(en.common_close).props.style);
+    const clearStyle = flattenStyle(view.getByLabelText(en.common_clear_search).props.style);
 
     expect(style.flexDirection).toBe('row');
     expect(style.alignItems).toBe('center');
@@ -64,7 +68,7 @@ describe('SearchBar', () => {
     expect(style.marginBottom).toBe(16);
     expect(style.backgroundColor).toBe(darkColors.surface);
     expect(style.borderColor).toBe(darkColors.border);
-    expect(closeStyle.marginLeft).toBe(8);
+    expect(clearStyle.marginLeft).toBe(8);
   });
 
   it('applies input flex/padding and secondary placeholder color', async () => {
@@ -87,7 +91,6 @@ describe('SearchBar', () => {
       value: 'cats',
       autoFocus: true,
       onChangeText: vi.fn(),
-      onClose: vi.fn(),
     });
     const view = await render(<SearchBar {...first} />);
     setConfig({ textSize: 'large' });
@@ -114,8 +117,8 @@ describe('SearchBar', () => {
     input.props.onChangeText('dogs');
     expect(first.onChangeText).not.toHaveBeenCalled();
     expect(second.onChangeText).toHaveBeenCalledWith('dogs');
-    await user.press(view.getByLabelText(en.common_close));
-    expect(first.onClose).not.toHaveBeenCalled();
-    expect(second.onClose).toHaveBeenCalledTimes(1);
+    await user.press(view.getByLabelText(en.common_clear_search));
+    expect(first.onChangeText).not.toHaveBeenCalled();
+    expect(second.onChangeText).toHaveBeenLastCalledWith('');
   });
 });

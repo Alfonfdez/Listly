@@ -111,7 +111,6 @@ export function usePhotosScreen() {
     searchActive,
     query,
     setQuery,
-    closeSearch,
     missingOnly,
     toggleMissingFilter,
     openMissingConfirm,

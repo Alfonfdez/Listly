@@ -27,7 +27,6 @@ export function buildListDetailBodyProps({
   selectMode,
   query,
   setQuery,
-  closeSearch,
   header,
   itemCount,
   noResults,
@@ -69,7 +68,6 @@ export function buildListDetailBodyProps({
       searchActive,
       query,
       setQuery,
-      closeSearch,
     }),
     stickyHeader: buildStickyHeaderProps({
       header,

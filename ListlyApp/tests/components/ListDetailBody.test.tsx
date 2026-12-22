@@ -34,7 +34,6 @@ function baseProps(overrides: Partial<ListDetailBodyProps> = {}): ListDetailBody
     visible: true,
     query: 'milk',
     onQueryChange: vi.fn(),
-    onClose: vi.fn(),
   };
   const batch = {
     sortLabel: 'Sort items: Manual',
@@ -127,8 +126,8 @@ describe('ListDetailBody', () => {
     expect(wrapperStyle.paddingHorizontal).toBe(12);
     expect(wrapperStyle.paddingTop).toBe(12);
 
-    await user.press(view.getByLabelText(en.common_close));
-    expect(props.searchBar.onClose).toHaveBeenCalledTimes(1);
+    await user.press(view.getByLabelText(en.common_clear_search));
+    expect(props.searchBar.onQueryChange).toHaveBeenLastCalledWith('');
   });
 
   it('forwards sticky header content and batch toolbar props', async () => {

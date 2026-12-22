@@ -323,6 +323,7 @@ export const it: Translations = {
   settings_delete_all_error: 'Impossibile eliminare i dati.',
   settings_factory_reset_error: "Impossibile ripristinare l'app.",
   common_search: 'Cerca',
+  common_clear_search: 'Cancella ricerca',
   select_selected: (n: number) => `${n} selezionat${n === 1 ? 'o' : 'i'}`,
   select_all: 'Seleziona tutto',
   deselect_all: 'Deseleziona tutto',

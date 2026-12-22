@@ -54,7 +54,6 @@ const props = {
   searchActive: false,
   query: '',
   onQueryChange: () => {},
-  onSearchClose: () => {},
   selectMode: false,
   selectedIds: new Set<number>(),
   selectedCollectionIds: new Set<number>(),

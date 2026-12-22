@@ -3848,6 +3848,16 @@ Status: done.
 
 Spec: spec/features/001-home-screen/1-spec.md.
 
+## Search clear buttons
+
+Status: done.
+
+- Added shared `SearchClearButton` used by `SearchBar` and `OptionPickerSearchField`: appears only when the query has text and clears the input without closing search or the picker.
+- Removed the duplicate in-field close control from `SearchBar` and its dead close callbacks; the header search toggle remains the close-search action and switches its accessibility label to Close while active.
+- Added `common_clear_search` to all 9 language packs, new `SearchClearButton`/`SelectSearchHeader` tests and updated search/picker/body tests; gate: `npm run test:all` green (405 files / 2629 tests), harness baseline updated.
+
+Spec: spec/features/010-bulk-select-delete/1-spec.md, spec/features/037-currency-format/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

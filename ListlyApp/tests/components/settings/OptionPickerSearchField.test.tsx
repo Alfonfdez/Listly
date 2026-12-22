@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import OptionPickerSearchField from '../../../src/components/settings/OptionPickerSearchField';
 import { resetStub } from '../../helpers/configStub';
 import { flattenStyle } from '../../helpers/style';
 import { BUTTON_BORDER_RADIUS } from '../../../src/components/componentStyles';
+import { ICONS, ICON_SIZES } from '../../../src/constants/icons';
 import { darkColors } from '../../../src/constants/themes';
 import { TYPE_SCALE } from '../../../src/constants/typography';
 import { en } from '../../../src/i18n/en';
@@ -35,6 +36,25 @@ describe('OptionPickerSearchField', () => {
     expect(input.props.value).toBe('mil');
     fireEvent.changeText(input, 'milk');
     expect(props.onChangeText).toHaveBeenCalledWith('milk');
+  });
+
+  it('shows the clear button only with text and clears the query', async () => {
+    const empty = await render(<OptionPickerSearchField {...baseProps()} />);
+    expect(empty.queryByLabelText(en.common_clear_search)).toBeNull();
+
+    const props = baseProps({ value: 'mil' });
+    const view = await render(<OptionPickerSearchField {...props} />);
+    const clear = view.getByLabelText(en.common_clear_search);
+    expect(clear.props.children).toBeTruthy();
+    fireEvent.press(clear);
+    expect(props.onChangeText).toHaveBeenCalledWith('');
+  });
+
+  it('uses a compact clear icon size', async () => {
+    const view = await render(<OptionPickerSearchField {...baseProps({ value: 'mil' })} />);
+    const clear = view.getByLabelText(en.common_clear_search);
+    const icon = within(clear).getByText(ICONS.closeCircle);
+    expect(icon.props.size).toBe(ICON_SIZES.sm);
   });
 
   it('applies theme colors and scaled font size', async () => {
