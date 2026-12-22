@@ -3758,6 +3758,17 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Domain and utility literal constants
+
+Status: done.
+
+- Added shared byte units, config-key/icon-name limits and the legacy backup format version; reused them in backup schemas, photo URI validation and byte formatting.
+- Moved SQLite transaction/rowid SQL strings to database constants and vault key/algorithm/hash literals to `vaultCryptoCore`; added `isIOS` to platform utils and used it in `useKeyboardInset`.
+- Added `clampPercent` in `utils/percent.ts` for color/numeric/photo-library clamping, shared date padding helpers in `formatters` and named WCAG constants in `color` utils.
+- Tests: new `tests/utils/percent.test.ts`; updated `backupSchemas.test.ts` and `platform.test.ts`. Gate: `npm run test:all` green (402 files / 2612 tests), harness baseline updated.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

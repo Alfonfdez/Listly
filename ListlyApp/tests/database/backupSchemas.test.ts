@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BACKUP_FORMAT_VERSION,
   configRowSchema,
   LEGACY_MAX_QUANTITY,
   snapshotSchema,
 } from '../../src/database/backupSchemas';
 import {
+  MAX_CONFIG_KEY_LENGTH,
   MAX_CONFIG_VALUE_LENGTH,
+  MAX_ICON_NAME_LENGTH,
   MAX_ITEM_PICTURES,
   MAX_LIST_NAME_LENGTH,
 } from '../../src/constants/types';
@@ -125,7 +128,7 @@ describe('backupSchemas', () => {
     expect(snapshotSchema.safeParse(longName).success).toBe(false);
 
     const badIcon = rawSnapshot();
-    badIcon.data.lists[0]!.icon = 'x'.repeat(51);
+    badIcon.data.lists[0]!.icon = 'x'.repeat(MAX_ICON_NAME_LENGTH + 1);
     expect(snapshotSchema.safeParse(badIcon).success).toBe(false);
   });
 
@@ -161,9 +164,13 @@ describe('backupSchemas', () => {
   it('validates format literals, config rows and legacy quantities', () => {
     expect(snapshotSchema.safeParse(rawSnapshot({ app: 'Other' })).success).toBe(false);
     expect(snapshotSchema.safeParse(rawSnapshot({ kind: 'other' })).success).toBe(false);
-    expect(snapshotSchema.safeParse(rawSnapshot({ formatVersion: 3 })).success).toBe(false);
+    expect(snapshotSchema.safeParse(rawSnapshot({ formatVersion: BACKUP_FORMAT_VERSION + 1 })).success).toBe(false);
 
     expect(configRowSchema.safeParse({ key: '', value: 'x' }).success).toBe(false);
+    expect(configRowSchema.safeParse({
+      key: 'k'.repeat(MAX_CONFIG_KEY_LENGTH + 1),
+      value: 'x',
+    }).success).toBe(false);
     expect(configRowSchema.safeParse({
       key: 'language',
       value: 'x'.repeat(MAX_CONFIG_VALUE_LENGTH + 1),
