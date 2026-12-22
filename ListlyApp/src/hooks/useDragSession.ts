@@ -7,10 +7,8 @@ import {
   type DragSessionAction,
   type DragSessionState,
 } from './dragSessionReducer';
-import {
-  useDragSessionHandlers,
-  type PinnableItem,
-} from './useDragSessionHandlers';
+import type { PinnableItem } from '../utils/order';
+import { useDragSessionHandlers } from './useDragSessionHandlers';
 
 interface Options {
   refresh: () => Promise<boolean>;

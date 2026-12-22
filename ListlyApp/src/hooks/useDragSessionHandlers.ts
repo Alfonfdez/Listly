@@ -5,14 +5,13 @@ import type { CollectionWithCounts } from '../database/types';
 import { runSafelyAsync, logError, ERROR_SCOPE, type ErrorScope } from '../utils/errors';
 import { readDragMeta } from '../utils/dragParams';
 import { resolvePinOnDrop } from '../utils/pinDrop';
-import { moveWithinOrder } from '../utils/order';
-import { toFlag, type Flag } from '../utils/flags';
+import {
+  applyAccessibleMove,
+  moveWithinOrder,
+  type MoveDelta,
+  type PinnableItem,
+} from '../utils/order';
 import type { DragSessionAction, DragSessionState } from './dragSessionReducer';
-
-export interface PinnableItem {
-  id: number;
-  pinned: Flag;
-}
 
 interface Options {
   refresh: () => Promise<boolean>;
@@ -62,7 +61,7 @@ async function persistDragReorder<T extends PinnableItem>({
 interface AccessibleMoveOptions<T extends PinnableItem> {
   itemsRef: { current: T[] };
   id: number;
-  delta: -1 | 1;
+  delta: MoveDelta;
   reorderFromDrag: ReorderFromDrag;
   scope: ErrorScope;
   refresh: () => Promise<boolean>;
@@ -70,19 +69,6 @@ interface AccessibleMoveOptions<T extends PinnableItem> {
 
 interface QueuedAccessibleMoveOptions<T extends PinnableItem> extends AccessibleMoveOptions<T> {
   queueRef: { current: Promise<void> };
-}
-
-function applyAccessibleMove<T extends PinnableItem>(
-  items: T[],
-  ids: number[],
-  movedId: number,
-  pin: boolean | null,
-): T[] {
-  const byId = new Map(items.map(item => [item.id, item]));
-  return ids
-    .map(id => byId.get(id))
-    .filter((item): item is T => Boolean(item))
-    .map(item => (item.id === movedId && pin !== null ? { ...item, pinned: toFlag(pin) } : item));
 }
 
 async function runAccessibleMove<T extends PinnableItem>({
@@ -130,6 +116,16 @@ export function useDragSessionHandlers({
     dispatchSync({ type: 'reset' });
   }, [dispatchSync]);
 
+  const finishDrag = useCallback(async (persist: () => Promise<void>) => {
+    try {
+      await persist();
+    } finally {
+      // Clear only after the reorder + refresh resolve, so the grid's frozen
+      // key adopts the new order once the data is consistent (no race).
+      dispatchSync({ type: 'endDrag' });
+    }
+  }, [dispatchSync]);
+
   // Accessible moves are queued so a rapid second move computes from the order
   // the first one just produced instead of the stale render-time array.
   const itemsRef = useRef(items);
@@ -154,49 +150,33 @@ export function useDragSessionHandlers({
   }, [dispatchSync]);
 
   const handleListsDragEnd = useCallback(
-    (ids: number[], params?: SortableGridDragEndParams<PinnableItem>) => {
-      return (async () => {
-        try {
-          await persistDragReorder({
-            ids,
-            params,
-            items,
-            fallbackDraggedId: stateRef.current.itemId,
-            reorder: listRepo.reorder,
-            reorderFromDrag: listRepo.reorderFromDrag,
-            scope: ERROR_SCOPE.reorderLists,
-            refresh,
-          });
-        } finally {
-          // Clear only after the reorder + refresh resolve, so the grid's frozen
-          // key adopts the new order once the data is consistent (no race).
-          dispatchSync({ type: 'endDrag' });
-        }
-      })();
-    },
-    [refresh, items, stateRef, dispatchSync],
+    (ids: number[], params?: SortableGridDragEndParams<PinnableItem>) =>
+      finishDrag(() => persistDragReorder({
+        ids,
+        params,
+        items,
+        fallbackDraggedId: stateRef.current.itemId,
+        reorder: listRepo.reorder,
+        reorderFromDrag: listRepo.reorderFromDrag,
+        scope: ERROR_SCOPE.reorderLists,
+        refresh,
+      })),
+    [finishDrag, refresh, items, stateRef],
   );
 
   const handleCollectionsDragEnd = useCallback(
-    (ids: number[], params?: SortableGridDragEndParams<CollectionWithCounts>) => {
-      return (async () => {
-        try {
-          await persistDragReorder({
-            ids,
-            params,
-            items: collections,
-            fallbackDraggedId: null,
-            reorder: collectionRepo.reorder,
-            reorderFromDrag: collectionRepo.reorderFromDrag,
-            scope: ERROR_SCOPE.reorderCollections,
-            refresh,
-          });
-        } finally {
-          dispatchSync({ type: 'endDrag' });
-        }
-      })();
-    },
-    [collections, refresh, dispatchSync],
+    (ids: number[], params?: SortableGridDragEndParams<CollectionWithCounts>) =>
+      finishDrag(() => persistDragReorder({
+        ids,
+        params,
+        items: collections,
+        fallbackDraggedId: null,
+        reorder: collectionRepo.reorder,
+        reorderFromDrag: collectionRepo.reorderFromDrag,
+        scope: ERROR_SCOPE.reorderCollections,
+        refresh,
+      })),
+    [finishDrag, collections, refresh],
   );
 
   // The library does not always fire `onDragEnd` (e.g. a long-press released
@@ -211,7 +191,7 @@ export function useDragSessionHandlers({
    * at that edge, so nothing is written.
    */
   const handleListMove = useCallback(
-    (id: number, delta: -1 | 1) => {
+    (id: number, delta: MoveDelta) => {
       enqueueAccessibleMove({
         itemsRef,
         queueRef: listMoveQueueRef,
@@ -226,7 +206,7 @@ export function useDragSessionHandlers({
   );
 
   const handleCollectionMove = useCallback(
-    (id: number, delta: -1 | 1) => {
+    (id: number, delta: MoveDelta) => {
       enqueueAccessibleMove({
         itemsRef: collectionsRef,
         queueRef: collectionMoveQueueRef,

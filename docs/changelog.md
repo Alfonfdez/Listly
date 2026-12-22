@@ -3100,3 +3100,8 @@ pm run test:all green.
 - Add numeric layout, photo delete target and item duplicate error tokens and replace repeated literals across hooks and components.
 - Derive currency IDs/options and label keys from one definitions table, move modal footer role tokens to uiTokens, and use flag helpers for vault/item checks.
 - Update constants tests, roadmap, changelog and harness baseline (399 files / 2598 tests).
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/src/utils/order.ts, ListlyApp/src/utils/listsSection.ts, ListlyApp/src/hooks/useListsSectionTiles.tsx, ListlyApp/src/hooks/useCollectionTileRenderer.tsx, ListlyApp/src/hooks/useListKindFields.ts, ListlyApp/src/screens/CreateListScreen.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/tests/hooks/useListKindFields.test.ts, ListlyApp/tests/utils/order.test.ts
+- Extract the shared vault delete/release helper and use VaultItemRecord for removal types.
+- Add finishDrag, move PinnableItem/MoveDelta/applyAccessibleMove to utils/order, extract useListKindFields for create/edit list, and add SqlJsPersistence.scheduleFlush.
+- Add helper tests, update roadmap, changelog and harness baseline (400 files / 2604 tests).

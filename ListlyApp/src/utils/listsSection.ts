@@ -1,5 +1,6 @@
 import { LIST_VIEW_MODES, type ListViewMode } from '../constants/types';
 import { MEDIUM_BREAKPOINT, WIDE_BREAKPOINT } from '../constants/layout';
+import type { MoveDelta } from './order';
 
 /** Columns for the responsive collections/lists grid. */
 export function columnCount(width: number): number {
@@ -18,7 +19,7 @@ export function moveActionsForIndex(
   index: number | undefined,
   count: number,
   enabled: boolean,
-  onMove: (delta: -1 | 1) => void,
+  onMove: (delta: MoveDelta) => void,
 ): MoveActions | undefined {
   if (!enabled || index === undefined) return undefined;
   return {

@@ -57,6 +57,10 @@ export class SqlJsPersistence {
     if (!this.storage || inTransaction) return;
     this.dirty = true;
     if (this.flushing) return;
+    this.scheduleFlush();
+  }
+
+  private scheduleFlush(): void {
     void this.startFlush().catch(() => {});
   }
 
@@ -67,7 +71,7 @@ export class SqlJsPersistence {
         this.flushing = null;
         // A write landing between drain() finishing and this cleanup would
         // otherwise stay dirty with no scheduled flush.
-        if (this.dirty) void this.startFlush().catch(() => {});
+        if (this.dirty) this.scheduleFlush();
       });
     return this.flushing;
   }

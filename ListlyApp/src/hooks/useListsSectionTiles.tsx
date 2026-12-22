@@ -5,6 +5,7 @@ import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 import { LIST_VIEW_MODES, ROUTES, type NavigationProp, type ListViewMode } from '../constants/types';
 import { shouldShowPinHint } from '../utils/pinDrop';
 import { moveActionsForIndex } from '../utils/listsSection';
+import type { MoveDelta } from '../utils/order';
 import { ListSectionTile } from '../components/ListSectionTile';
 import { useCollectionTileRenderer } from './useCollectionTileRenderer';
 
@@ -25,8 +26,8 @@ interface Options {
   draggingId: number | null;
   canReorderLists: boolean;
   canReorderCollections: boolean;
-  handleListMove: (id: number, delta: -1 | 1) => void;
-  moveCollectionBy: (id: number, delta: -1 | 1) => void;
+  handleListMove: (id: number, delta: MoveDelta) => void;
+  moveCollectionBy: (id: number, delta: MoveDelta) => void;
 }
 
 /** Tile press routing, reorder actions and sortable renderers for ListsSections. */

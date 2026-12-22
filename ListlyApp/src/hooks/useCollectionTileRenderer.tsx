@@ -4,6 +4,7 @@ import type { SortableGridRenderItem } from 'react-native-sortables';
 import type { CollectionWithCounts } from '../database/types';
 import { ROUTES, type NavigationProp } from '../constants/types';
 import { moveActionsForIndex } from '../utils/listsSection';
+import type { MoveDelta } from '../utils/order';
 import { CollectionSectionTile } from '../components/CollectionSectionTile';
 
 interface Options {
@@ -13,7 +14,7 @@ interface Options {
   onToggleCollection: (id: number) => void;
   displayCollections: CollectionWithCounts[];
   canReorderCollections: boolean;
-  moveCollectionBy: (id: number, delta: -1 | 1) => void;
+  moveCollectionBy: (id: number, delta: MoveDelta) => void;
 }
 
 /** Collection press routing, reorder actions and sortable renderer for ListsSections. */
