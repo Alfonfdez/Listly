@@ -5,7 +5,7 @@ import { uniqueNormalizedNames } from '../utils/validation';
 import { ERROR_SCOPE, logError } from '../utils/errors';
 import { isOn } from '../utils/flags';
 import { itemPhotoRepo } from '../database';
-import type { UnlockedItems } from '../database/repositories/vaultRepo';
+import type { UnlockedItems, VaultItemRecord } from '../database/repositories/vaultRepo';
 import {
   addVaultItem,
   releasedVaultPhotos,
@@ -65,8 +65,8 @@ export function useVaultSession(listId: number) {
   );
 
   const releasePhotos = useCallback(async (
-    removed: readonly UnlockedItems[number][],
-    remaining: readonly UnlockedItems[number][],
+    removed: readonly VaultItemRecord[],
+    remaining: readonly VaultItemRecord[],
   ) => {
     const uris = releasedVaultPhotos(removed, remaining);
     if (uris.length === 0) return;
@@ -78,26 +78,35 @@ export function useVaultSession(listId: number) {
     }
   }, []);
 
+  const deleteMatching = useCallback(async (
+    shouldRemove: (item: VaultItemRecord) => boolean,
+    nextOf: (current: UnlockedItems) => UnlockedItems,
+  ) => {
+    const current = readItems();
+    const removed = current.filter(shouldRemove);
+    const next = nextOf(current);
+    await persist(next);
+    await releasePhotos(removed, next);
+  }, [readItems, persist, releasePhotos]);
+
   const deleteItem = useCallback(
     async (id: number) => {
-      const current = readItems();
-      const removed = current.filter(item => item.id === id);
-      const next = removeVaultItem(current, id);
-      await persist(next);
-      await releasePhotos(removed, next);
+      await deleteMatching(
+        item => item.id === id,
+        current => removeVaultItem(current, id),
+      );
     },
-    [readItems, persist, releasePhotos],
+    [deleteMatching],
   );
 
   const deleteMany = useCallback(
     async (ids: number[]) => {
-      const current = readItems();
-      const removed = current.filter(item => ids.includes(item.id));
-      const next = removeVaultItems(current, ids);
-      await persist(next);
-      await releasePhotos(removed, next);
+      await deleteMatching(
+        item => ids.includes(item.id),
+        current => removeVaultItems(current, ids),
+      );
     },
-    [readItems, persist, releasePhotos],
+    [deleteMatching],
   );
 
   const toggleItem = useCallback(
@@ -116,13 +125,12 @@ export function useVaultSession(listId: number) {
 
   const deleteCompleted = useCallback(
     async () => {
-      const current = readItems();
-      const removed = current.filter(item => isOn(item.checked));
-      const next = removeCompletedVaultItems(current);
-      await persist(next);
-      await releasePhotos(removed, next);
+      await deleteMatching(
+        item => isOn(item.checked),
+        removeCompletedVaultItems,
+      );
     },
-    [readItems, persist, releasePhotos],
+    [deleteMatching],
   );
 
   const reorder = useCallback(

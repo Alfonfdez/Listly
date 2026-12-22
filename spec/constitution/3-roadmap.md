@@ -3719,6 +3719,17 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Recent PR helper refactors
+
+Status: done.
+
+- Extracted `deleteMatching` in `useVaultSession` for the shared read/filter/persist/release sequence and used `VaultItemRecord` for removal types.
+- Added `finishDrag` in `useDragSessionHandlers`; moved `PinnableItem`, `MoveDelta` and pure `applyAccessibleMove` to `utils/order.ts` and replaced repeated `-1 | 1` annotations.
+- Extracted `useListKindFields` for the kind/currency/format state and `ListKindFields` props shared by CreateListScreen and EditListScreen; added `scheduleFlush` in `SqlJsPersistence`.
+- Tests: new `useListKindFields.test.ts` and `applyAccessibleMove` cases in `order.test.ts`. Gate: `npm run test:all` green (400 files / 2604 tests), harness baseline updated.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
