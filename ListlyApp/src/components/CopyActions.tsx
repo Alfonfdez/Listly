@@ -2,10 +2,9 @@ import { StyleSheet, View } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 import { ICONS } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 import { COPY_ACTIONS, type CopyAction, type IconName } from '../constants/types';
 import ListHeaderActionButton from './ListHeaderActionButton';
-
-const ACTION_GAP = 8;
 
 export interface CopyActionsProps {
   locked: boolean;
@@ -87,6 +86,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
     flexShrink: 1,
-    gap: ACTION_GAP,
+    gap: SPACING.sm,
   },
 });

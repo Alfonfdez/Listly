@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampPercent, PERCENT_MAX, PERCENT_MIN } from '../../src/utils/percent';
+import { clampPercent, PERCENT_DECIMALS, PERCENT_MAX, PERCENT_MIN } from '../../src/utils/percent';
 
 describe('clampPercent', () => {
   it('keeps in-range percentages unchanged', () => {
@@ -16,5 +16,6 @@ describe('clampPercent', () => {
   it('exposes the percentage bounds', () => {
     expect(PERCENT_MIN).toBe(0);
     expect(PERCENT_MAX).toBe(100);
+    expect(PERCENT_DECIMALS).toBe(2);
   });
 });

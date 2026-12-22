@@ -11,6 +11,9 @@ interface Options {
   onSaved: (photo: SavedPhoto) => void;
 }
 
+const PERMISSION_GRANTED = 'granted';
+const IMAGE_MEDIA_TYPES: ImagePicker.MediaType[] = ['images'];
+
 /** Camera/gallery picker flow with permission checks and launcher error recovery. */
 export function usePhotoPicker({ onSaved }: Options) {
   const labels = useLabels();
@@ -36,8 +39,8 @@ export function usePhotoPicker({ onSaved }: Options) {
   const handleTakePhoto = useCallback(async () => {
     try {
       const { status } = await ImagePicker.requestCameraPermissionsAsync();
-      if (status !== 'granted') return;
-      const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: PHOTO_QUALITY });
+      if (status !== PERMISSION_GRANTED) return;
+      const result = await ImagePicker.launchCameraAsync({ mediaTypes: IMAGE_MEDIA_TYPES, quality: PHOTO_QUALITY });
       if (!result.canceled && result.assets[0]) {
         await addAsset(result.assets[0]);
       }
@@ -49,8 +52,8 @@ export function usePhotoPicker({ onSaved }: Options) {
   const handlePickFromGallery = useCallback(async () => {
     try {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') return;
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: PHOTO_QUALITY });
+      if (status !== PERMISSION_GRANTED) return;
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: IMAGE_MEDIA_TYPES, quality: PHOTO_QUALITY });
       if (!result.canceled && result.assets[0]) {
         await addAsset(result.assets[0]);
       }

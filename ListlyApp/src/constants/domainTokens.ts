@@ -44,6 +44,14 @@ export const NUMERIC_LAYOUTS = {
 
 export type NumericLayout = keyof typeof NUMERIC_LAYOUTS;
 
+/** Numeric fields layout variants: add composer or item form. */
+export const NUMERIC_FIELDS_VARIANTS = {
+  add: 'add',
+  form: 'form',
+} as const;
+
+export type NumericFieldsVariant = keyof typeof NUMERIC_FIELDS_VARIANTS;
+
 export const COLLECTION_DELETE_MODES = {
   move: 'move',
   cascade: 'cascade',
@@ -90,6 +98,15 @@ export const CONFIRM_ACTIONS = {
 } as const;
 
 export type ConfirmAction = keyof typeof CONFIRM_ACTIONS;
+
+/** Settings picker kinds used by regional and per-list format controls. */
+export const SETTINGS_PICKERS = {
+  language: 'language',
+  currency: 'currency',
+  format: 'format',
+} as const;
+
+export type SettingsPicker = keyof typeof SETTINGS_PICKERS;
 
 export const AMOUNT_FORMATS = {
   plain: 'plain',

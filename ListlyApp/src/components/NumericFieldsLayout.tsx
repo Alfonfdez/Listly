@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { NUMERIC_LAYOUTS, type NumericLayout } from '../constants/types';
+import {
+  NUMERIC_FIELDS_VARIANTS,
+  NUMERIC_LAYOUTS,
+  type NumericFieldsVariant,
+  type NumericLayout,
+} from '../constants/types';
 import { SPACING } from '../constants/layout';
-
-type NumericFieldsVariant = 'add' | 'form';
 
 interface Props {
   testID: string;
@@ -15,14 +18,14 @@ interface Props {
 }
 
 const METRICS = {
-  add: {
+  [NUMERIC_FIELDS_VARIANTS.add]: {
     gap: SPACING.sm,
     marginTop: SPACING.xs,
     alignItems: 'center' as const,
     stackAmountAlone: true,
     wrapStackedRow: true,
   },
-  form: {
+  [NUMERIC_FIELDS_VARIANTS.form]: {
     gap: SPACING.xsMid,
     marginTop: 0,
     alignItems: 'flex-end' as const,
@@ -46,7 +49,7 @@ export default function NumericFieldsLayout({
     alignItems: metrics.alignItems,
     gap: metrics.gap,
   };
-  const stackStyle = variant === 'add'
+  const stackStyle = variant === NUMERIC_FIELDS_VARIANTS.add
     ? { gap: metrics.gap, marginTop: metrics.marginTop }
     : { gap: metrics.gap };
   const quantityRowStyle = metrics.wrapStackedRow
@@ -57,7 +60,7 @@ export default function NumericFieldsLayout({
     return (
       <View
         testID={testID}
-        style={variant === 'add' ? [rowStyle, { marginTop: metrics.marginTop }] : rowStyle}
+        style={variant === NUMERIC_FIELDS_VARIANTS.add ? [rowStyle, { marginTop: metrics.marginTop }] : rowStyle}
       >
         {amount}
         {quantity}

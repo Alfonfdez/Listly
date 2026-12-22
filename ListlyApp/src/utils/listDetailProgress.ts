@@ -1,5 +1,6 @@
 import type { Item } from '../database/types';
 import { isOn } from './flags';
+import { PERCENT_MAX } from './percent';
 import {
   formatAmount,
   formatPercent2,
@@ -31,7 +32,7 @@ export function resolveListDetailProgress(
 ): ListDetailProgress {
   const done = items.filter(item => isOn(item.checked)).length;
   const total = items.length;
-  const countPercent = total > 0 ? (done / total) * 100 : 0;
+  const countPercent = total > 0 ? (done / total) * PERCENT_MAX : 0;
   const pct = Math.round(countPercent);
   const countPercentText = formatPercent2(countPercent, listFormat.amountFormat);
 

@@ -2,9 +2,8 @@ import { StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HIT_SLOP } from './componentStyles';
 import { ICON_SIZES } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 import type { IconName } from '../constants/types';
-
-const ACTION_PADDING = 4;
 
 interface Props {
   icon: IconName;
@@ -35,6 +34,6 @@ export default function ListHeaderActionButton({
 
 const styles = StyleSheet.create({
   button: {
-    padding: ACTION_PADDING,
+    padding: SPACING.xs,
   },
 });

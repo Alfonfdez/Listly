@@ -1,4 +1,5 @@
 import type { DimensionValue } from 'react-native';
+import { PERCENT_MAX } from './percent';
 
 export interface ModalShellLayout {
   keyboardLift: number;
@@ -33,7 +34,7 @@ export function resolveModalShellLayout({
   const requestedMaxHeight =
     typeof maxHeight === 'number'
       ? maxHeight
-      : Math.round(windowHeight * (parseFloat(String(maxHeight)) / 100));
+      : Math.round(windowHeight * (parseFloat(String(maxHeight)) / PERCENT_MAX));
   // Keep the card inside the area the keyboard leaves free; taller content
   // (item form, lock modal) scrolls internally instead of hiding behind it.
   const availableHeight = Math.max(0, windowHeight - keyboardLift);

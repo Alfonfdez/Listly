@@ -3150,3 +3150,8 @@ pm run test:all green.
 - Replace spacing literals with SPACING tokens across settings, photos, itemFields, navigation and settings screens, preserving exact values.
 - Derive ConfirmTextField field spacing from SPACING and merge SPACING into the existing PhotoItemCard and PhotoSummaryCard layout imports.
 - Refresh roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/CharCounter.tsx, ListlyApp/src/components/CopyActions.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/ListHeaderActionButton.tsx, ListlyApp/src/components/NumericFieldsLayout.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/constants/domainTokens.ts, ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/src/hooks/usePhotoPicker.ts, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/src/utils/amountFormat.ts, ListlyApp/src/utils/calcExpression.ts, ListlyApp/src/utils/calculator.ts, ListlyApp/src/utils/listDetailProgress.ts, ListlyApp/src/utils/modalShell.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/utils/percent.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/constants/uiLiterals.test.ts, ListlyApp/tests/utils/percent.test.ts, ListlyApp/tests/tooling/spacing.test.ts
+- Replace remaining local spacing constants with SPACING and centralize amount decimal separators and percent constants across formatting, calculator and progress utilities.
+- Add NUMERIC_FIELDS_VARIANTS and SETTINGS_PICKERS tokens, local photo-picker constants, and a tooling guard for raw non-zero spacing literals.
+- Update token tests, roadmap and harness baseline (403 files / 2613 tests).

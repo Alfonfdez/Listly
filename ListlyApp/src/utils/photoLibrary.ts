@@ -1,7 +1,7 @@
 import type { Item, List } from '../database/types';
 import { MAX_BACKUP_BYTES } from '../constants/types';
 import type { StoredPhotoFile } from './itemPhotos';
-import { clampPercent } from './percent';
+import { clampPercent, PERCENT_MAX } from './percent';
 
 export { buildPhotoLibrary, dataUriBytes, itemTotals } from './photoLibraryBuild';
 
@@ -76,5 +76,5 @@ export interface BuildPhotoLibraryInput {
 /** Backup bar percentage (0-100), clamped for display. */
 export function backupPercent(estimate: number, cap = MAX_BACKUP_BYTES): number {
   if (!Number.isFinite(estimate) || cap <= 0) return 0;
-  return Math.round(clampPercent((estimate / cap) * 100));
+  return Math.round(clampPercent((estimate / cap) * PERCENT_MAX));
 }

@@ -5,7 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { useAmountFormat } from '../hooks/useAmountFormat';
 import type { CurrencyId } from '../constants/currencies';
-import type { AmountFormat } from '../constants/types';
+import { SETTINGS_PICKERS, type AmountFormat, type SettingsPicker } from '../constants/types';
 import { resolveNumericListFormatDisplay } from '../utils/numericListFormat';
 import { ICONS } from '../constants/icons';
 import NumericFormatField from './NumericFormatField';
@@ -37,7 +37,7 @@ export default function NumericListFormatFields({
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const globalFormat = useAmountFormat();
-  const [picker, setPicker] = useState<'currency' | 'format' | null>(null);
+  const [picker, setPicker] = useState<SettingsPicker | null>(null);
 
   const { currencyText, formatText, globalCurrencyText, globalFormatText } =
     resolveNumericListFormatDisplay({ currency, amountFormat, globalFormat, labels });
@@ -58,17 +58,17 @@ export default function NumericListFormatFields({
         label={labels.settings_currency}
         valueLabel={currencyText}
         accessibilityLabel={`${labels.settings_currency}: ${currencyText}`}
-        onPress={() => setPicker('currency')}
+        onPress={() => setPicker(SETTINGS_PICKERS.currency)}
       />
       <NumericFormatField
         label={labels.settings_decimal_sep}
         valueLabel={formatText}
         accessibilityLabel={`${labels.settings_decimal_sep}: ${formatText}`}
-        onPress={() => setPicker('format')}
+        onPress={() => setPicker(SETTINGS_PICKERS.format)}
       />
 
       <NumericFormatPicker
-        visible={picker === 'currency'}
+        visible={picker === SETTINGS_PICKERS.currency}
         title={labels.settings_currency}
         icon={ICONS.cash}
         options={currencyOptions}
@@ -78,7 +78,7 @@ export default function NumericListFormatFields({
         searchable
       />
       <NumericFormatPicker
-        visible={picker === 'format'}
+        visible={picker === SETTINGS_PICKERS.format}
         title={labels.settings_decimal_sep}
         icon={ICONS.numeric}
         options={formatOptions}
