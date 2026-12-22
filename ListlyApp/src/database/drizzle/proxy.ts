@@ -2,11 +2,6 @@ import type { DatabaseBindValue, DatabaseHandle } from '../types';
 
 type ProxyMethod = 'run' | 'all' | 'values' | 'get';
 
-interface DrizzleRunResult {
-  lastInsertRowId: number;
-  changes: number;
-}
-
 type SqliteProxyCallback = (
   sql: string,
   params: unknown[],
@@ -40,9 +35,4 @@ export function createSqliteProxyCallback(
       }
     }
   };
-}
-
-export function runResultOf(result: { rows?: unknown[] }): DrizzleRunResult {
-  const row = result.rows?.[0] as Partial<DrizzleRunResult> | undefined;
-  return { lastInsertRowId: row?.lastInsertRowId ?? 0, changes: row?.changes ?? 0 };
 }

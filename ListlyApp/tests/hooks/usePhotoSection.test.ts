@@ -108,4 +108,51 @@ describe('usePhotoSection', () => {
     expect(onRemovePhoto).toHaveBeenCalledTimes(1);
     expect(result.current.photoToDelete).toBeNull();
   });
+
+  it('logs a rejected source action without throwing', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { result } = await renderHook(() => usePhotoSection({
+      photos: [],
+      onRemovePhoto: vi.fn(),
+    }));
+    const failing = vi.fn(async () => {
+      throw new Error('picker boom');
+    });
+
+    await act(async () => {
+      result.current.handleSourceOption(failing);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(failing).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalled();
+    expect(result.current.sourceModalVisible).toBe(false);
+    errorSpy.mockRestore();
+  });
+
+  it('logs a rejected photo removal and clears the pending target', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onRemovePhoto = vi.fn(async () => {
+      throw new Error('remove boom');
+    });
+    const { result } = await renderHook(() => usePhotoSection({
+      photos: ['data:image/a'],
+      onRemovePhoto,
+    }));
+
+    await act(async () => {
+      result.current.requestPhotoDelete('data:image/a');
+    });
+    await act(async () => {
+      result.current.handleConfirmDelete();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(onRemovePhoto).toHaveBeenCalledWith('data:image/a');
+    expect(errorSpy).toHaveBeenCalled();
+    expect(result.current.photoToDelete).toBeNull();
+    errorSpy.mockRestore();
+  });
 });

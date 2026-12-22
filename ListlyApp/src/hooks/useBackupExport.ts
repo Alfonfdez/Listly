@@ -41,9 +41,13 @@ export function useBackupExport({ labels }: Options) {
             return;
           }
           const downloaded = exportDownloadedAlert(labels, () => {
-            runShareFlow(json).catch((error) => {
-              logError(ERROR_SCOPE.exportBackup, error);
-              showAlert(exportErrorAlert(labels));
+            void run(async () => {
+              try {
+                await runShareFlow(json);
+              } catch (error) {
+                logError(ERROR_SCOPE.exportBackup, error);
+                showAlert(exportErrorAlert(labels));
+              }
             });
           });
           Alert.alert(downloaded.title, downloaded.message, downloaded.buttons);

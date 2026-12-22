@@ -111,6 +111,56 @@ describe('useBackupExport', () => {
     expect(mocks.saveBackupFile).toHaveBeenCalledWith('{"app":"Listly"}');
   });
 
+  it('ignores a second same-tick Android share action while the first is pending', async () => {
+    mocks.android.value = true;
+    let finish!: (value: string) => void;
+    mocks.saveBackupFile.mockImplementationOnce(() => new Promise<string>(resolve => {
+      finish = resolve;
+    }));
+    const { result } = await renderHook(() => useBackupExport({ labels: en }));
+
+    await act(async () => {
+      await result.current.handleExport();
+    });
+    const buttons = alertSpy.mock.calls[0]?.[2] as { onPress?: () => void }[];
+    await act(async () => {
+      buttons[0]?.onPress?.();
+      buttons[0]?.onPress?.();
+      await Promise.resolve();
+    });
+    expect(mocks.saveBackupFile).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish(ShareResult.SAVED);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+  });
+
+  it('reports a share failure from the Android alert action', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mocks.android.value = true;
+    mocks.saveBackupFile.mockRejectedValueOnce(new Error('share boom'));
+    const { result } = await renderHook(() => useBackupExport({ labels: en }));
+
+    await act(async () => {
+      await result.current.handleExport();
+    });
+    const buttons = alertSpy.mock.calls[0]?.[2] as { onPress?: () => void }[];
+    await act(async () => {
+      buttons[0]?.onPress?.();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(errorSpy).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenLastCalledWith(
+      en.settings_export_error_title,
+      en.settings_export_error_message,
+    );
+    errorSpy.mockRestore();
+  });
+
   it('ignores a second same-tick export while the first is pending', async () => {
     let finish!: (value: string) => void;
     mocks.exportBackup.mockImplementationOnce(() => new Promise<string>(resolve => {

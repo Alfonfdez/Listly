@@ -10,7 +10,7 @@
 ### 1. Global money settings
 - Settings → Regional gains a **Money format** section under Language with:
   - **Currency**: None (default) + the 30 currencies from Finly (euro, US dollar, pound, yen, franc, …), with a searchable picker.
-- The searchable currency picker shows an in-field clear button only when the query has text; pressing it clears the query and restores all options without closing the picker.
+- The searchable currency picker shows an in-field clear button only when the query has text; pressing it clears the query and restores all options without closing the picker, keeping focus in the field.
   - **Decimal separator**: **Plain (1234.56)** (default), **Comma (1.234,56)**, **Dot (1,234.56)**.
 - The two values live in the config table as `currency` and `amount_format`; missing keys from an older backup fall back to `none` / `plain`.
 - Changing them applies immediately to every numeric list.
@@ -56,7 +56,7 @@
 ## Acceptance criteria
 
 - [x] Settings → Regional shows a Money format section with a searchable currency picker (None + 30) and Plain/Comma/Dot.
-- [x] The searchable currency picker clears its query with an in-field button (shown only with text) without closing the picker.
+- [x] The searchable currency picker clears its query with an in-field button (shown only with text) without closing the picker, keeping focus in the field.
 - [x] Defaults are None + Plain; existing numeric lists look unchanged.
 - [x] Amounts, line totals, value bar, edit Total, clipboard and percentages use the configured symbol/separator.
 - [x] The amount input accepts and displays the configured decimal separator.
