@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import type { ScrollView } from 'react-native';
 import { useFontSize } from './useFontSize';
@@ -39,9 +39,19 @@ export function useItemFormFields({ draft, format, fieldsRef, noteBlockY }: Opti
     onAmountChange: draft.onAmountChange,
   });
 
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (focusTimerRef.current !== null) clearTimeout(focusTimerRef.current);
+  }, []);
+
   const focusNote = useCallback(() => {
+    if (focusTimerRef.current !== null) clearTimeout(focusTimerRef.current);
     const y = Math.max(0, noteBlockY.current - NOTE_FOCUS_MARGIN);
-    setTimeout(() => fieldsRef.current?.scrollTo({ y, animated: true }), KEYBOARD_SETTLE_MS);
+    focusTimerRef.current = setTimeout(() => {
+      focusTimerRef.current = null;
+      fieldsRef.current?.scrollTo({ y, animated: true });
+    }, KEYBOARD_SETTLE_MS);
   }, [fieldsRef, noteBlockY]);
 
   const { totalCurrency, totalLabel } = resolveItemTotalDisplay(

@@ -18,7 +18,7 @@
 ### 2. Validation
 - Trimmed name non-empty after trim (`list_name_required`).
 - Max `MAX_LIST_NAME_LENGTH` (`list_name_max`).
-- Duplicate name rejected (case-insensitive, `list_name_duplicate`) — checked against the database via `listRepo.existsByName`, debounced ~`DEBOUNCE_MS` (300 ms) per constitution 5-validations. Stale async duplicate responses are ignored.
+- Duplicate name rejected (case-insensitive, `list_name_duplicate`) - checked against the database via `listRepo.existsByName`, debounced ~`DEBOUNCE_MS` (300 ms) per constitution 5-validations. Stale async duplicate responses are ignored; a failed duplicate check is logged and ignored without leaving an unhandled rejection.
 - The error message clears as soon as the offending condition is resolved.
 
 ### 3. Create action
@@ -48,6 +48,7 @@
 - [x] Name validation rejects empty and too-long names with a message.
 - [x] Pasting multi-line text keeps the name field at its fixed height and stores the breaks as spaces.
 - [x] A duplicate name (case-insensitive, checked after the debounce) is rejected with a message.
+- [x] A failed duplicate-name check is logged without breaking the form or leaving an unhandled rejection.
 - [x] The Create button is disabled until the name is valid.
 - [x] Creating a list persists it, returns to Home, and the new list appears in the grid with the selected icon, color, and 0/0 progress.
 - [x] All texts are multilingual and respect theme + text size.

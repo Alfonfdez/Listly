@@ -9,7 +9,7 @@
 
 ### 1. List kind
 - `lists.kind` is `'standard'` (default) or `'numeric'`.
-- Create List shows a *Type* selector (**Standard** / **Numeric**); Edit List can change an existing list's kind.
+- Create List shows a *Type* selector (**Standard** / **Numeric**); Edit List can change an existing list's kind and seeds kind/currency/format from the loaded list (including when the list arrives after mount or the route switches lists).
 - A numeric list is **visually distinguishable** wherever lists render as tiles (Home, Lists, Collection detail): its tile shows a small kind badge (`calculator-outline`) next to the type badge, in the list color, with the accessible label `list_kind_numeric`. Standard lists and collections show no such badge.
 - Changing the kind never deletes item data: numeric fields are simply ignored/hidden on a standard list.
 
@@ -57,7 +57,7 @@
 
 ## Acceptance criteria
 
-- [x] A list can be created as **Numeric** and its kind is shown/changeable in Edit List.
+- [x] A list can be created as **Numeric** and its kind is shown/changeable in Edit List, seeded from the loaded list even when it arrives after mount.
 - [x] On a numeric list, items accept an **Amount** (2 decimals, ≤ 999,999.99, invalid keystrokes rejected) and a **Quantity** (integer, ≤ 9,999, starts at 1) with a computed read-only **line total**; the quantity can be typed directly or stepped, and legacy quantities above 9,999 still import.
 - [x] Line totals render in a fixed, right-aligned slot that fits the grouped maximum (`999.999,99` / `999,999.99`, scaled by the OS font scale) and the active currency suffix, so a long total never moves the Amount/Quantity fields (item row, add bar, edit modal).
 - [x] At maximum app + OS text scale, the add-bar Total stays inside the composer padding while Amount/Quantity remain usable.

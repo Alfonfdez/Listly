@@ -30,7 +30,7 @@
 - **Cross-boundary drop toggles the pin:** dragging a single item so it lands **at or above the pinned block** **pins** it; dragging a pinned item so it lands **below the block** **unpins** it; a move that stays within its group keeps the flag. The dropped order is preserved (no snap-back), and the change is applied atomically (position + `pinned`) and refreshed — the result is **deterministic** (no optimistic-order/refresh race).
 - While a **non-pinned** card is being dragged, the pinned block shows a **faint accent tint/border** hinting that dropping there pins it.
 - Applies to every lists/collections grid: Home, Lists (grid + list layouts), Collections, and Collection detail. Group drags (rare) fall back to a plain reorder without a pin toggle; items (which have no pin) are unaffected.
-- **Reordering without a gesture:** every tile in those grids exposes `Move up` / `Move down` accessibility actions (only the directions that exist at the edge). They persist through the same `reorderFromDrag` path as a drag, including the cross-boundary pin rule, so screen-reader users get identical results.
+- **Reordering without a gesture:** every tile in those grids exposes `Move up` / `Move down` accessibility actions (only the directions that exist at the edge). They persist through the same `reorderFromDrag` path as a drag, including the cross-boundary pin rule, so screen-reader users get identical results. Rapid moves are queued and each one computes from the latest order produced by the previous move (so two quick "Move down" actions advance two positions; a queued move that reaches the edge is a no-op), and a failed write still logs and lets the queue continue.
 
 ### 5. Backup
 - `pinned` is serialized on export and restored on import for both tables.
@@ -66,6 +66,6 @@
 - [x] Dragging a non-pinned item to or above the pinned block pins it and keeps it where it was dropped (no snap-back).
 - [x] Dragging a pinned item below the pinned block unpins it, keeping the dropped order.
 - [x] The pinned block shows a faint accent tint/border while a non-pinned card is being dragged.
-- [x] Every lists/collections tile offers `Move up` / `Move down` accessibility actions that persist exactly like a drag (including the pin boundary).
+- [x] Every lists/collections tile offers `Move up` / `Move down` accessibility actions that persist exactly like a drag (including the pin boundary), and rapid queued moves apply sequentially against the latest order.
 - [x] The drop result is deterministic (no random re-sort between drags).
 - [x] `npm run test:all` passes.
