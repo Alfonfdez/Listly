@@ -6,7 +6,7 @@ import { useLabels } from '../../hooks/useLabels';
 import { useFormatBytes } from '../../hooks/useFormatBytes';
 import { nonMissingPhotoCount } from '../../utils/photoItemMeta';
 import type { PhotoEntry, PhotoItem } from '../../utils/photoLibrary';
-import { PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
+import { SPACING, PHOTO_CARD_METRICS, PHOTO_LIBRARY_METRICS } from '../../constants/layout';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { CARD_BORDER_RADIUS } from '../componentStyles';
 import PhotoCell from './PhotoCell';
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: SPACING.smMid,
   },
   itemName: {
     flex: 1,

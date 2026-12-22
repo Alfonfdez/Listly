@@ -19,6 +19,7 @@ import {
 } from '../../components/settings/regionalOptions';
 import type { Option } from '../../components/settings/SelectorInline';
 import { TYPE_SCALE } from '../../constants/typography';
+import { SPACING } from '../../constants/layout';
 
 type Picker = 'language' | 'currency' | 'format';
 
@@ -103,6 +104,6 @@ export default function RegionalScreen() {
 
 const styles = StyleSheet.create({
   rows: {
-    gap: 16,
+    gap: SPACING.lg,
   },
 });

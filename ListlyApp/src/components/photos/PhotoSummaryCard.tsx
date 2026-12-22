@@ -4,7 +4,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
 import { useFormatBytes } from '../../hooks/useFormatBytes';
-import { PHOTO_CARD_METRICS } from '../../constants/layout';
+import { SPACING, PHOTO_CARD_METRICS } from '../../constants/layout';
 import type { PhotoSummary } from '../../utils/photoLibrary';
 import { resolvePhotoSummaryProgress } from '../../utils/photoSummary';
 import { ensureContrast, withAlpha } from '../../utils/color';
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: SPACING.md,
   },
   summaryTitle: {
     fontWeight: FONT_WEIGHT.bold,

@@ -3809,6 +3809,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Spacing sweep: feature folders and navigation
+
+Status: done.
+
+- Replaced spacing literals with `SPACING` tokens across settings, photos, itemFields, navigation and settings screens (13 files, 30 non-zero style literals), preserving exact values; `PhotoCollectionCard.tsx` only had a `0` reset.
+- Derived `ConfirmTextField` field margin/gap from `SPACING`; merged `SPACING` into the existing layout imports in `PhotoItemCard` and `PhotoSummaryCard`.
+- Tests unchanged; gate: `npm run test:all` green (402 files / 2612 tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

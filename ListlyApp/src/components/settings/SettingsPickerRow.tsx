@@ -4,6 +4,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { TYPE_SCALE } from '../../constants/typography';
 import { textWeightStyles } from '../textStyles';
 import SettingsPickerTrigger from './SettingsPickerTrigger';
+import { SPACING } from '../../constants/layout';
 
 interface Props {
   label: string;
@@ -29,6 +30,6 @@ export default function SettingsPickerRow({ label, value, onPress }: Props) {
 
 const styles = StyleSheet.create({
   wrapper: {
-    gap: 6,
+    gap: SPACING.xsMid,
   },
 });

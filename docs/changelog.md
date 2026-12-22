@@ -3145,3 +3145,8 @@ pm run test:all green.
 - Replace spacing literals with SPACING tokens across top-level components M-Z, preserving exact values.
 - Tokenize NumericFieldsLayout metrics, derive SelectAllRow row padding from SPACING and merge the multiline SPACING import in tileStyles.
 - Refresh roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/components/itemFields/itemFieldStyles.ts, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/settings/CheckboxRow.tsx, ListlyApp/src/components/settings/ConfirmTextField.tsx, ListlyApp/src/components/settings/OptionPickerSearchField.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/settings/SelectorInlineOption.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/settings/SettingsPickerTrigger.tsx, ListlyApp/src/components/settings/settingsStyles.ts, ListlyApp/src/navigation/CustomDrawerContent.tsx, ListlyApp/src/navigation/StackHeader.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx
+- Replace spacing literals with SPACING tokens across settings, photos, itemFields, navigation and settings screens, preserving exact values.
+- Derive ConfirmTextField field spacing from SPACING and merge SPACING into the existing PhotoItemCard and PhotoSummaryCard layout imports.
+- Refresh roadmap and changelog; test suite stays green (402 files / 2612 tests).
