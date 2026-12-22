@@ -3868,6 +3868,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Pre-release polish
+
+Status: done.
+
+- Added `useSearchClear` so `SearchBar` and `OptionPickerSearchField` clear the query and refocus their input; wired refs into both fields.
+- Wrapped the Android export alert Share action in the busy guard, routed `usePhotoSection` callbacks through rejection-safe logging, and removed the unused `runResultOf` Drizzle helper.
+- Added `useSearchClear`, Android share guard/failure and photo-section rejection tests; updated specs, roadmap, harness baseline (406 files / 2636 tests) and changelog.
+
+Spec: spec/features/010-bulk-select-delete/1-spec.md, spec/features/037-currency-format/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

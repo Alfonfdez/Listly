@@ -3174,3 +3174,8 @@ pm run test:all green.
 - Remove dead openSearch/closeSearch return fields from list-detail search hooks while keeping internal header and handleAdded close behavior.
 - Parse the search query once in searchHidesItem and reuse matchesTerms.
 - Update hook test assertions/mocks and roadmap; suite stays green at 405 files / 2629 tests.
+
+[2026-12-22] fix | ListlyApp/src/components/SearchBar.tsx, ListlyApp/src/components/settings/OptionPickerSearchField.tsx, ListlyApp/src/database/drizzle/proxy.ts, ListlyApp/src/hooks/useBackupExport.ts, ListlyApp/src/hooks/usePhotoSection.ts, ListlyApp/tests/hooks/useBackupExport.test.ts, ListlyApp/tests/hooks/usePhotoSection.test.ts, ListlyApp/src/hooks/useSearchClear.ts, ListlyApp/tests/hooks/useSearchClear.test.ts
+- Add useSearchClear so SearchBar and OptionPickerSearchField clear text and refocus their inputs.
+- Guard the Android backup share alert action with the busy guard and handle rejected photo-section callbacks through runSafely/logError.
+- Remove the unused runResultOf Drizzle helper; add hook/guard/rejection tests and update specs, roadmap and harness baseline (406 files / 2636 tests).

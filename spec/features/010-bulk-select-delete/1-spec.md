@@ -11,7 +11,7 @@
 - The search icon moves from the inline `ListsView` toolbar to `headerRight` in the navigator for the `Home` and `Lists` routes.
 - Tapping the header search icon toggles the search bar open/closed inside `ListsView`.
 - The search bar remains inline (below the header); only the toggle button lives in the header.
-- The inline search bar shows an in-field clear button only when the query has text; pressing it clears the text without closing search. The header search toggle closes search (and clears the query).
+- The inline search bar shows an in-field clear button only when the query has text; pressing it clears the text and keeps focus in the field without closing search. The header search toggle closes search (and clears the query).
 - An active search query shows a visual indicator (e.g. tinted icon) on the header search button.
 - The `ListsView` internal search-toggle button is removed (replaced by the header button).
 
@@ -83,7 +83,7 @@
 - [x] An active search query tints the header search icon.
 - [x] In select mode, tapping lists toggles selection; FAB is hidden.
 - [x] Search stays visible and functional in select mode on list, item and photo screens; selection and select-all act only on the filtered visible set.
-- [x] In-field search clear buttons appear only when there is text, clear the query without closing search, and the header toggle closes search.
+- [x] In-field search clear buttons appear only when there is text, clear the query without closing search, keep focus in the field, and the header toggle closes search.
 - [x] Bulk-delete confirmation dialog appears; confirming deletes selected lists and exits select mode.
 - [x] Item select mode is entered via the header select toggle (long-press is reserved for drag-reorder, see feature 012) with a bottom action bar.
 - [x] In item select mode, tapping items toggles selection; add bar is hidden.
