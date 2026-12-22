@@ -18,7 +18,9 @@ General data-validation conventions for Listly. Feature specs define their exact
 - **Debounce**: duplicate checks run with a ~300 ms debounce against the repository.
 
 ## Numeric values
-- None in the MVP (no amounts). Added per feature if a numeric field appears.
+- Amounts are stored as integer minor units (`amount_minor`) in the range `0..MAX_AMOUNT_MINOR` (`99,999,999` = `999,999.99`); input parsing accepts the configured decimal separator and is clamped on commit.
+- Quantities are integers in `0..MAX_QUANTITY` (`9,999`), defaulting to `DEFAULT_QUANTITY = 1`; line totals use `amount_minor * quantity` without floating-point math.
+- Limits live in `src/constants/limits.ts` (and `MAX_ITEM_PICTURES = 3`, `MAX_BACKUP_BYTES = 100 MB`, `MAX_BACKUP_ROWS = 250,000`, `MAX_CONFIG_VALUE_LENGTH = 100,000`); photo imports are capped at 3 per item and 8 MB per photo.
 
 ## Boolean flags
 - `checked` is stored as `0`/`1` in SQLite (Drizzle boolean + column default 0).
@@ -35,4 +37,4 @@ General data-validation conventions for Listly. Feature specs define their exact
 
 ## Persistence rules
 - No schema/migration change without updating: Drizzle schema, Zod schema, migration step, `PRAGMA user_version`, and the `schema-vs-migration` drift test.
-- All user-facing validation messages go through `t()` (en/es).
+- All user-facing validation messages go through `t()` in all nine language packs.

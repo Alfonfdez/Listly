@@ -18,16 +18,18 @@ Tout fonctionne **sur l'appareil** : vos données vivent dans une base de donné
 
 - **Listes** — créez autant de listes que vous voulez, chacune avec son icône et sa couleur, et choisissez entre deux types de liste : **Standard** (liste de vérification) ou **Numérique**, avec un montant et une quantité par élément.
 - **Éléments** — ajoutez des éléments rapidement depuis la barre inférieure, cochez-les et ouvrez un élément pour ajouter une **note** ou une **photo** (galerie sur toutes les plateformes, appareil photo sur iOS et Android).
-- **Listes numériques** — attribuez à chaque élément un montant et une quantité ; l'en-tête de la liste affiche une **barre de progression par valeur** (toujours visible, p. ex. `3.20 / 22.17 · 14.43 %`) et chaque élément affiche son total de ligne (montant × quantité). Toucher le montant d'un élément lorsqu'il est vide ou à `0.00` vide le champ pour saisir un prix directement.
+- **Listes numériques** — attribuez à chaque élément un montant et une quantité ; l'en-tête de la liste affiche une **barre de progression par valeur** (toujours visible, p. ex. `3.20 / 22.17 · 14.43 %`) et chaque élément affiche son total de ligne (montant × quantité). Toucher le montant d'un élément lorsqu'il est vide ou à `0.00` vide le champ pour saisir un prix directement, ajustez les quantités avec les boutons ou le clavier et utilisez la **calculatrice** intégrée pour des additions rapides.
 - **Collections** — regroupez les listes en collections (dossiers) comme *Maison* ou *Travail*, et faites glisser une liste sur une collection pour la déplacer dedans.
 - **Glisser-déposer** — réorganisez les listes et les éléments par appui long et glisser-déposer ; persisté via une colonne `position`.
 - **Listes verrouillées** — protégez une liste par une phrase secrète ; ses éléments sont chiffrés **sur l'appareil** avec AES-256-GCM. Si vous oubliez la phrase secrète, aucune récupération n'est possible.
 - **Dupliquer, copier et fusionner** — dupliquez une liste entière, copiez une liste avec ou sans ses notes, copiez les éléments sélectionnés dans une autre liste, ou fusionnez des éléments dans une autre liste. Copier une liste numérique inclut aussi le montant × quantité = total de chaque élément et les sommes Total/Fait.
 - **Tri** — triez une liste manuellement, par nom ou par date d'ajout de chaque élément, de façon croissante ou décroissante.
-- **Mode sélection** — entrez en mode sélection depuis l'en-tête pour sélectionner plusieurs éléments et les supprimer (ou sélectionner plusieurs listes à la fois) en une seule fois.
-- **Recherche** — filtrez les listes et les éléments depuis la recherche de l'en-tête sur Accueil, Listes et à l'intérieur d'une liste.
-- **Réglages** — thème, taille du texte, langue, dispositions par écran (grille ou lignes) et champs facultatifs par type de liste (notes et photos sur l'affichage de l'élément et l'écran d'édition).
-- **Sauvegarde** — exportez toute votre base de données sous forme de fichier JSON et réimportez-la à tout moment, avec des actions protégées de suppression totale et de réinitialisation d'usine.
+- **Mode sélection** — entrez en mode sélection depuis l'en-tête pour choisir tout ce qui est visible avec **Tout sélectionner / Tout désélectionner**, puis supprimer en lot des éléments, listes, collections ou photos ; la sélection et « tout sélectionner » n'agissent que sur l'ensemble visible filtré.
+- **Recherche** — filtrez listes, collections, éléments et photos depuis la recherche de l'en-tête ; les requêtes à plusieurs termes correspondent aux noms de listes et d'éléments, et le bouton d'effacement du champ réinitialise la requête sans fermer la recherche.
+- **Bibliothèque de photos** — parcourez toutes les photos des éléments par collection et liste, avec un résumé de la taille totale et de l'utilisation de la sauvegarde, le nettoyage des références manquantes, la recherche, les propriétaires partagés, la visionneuse plein écran et la sélection/suppression en lot.
+- **Réglages** — thème, taille du texte, langue, **Format monétaire** (devise et séparateur décimal), dispositions par écran (grille ou lignes) et champs facultatifs par type de liste (notes et photos sur l'affichage de l'élément et l'écran d'édition).
+- **Sauvegarde** — exportez et importez un fichier JSON incluant les photos redimensionnées et les coffres chiffrés (jusqu'à 100 Mo), avec des actions protégées de suppression totale et de réinitialisation d'usine.
+- **Métadonnées** — les formulaires d'édition affichent les dates de création et de mise à jour des listes, collections et éléments.
 
 ## Captures d'écran
 
@@ -70,7 +72,9 @@ Tout fonctionne **sur l'appareil** : vos données vivent dans une base de donné
 | ORM | Drizzle ORM (query builder sur un `DatabaseHandle` partagé) |
 | Validation | Schémas Zod comme source unique de vérité pour les lignes stockées |
 | Web | react-native-web |
-| État | Context API (AppContext + ConfigContext) |
+| État | Context API (AppContext + ConfigContext + ToastContext) |
+| Photos | expo-image-picker, expo-image-manipulator, expo-file-system |
+| Sauvegarde | expo-sharing, expo-document-picker, module local listly-share |
 | i18n | Système maison (en, es, ca, gl, eu, fr, de, pt, it) |
 
 ## Développement
@@ -114,6 +118,8 @@ Cela démarre Metro Bundler. Ensuite :
 | `npm test` | Lance la suite Vitest |
 | `npm run test:watch` | Lance Vitest en mode watch |
 | `npm run test:all` | typecheck + lint + tests (la porte locale complète) |
+| `npm run screenshots` | Capture le jeu de captures de la version (Playwright) |
+| `npm run i18n` | Gère les clés de traduction dans les 9 langues |
 
 ### Tests
 
@@ -127,16 +133,19 @@ Cela démarre Metro Bundler. Ensuite :
 
 ```
 ListlyApp/
+  modules/       — module Expo local (listly-share)
+  patches/       — correctifs natifs patch-package
+  scripts/       — outils assets, i18n, captures et fixtures
   src/
     components/    — composants d'UI réutilisables
     constants/     — thèmes, types, couleurs, icônes
-    context/       — AppContext, ConfigContext (état global)
+    context/       — AppContext, ConfigContext, ToastContext (état global)
     database/      — moteurs SQLite/sql.js, dépôts, migrations, schéma Drizzle
     hooks/         — hooks maison
     i18n/          — traductions (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — composants d'écran (PascalCase)
-    utils/         — formateurs, plateforme, langue
+    utils/         — formateurs, recherche, numérique, photos, plateforme
 ```
 
 ### Base de données

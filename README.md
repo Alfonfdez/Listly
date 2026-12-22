@@ -18,16 +18,18 @@ Everything runs **on-device**: your data lives in a local SQLite database (sql.j
 
 - **Lists** — create as many lists as you like, each with its own icon and color, and pick between two kinds of list: **Standard** checklists or **Numeric** lists with an amount and quantity per item.
 - **Items** — add items quickly from the bottom bar, check them off, and open an item to add a **note** or a **photo** (gallery on every platform, camera on iOS and Android).
-- **Numeric lists** — give each item an amount and a quantity; the list header shows a **value progress bar** (always visible, e.g. `3.20 / 22.17 · 14.43 %`) and each item shows its line total (amount × quantity). Tapping an item's amount when it is empty or `0.00` clears the field so you can type a price straight away.
+- **Numeric lists** — give each item an amount and a quantity; the list header shows a **value progress bar** (always visible, e.g. `3.20 / 22.17 · 14.43 %`) and each item shows its line total (amount × quantity). Tapping an item's amount when it is empty or `0.00` clears the field so you can type a price straight away, adjust quantities with the stepper or keyboard, and use the built-in **calculator** for quick sums.
 - **Collections** — group lists into collections (folders) such as *Home* or *Work*, and drag a list onto a collection to move it in.
 - **Drag & drop** — reorder lists and items by long-press and drag; persisted through a `position` column.
 - **Locked lists** — protect a list with a passphrase; its items are encrypted **on-device** with AES-256-GCM. If you forget the passphrase there is no recovery.
 - **Duplicate, copy & merge** — duplicate a whole list, copy a list with or without its notes, copy selected items into another list, or merge items into another list. Copying a numeric list also includes each item's amount × quantity = line total and the Total/Done sums.
 - **Sorting** — sort a list manually, by name, or by the time each item was added, ascending or descending.
-- **Select mode** — enter select mode from the header to multi-select items and delete them (or select many lists at once) in one go.
-- **Search** — filter lists and items from the header search on Home, Lists, and inside a list.
-- **Settings** — theme, text size, language, per-screen layouts (grid or rows), and per-list-kind optional fields (notes and photos on the item display and the edit screen).
-- **Data backup** — export your whole database as a JSON snapshot and import it back at any time, with guarded delete-all and factory-reset actions.
+- **Select mode** — enter select mode from the header to pick everything visible with **Select all / Deselect all**, then bulk-delete items, lists, collections or photos in one go; selection and select-all act only on the filtered visible set.
+- **Search** — filter lists, collections, items and photos from the header search; multi-term queries match across list names and item names, and the in-field clear button resets the query without closing search.
+- **Photos library** — browse every item photo by collection and list, with a summary of total size and backup usage, missing-reference cleanup, search, shared-owner details, a fullscreen viewer and bulk selection/delete.
+- **Settings** — theme, text size, language, **Money format** (currency and decimal separator), per-screen layouts (grid or rows), and per-list-kind optional fields (notes and photos on the item display and the edit screen).
+- **Data backup** — export and import a JSON snapshot that embeds resized photos and encrypted vaults (up to 100 MB), with guarded delete-all and factory-reset actions.
+- **Metadata** — edit forms show Created and Updated timestamps for lists, collections and items.
 
 ## Screenshots
 
@@ -70,7 +72,9 @@ Everything runs **on-device**: your data lives in a local SQLite database (sql.j
 | ORM | Drizzle ORM (query builder over a shared `DatabaseHandle`) |
 | Validation | Zod schemas as single source of truth for stored rows |
 | Web | react-native-web |
-| State | Context API (AppContext + ConfigContext) |
+| State | Context API (AppContext + ConfigContext + ToastContext) |
+| Photos | expo-image-picker, expo-image-manipulator, expo-file-system |
+| Backup | expo-sharing, expo-document-picker, local listly-share module |
 | i18n | Custom system (en, es, ca, gl, eu, fr, de, pt, it) |
 
 ## Development
@@ -114,6 +118,8 @@ This starts Metro Bundler. Then:
 | `npm test` | Run the Vitest suite |
 | `npm run test:watch` | Run Vitest in watch mode |
 | `npm run test:all` | typecheck + lint + tests (the full local gate) |
+| `npm run screenshots` | Capture the release screenshot set (Playwright) |
+| `npm run i18n` | Manage translation keys across all 9 language packs |
 
 ### Testing
 
@@ -127,16 +133,19 @@ This starts Metro Bundler. Then:
 
 ```
 ListlyApp/
+  modules/       — local Expo module (listly-share)
+  patches/       — patch-package native fixes
+  scripts/       — asset, i18n, screenshot and fixture tooling
   src/
     components/    — reusable UI components
     constants/     — themes, types, colors, icons
-    context/       — AppContext, ConfigContext (global state)
+    context/       — AppContext, ConfigContext, ToastContext (global state)
     database/      — SQLite/sql.js engines, repositories, migrations, Drizzle schema
     hooks/         — custom hooks
     i18n/          — translations (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — screen components (PascalCase)
-    utils/         — formatters, platform, language
+    utils/         — formatters, search, numeric, photos, platform
 ```
 
 ### Database

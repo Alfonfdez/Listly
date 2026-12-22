@@ -3179,3 +3179,8 @@ pm run test:all green.
 - Add useSearchClear so SearchBar and OptionPickerSearchField clear text and refocus their inputs.
 - Guard the Android backup share alert action with the busy guard and handle rejected photo-section callbacks through runSafely/logError.
 - Remove the unused runResultOf Drizzle helper; add hook/guard/rejection tests and update specs, roadmap and harness baseline (406 files / 2636 tests).
+
+[2026-12-23] docs | AGENTS.md, README.ca.md, README.de.md, README.es.md, README.eu.md, README.fr.md, README.gl.md, README.it.md, README.md, README.pt.md, docs/assets.md, docs/harnesses.md, docs/programming-concepts.md, docs/upgrade-testing.md, spec/constitution/1-mission.md, spec/constitution/2-tech-stack.md, spec/constitution/5-validations.md, spec/constitution/6-screens.md, spec/constitution/7-platform-differences.md, spec/features/002-db-design/1-spec.md
+- Sync all 9 READMEs with the current feature set (Photos library, calculator, quantity stepper, Money format, photo backup/vaults, metadata, selection UX), fix the six stale 1.2.0 version rows to 1.3.0, and refresh tech-stack, commands and project layout.
+- Update AGENTS, tech-stack, mission, validation, screens and platform-difference docs for Expo 57.0.34, schema 11, current modules/repositories/limits, Photos, and remove stale web splash documentation.
+- Refresh harness docs (sharp devDependency, tooling guards, generic E2E note), programming concepts (drawer, snake_case keys, FlatList, ScreenShell, CNG) and the database design spec to schema 11.

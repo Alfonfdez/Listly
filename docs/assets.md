@@ -29,6 +29,8 @@ node scripts/gen-assets.mjs
 ```json
 {
   "expo": {
+    "name": "Listly",
+    "slug": "listly",
     "icon": "./assets/icon.png",
     "android": {
       "adaptiveIcon": {
@@ -36,15 +38,14 @@ node scripts/gen-assets.mjs
         "backgroundColor": "#E6F4FE",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "allowBackup": false,
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-sqlite",
-      "expo-sharing",
-      "react-native-quick-crypto",
       [
         "expo-splash-screen",
         {
@@ -52,8 +53,17 @@ node scripts/gen-assets.mjs
           "resizeMode": "contain",
           "backgroundColor": "#0F172A"
         }
-      ]
-    ]
+      ],
+      "expo-sqlite",
+      "expo-sharing",
+      "react-native-quick-crypto"
+    ],
+    "owner": "alfonfdez",
+    "extra": {
+      "eas": {
+        "projectId": "5ecab19f-a756-4fc6-92f4-63a4b9b496ce"
+      }
+    }
   }
 }
 ```
@@ -65,10 +75,6 @@ node scripts/gen-assets.mjs
 - **Size**: Each file must not exceed 1 MB.
 - **Compatibility**: Files must be readable by Expo's build system (EAS Build and expo publish).
 
-## Web splash screen
+## Startup behavior
 
-The native Expo splash (`expo-splash-screen` plugin in `app.json`) only works on native builds. On web, an in-app `SplashScreen` component in `App.tsx` handles the loading screen:
-
-- Logo (`icon.png`) centered, 80 × 80 px, borderRadius 20.
-- Background: the current theme's `background` color.
-- Logo fades in and springs to scale on mount; the screen exits with a 400 ms fade/scale-out once the database is ready.
+The native Expo splash (`expo-splash-screen` plugin in `app.json`) only works on native builds. `App.tsx` calls `SplashScreen.preventAutoHideAsync()` on native, renders nothing while the database initializes, and calls `SplashScreen.hideAsync()` once initialization settles. On web there is no custom in-app splash screen: the page stays blank until the database is ready.
