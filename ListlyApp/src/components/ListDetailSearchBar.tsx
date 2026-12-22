@@ -6,7 +6,6 @@ interface Props {
   visible: boolean;
   query: string;
   onQueryChange: (text: string) => void;
-  onClose: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -15,7 +14,6 @@ export default function ListDetailSearchBar({
   visible,
   query,
   onQueryChange,
-  onClose,
   style,
 }: Props) {
   const labels = useLabels();
@@ -28,7 +26,6 @@ export default function ListDetailSearchBar({
         placeholder={labels.item_search_placeholder}
         value={query}
         onChangeText={onQueryChange}
-        onClose={onClose}
         autoFocus
       />
     </View>

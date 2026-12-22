@@ -20,7 +20,6 @@ interface Props {
   searchActive: boolean;
   query: string;
   onQueryChange: (text: string) => void;
-  onSearchClose: () => void;
   selectMode: boolean;
   selectedIds: ReadonlySet<number>;
   selectedCollectionIds: ReadonlySet<number>;
@@ -53,7 +52,6 @@ export default function ListsView({
   searchActive,
   query,
   onQueryChange,
-  onSearchClose,
   selectMode,
   selectedIds,
   selectedCollectionIds,
@@ -104,7 +102,6 @@ export default function ListsView({
         searchActive={searchActive}
         query={query}
         onQueryChange={onQueryChange}
-        onSearchClose={onSearchClose}
         selectMode={selectMode}
         selectableCount={selectableCount}
         allSelected={allSelected}

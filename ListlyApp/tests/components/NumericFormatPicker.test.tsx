@@ -79,6 +79,26 @@ describe('NumericFormatPicker', () => {
     expect(plain.queryByPlaceholderText(en.common_search)).toBeNull();
   });
 
+  it('clears the picker search without closing the modal', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const view = await render(
+      <NumericFormatPicker<'EUR' | 'USD'>
+        {...baseProps({ searchable: true, onClose })}
+      />,
+    );
+    const input = view.getByPlaceholderText(en.common_search);
+    await user.type(input, 'Dol');
+    expect(view.queryByText('Euro')).toBeNull();
+    expect(view.getByText('Dollar')).toBeTruthy();
+
+    await user.press(view.getByLabelText(en.common_clear_search));
+    expect(view.getByPlaceholderText(en.common_search).props.value).toBe('');
+    expect(view.getByText('Euro')).toBeTruthy();
+    expect(view.getByText('Dollar')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('forwards selected option on confirm and cancel-only on close', async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();

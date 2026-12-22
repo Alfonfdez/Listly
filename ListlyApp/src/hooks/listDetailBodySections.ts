@@ -24,20 +24,17 @@ export interface SearchBarOptions {
   searchActive: boolean;
   query: string;
   setQuery: (query: string) => void;
-  closeSearch: () => void;
 }
 
 export function buildSearchBarProps({
   searchActive,
   query,
   setQuery,
-  closeSearch,
 }: SearchBarOptions): SearchBar {
   return {
     visible: searchActive,
     query,
     onQueryChange: setQuery,
-    onClose: closeSearch,
   };
 }
 

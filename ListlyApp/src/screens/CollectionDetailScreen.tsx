@@ -92,7 +92,6 @@ export default function CollectionDetailScreen() {
         searchActive={searchActive}
         query={query}
         onQueryChange={setQuery}
-        onSearchClose={closeSearch}
         selectMode={selectMode}
         selectedIds={selectedIds}
         selectedCollectionIds={EMPTY_SELECTION}

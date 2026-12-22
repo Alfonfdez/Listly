@@ -10,7 +10,6 @@ function baseProps(overrides: Partial<Parameters<typeof ListDetailSearchBar>[0]>
     visible: true,
     query: '',
     onQueryChange: vi.fn(),
-    onClose: vi.fn(),
     style: undefined,
     ...overrides,
   };
@@ -41,13 +40,18 @@ describe('ListDetailSearchBar', () => {
     expect(props.onQueryChange).toHaveBeenCalledWith('bread');
   });
 
-  it('forwards close presses', async () => {
+  it('forwards clear presses without closing the bar', async () => {
     const user = userEvent.setup();
-    const props = baseProps();
+    const props = baseProps({ query: 'milk' });
     const view = await render(<ListDetailSearchBar {...props} />);
 
-    await user.press(view.getByLabelText(en.common_close));
-    expect(props.onClose).toHaveBeenCalledTimes(1);
+    await user.press(view.getByLabelText(en.common_clear_search));
+    expect(props.onQueryChange).toHaveBeenCalledWith('');
+  });
+
+  it('hides the clear button while the query is empty', async () => {
+    const view = await render(<ListDetailSearchBar {...baseProps()} />);
+    expect(view.queryByLabelText(en.common_clear_search)).toBeNull();
   });
 
   it('applies the passed wrapper style', async () => {

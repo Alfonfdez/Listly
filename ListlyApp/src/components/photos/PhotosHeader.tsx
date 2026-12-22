@@ -15,7 +15,6 @@ interface Props {
   searchActive: boolean;
   query: string;
   onQueryChange: (text: string) => void;
-  onSearchClose: () => void;
 }
 
 /** Photos screen header: summary card, missing-reference warning and search bar. */
@@ -28,7 +27,6 @@ export default function PhotosHeader({
   searchActive,
   query,
   onQueryChange,
-  onSearchClose,
 }: Props) {
   const labels = useLabels();
 
@@ -50,7 +48,6 @@ export default function PhotosHeader({
           placeholder={labels.photos_search_placeholder}
           value={query}
           onChangeText={onQueryChange}
-          onClose={onSearchClose}
         />
       ) : null}
     </View>

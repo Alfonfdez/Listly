@@ -323,6 +323,7 @@ export const de: Translations = {
   settings_delete_all_error: 'Die Daten konnten nicht gelöscht werden.',
   settings_factory_reset_error: 'Die App konnte nicht zurückgesetzt werden.',
   common_search: 'Suchen',
+  common_clear_search: 'Suche löschen',
   select_selected: (n: number) => `${n} ausgewählt`,
   select_all: 'Alle auswählen',
   deselect_all: 'Alle abwählen',

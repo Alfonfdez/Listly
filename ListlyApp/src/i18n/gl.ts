@@ -323,6 +323,7 @@ export const gl: Translations = {
   settings_delete_all_error: 'Non se puideron eliminar os datos.',
   settings_factory_reset_error: 'Non se puido restablecer a aplicación.',
   common_search: 'Buscar',
+  common_clear_search: 'Borrar a busca',
   select_selected: (n: number) => `${n} seleccionado${n === 1 ? '' : 's'}`,
   select_all: 'Seleccionar todo',
   deselect_all: 'Desmarcar todo',

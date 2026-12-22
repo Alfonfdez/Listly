@@ -323,6 +323,7 @@ export const eu: Translations = {
   settings_delete_all_error: 'Ezin izan dira datuak ezabatu.',
   settings_factory_reset_error: 'Ezin izan da aplikazioa berrezarri.',
   common_search: 'Bilatu',
+  common_clear_search: 'Garbitu bilaketa',
   select_selected: (n: number) => `${n} hautatuta`,
   select_all: 'Hautatu guztiak',
   deselect_all: 'Desautatu guztiak',

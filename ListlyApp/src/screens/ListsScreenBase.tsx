@@ -95,7 +95,6 @@ export default function ListsScreenBase({
         searchActive={searchActive}
         query={query}
         onQueryChange={setQuery}
-        onSearchClose={closeSearch}
         selectMode={selectMode}
         selectedIds={selectedIds}
         selectedCollectionIds={selectedCollectionIds}

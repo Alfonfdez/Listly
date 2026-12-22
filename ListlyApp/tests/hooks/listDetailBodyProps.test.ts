@@ -27,7 +27,6 @@ const ITEM: Item = {
 
 function baseOptions() {
   const setQuery = vi.fn();
-  const closeSearch = vi.fn();
   const openSortModal = vi.fn();
   const completeAll = vi.fn(async () => {});
   const uncompleteAll = vi.fn(async () => {});
@@ -56,7 +55,6 @@ function baseOptions() {
     selectMode: false,
     query: '',
     setQuery,
-    closeSearch,
     header: 'Header',
     itemCount: 3,
     noResults: false,
@@ -94,7 +92,6 @@ function baseOptions() {
   return {
     options,
     setQuery,
-    closeSearch,
     openSortModal,
     completeAll,
     uncompleteAll,
@@ -125,7 +122,6 @@ describe('buildListDetailBodyProps', () => {
       visible: true,
       query: 'milk',
       onQueryChange: base.setQuery,
-      onClose: base.closeSearch,
     });
 
     const selectMode = buildListDetailBodyProps({

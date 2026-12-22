@@ -15,7 +15,6 @@ function baseProps() {
     searchActive: false,
     query: '',
     onQueryChange: vi.fn(),
-    onSearchClose: vi.fn(),
   };
 }
 
@@ -55,7 +54,7 @@ describe('PhotosHeader', () => {
     expect(view.getByLabelText(en.photos_show_all)).toBeTruthy();
   });
 
-  it('shows search and forwards query/close callbacks', async () => {
+  it('shows search and forwards query/clear callbacks', async () => {
     const user = userEvent.setup();
     const props = { ...baseProps(), searchActive: true, query: 'sunset' };
     const view = await render(<PhotosHeader {...props} />);
@@ -65,8 +64,16 @@ describe('PhotosHeader', () => {
     input.props.onChangeText('beach');
     expect(props.onQueryChange).toHaveBeenCalledWith('beach');
 
-    await user.press(view.getByLabelText(en.common_close));
-    expect(props.onSearchClose).toHaveBeenCalledTimes(1);
+    await user.press(view.getByLabelText(en.common_clear_search));
+    expect(props.onQueryChange).toHaveBeenLastCalledWith('');
+  });
+
+  it('hides the clear button while the query is empty', async () => {
+    const view = await render(
+      <PhotosHeader {...baseProps()} searchActive query="" />,
+    );
+    expect(view.getByPlaceholderText(en.photos_search_placeholder)).toBeTruthy();
+    expect(view.queryByLabelText(en.common_clear_search)).toBeNull();
   });
 
   it('keeps search visible in select mode when searchActive is true', async () => {

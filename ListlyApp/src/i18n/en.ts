@@ -321,6 +321,7 @@ export const en = {
   settings_delete_all_error: 'Could not delete the data.',
   settings_factory_reset_error: 'Could not reset the app.',
   common_search: 'Search',
+  common_clear_search: 'Clear search',
   select_selected: (n: number) => `${n} selected`,
   select_all: 'Select all',
   deselect_all: 'Deselect all',

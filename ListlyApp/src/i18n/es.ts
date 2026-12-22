@@ -324,6 +324,7 @@ export const es: Translations = {
   settings_delete_all_error: 'No se pudieron eliminar los datos.',
   settings_factory_reset_error: 'No se pudo restablecer la aplicación.',
   common_search: 'Buscar',
+  common_clear_search: 'Borrar búsqueda',
   select_selected: (n: number) => `${n} seleccionado${n === 1 ? '' : 's'}`,
   select_all: 'Seleccionar todo',
   deselect_all: 'Deseleccionar todo',

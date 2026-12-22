@@ -13,7 +13,6 @@ function baseProps(overrides: Partial<Parameters<typeof ListsViewHeader>[0]> = {
     searchActive: false,
     query: '',
     onQueryChange: vi.fn(),
-    onSearchClose: vi.fn(),
     selectMode: false,
     selectableCount: 0,
     allSelected: false,
@@ -34,7 +33,7 @@ describe('ListsViewHeader', () => {
     expect(view.queryByTestId('select-all-row')).toBeNull();
   });
 
-  it('shows search and forwards query/close callbacks', async () => {
+  it('shows search and forwards query/clear callbacks', async () => {
     const user = userEvent.setup();
     const props = baseProps({ searchActive: true, query: 'milk' });
     const view = await render(<ListsViewHeader {...props} />);
@@ -44,8 +43,16 @@ describe('ListsViewHeader', () => {
     input.props.onChangeText('bread');
     expect(props.onQueryChange).toHaveBeenCalledWith('bread');
 
-    await user.press(view.getByLabelText(en.common_close));
-    expect(props.onSearchClose).toHaveBeenCalledTimes(1);
+    await user.press(view.getByLabelText(en.common_clear_search));
+    expect(props.onQueryChange).toHaveBeenLastCalledWith('');
+  });
+
+  it('hides the clear button while the query is empty', async () => {
+    const view = await render(
+      <ListsViewHeader {...baseProps({ searchActive: true, query: '' })} />,
+    );
+    expect(view.getByPlaceholderText(en.home_search_placeholder)).toBeTruthy();
+    expect(view.queryByLabelText(en.common_clear_search)).toBeNull();
   });
 
   it('hides select-all when inactive or empty and shows it when active', async () => {

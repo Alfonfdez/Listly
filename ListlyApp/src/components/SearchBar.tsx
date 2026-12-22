@@ -1,8 +1,8 @@
-import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TextInput, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { useLabels } from '../hooks/useLabels';
+import SearchClearButton from './SearchClearButton';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
@@ -12,14 +12,12 @@ interface Props {
   placeholder: string;
   value: string;
   onChangeText: (text: string) => void;
-  onClose: () => void;
   autoFocus?: boolean;
 }
 
-export default function SearchBar({ placeholder, value, onChangeText, onClose, autoFocus = false }: Props) {
+export default function SearchBar({ placeholder, value, onChangeText, autoFocus = false }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const labels = useLabels();
 
   return (
     <View style={[styles.container, { backgroundColor: c.surface, borderColor: c.border }]}>
@@ -32,9 +30,12 @@ export default function SearchBar({ placeholder, value, onChangeText, onClose, a
         onChangeText={onChangeText}
         autoFocus={autoFocus}
       />
-      <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel={labels.common_close}>
-        <Ionicons name={ICONS.closeCircle} size={ICON_SIZES.md} color={c.textSecondary} />
-      </TouchableOpacity>
+      {value.length > 0 ? (
+        <SearchClearButton
+          onClear={() => onChangeText('')}
+          style={styles.clearButton}
+        />
+      ) : null}
     </View>
   );
 }
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: SPACING.smMid,
   },
-  closeButton: {
+  clearButton: {
     marginLeft: SPACING.sm,
   },
 });

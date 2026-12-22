@@ -323,6 +323,7 @@ export const ca: Translations = {
   settings_delete_all_error: "No s'han pogut eliminar les dades.",
   settings_factory_reset_error: "No s'ha pogut restablir l'aplicació.",
   common_search: 'Cerca',
+  common_clear_search: 'Esborra la cerca',
   select_selected: (n: number) => `${n} seleccionat${n === 1 ? '' : 's'}`,
   select_all: 'Selecciona-ho tot',
   deselect_all: 'Desmarca-ho tot',
