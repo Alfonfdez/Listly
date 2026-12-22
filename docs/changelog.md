@@ -3069,3 +3069,8 @@ pm run test:all green.
 - Sweep every stored app photo file during delete-all/factory-reset, including orphan files and legacy vault photos, deduped with item-referenced URIs and deleted only after the wipe commits.
 - Add listStoredPhotoUris to photoStorage and cover stored orphan cleanup, dedupe, failed-wipe preservation and listing failure tolerance in tests.
 - Update content-addressing and settings-sections specs, roadmap and harness baseline (398 files / 2563 tests).
+
+[2026-12-22] fix | ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/hooks/useSelectSearchHeader.tsx, ListlyApp/src/hooks/listDetailBodySections.ts, ListlyApp/src/hooks/listDetailBodyProps.ts, ListlyApp/src/components/photos/PhotosHeader.tsx, ListlyApp/tests/components/ListsViewHeader.test.tsx, ListlyApp/tests/components/photos/PhotosHeader.test.tsx, ListlyApp/tests/hooks/listDetailBodySections.test.ts, ListlyApp/tests/hooks/listDetailBodyProps.test.ts, ListlyApp/tests/screens/HomeScreen.test.tsx, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx
+- Keep the search bar visible and functional in select mode on list, item and photo screens, and allow the header search toggle while selecting.
+- Keep selection and select-all scoped to the filtered visible set and cover search-in-select behavior in header, hook and screen tests.
+- Update bulk-select, selection UX and photos specs, roadmap and harness baseline (398 files / 2568 tests).

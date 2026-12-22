@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import { fireEvent, render, waitFor, within, act } from '@testing-library/react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import PhotosScreen from '../../src/screens/PhotosScreen';
 import { buildAppMock, getAppStub, resetAppStub } from '../helpers/appStub';
 import { resetStub } from '../helpers/configStub';
@@ -112,6 +113,7 @@ describe('PhotosScreen selection', () => {
   beforeEach(() => {
     resetStub();
     resetAppStub();
+    nav.setOptions.mockClear();
     repoMocks.removePhotos.mockReset();
     repoMocks.removePhotos.mockResolvedValue({ refsRemoved: 1, filesReleased: 1 });
     repoMocks.removePhotoRefs.mockReset();
@@ -155,6 +157,23 @@ describe('PhotosScreen selection', () => {
     expect(selectionMocks.toggleItem).toHaveBeenCalledWith(photoRefKey({ itemId: 1, uri: URI_2 }));
   });
 
+  it('keeps search visible and functional in select mode', async () => {
+    const view = await render(<ScreenWithHeader screen={<PhotosScreen />} />);
+    fireEvent.press(view.getByLabelText('Search'));
+    const input = await view.findByPlaceholderText('Search photos');
+    await act(async () => {
+      input.props.onChangeText('Mil');
+    });
+
+    expect(view.getByPlaceholderText('Search photos').props.value).toBe('Mil');
+    expect(view.getByText('Select all photos')).toBeTruthy();
+    await fireEvent.press(view.getByTestId('select-all-row'));
+    expect(selectionMocks.toggleSelectAll).toHaveBeenCalledWith([
+      photoRefKey({ itemId: 1, uri: URI_1 }),
+      photoRefKey({ itemId: 1, uri: URI_2 }),
+    ]);
+  });
+
   it('deletes the selected references after confirmation', async () => {
     const view = await render(<PhotosScreen />);
 
@@ -174,3 +193,26 @@ describe('PhotosScreen selection', () => {
     expect(libraryMocks.reload).toHaveBeenCalled();
   });
 });
+
+function lastHeaderRight() {
+  const calls = nav.setOptions.mock.calls;
+  for (let i = calls.length - 1; i >= 0; i--) {
+    const opts = calls[i]?.[0];
+    if (opts && 'headerRight' in opts) return opts;
+  }
+  return undefined;
+}
+
+function ScreenWithHeader({ screen }: { screen: ReactNode }) {
+  const [header, setHeader] = useState<(() => ReactNode) | null>(null);
+  useEffect(() => {
+    const opts = lastHeaderRight() as { headerRight?: () => ReactNode } | undefined;
+    setHeader(() => opts?.headerRight ?? null);
+  }, []);
+  return (
+    <View>
+      {screen}
+      {header ? header() : null}
+    </View>
+  );
+}

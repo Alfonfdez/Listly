@@ -90,7 +90,7 @@ export default function ListsScreenBase({
         mode={mode}
         variant={config[listsLayoutKey]}
         collectionsVariant={collectionsLayoutKey ? config[collectionsLayoutKey] : LIST_LAYOUTS.grid}
-        searchActive={searchActive && !selectMode}
+        searchActive={searchActive}
         query={query}
         onQueryChange={setQuery}
         onSearchClose={closeSearch}

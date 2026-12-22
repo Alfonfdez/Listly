@@ -52,6 +52,7 @@ chip on cards, instead of a small circle drawn over the icon.
    - Bulk delete, pin/unpin, drag/reorder, search filtering, locked-list rules
      and the existing confirmations are unchanged.
    - Selection acts on the filtered/visible set only.
+  - The header search toggle and inline search bar stay visible and functional in select mode, so the filtered set can always be seen and edited.
 5. **No new gestures**; the header toggle and the action bar stay as they are.
 
 ## Acceptance criteria

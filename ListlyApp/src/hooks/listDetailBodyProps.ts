@@ -67,7 +67,6 @@ export function buildListDetailBodyProps({
     keyboardHeight,
     searchBar: buildSearchBarProps({
       searchActive,
-      selectMode,
       query,
       setQuery,
       closeSearch,

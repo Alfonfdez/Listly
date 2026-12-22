@@ -3664,6 +3664,14 @@ Status: done.
 - Phone smoke (release APK on `R5CX303MYNH`): built/installed APK, verified Home data unchanged, force-stopped at OS font scale 1.0, logcat clean; destructive wipe path not exercised on real data (covered by unit tests).
 - Spec: spec/features/043-photo-content-addressing/1-spec.md, spec/features/015-settings-sections/1-spec.md.
 
+## Select-mode search visibility
+
+Status: done.
+
+- Kept the search bar visible and functional in select mode across Home/Lists/Collections/Collection detail, ListDetail and Photos: removed the `!selectMode` search hides and the `toggleSearch` guard, and kept selection/select-all scoped to the filtered visible set.
+- Tests: `ListsViewHeader`, `PhotosHeader`, `HomeScreen`, `CollectionDetailScreen`, `ListDetailScreen`, `PhotosScreen.selection`, `listDetailBodySections` and `listDetailBodyProps` cover search in select mode and filtered select-all. Gate: `npm run test:all` green (398 files / 2568 tests), harness baseline updated.
+- Specs: spec/features/010-bulk-select-delete/1-spec.md, spec/features/045-selection-ux/1-spec.md, spec/features/042-photos-library/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

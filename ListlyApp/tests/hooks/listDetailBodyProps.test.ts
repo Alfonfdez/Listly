@@ -133,7 +133,7 @@ describe('buildListDetailBodyProps', () => {
       searchActive: true,
       selectMode: true,
     });
-    expect(selectMode.searchBar.visible).toBe(false);
+    expect(selectMode.searchBar.visible).toBe(true);
 
     const inactive = buildListDetailBodyProps({ ...base.options, searchActive: false });
     expect(inactive.searchBar.visible).toBe(false);

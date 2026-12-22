@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { render, fireEvent, within } from '@testing-library/react-native';
+import { render, fireEvent, within, waitFor, act } from '@testing-library/react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import CollectionDetailScreen from '../../src/screens/CollectionDetailScreen';
@@ -127,6 +127,22 @@ describe('CollectionDetailScreen', () => {
 
     fireEvent.press(row);
     expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1, 2], []);
+  });
+
+  it('keeps search visible and filters the select-all set in select mode', async () => {
+    selectMocks.selectMode = true;
+    const view = await renderWithHeader();
+    fireEvent.press(view.getByLabelText('Search'));
+    const searchInput = await view.findByPlaceholderText('Search lists and items...');
+    await act(async () => {
+      searchInput.props.onChangeText('Groc');
+    });
+
+    await waitFor(() => expect(view.queryByText('Errands')).toBeNull());
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('1 item')).toBeTruthy();
+    await fireEvent.press(row);
+    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1], []);
   });
 
   it('renders exactly one screen shell (no nested safe-area inset)', async () => {

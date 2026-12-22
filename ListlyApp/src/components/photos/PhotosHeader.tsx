@@ -13,7 +13,6 @@ interface Props {
   onToggleMissing: () => void;
   onRemoveMissing: () => void;
   searchActive: boolean;
-  selectMode: boolean;
   query: string;
   onQueryChange: (text: string) => void;
   onSearchClose: () => void;
@@ -27,7 +26,6 @@ export default function PhotosHeader({
   onToggleMissing,
   onRemoveMissing,
   searchActive,
-  selectMode,
   query,
   onQueryChange,
   onSearchClose,
@@ -47,7 +45,7 @@ export default function PhotosHeader({
         />
       ) : null}
 
-      {searchActive && !selectMode ? (
+      {searchActive ? (
         <SearchBar
           placeholder={labels.photos_search_placeholder}
           value={query}
