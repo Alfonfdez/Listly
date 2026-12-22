@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { NUMERIC_LAYOUTS, type NumericLayout } from '../constants/types';
 
 type NumericFieldsVariant = 'add' | 'form';
-type NumericFieldsMode = 'inline' | 'stacked' | 'wide';
 
 interface Props {
   testID: string;
   variant: NumericFieldsVariant;
-  layout: NumericFieldsMode;
+  layout: NumericLayout;
   amount: ReactNode;
   quantity: ReactNode;
   total: ReactNode;
@@ -52,7 +52,7 @@ export default function NumericFieldsLayout({
     ? { ...rowStyle, flexWrap: 'wrap' as const, rowGap: metrics.gap }
     : rowStyle;
 
-  if (layout === 'inline') {
+  if (layout === NUMERIC_LAYOUTS.inline) {
     return (
       <View
         testID={testID}
@@ -65,7 +65,7 @@ export default function NumericFieldsLayout({
     );
   }
 
-  if (layout === 'wide') {
+  if (layout === NUMERIC_LAYOUTS.wide) {
     return (
       <View testID={testID} style={stackStyle}>
         {amount}

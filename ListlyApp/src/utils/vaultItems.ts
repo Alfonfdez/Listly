@@ -1,5 +1,6 @@
 import type { UnlockedItems, VaultItemRecord } from '../database/repositories/vaultRepo';
 import { isAppPhotoUri, parseItemPhotos } from './itemPhotos';
+import { isOn, toFlag } from './flags';
 
 export interface VaultItemData {
   name: string;
@@ -26,7 +27,7 @@ export function addVaultItem(
     id,
     list_id: listId,
     name: data.name,
-    checked: 0 as const,
+    checked: toFlag(false),
     note: data.note,
     pictures: data.pictures,
     position: current.reduce((max, i) => Math.max(max, i.position), -1) + 1,
@@ -59,7 +60,7 @@ export function removeVaultItems(current: UnlockedItems, ids: readonly number[])
 export function toggleVaultItem(current: UnlockedItems, id: number, stamp: string): UnlockedItems {
   return current.map(item =>
     item.id === id
-      ? { ...item, checked: item.checked === 1 ? (0 as const) : (1 as const), updated_at: stamp }
+      ? { ...item, checked: toFlag(!isOn(item.checked)), updated_at: stamp }
       : item);
 }
 
@@ -68,12 +69,12 @@ export function setVaultAllChecked(
   checked: boolean,
   stamp: string,
 ): UnlockedItems {
-  const flag = checked ? (1 as const) : (0 as const);
+  const flag = toFlag(checked);
   return current.map(item => ({ ...item, checked: flag, updated_at: stamp }));
 }
 
 export function removeCompletedVaultItems(current: UnlockedItems): UnlockedItems {
-  return current.filter(item => item.checked !== 1);
+  return current.filter(item => !isOn(item.checked));
 }
 
 /**

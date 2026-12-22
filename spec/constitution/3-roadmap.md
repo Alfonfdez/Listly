@@ -3709,6 +3709,16 @@ Status: done.
 - Tests: `vaultItems.test.ts` and `useVaultSession.test.ts` cover released photo collection, remaining-reference/data-URI filtering, success/failure delete ordering, deleteMany/deleteCompleted and cleanup failure logging. Gate: `npm run test:all` green (399 files / 2596 tests), harness baseline updated.
 - Specs: spec/features/027-locked-lists/1-spec.md, spec/features/011-item-pictures/1-spec.md, spec/features/043-photo-content-addressing/1-spec.md.
 
+## Constants and tokens cleanup
+
+Status: done.
+
+- Added `NUMERIC_LAYOUTS`, `PHOTO_DELETE_TARGET_KINDS` and `ITEM_NAME_DUPLICATE` tokens and replaced the repeated inline/stacked/wide, refs/uris/empty and item_name_duplicate literals across hooks/components.
+- Derived `CurrencyId`, `CurrencyLabelKey`, `CURRENCY_IDS` and `CURRENCY_OPTIONS` from one currency definitions table; moved the modal footer role tokens into `constants/uiTokens.ts`; used `isOn`/`toFlag` for vault/item flag checks.
+- Tests: extended `tests/constants/uiLiterals.test.ts` for the new tokens and currency parity; existing suites unchanged. Gate: `npm run test:all` green (399 files / 2598 tests), harness baseline updated.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

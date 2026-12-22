@@ -7,6 +7,7 @@ import {
   FIELD_HEIGHT,
   ITEM_FIELD_LINE_HEIGHT,
 } from '../constants/layout';
+import { NUMERIC_LAYOUTS } from '../constants/types';
 import { TYPE_SCALE } from '../constants/typography';
 import { scaledControlHeight } from '../utils/formatters';
 
@@ -14,7 +15,7 @@ import { scaledControlHeight } from '../utils/formatters';
 export function useAddItemBarLayout() {
   const fs = useFontSize();
   const { fontScale } = useWindowDimensions();
-  const stacked = useNumericLayout() !== 'inline';
+  const stacked = useNumericLayout() !== NUMERIC_LAYOUTS.inline;
   const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
   const noteLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
   const noteInputHeight = noteLineHeight * ADD_ITEM_NOTE_LINES + ADD_ITEM_NOTE_VERTICAL_PADDING * 2;

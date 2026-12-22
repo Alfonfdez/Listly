@@ -1,84 +1,7 @@
-export const CURRENCY_NONE = 'none';
+export const CURRENCY_NONE = 'none' as const;
 export const CURRENCY_NONE_LABEL_KEY = 'currency_none' as const;
 
-export const CURRENCY_IDS = [
-  'none',
-  'currency_euro',
-  'currency_usd',
-  'currency_gbp',
-  'currency_jpy',
-  'currency_chf',
-  'currency_cad',
-  'currency_aud',
-  'currency_nzd',
-  'currency_sek',
-  'currency_nok',
-  'currency_dkk',
-  'currency_pln',
-  'currency_czk',
-  'currency_huf',
-  'currency_ron',
-  'currency_try',
-  'currency_brl',
-  'currency_inr',
-  'currency_krw',
-  'currency_cny',
-  'currency_thb',
-  'currency_sgd',
-  'currency_myr',
-  'currency_php',
-  'currency_idr',
-  'currency_vnd',
-  'currency_zar',
-  'currency_ils',
-  'currency_aed',
-  'currency_sar',
-] as const;
-
-export type CurrencyId = (typeof CURRENCY_IDS)[number];
-
-export type CurrencyLabelKey =
-  | 'currency_none'
-  | 'currency_euro'
-  | 'currency_usd'
-  | 'currency_gbp'
-  | 'currency_jpy'
-  | 'currency_chf'
-  | 'currency_cad'
-  | 'currency_aud'
-  | 'currency_nzd'
-  | 'currency_sek'
-  | 'currency_nok'
-  | 'currency_dkk'
-  | 'currency_pln'
-  | 'currency_czk'
-  | 'currency_huf'
-  | 'currency_ron'
-  | 'currency_try'
-  | 'currency_brl'
-  | 'currency_inr'
-  | 'currency_krw'
-  | 'currency_cny'
-  | 'currency_thb'
-  | 'currency_sgd'
-  | 'currency_myr'
-  | 'currency_php'
-  | 'currency_idr'
-  | 'currency_vnd'
-  | 'currency_zar'
-  | 'currency_ils'
-  | 'currency_aed'
-  | 'currency_sar';
-
-export interface CurrencyOption {
-  id: CurrencyId;
-  symbol: string;
-  /** ISO 4217 code, used for plain-text clipboard copies (empty for none). */
-  code: string;
-  labelKey: CurrencyLabelKey;
-}
-
-export const CURRENCY_OPTIONS: CurrencyOption[] = [
+const CURRENCY_DEFS = [
   { id: CURRENCY_NONE, symbol: '', code: '', labelKey: CURRENCY_NONE_LABEL_KEY },
   { id: 'currency_euro', symbol: '€', code: 'EUR', labelKey: 'currency_euro' },
   { id: 'currency_usd', symbol: '$', code: 'USD', labelKey: 'currency_usd' },
@@ -110,7 +33,21 @@ export const CURRENCY_OPTIONS: CurrencyOption[] = [
   { id: 'currency_ils', symbol: '₪', code: 'ILS', labelKey: 'currency_ils' },
   { id: 'currency_aed', symbol: 'AED', code: 'AED', labelKey: 'currency_aed' },
   { id: 'currency_sar', symbol: 'SAR', code: 'SAR', labelKey: 'currency_sar' },
-];
+] as const;
+
+export type CurrencyId = (typeof CURRENCY_DEFS)[number]['id'];
+export type CurrencyLabelKey = (typeof CURRENCY_DEFS)[number]['labelKey'];
+
+export interface CurrencyOption {
+  id: CurrencyId;
+  symbol: string;
+  /** ISO 4217 code, used for plain-text clipboard copies (empty for none). */
+  code: string;
+  labelKey: CurrencyLabelKey;
+}
+
+export const CURRENCY_OPTIONS: readonly CurrencyOption[] = CURRENCY_DEFS;
+export const CURRENCY_IDS = CURRENCY_DEFS.map(option => option.id) as [CurrencyId, ...CurrencyId[]];
 
 export function getCurrencySymbol(currency: CurrencyId): string {
   return CURRENCY_OPTIONS.find(option => option.id === currency)?.symbol ?? '';

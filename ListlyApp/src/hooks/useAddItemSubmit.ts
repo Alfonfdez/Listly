@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { itemRepo } from '../database';
 import type { Item } from '../database/types';
-import { DuplicateItemNameError } from '../constants/domainErrors';
+import { DuplicateItemNameError, ITEM_NAME_DUPLICATE } from '../constants/domainErrors';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import { serializeItemPhotos } from '../utils/itemPhotos';
 import type { useItemDraft } from './useItemDraft';
@@ -74,7 +74,7 @@ export function useAddItemSubmit({
           : await itemRepo.create({ list_id: listId, checked: 0, ...data });
       } catch (err) {
         if (err instanceof DuplicateItemNameError) {
-          draft.setNameError('item_name_duplicate');
+          draft.setNameError(ITEM_NAME_DUPLICATE);
         } else {
           logError(ERROR_SCOPE.addItem, err);
         }

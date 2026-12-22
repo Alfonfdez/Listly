@@ -4,17 +4,19 @@ import {
   ACTION_TONES,
   CALC_KEY_BG_TONES,
   CALC_KEY_FG_TONES,
-  MODAL_MESSAGE_SIZES,
-  MODAL_MESSAGE_TONES,
-  MODAL_TONES,
-  PHOTO_BACKUP_TONES,
-  VAULT_ACTION_VARIANTS,
-} from '../../src/constants/types';
-import {
   MODAL_FOOTER_CONFIRM_BG,
   MODAL_FOOTER_CONFIRM_FG,
   MODAL_FOOTER_SECONDARY,
-} from '../../src/utils/modalFooter';
+  MODAL_MESSAGE_SIZES,
+  MODAL_MESSAGE_TONES,
+  MODAL_TONES,
+  NUMERIC_LAYOUTS,
+  PHOTO_BACKUP_TONES,
+  PHOTO_DELETE_TARGET_KINDS,
+  VAULT_ACTION_VARIANTS,
+} from '../../src/constants/types';
+import { CURRENCY_IDS, CURRENCY_OPTIONS } from '../../src/constants/currencies';
+import { ITEM_NAME_DUPLICATE } from '../../src/constants/domainErrors';
 import { PHOTO_CARD_KEYS } from '../../src/utils/photoBands';
 import { LISTS_DELETE_INTENTS } from '../../src/utils/listsSelection';
 
@@ -43,6 +45,17 @@ describe('UI literal constants', () => {
       danger: 'danger',
       warning: 'warning',
     });
+  });
+
+  it('pins the numeric layout, photo delete and item duplicate tokens', () => {
+    expect(NUMERIC_LAYOUTS).toEqual({ inline: 'inline', stacked: 'stacked', wide: 'wide' });
+    expect(PHOTO_DELETE_TARGET_KINDS).toEqual({ refs: 'refs', uris: 'uris', empty: 'empty' });
+    expect(ITEM_NAME_DUPLICATE).toBe('item_name_duplicate');
+  });
+
+  it('derives currency ids from the single currency option table', () => {
+    expect(CURRENCY_IDS).toEqual(CURRENCY_OPTIONS.map(option => option.id));
+    expect(new Set(CURRENCY_IDS).size).toBe(CURRENCY_IDS.length);
   });
 
   it('pins the modal footer secondary and confirm role constants', () => {

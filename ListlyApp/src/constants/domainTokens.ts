@@ -35,6 +35,15 @@ export const LIST_VIEW_MODES = {
 
 export type ListViewMode = keyof typeof LIST_VIEW_MODES;
 
+/** Responsive layout modes for numeric item/editor rows. */
+export const NUMERIC_LAYOUTS = {
+  inline: 'inline',
+  stacked: 'stacked',
+  wide: 'wide',
+} as const;
+
+export type NumericLayout = keyof typeof NUMERIC_LAYOUTS;
+
 export const COLLECTION_DELETE_MODES = {
   move: 'move',
   cascade: 'cascade',
@@ -120,3 +129,11 @@ export const PHOTO_CONFIRM = {
   missing: 'missing',
 } as const;
 export type PhotoConfirm = (typeof PHOTO_CONFIRM)[keyof typeof PHOTO_CONFIRM];
+
+/** What a photo delete confirmation will act on. */
+export const PHOTO_DELETE_TARGET_KINDS = {
+  refs: 'refs',
+  uris: 'uris',
+  empty: 'empty',
+} as const;
+export type PhotoDeleteTargetKind = keyof typeof PHOTO_DELETE_TARGET_KINDS;

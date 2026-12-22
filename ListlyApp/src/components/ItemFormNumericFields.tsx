@@ -1,5 +1,6 @@
 import type { ItemNumericDraft } from '../hooks/useItemDraft';
 import type { CurrencyId } from '../constants/currencies';
+import { NUMERIC_LAYOUTS } from '../constants/types';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { ITEM_FORM_TEST_IDS } from '../constants/testIds';
 import ItemFormAmountField from './ItemFormAmountField';
@@ -35,7 +36,7 @@ export default function ItemFormNumericFields({
     <NumericFieldsLayout
       testID={ITEM_FORM_TEST_IDS.itemFormNumericFields}
       variant="form"
-      layout={wideTotal ? 'wide' : stacked ? 'stacked' : 'inline'}
+      layout={wideTotal ? NUMERIC_LAYOUTS.wide : stacked ? NUMERIC_LAYOUTS.stacked : NUMERIC_LAYOUTS.inline}
       amount={(
         <ItemFormAmountField
           stacked={stacked}
