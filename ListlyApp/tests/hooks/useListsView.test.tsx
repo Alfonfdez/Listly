@@ -82,6 +82,8 @@ function baseOptions(overrides: Partial<Parameters<typeof useListsView>[0]> = {}
     selectMode: false,
     selectedIds: new Set<number>(),
     selectedCollectionIds: new Set<number>(),
+    onReconcileSelection: vi.fn(),
+    onReconcileCollections: vi.fn(),
     ...overrides,
   };
 }
@@ -175,6 +177,25 @@ describe('useListsView', () => {
       selectableCount: 2,
       allSelected: false,
     });
+  });
+
+  it('reconciles selection to visible selectable ids only while select mode is active', async () => {
+    const onReconcileSelection = vi.fn();
+    const onReconcileCollections = vi.fn();
+    const { rerender } = await renderHook(
+      (props: { selectMode: boolean }) => useListsView(baseOptions({
+        selectMode: props.selectMode,
+        onReconcileSelection,
+        onReconcileCollections,
+      })),
+      { initialProps: { selectMode: false } },
+    );
+    expect(onReconcileSelection).not.toHaveBeenCalled();
+    expect(onReconcileCollections).not.toHaveBeenCalled();
+
+    await rerender({ selectMode: true });
+    expect(onReconcileSelection).toHaveBeenLastCalledWith([1]);
+    expect(onReconcileCollections).toHaveBeenLastCalledWith([10]);
   });
 
   it('derives searching only for a non-empty query while search is active', async () => {

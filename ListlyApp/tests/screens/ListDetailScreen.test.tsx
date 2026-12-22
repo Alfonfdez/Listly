@@ -61,6 +61,7 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     toggleSelectMode: vi.fn(),
     toggleSelectAll: vi.fn(),
     setSelection: vi.fn(),
+    reconcileSelection: vi.fn(),
   },
   routeParams: { value: { listId: 1 } as { listId: number; notice?: 'merged' } },
   photoMocks: {
@@ -153,6 +154,7 @@ vi.mock('../../src/hooks/useSelectMode', () => ({
     openDeleteConfirm: vi.fn(),
     closeDeleteConfirm: vi.fn(),
     confirmDelete: vi.fn(),
+    reconcileSelection: selectMocks.reconcileSelection,
   }),
 }));
 

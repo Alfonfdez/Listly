@@ -3829,6 +3829,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Filtered selection reconciliation
+
+Status: done.
+
+- Reconciled list-detail item selection to the filtered item IDs while select mode is active, matching the Photos behavior so hidden items are never counted or deleted.
+- Added collection selection reconciliation and passed list/collection reconcile callbacks through `ListsView` and `useListsView`, so search and mode filtering drop hidden selected lists/collections.
+- Tests: new cases in `useListDetailSearchSelection`, `useListsView` and `useListsSelectionActions`; gate: `npm run test:all` green (403 files / 2616 tests), harness baseline updated.
+
+Spec: spec/features/010-bulk-select-delete/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

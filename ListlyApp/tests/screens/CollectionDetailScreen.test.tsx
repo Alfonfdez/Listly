@@ -62,6 +62,7 @@ vi.mock('../../src/hooks/useSelectMode', () => ({
     openDeleteConfirm: vi.fn(),
     closeDeleteConfirm: vi.fn(),
     confirmDelete: vi.fn(),
+    reconcileSelection: vi.fn(),
   }),
 }));
 

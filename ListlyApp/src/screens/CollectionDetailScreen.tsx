@@ -43,6 +43,7 @@ export default function CollectionDetailScreen() {
     openDeleteConfirm,
     closeDeleteConfirm,
     confirmDelete,
+    reconcileSelection,
   } = useSelectMode({
     deleteMany: ids => listRepo.deleteMany(ids),
     afterDelete: refresh,
@@ -104,6 +105,8 @@ export default function CollectionDetailScreen() {
         onConfirmDelete={confirmDelete}
         selectedCount={selectedIds.size}
         onToggleSelectAll={toggleSelectAll}
+        onReconcileSelection={reconcileSelection}
+        onReconcileCollections={NOOP}
       />
 
       <ConfirmModal

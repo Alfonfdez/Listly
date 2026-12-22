@@ -245,6 +245,20 @@ describe('useListsSelectionActions', () => {
     expect(result.current.selectedCollectionIds.size).toBe(0);
   });
 
+  it('reconciles selected collections to the visible collection ids', async () => {
+    const { result } = await renderHook(() => useListsSelectionActions(makeOptions()));
+    await act(async () => {
+      result.current.toggleCollection(HOME_COLLECTION.id);
+      result.current.toggleCollection(EMPTY_COLLECTION.id);
+    });
+    expect(result.current.selectedCollectionIds.size).toBe(2);
+
+    await act(async () => {
+      result.current.reconcileCollections([HOME_COLLECTION.id]);
+    });
+    expect([...result.current.selectedCollectionIds]).toEqual([HOME_COLLECTION.id]);
+  });
+
   it('logs deletion failures and still clears collection selection and exits select mode', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     repoMocks.deleteCollections.mockRejectedValueOnce(new Error('db down'));
