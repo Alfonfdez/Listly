@@ -205,6 +205,12 @@ describe('useDragSessionHandlers', () => {
     const { result } = await render();
 
     await act(async () => {
+      result.current.handleListMove(1, -1);
+    });
+    expect(reorderFromDrag).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+
+    await act(async () => {
       result.current.handleListMove(1, 1);
     });
     await waitFor(() => expect(refresh).toHaveBeenCalled());
@@ -212,16 +218,9 @@ describe('useDragSessionHandlers', () => {
 
     reorderFromDrag.mockClear();
     refresh.mockClear();
+    reorderFromDrag.mockRejectedValueOnce(new Error('boom'));
     await act(async () => {
       result.current.handleListMove(1, -1);
-    });
-    expect(reorderFromDrag).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
-
-    reorderFromDrag.mockRejectedValueOnce(new Error('boom'));
-    refresh.mockClear();
-    await act(async () => {
-      result.current.handleListMove(1, 1);
     });
     await waitFor(() => expect(errorSpy).toHaveBeenCalled());
   });
@@ -232,6 +231,12 @@ describe('useDragSessionHandlers', () => {
     const { result } = await render();
 
     await act(async () => {
+      result.current.handleCollectionMove(10, -1);
+    });
+    expect(collectionReorderFromDrag).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+
+    await act(async () => {
       result.current.handleCollectionMove(10, 1);
     });
     await waitFor(() => expect(refresh).toHaveBeenCalled());
@@ -239,17 +244,79 @@ describe('useDragSessionHandlers', () => {
 
     collectionReorderFromDrag.mockClear();
     refresh.mockClear();
+    collectionReorderFromDrag.mockRejectedValueOnce(new Error('boom'));
     await act(async () => {
       result.current.handleCollectionMove(10, -1);
     });
-    expect(collectionReorderFromDrag).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
+  });
 
-    collectionReorderFromDrag.mockRejectedValueOnce(new Error('boom'));
-    refresh.mockClear();
+  it('queues rapid accessible list moves against the latest order', async () => {
+    const items = [1, 2, 3].map(id => ({ id, pinned: 0 as const }));
+    const { refresh, render } = renderHandlers({ items });
+    const { result } = await render();
+
+    await act(async () => {
+      result.current.handleListMove(1, 1);
+      result.current.handleListMove(1, 1);
+    });
+
+    await waitFor(() => expect(reorderFromDrag).toHaveBeenCalledTimes(2));
+    expect(reorderFromDrag).toHaveBeenNthCalledWith(1, [2, 1, 3], 1, null);
+    expect(reorderFromDrag).toHaveBeenNthCalledWith(2, [2, 3, 1], 1, null);
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops a queued accessible move that reaches the edge after earlier moves', async () => {
+    const items = [{ id: 1, pinned: 0 as const }, { id: 2, pinned: 0 as const }];
+    const { refresh, render } = renderHandlers({ items });
+    const { result } = await render();
+
+    await act(async () => {
+      result.current.handleListMove(1, 1);
+      result.current.handleListMove(1, 1);
+    });
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    });
+
+    expect(reorderFromDrag).toHaveBeenCalledTimes(1);
+    expect(reorderFromDrag).toHaveBeenCalledWith([2, 1], 1, null);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('queues rapid accessible collection moves against the latest order', async () => {
+    const collections = [10, 11, 12].map(id => ({ id, pinned: 0 as const }));
+    const { refresh, render } = renderHandlers({ collections });
+    const { result } = await render();
+
     await act(async () => {
       result.current.handleCollectionMove(10, 1);
+      result.current.handleCollectionMove(10, 1);
     });
-    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
+
+    await waitFor(() => expect(collectionReorderFromDrag).toHaveBeenCalledTimes(2));
+    expect(collectionReorderFromDrag).toHaveBeenNthCalledWith(1, [11, 10, 12], 10, null);
+    expect(collectionReorderFromDrag).toHaveBeenNthCalledWith(2, [11, 12, 10], 10, null);
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps processing accessible moves after a failed write', async () => {
+    const items = [1, 2, 3].map(id => ({ id, pinned: 0 as const }));
+    const { refresh, render } = renderHandlers({ items });
+    const { result } = await render();
+    reorderFromDrag.mockRejectedValueOnce(new Error('boom'));
+
+    await act(async () => {
+      result.current.handleListMove(1, 1);
+      result.current.handleListMove(1, 1);
+    });
+
+    await waitFor(() => expect(reorderFromDrag).toHaveBeenCalledTimes(2));
+    expect(errorSpy).toHaveBeenCalled();
+    expect(reorderFromDrag).toHaveBeenNthCalledWith(1, [2, 1, 3], 1, null);
+    expect(reorderFromDrag).toHaveBeenNthCalledWith(2, [2, 1, 3], 1, null);
+    expect(refresh).toHaveBeenCalledTimes(2);
   });
 });

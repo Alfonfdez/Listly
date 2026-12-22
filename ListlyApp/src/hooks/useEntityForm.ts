@@ -71,10 +71,14 @@ export function useEntityForm<TError extends StringTranslationKey>({
     if (trimmed.length === 0 || trimmed.length > maxNameLength) return;
     let active = true;
     const handle = setTimeout(() => {
-      void existsByName(trimmed, excludeId).then(exists => {
-        if (!active) return;
-        setDuplicateCheck({ name: trimmed, exists });
-      });
+      void existsByName(trimmed, excludeId)
+        .then(exists => {
+          if (!active) return;
+          setDuplicateCheck({ name: trimmed, exists });
+        })
+        .catch(error => {
+          if (active) logError(ERROR_SCOPE.checkDuplicate, error);
+        });
     }, DEBOUNCE_MS);
     return () => {
       active = false;

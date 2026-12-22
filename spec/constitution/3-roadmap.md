@@ -3689,6 +3689,17 @@ Status: done.
 - Tests: new `indexedDb.test.ts` plus updated `sqliteWebPersistence.test.ts` and `sqliteWeb.test.ts`. Gate: `npm run test:all` green (399 files / 2582 tests), harness baseline updated.
 - Spec: spec/features/002-db-design/1-spec.md.
 
+## Form and drag robustness
+
+Status: done.
+
+- Caught debounced duplicate-check rejections in `useEntityForm` and logged them under `ERROR_SCOPE.checkDuplicate` instead of leaving unhandled rejections.
+- Queued accessible `Move up` / `Move down` actions in `useDragSessionHandlers` so rapid moves compute from the latest order (with optimistic order/pin tracking), stop at edges and keep processing after a failed write.
+- Cleared and replaced the delayed note-focus scroll timer in `useItemFormFields`.
+- Keyed `EditListScreen`'s form by list id so late-loaded lists and route switches seed the list's kind/currency/format instead of stale defaults.
+- Tests: `useEntityForm`, `useDragSessionHandlers`, `useItemFormFields` and `EditListScreen` cover all four fixes. Gate: `npm run test:all` green (399 files / 2591 tests), harness baseline updated.
+- Specs: 003-list-detail-screen, 004-create-list-screen, 013-edit-list, 016-collections, 021-pin-favorites, 026-numeric-lists.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

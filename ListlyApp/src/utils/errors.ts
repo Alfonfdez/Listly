@@ -40,6 +40,7 @@ export const ERROR_SCOPE = {
   saveLockedList: 'save locked list',
   changePassphrase: 'change passphrase',
   saveEntity: 'save entity',
+  checkDuplicate: 'check duplicate name',
   exportBackup: 'export backup',
   importBackup: 'import backup',
   deleteAllData: 'delete all data',

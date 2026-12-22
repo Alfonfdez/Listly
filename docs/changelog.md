@@ -3084,3 +3084,9 @@ pm run test:all green.
 - Clear the cached IndexedDB open handle on failure/blocked/close/versionchange and failed transaction creation so later operations retry, close late connections from blocked opens and reject blocked requests.
 - Propagate persistent snapshot failures from SqlJsPersistence.flush() while keeping committed statements resolving and background/durability-hook flushes handled.
 - Add indexedDb tests, update persistence tests, db-design spec, roadmap, changelog and harness baseline (399 files / 2582 tests).
+
+[2026-12-22] fix | ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/tests/hooks/useEntityForm.test.ts, ListlyApp/tests/hooks/useDragSessionHandlers.test.ts, ListlyApp/tests/hooks/useItemFormFields.test.ts, ListlyApp/tests/screens/EditListScreen.test.tsx
+- Catch and log failed debounced duplicate-name checks instead of leaving unhandled rejections.
+- Queue rapid accessible moves so each one computes from the latest order, stops at edges and continues after failed writes.
+- Clear the delayed note-focus scroll timer on unmount and replace it on re-focus.
+- Seed EditListScreen kind/currency/format from the loaded list and remount on list switches, updating specs, roadmap, changelog and harness baseline (399 files / 2591 tests).

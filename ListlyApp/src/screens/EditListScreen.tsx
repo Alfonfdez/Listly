@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
 import { LIST_KINDS, type AmountFormat, type IconName, type ListKind, type NavigationProp, type RootStackParamList } from '../constants/types';
 import type { CurrencyId } from '../constants/currencies';
+import type { ListWithCounts } from '../database/types';
 import { listRepo } from '../database';
 import { listKindOverrides } from '../utils/listKind';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -12,17 +13,13 @@ import NotFoundScreen from '../components/NotFoundScreen';
 import ListForm from '../components/ListForm';
 import ListKindFields from '../components/ListKindFields';
 
-export default function EditListScreen() {
-  const route = useRoute<RouteProp<RootStackParamList, 'EditList'>>();
+function EditListForm({ list, listId }: { list: ListWithCounts; listId: number }) {
   const navigation = useNavigation<NavigationProp<'EditList'>>();
-  const { listId } = route.params;
-  const { lists, refresh } = useApp();
+  const { refresh } = useApp();
   const labels = useLabels();
-
-  const list = lists.find(l => l.id === listId);
-  const [kind, setKind] = useState<ListKind>(list?.kind ?? LIST_KINDS.standard);
-  const [currency, setCurrency] = useState<CurrencyId | null>(list?.currency ?? null);
-  const [amountFormat, setAmountFormat] = useState<AmountFormat | null>(list?.amount_format ?? null);
+  const [kind, setKind] = useState<ListKind>(list.kind ?? LIST_KINDS.standard);
+  const [currency, setCurrency] = useState<CurrencyId | null>(list.currency ?? null);
+  const [amountFormat, setAmountFormat] = useState<AmountFormat | null>(list.amount_format ?? null);
 
   const update = useCallback(
     async ({ name, icon, color }: { name: string; icon: IconName; color: string }) => {
@@ -41,10 +38,6 @@ export default function EditListScreen() {
     },
     [listId, kind, currency, amountFormat, refresh, navigation],
   );
-
-  if (!list) {
-    return <NotFoundScreen />;
-  }
 
   return (
     <ScreenShell>
@@ -70,4 +63,17 @@ export default function EditListScreen() {
       />
     </ScreenShell>
   );
+}
+
+export default function EditListScreen() {
+  const route = useRoute<RouteProp<RootStackParamList, 'EditList'>>();
+  const { lists } = useApp();
+  const { listId } = route.params;
+  const list = lists.find(l => l.id === listId);
+
+  if (!list) {
+    return <NotFoundScreen />;
+  }
+
+  return <EditListForm key={list.id} list={list} listId={listId} />;
 }

@@ -160,4 +160,48 @@ describe('useItemFormFields', () => {
     vi.advanceTimersByTime(KEYBOARD_SETTLE_MS);
     expect(scrollTo).toHaveBeenLastCalledWith({ y: 0, animated: true });
   });
+
+  it('clears the pending note scroll when unmounted', async () => {
+    vi.useFakeTimers();
+    const { scrollTo, fieldsRef, noteBlockY } = makeRefs();
+    const { result, unmount } = await renderHook(() => useItemFormFields({
+      draft: { amountMinor: 0, onAmountChange: vi.fn() },
+      format: plainFormat,
+      fieldsRef,
+      noteBlockY,
+    }));
+
+    await act(async () => {
+      result.current.focusNote();
+    });
+    await act(async () => {
+      unmount();
+    });
+    vi.advanceTimersByTime(KEYBOARD_SETTLE_MS);
+
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('replaces a pending note scroll when focusNote is called again', async () => {
+    vi.useFakeTimers();
+    const { scrollTo, fieldsRef, noteBlockY } = makeRefs();
+    const { result } = await renderHook(() => useItemFormFields({
+      draft: { amountMinor: 0, onAmountChange: vi.fn() },
+      format: plainFormat,
+      fieldsRef,
+      noteBlockY,
+    }));
+
+    await act(async () => {
+      result.current.focusNote();
+    });
+    noteBlockY.current = 100;
+    await act(async () => {
+      result.current.focusNote();
+    });
+    vi.advanceTimersByTime(KEYBOARD_SETTLE_MS);
+
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 92, animated: true });
+  });
 });

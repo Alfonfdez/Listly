@@ -132,6 +132,39 @@ describe('useEntityForm', () => {
     expect(result.current.error).toBeNull();
   });
 
+  it('logs a failed debounced duplicate check without an unhandled rejection', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const existsByName = vi.fn()
+      .mockRejectedValueOnce(new Error('db down'))
+      .mockResolvedValueOnce(false);
+    const { result } = await renderForm({ existsByName });
+
+    await act(async () => {
+      result.current.handleNameChange('Groceries');
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(DEBOUNCE_MS);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Failed to check duplicate name'));
+    expect(result.current.error).toBeNull();
+    expect(result.current.canSubmit).toBe(true);
+
+    await act(async () => {
+      result.current.handleNameChange('Groceries 2');
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(DEBOUNCE_MS);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(existsByName).toHaveBeenCalledTimes(2);
+    expect(result.current.error).toBeNull();
+    expect(result.current.canSubmit).toBe(true);
+  });
+
   it('marks a submit-time duplicate and does not call onSubmit', async () => {
     const existsByName = vi.fn(async () => true);
     const onSubmit = vi.fn(async () => {});

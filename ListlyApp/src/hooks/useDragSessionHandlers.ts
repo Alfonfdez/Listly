@@ -1,12 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import type { DragStartParams, SortableGridDragEndParams } from 'react-native-sortables';
 import { collectionRepo, listRepo } from '../database';
 import type { CollectionWithCounts } from '../database/types';
-import { runSafelyAsync, ERROR_SCOPE, type ErrorScope } from '../utils/errors';
+import { runSafelyAsync, logError, ERROR_SCOPE, type ErrorScope } from '../utils/errors';
 import { readDragMeta } from '../utils/dragParams';
 import { resolvePinOnDrop } from '../utils/pinDrop';
 import { moveWithinOrder } from '../utils/order';
-import type { Flag } from '../utils/flags';
+import { toFlag, type Flag } from '../utils/flags';
 import type { DragSessionAction, DragSessionState } from './dragSessionReducer';
 
 export interface PinnableItem {
@@ -59,8 +59,8 @@ async function persistDragReorder<T extends PinnableItem>({
   await refresh();
 }
 
-interface PersistAccessibleMoveOptions<T extends PinnableItem> {
-  items: T[];
+interface AccessibleMoveOptions<T extends PinnableItem> {
+  itemsRef: { current: T[] };
   id: number;
   delta: -1 | 1;
   reorderFromDrag: ReorderFromDrag;
@@ -68,21 +68,51 @@ interface PersistAccessibleMoveOptions<T extends PinnableItem> {
   refresh: () => Promise<boolean>;
 }
 
-function persistAccessibleMove<T extends PinnableItem>({
-  items,
+interface QueuedAccessibleMoveOptions<T extends PinnableItem> extends AccessibleMoveOptions<T> {
+  queueRef: { current: Promise<void> };
+}
+
+function applyAccessibleMove<T extends PinnableItem>(
+  items: T[],
+  ids: number[],
+  movedId: number,
+  pin: boolean | null,
+): T[] {
+  const byId = new Map(items.map(item => [item.id, item]));
+  return ids
+    .map(id => byId.get(id))
+    .filter((item): item is T => Boolean(item))
+    .map(item => (item.id === movedId && pin !== null ? { ...item, pinned: toFlag(pin) } : item));
+}
+
+async function runAccessibleMove<T extends PinnableItem>({
+  itemsRef,
   id,
   delta,
   reorderFromDrag,
   scope,
   refresh,
-}: PersistAccessibleMoveOptions<T>): void {
-  const target = moveWithinOrder(items, id, delta);
+}: AccessibleMoveOptions<T>): Promise<void> {
+  const current = itemsRef.current;
+  const target = moveWithinOrder(current, id, delta);
   if (!target) return;
-  const pin = resolvePinOnDrop(items, target.fromIndex, target.toIndex);
-  void (async () => {
-    await runSafelyAsync(reorderFromDrag(target.ids, id, pin), scope);
-    await refresh();
-  })();
+  const pin = resolvePinOnDrop(current, target.fromIndex, target.toIndex);
+  try {
+    await reorderFromDrag(target.ids, id, pin);
+    itemsRef.current = applyAccessibleMove(current, target.ids, id, pin);
+  } catch (error) {
+    logError(scope, error);
+  }
+  await refresh();
+}
+
+function enqueueAccessibleMove<T extends PinnableItem>({
+  queueRef,
+  ...options
+}: QueuedAccessibleMoveOptions<T>): void {
+  queueRef.current = queueRef.current
+    .then(() => runAccessibleMove(options))
+    .catch(error => logError(options.scope, error));
 }
 
 /**
@@ -99,6 +129,15 @@ export function useDragSessionHandlers({
   const resetDragState = useCallback(() => {
     dispatchSync({ type: 'reset' });
   }, [dispatchSync]);
+
+  // Accessible moves are queued so a rapid second move computes from the order
+  // the first one just produced instead of the stale render-time array.
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const collectionsRef = useRef(collections);
+  collectionsRef.current = collections;
+  const listMoveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const collectionMoveQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   const handleListsDragStart = useCallback(
     (params: DragStartParams) => {
@@ -173,8 +212,9 @@ export function useDragSessionHandlers({
    */
   const handleListMove = useCallback(
     (id: number, delta: -1 | 1) => {
-      persistAccessibleMove({
-        items,
+      enqueueAccessibleMove({
+        itemsRef,
+        queueRef: listMoveQueueRef,
         id,
         delta,
         reorderFromDrag: listRepo.reorderFromDrag,
@@ -182,13 +222,14 @@ export function useDragSessionHandlers({
         refresh,
       });
     },
-    [items, refresh],
+    [refresh],
   );
 
   const handleCollectionMove = useCallback(
     (id: number, delta: -1 | 1) => {
-      persistAccessibleMove({
-        items: collections,
+      enqueueAccessibleMove({
+        itemsRef: collectionsRef,
+        queueRef: collectionMoveQueueRef,
         id,
         delta,
         reorderFromDrag: collectionRepo.reorderFromDrag,
@@ -196,7 +237,7 @@ export function useDragSessionHandlers({
         refresh,
       });
     },
-    [collections, refresh],
+    [refresh],
   );
 
   return {
