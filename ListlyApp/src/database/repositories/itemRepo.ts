@@ -1,19 +1,35 @@
-import { and, eq, inArray, ne, type SQL } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, lists } from '../drizzle/schema';
 import type { Item, ItemSearchRow } from '../types';
+import type { DrizzleDb } from '../drizzle/engine';
 import { itemSchema, itemSearchRowSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
 import { toFlag } from '../../utils/flags';
-import { pickDefined } from '../../utils/pickDefined';
-import { countRows, nextPosition, reorderPositions, copyItemsInto, requireCreatedRow, caseInsensitiveEquals, writeDeletingPhotos } from './shared';
+import { nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, nameExists } from './shared';
+import { deleteItemsWithPhotos, picturesOfLists, writeDeletingPhotos } from './photoReferences';
+import { DOMAIN_ERRORS, DuplicateItemNameError } from '../../constants/domainErrors';
+import { TABLE_NAMES } from '../constants';
+
+async function assertUniqueItemName(
+  db: DrizzleDb,
+  listId: number,
+  name: string,
+  excludeId?: number,
+): Promise<void> {
+  const duplicate = await nameExists(db, items, items.name, items.id, name.trim(), {
+    excludeId,
+    where: [eq(items.list_id, listId)],
+  });
+  if (duplicate) throw new DuplicateItemNameError();
+}
 
 export const itemRepo = {
   async listAll(): Promise<Item[]> {
     return read(async db => {
       const rows = await db.select().from(items).orderBy(items.position, items.id).all();
-      return parseRows(itemSchema, 'items', rows);
+      return parseRows(itemSchema, TABLE_NAMES.items, rows);
     });
   },
 
@@ -28,7 +44,7 @@ export const itemRepo = {
         .from(items)
         .orderBy(items.list_id, items.position)
         .all();
-      return parseRows(itemSearchRowSchema, 'items', rows);
+      return parseRows(itemSearchRowSchema, TABLE_NAMES.items, rows);
     });
   },
 
@@ -40,14 +56,14 @@ export const itemRepo = {
         .where(eq(items.list_id, listId))
         .orderBy(items.position)
         .all();
-      return parseRows(itemSchema, 'items', rows);
+      return parseRows(itemSchema, TABLE_NAMES.items, rows);
     });
   },
 
   async get(id: number): Promise<Item | null> {
     return read(async db => {
       const row = await db.select().from(items).where(eq(items.id, id)).get();
-      return parseRowOrNull(itemSchema, 'items', row);
+      return parseRowOrNull(itemSchema, TABLE_NAMES.items, row);
     });
   },
 
@@ -58,25 +74,24 @@ export const itemRepo = {
     quantity?: number;
   }): Promise<Item> {
     return write(async db => {
-      const amountMinor = data.amount_minor ?? null;
-      const quantity = data.quantity ?? 0;
+      await assertUniqueItemName(db, data.list_id, data.name);
       const position = data.position
         ?? await nextPosition(db, items, items.position, eq(items.list_id, data.list_id));
       const rows = await db
         .insert(items)
-        .values({
-          list_id: data.list_id,
+        .values(itemInsertValues({
+          listId: data.list_id,
           name: data.name,
           checked: data.checked ?? 0,
-          note: data.note ?? null,
-          pictures: data.pictures ?? null,
+          note: data.note,
+          pictures: data.pictures,
           position,
-          amount_minor: amountMinor,
-          quantity,
-        })
+          amountMinor: data.amount_minor,
+          quantity: data.quantity,
+        }))
         .returning()
         .all();
-      return requireCreatedRow(itemSchema, 'items', rows);
+      return requireCreatedRow(itemSchema, TABLE_NAMES.items, rows);
     });
   },
 
@@ -90,36 +105,40 @@ export const itemRepo = {
   },
 
   async update(id: number, data: Partial<Omit<Item, 'id' | 'created_at'>>): Promise<void> {
+    const patch: Partial<typeof items.$inferInsert> = {};
+    if (data.name !== undefined) patch.name = data.name;
+    if (data.checked !== undefined) patch.checked = data.checked;
+    if (data.note !== undefined) patch.note = data.note;
+    if (data.pictures !== undefined) patch.pictures = data.pictures;
+    if (data.amount_minor !== undefined) patch.amount_minor = data.amount_minor;
+    if (data.quantity !== undefined) patch.quantity = data.quantity;
+    if (data.position !== undefined) patch.position = data.position;
+    if (Object.keys(patch).length === 0) return;
     await write(async db => {
-      const set = pickDefined({
-        name: data.name,
-        checked: data.checked,
-        note: data.note,
-        pictures: data.pictures,
-        amount_minor: data.amount_minor,
-        quantity: data.quantity,
-        position: data.position,
-      });
-      if (Object.keys(set).length === 0) return;
-      await db.update(items).set({ ...set, updated_at: dbTimestamp() }).where(eq(items.id, id)).run();
+      if (data.name !== undefined) {
+        const row = await db
+          .select({ list_id: items.list_id })
+          .from(items)
+          .where(eq(items.id, id))
+          .get();
+        if (!row) return;
+        await assertUniqueItemName(db, row.list_id, data.name, id);
+      }
+      await db
+        .update(items)
+        .set({ ...patch, updated_at: dbTimestamp() })
+        .where(eq(items.id, id))
+        .run();
     });
   },
 
   async delete(id: number): Promise<void> {
-    await writeDeletingPhotos(async db => {
-      const row = await db.select({ pictures: items.pictures }).from(items).where(eq(items.id, id)).get();
-      await db.delete(items).where(eq(items.id, id)).run();
-      return row ? [row] : [];
-    });
+    await writeDeletingPhotos(db => deleteItemsWithPhotos(db, eq(items.id, id)));
   },
 
   async deleteMany(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
-    await writeDeletingPhotos(async db => {
-      const rows = await db.select({ pictures: items.pictures }).from(items).where(inArray(items.id, ids)).all();
-      await db.delete(items).where(inArray(items.id, ids)).run();
-      return rows;
-    });
+    await writeDeletingPhotos(db => deleteItemsWithPhotos(db, inArray(items.id, ids)));
   },
 
   async toggle(id: number): Promise<void> {
@@ -128,7 +147,7 @@ export const itemRepo = {
       if (!row) return;
       await db
         .update(items)
-        .set({ checked: row.checked === 1 ? 0 : 1, updated_at: dbTimestamp() })
+        .set({ checked: toFlag(row.checked !== 1), updated_at: dbTimestamp() })
         .where(eq(items.id, id))
         .run();
     });
@@ -145,18 +164,8 @@ export const itemRepo = {
   },
 
   async deleteCompleted(listId: number): Promise<void> {
-    await writeDeletingPhotos(async db => {
-      const rows = await db
-        .select({ pictures: items.pictures })
-        .from(items)
-        .where(and(eq(items.list_id, listId), eq(items.checked, 1)))
-        .all();
-      await db
-        .delete(items)
-        .where(and(eq(items.list_id, listId), eq(items.checked, 1)))
-        .run();
-      return rows;
-    });
+    await writeDeletingPhotos(db =>
+      deleteItemsWithPhotos(db, and(eq(items.list_id, listId), eq(items.checked, 1))));
   },
 
   async duplicateItems(sourceListId: number, targetListId: number): Promise<void> {
@@ -167,25 +176,21 @@ export const itemRepo = {
 
   async mergeInto(sourceListId: number, targetListId: number): Promise<void> {
     if (sourceListId === targetListId) {
-      throw new Error('Cannot merge a list into itself');
+      throw new Error(DOMAIN_ERRORS.selfMerge);
     }
     await writeDeletingPhotos(async db => {
       await copyItemsInto(db, sourceListId, targetListId);
-      const sourceRows = await db
-        .select({ pictures: items.pictures })
-        .from(items)
-        .where(eq(items.list_id, sourceListId))
-        .all();
+      const sourceRows = await picturesOfLists(db, [sourceListId]);
       await db.delete(lists).where(eq(lists.id, sourceListId)).run();
       return sourceRows;
     });
   },
 
   async existsByName(listId: number, name: string, excludeId?: number): Promise<boolean> {
-    return read(async db => {
-      const conditions: SQL[] = [eq(items.list_id, listId), caseInsensitiveEquals(items.name, name)];
-      if (excludeId !== undefined) conditions.push(ne(items.id, excludeId));
-      return (await countRows(db, items, conditions)) > 0;
-    });
+    return read(db =>
+      nameExists(db, items, items.name, items.id, name, {
+        excludeId,
+        where: [eq(items.list_id, listId)],
+      }));
   },
 };

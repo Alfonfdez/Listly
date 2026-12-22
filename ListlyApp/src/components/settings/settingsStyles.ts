@@ -1,20 +1,22 @@
 import { StyleSheet } from 'react-native';
-import { CARD_BORDER_RADIUS } from '../componentStyles';
+import { CARD_BORDER_RADIUS, SURFACE_BOTTOM_PADDING, SURFACE_PADDING } from '../componentStyles';
+import { FONT_WEIGHT } from '../../constants/typography';
+import { SPACING } from '../../constants/layout';
 
 export const settingsStyles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { padding: SURFACE_PADDING, paddingBottom: SURFACE_BOTTOM_PADDING },
   sectionTitle: {
-    fontWeight: '600',
+    fontWeight: FONT_WEIGHT.semibold,
     textTransform: 'uppercase',
     letterSpacing: 1,
-    marginTop: 20,
-    marginBottom: 8,
-    paddingHorizontal: 4,
+    marginTop: SPACING.xl,
+    marginBottom: SPACING.sm,
+    paddingHorizontal: SPACING.xs,
   },
-  card: { borderRadius: CARD_BORDER_RADIUS, padding: 16, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 12 },
-  rowText: { flex: 1, gap: 2 },
-  rowLabel: { fontWeight: '600' },
-  rowDescription: { fontWeight: '400' },
+  card: { borderRadius: CARD_BORDER_RADIUS, padding: SURFACE_PADDING, marginBottom: SPACING.sm },
+  row: { flexDirection: 'row', alignItems: 'center', marginBottom: SPACING.md, gap: SPACING.md },
+  rowText: { flex: 1, gap: SPACING.xxs },
+  rowLabel: { fontWeight: FONT_WEIGHT.semibold },
+  rowDescription: { fontWeight: FONT_WEIGHT.regular },
 });

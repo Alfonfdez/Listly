@@ -1,9 +1,13 @@
-import { File, Paths } from './fileIo';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { File } from './fileIo';
 import { isWeb } from './platform';
-import { logError, ERROR_SCOPE } from './errors';
-import { fileUriPath, parsePhotoFilePath, parsePhotoField } from './photoUri';
+import { MAX_PHOTO_DIMENSION, PHOTO_QUALITY } from '../constants/types';
+import { JPEG_DATA_URI_PREFIX, parsePhotoField } from './photoUri';
+import { platformCrypto } from './vaultCrypto';
+import { appPhotoUri, itemPhotoFileName } from './photoStorage';
+import { DOMAIN_ERRORS } from '../constants/domainErrors';
 
-let photoCounter = 0;
+export * from './photoStorage';
 
 export function parseItemPhotos(pictures: string | null | undefined): string[] {
   return parsePhotoField(pictures);
@@ -13,64 +17,59 @@ export function serializeItemPhotos(photos: string[]): string | null {
   return photos.length > 0 ? JSON.stringify(photos) : null;
 }
 
-export function itemPhotoFileName(): string {
-  photoCounter += 1;
-  return `item_photo_${Date.now()}_${photoCounter}.jpg`;
+export interface PickedPhoto {
+  uri: string;
+  width?: number;
+  height?: number;
+}
+
+export interface SavedPhoto {
+  uri: string;
+  /** False when an identical photo already existed and was reused. */
+  created: boolean;
 }
 
 /**
- * Only files the app created, inside its own documents directory, are ever
- * deleted: a photo URI coming from an imported backup must not be able to
- * remove an arbitrary file. Web photos are data URIs and have no file.
+ * Re-encodes a picked/taken photo as JPEG, downscales it to `MAX_PHOTO_DIMENSION`
+ * on the longest side and stores it: a content-addressed file on native (the
+ * SHA-256 of the stored bytes), an inline data URI on web. Re-encoding also
+ * drops the original metadata and normalizes the orientation, and identical
+ * photos reuse the same file instead of growing the backup.
  */
-export function isAppPhotoUri(uri: string): boolean {
-  if (isWeb) return false;
-  const parsed = parsePhotoFilePath(uri);
-  if (!parsed) return false;
+export async function savePickedPhoto(asset: PickedPhoto): Promise<SavedPhoto> {
+  const context = ImageManipulator.manipulate(asset.uri);
+  const longSide = Math.max(asset.width ?? 0, asset.height ?? 0);
+  if (longSide > MAX_PHOTO_DIMENSION) {
+    const scale = MAX_PHOTO_DIMENSION / longSide;
+    context.resize({
+      width: Math.round((asset.width ?? 0) * scale),
+      height: Math.round((asset.height ?? 0) * scale),
+    });
+  }
+  const rendered = await context.renderAsync();
+  const saved = await rendered.saveAsync({
+    compress: PHOTO_QUALITY,
+    format: SaveFormat.JPEG,
+    base64: isWeb,
+  });
+  const base64 = isWeb ? saved.base64 : await new File(saved.uri).base64();
+  if (!base64) throw new Error(DOMAIN_ERRORS.photoEncode);
+  if (isWeb) {
+    return { uri: `${JPEG_DATA_URI_PREFIX}${base64}`, created: false };
+  }
+
+  const hash = await platformCrypto.sha256Hex(base64);
+  const dest = appPhotoUri(itemPhotoFileName(hash));
   try {
-    const root = Paths.document.uri;
-    const rootPath = fileUriPath(root.endsWith('/') ? root : `${root}/`);
-    if (!rootPath) return false;
-    const rootWithSlash = rootPath.endsWith('/') ? rootPath : `${rootPath}/`;
-    return parsed.path === `${rootWithSlash}${parsed.name}`;
-  } catch {
-    return false;
-  }
-}
-
-export async function deleteItemPhotos(photos: string[]): Promise<void> {
-  if (photos.length === 0) return;
-  for (const uri of photos) {
-    if (!isAppPhotoUri(uri)) continue;
+    const destination = new File(dest);
+    const created = !destination.exists;
+    if (created) await new File(saved.uri).copy(destination, { overwrite: true });
+    return { uri: dest, created };
+  } finally {
     try {
-      const file = new File(uri);
-      if (file.exists) file.delete();
-    } catch (error) {
-      console.warn('Failed to delete photo:', uri, error);
+      new File(saved.uri).delete();
+    } catch {
+      // The cache copy is disposable; a failed cleanup must not lose the photo.
     }
   }
-}
-
-export async function copyItemPhotoToStorage(src: string): Promise<string> {
-  const dest = Paths.document.uri + itemPhotoFileName();
-  await new File(src).copy(new File(dest), { overwrite: true });
-  return dest;
-}
-
-export async function duplicateItemPhotos(photos: string[]): Promise<string[]> {
-  const copies: string[] = [];
-  for (const uri of photos) {
-    if (uri.startsWith('data:')) {
-      copies.push(uri);
-      continue;
-    }
-    try {
-      copies.push(await copyItemPhotoToStorage(uri));
-    } catch (error) {
-      // Never fall back to the original URI: two rows would share one file, and
-      // deleting either item would remove the other one's photo.
-      logError(ERROR_SCOPE.duplicatePhotos, error);
-    }
-  }
-  return copies;
 }

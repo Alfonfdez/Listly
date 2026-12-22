@@ -1,3 +1,4 @@
+import { ITEM_FORM_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
@@ -28,7 +29,7 @@ export default function EntityIconBadge({
 
   return (
     <View
-      testID="entity-icon-badge"
+      testID={ITEM_FORM_TEST_IDS.entityIconBadge}
       style={[
         styles.badge,
         {

@@ -1,14 +1,20 @@
-import { type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
-import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, MODAL_PADDING, MODAL_SIZES, PRESSED_OPACITY } from './componentStyles';
+import { type ReactNode, type RefObject } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalHeader, { type ModalTone } from './ModalHeader';
 import { ICONS } from '../constants/icons';
-import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { MODAL_TONES, type IconName } from '../constants/types';
+import { SPACING } from '../constants/layout';
+
+export { PickerRow, pickerStyles } from './PickerRow';
 
 interface PickerModalProps {
   visible: boolean;
@@ -17,21 +23,30 @@ interface PickerModalProps {
   title: string;
   subtitle?: string;
   onClose: () => void;
+  /** Optional content fixed below the header, outside the scrollable list. */
+  top?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   scrollStyle?: StyleProp<ViewStyle>;
+  scrollRef?: RefObject<ScrollView | null>;
+  onScrollLayout?: (event: LayoutChangeEvent) => void;
+  onScrollContentSizeChange?: (width: number, height: number) => void;
 }
 
 export function PickerModal({
   visible,
   icon = ICONS.list,
-  iconTone = 'primary',
+  iconTone = MODAL_TONES.primary,
   title,
   subtitle,
   onClose,
+  top,
   children,
   footer,
   scrollStyle,
+  scrollRef,
+  onScrollLayout,
+  onScrollContentSizeChange,
 }: PickerModalProps) {
   return (
     <ModalShell
@@ -41,7 +56,15 @@ export function PickerModal({
       padding={MODAL_PADDING.default}
     >
       <ModalHeader icon={icon} tone={iconTone} title={title} subtitle={subtitle} />
-      <ScrollView style={[styles.scroll, scrollStyle]} showsVerticalScrollIndicator={false}>
+      {top ? <View style={styles.top}>{top}</View> : null}
+      <ScrollView
+        ref={scrollRef}
+        style={[styles.scroll, top ? styles.scrollAfterTop : null, scrollStyle]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        onLayout={onScrollLayout}
+        onContentSizeChange={onScrollContentSizeChange}
+      >
         {children}
       </ScrollView>
       {footer}
@@ -49,121 +72,15 @@ export function PickerModal({
   );
 }
 
-interface PickerRowProps {
-  label: string;
-  selected?: boolean;
-  selectedTint?: boolean;
-  onPress: () => void;
-  accessibilityLabel: string;
-  leading?: ReactNode;
-  trailing?: ReactNode;
-  style?: StyleProp<ViewStyle>;
-  /** Optional second line under the label, e.g. what an action does. */
-  description?: string;
-  /** Colors the label red (destructive rows). */
-  destructive?: boolean;
-}
-
-export function PickerRow({
-  label,
-  selected = false,
-  selectedTint = false,
-  onPress,
-  accessibilityLabel,
-  leading,
-  trailing,
-  style,
-  description,
-  destructive = false,
-}: PickerRowProps) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      style={[
-        pickerStyles.row,
-        { borderBottomColor: c.border },
-        selected && selectedTint && { backgroundColor: withAlpha(c.primary, ALPHA_TINT) },
-        style,
-      ]}
-      activeOpacity={PRESSED_OPACITY}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      accessibilityLabel={accessibilityLabel}
-    >
-      {leading}
-      <View style={pickerStyles.text}>
-        <Text
-          style={[
-            pickerStyles.label,
-            { color: destructive ? c.red : selected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.control) },
-          ]}
-          numberOfLines={1}
-        >
-          {label}
-        </Text>
-        {description ? (
-          <Text
-            style={[pickerStyles.description, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}
-            numberOfLines={2}
-          >
-            {description}
-          </Text>
-        ) : null}
-      </View>
-      {trailing}
-    </TouchableOpacity>
-  );
-}
-
-export const pickerStyles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderRadius: 8,
-  },
-  label: {
-    fontWeight: '600',
-  },
-  text: {
-    flex: 1,
-  },
-  description: {
-    fontWeight: '500',
-    marginTop: 2,
-  },
-  iconBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: CARD_BORDER_RADIUS,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  leading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  leadingIconWrap: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  footer: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 16,
-  },
-});
-
 const styles = StyleSheet.create({
+  top: {
+    marginTop: SPACING.md,
+  },
   scroll: {
-    marginTop: 12,
+    marginTop: SPACING.md,
     flexGrow: 0,
+  },
+  scrollAfterTop: {
+    marginTop: 0,
   },
 });

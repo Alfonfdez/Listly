@@ -1,10 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle, DatabaseRunResult } from '../../src/database/types';
 
-const photoMocks = vi.hoisted(() => ({ deleteItemPhotos: vi.fn() }));
+const photoMocks = vi.hoisted(() => ({
+  deleteItemPhotos: vi.fn(),
+  listStoredPhotoUris: vi.fn<() => string[]>(() => []),
+}));
 
 vi.mock('../../src/utils/itemPhotos', () => ({
   deleteItemPhotos: photoMocks.deleteItemPhotos,
+  listStoredPhotoUris: photoMocks.listStoredPhotoUris,
   // The real parser, kept dependency-free so the module under test stays light.
   parseItemPhotos: (pictures: string | null | undefined): string[] => {
     if (!pictures) return [];
@@ -52,6 +56,8 @@ function makeHandle(
 describe('wipeRows', () => {
   beforeEach(() => {
     photoMocks.deleteItemPhotos.mockClear();
+    photoMocks.listStoredPhotoUris.mockReset();
+    photoMocks.listStoredPhotoUris.mockReturnValue([]);
   });
 
   it('deletes the photo files only after the rows are gone', async () => {
@@ -78,9 +84,33 @@ describe('wipeRows', () => {
   it('keeps the photo files when the wipe fails', async () => {
     const { wipeRows } = await import('../../src/database/wipe');
     const handle = makeHandle([{ pictures: '["file:///a.jpg"]' }], { failOn: 'DELETE FROM lists' });
+    photoMocks.listStoredPhotoUris.mockReturnValue(['file:///orphan.jpg']);
 
     await expect(wipeRows(handle, { keepSettings: true })).rejects.toThrow('wipe failed');
     expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+  });
+
+  it('deletes stored orphan photos too and dedupes references', async () => {
+    const { wipeRows } = await import('../../src/database/wipe');
+    const handle = makeHandle([{ pictures: '["file:///a.jpg"]' }]);
+    photoMocks.listStoredPhotoUris.mockReturnValue(['file:///a.jpg', 'file:///orphan.jpg']);
+
+    await wipeRows(handle, { keepSettings: false });
+
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([
+      'file:///a.jpg',
+      'file:///orphan.jpg',
+    ]);
+  });
+
+  it('deletes stored-only orphan photos when there are no item rows', async () => {
+    const { wipeRows } = await import('../../src/database/wipe');
+    const handle = makeHandle([]);
+    photoMocks.listStoredPhotoUris.mockReturnValue(['file:///orphan.jpg']);
+
+    await wipeRows(handle, { keepSettings: true });
+
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith(['file:///orphan.jpg']);
   });
 
   it('keeps the config row when settings are preserved', async () => {

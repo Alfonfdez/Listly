@@ -6,7 +6,6 @@ export const ICONS: {
   numeric: IconName;
   edit: IconName;
   notFound: IconName;
-  removeFromCollection: IconName;
   lock: IconName;
   lockFilled: IconName;
   unlock: IconName;
@@ -30,6 +29,9 @@ export const ICONS: {
   sort: IconName;
   sortAsc: IconName;
   sortDesc: IconName;
+  time: IconName;
+  calculator: IconName;
+  backspace: IconName;
   chevronDown: IconName;
   chevronForward: IconName;
   chevronForwardOutline: IconName;
@@ -54,6 +56,8 @@ export const ICONS: {
   ellipseOutline: IconName;
   squareOutline: IconName;
   checkboxFilled: IconName;
+  radioSelected: IconName;
+  radioUnselected: IconName;
   home: IconName;
   settings: IconName;
   checkbox: IconName;
@@ -64,13 +68,16 @@ export const ICONS: {
   completeAll: IconName;
   uncompleteAll: IconName;
   clearCompleted: IconName;
+  move: IconName;
+  themeDark: IconName;
+  themeLight: IconName;
+  themeSystem: IconName;
 } = {
   collection: 'albums-outline',
   list: 'list-outline',
   numeric: 'calculator-outline',
   edit: 'create-outline',
   notFound: 'help-circle-outline',
-  removeFromCollection: 'arrow-undo-outline',
   lock: 'lock-closed-outline',
   lockFilled: 'lock-closed',
   unlock: 'lock-open-outline',
@@ -94,6 +101,9 @@ export const ICONS: {
   sort: 'swap-vertical',
   sortAsc: 'arrow-up',
   sortDesc: 'arrow-down',
+  time: 'time-outline',
+  calculator: 'calculator-outline',
+  backspace: 'backspace-outline',
   chevronDown: 'chevron-down',
   chevronForward: 'chevron-forward',
   chevronForwardOutline: 'chevron-forward-outline',
@@ -118,6 +128,8 @@ export const ICONS: {
   ellipseOutline: 'ellipse-outline',
   squareOutline: 'square-outline',
   checkboxFilled: 'checkbox',
+  radioSelected: 'radio-button-on',
+  radioUnselected: 'radio-button-off',
   home: 'home-outline',
   settings: 'settings-outline',
   checkbox: 'checkbox-outline',
@@ -128,6 +140,10 @@ export const ICONS: {
   completeAll: 'checkmark-done-outline',
   uncompleteAll: 'square-outline',
   clearCompleted: 'close-circle-outline',
+  move: 'move-outline',
+  themeDark: 'moon',
+  themeLight: 'sunny',
+  themeSystem: 'phone-portrait-outline',
 };
 
 /**
@@ -135,6 +151,8 @@ export const ICONS: {
  * the names document the intent (badge vs control vs header action).
  */
 export const ICON_SIZES = {
+  meta: 11, // dense date/time marks (entity metadata)
+  badge: 13, // compact numeric/type badge glyphs
   xxs: 14, // selection check inside a compact box
   xs: 16, // inline marks, compact badges, secondary actions
   sm: 18, // controls and picker rows

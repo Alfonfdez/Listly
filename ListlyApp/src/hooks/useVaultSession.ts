@@ -1,223 +1,142 @@
-import { useCallback, useRef, useState } from 'react';
-import { vaultRepo } from '../database';
-import type { UnlockedItems, VaultItemRecord } from '../database/repositories/vaultRepo';
-import { isWrongPassphrase } from '../utils/vaultCrypto';
+import { useCallback } from 'react';
 import { dbTimestamp } from '../utils/formatters';
+import { DuplicateItemNameError } from '../constants/domainErrors';
+import { uniqueNormalizedNames } from '../utils/validation';
+import { ERROR_SCOPE, logError } from '../utils/errors';
+import { isOn } from '../utils/flags';
+import { itemPhotoRepo } from '../database';
+import type { UnlockedItems, VaultItemRecord } from '../database/repositories/vaultRepo';
+import {
+  addVaultItem,
+  releasedVaultPhotos,
+  removeCompletedVaultItems,
+  removeVaultItem,
+  removeVaultItems,
+  reorderVaultItems,
+  setVaultAllChecked,
+  toggleVaultItem,
+  updateVaultItem,
+  type VaultItemData,
+  type VaultItemUpdate,
+} from '../utils/vaultItems';
+import { useVaultPersistence } from './useVaultPersistence';
 
 export function useVaultSession(listId: number) {
-  const [unlocked, setUnlocked] = useState(false);
-  const [items, setItems] = useState<UnlockedItems>([]);
-  const [wrongPassphrase, setWrongPassphrase] = useState(false);
-  const passphraseRef = useRef<string | null>(null);
-  // Mutations must read the latest snapshot synchronously: the seal is slow
-  // (PBKDF2), so two taps in a row would otherwise both start from the render
-  // closure and lose the first change (or reuse a temp id).
-  const itemsRef = useRef<UnlockedItems>([]);
-  // Last snapshot that reached the vault; the UI only ever publishes this one.
-  const publishedRef = useRef<UnlockedItems>([]);
-  // Bumped by unlock/relock so a late save cannot repopulate a closed session.
-  const sessionRef = useRef(0);
-  // Writes are chained so an older seal can never land after a newer one.
-  const writeQueue = useRef<Promise<void>>(Promise.resolve());
+  const {
+    unlocked,
+    items,
+    wrongPassphrase,
+    unlock,
+    relock,
+    removeLock,
+    changePassphrase,
+    mutate,
+    readItems,
+    persist,
+  } = useVaultPersistence(listId);
 
-  const publish = useCallback((next: UnlockedItems) => {
-    publishedRef.current = next;
-    setItems(next);
+  const assertUniqueName = useCallback((current: UnlockedItems, name: string, excludeId?: number) => {
+    const existing = uniqueNormalizedNames(
+      current.filter(item => item.id !== excludeId).map(item => item.name),
+    );
+    if (existing.has(name.trim().toLowerCase())) throw new DuplicateItemNameError();
   }, []);
 
-  const persist = useCallback(
-    async (nextItems: UnlockedItems) => {
-      const passphrase = passphraseRef.current;
-      if (!passphrase) return;
-      const session = sessionRef.current;
-      itemsRef.current = nextItems;
-      const run = writeQueue.current.then(() => vaultRepo.saveUnlocked(listId, passphrase, nextItems));
-      writeQueue.current = run.then(
-        () => undefined,
-        () => undefined,
-      );
-      try {
-        await run;
-        if (sessionRef.current === session) {
-          publishedRef.current = nextItems;
-          setItems(nextItems);
-        }
-      } catch (error) {
-        // Drop the unsaved snapshot unless a newer mutation already replaced it.
-        if (itemsRef.current === nextItems) itemsRef.current = publishedRef.current;
-        throw error;
-      }
-    },
-    [listId],
-  );
-
-  const unlock = useCallback(
-    async (passphrase: string) => {
-      try {
-        const decrypted = await vaultRepo.unlock(listId, passphrase);
-        sessionRef.current += 1;
-        passphraseRef.current = passphrase;
-        itemsRef.current = decrypted;
-        publish(decrypted);
-        setWrongPassphrase(false);
-        setUnlocked(true);
-      } catch (error) {
-        if (isWrongPassphrase(error)) {
-          setWrongPassphrase(true);
-          return;
-        }
-        throw error;
-      }
-    },
-    [listId, publish],
-  );
-
-  const relock = useCallback(() => {
-    sessionRef.current += 1;
-    passphraseRef.current = null;
-    itemsRef.current = [];
-    publish([]);
-    setUnlocked(false);
-    setWrongPassphrase(false);
-  }, [publish]);
-
-  const removeLock = useCallback(
-    async (passphrase: string): Promise<boolean> => {
-      try {
-        // Flush queued mutations first, or the restore reads a stale payload.
-        await writeQueue.current;
-        await vaultRepo.removeLock(listId, passphrase);
-        relock();
-        return true;
-      } catch (error) {
-        if (isWrongPassphrase(error)) {
-          setWrongPassphrase(true);
-          return false;
-        }
-        throw error;
-      }
-    },
-    [listId, relock],
-  );
-
-  const changePassphrase = useCallback(
-    async (currentPassphrase: string, newPassphrase: string) => {
-      // A queued save was sealed with the current passphrase; applying it after
-      // the change would leave a payload that the new passphrase cannot open.
-      await writeQueue.current;
-      await vaultRepo.changePassphrase(listId, currentPassphrase, newPassphrase);
-      passphraseRef.current = newPassphrase;
-    },
-    [listId],
-  );
-
-  const mutate = useCallback(
-    async (updater: (current: UnlockedItems) => UnlockedItems) => {
-      await persist(updater(itemsRef.current));
-    },
-    [persist],
-  );
-
   const addItem = useCallback(
-    async (data: {
-      name: string;
-      note: string | null;
-      pictures: string | null;
-      amount_minor: number | null;
-      quantity: number;
-    }) => {
-      const current = itemsRef.current;
+    async (data: VaultItemData) => {
+      const current = readItems();
+      assertUniqueName(current, data.name);
       const stamp = dbTimestamp();
-      // Temp ids stay negative so they never collide with SQLite (positive)
-      // ids; derive each new id below the smallest existing one so a fresh
-      // session cannot reuse an id already persisted in the vault.
-      const id = current.reduce((min, item) => Math.min(min, item.id), 0) - 1;
-      const next = [
-        ...current,
-        {
-          id,
-          list_id: listId,
-          name: data.name,
-          checked: 0 as const,
-          note: data.note,
-          pictures: data.pictures,
-          position: current.reduce((max, i) => Math.max(max, i.position), -1) + 1,
-          created_at: stamp,
-          updated_at: stamp,
-          amount_minor: data.amount_minor,
-          quantity: data.quantity,
-        },
-      ];
+      const { items: next, item } = addVaultItem(current, listId, data, stamp);
       await persist(next);
+      return item;
     },
-    [listId, persist],
+    [listId, readItems, persist, assertUniqueName],
   );
 
   const updateItem = useCallback(
-    async (id: number, data: Partial<Omit<VaultItemRecord, 'id' | 'list_id' | 'created_at'>>) => {
-      await mutate(current =>
-        current.map(item => (item.id === id ? { ...item, ...data, updated_at: dbTimestamp() } : item)));
+    async (id: number, data: VaultItemUpdate) => {
+      await mutate(current => {
+        if (data.name !== undefined) assertUniqueName(current, data.name, id);
+        return updateVaultItem(current, id, data, dbTimestamp());
+      });
     },
-    [mutate],
+    [mutate, assertUniqueName],
   );
+
+  const releasePhotos = useCallback(async (
+    removed: readonly VaultItemRecord[],
+    remaining: readonly VaultItemRecord[],
+  ) => {
+    const uris = releasedVaultPhotos(removed, remaining);
+    if (uris.length === 0) return;
+    try {
+      await itemPhotoRepo.deletePhotosIfUnreferenced(uris);
+    } catch (error) {
+      // The vault row is already deleted; a cleanup failure must not undo it.
+      logError(ERROR_SCOPE.deletePhotos, error);
+    }
+  }, []);
+
+  const deleteMatching = useCallback(async (
+    shouldRemove: (item: VaultItemRecord) => boolean,
+    nextOf: (current: UnlockedItems) => UnlockedItems,
+  ) => {
+    const current = readItems();
+    const removed = current.filter(shouldRemove);
+    const next = nextOf(current);
+    await persist(next);
+    await releasePhotos(removed, next);
+  }, [readItems, persist, releasePhotos]);
 
   const deleteItem = useCallback(
     async (id: number) => {
-      await mutate(current => current.filter(item => item.id !== id));
+      await deleteMatching(
+        item => item.id === id,
+        current => removeVaultItem(current, id),
+      );
     },
-    [mutate],
+    [deleteMatching],
   );
 
   const deleteMany = useCallback(
     async (ids: number[]) => {
-      await mutate(current => current.filter(item => !ids.includes(item.id)));
+      await deleteMatching(
+        item => ids.includes(item.id),
+        current => removeVaultItems(current, ids),
+      );
     },
-    [mutate],
+    [deleteMatching],
   );
 
   const toggleItem = useCallback(
     async (id: number) => {
-      await mutate(current =>
-        current.map(item =>
-          item.id === id
-            ? { ...item, checked: item.checked === 1 ? (0 as const) : (1 as const), updated_at: dbTimestamp() }
-            : item));
+      await mutate(current => toggleVaultItem(current, id, dbTimestamp()));
     },
     [mutate],
   );
 
   const setAllChecked = useCallback(
     async (checked: boolean) => {
-      const flag = checked ? (1 as const) : (0 as const);
-      await mutate(current => current.map(item => ({ ...item, checked: flag, updated_at: dbTimestamp() })));
+      await mutate(current => setVaultAllChecked(current, checked, dbTimestamp()));
     },
     [mutate],
   );
 
   const deleteCompleted = useCallback(
     async () => {
-      await mutate(current => current.filter(item => item.checked !== 1));
+      await deleteMatching(
+        item => isOn(item.checked),
+        removeCompletedVaultItems,
+      );
     },
-    [mutate],
+    [deleteMatching],
   );
 
   const reorder = useCallback(
     async (orderedIds: number[]) => {
       const stamp = dbTimestamp();
-      await mutate(current => {
-        const byId = new Map(current.map(item => [item.id, item]));
-        const ordered = orderedIds
-          .map((id, index) => {
-            const item = byId.get(id);
-            return item ? { ...item, position: index, updated_at: stamp } : null;
-          })
-          .filter((item): item is VaultItemRecord => item !== null);
-        // Never drop rows the caller did not mention: only the given ids get a
-        // new position, like `itemRepo.reorder`.
-        const seen = new Set(orderedIds);
-        const rest = current.filter(item => !seen.has(item.id));
-        return [...ordered, ...rest];
-      });
+      await mutate(current => reorderVaultItems(current, orderedIds, stamp));
     },
     [mutate],
   );

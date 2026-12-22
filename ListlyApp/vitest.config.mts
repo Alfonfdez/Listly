@@ -17,7 +17,7 @@ export default defineConfig({
   },
   test: {
     environment: 'happy-dom',
-    setupFiles: ['./tests/helpers/configStub.ts', './tests/database/fileSystemMock.ts', './tests/database/quickCryptoMock.ts'],
+    setupFiles: ['./tests/helpers/configStub.ts', './tests/database/fileSystemMock.ts', './tests/database/quickCryptoMock.ts', './tests/helpers/imageManipulatorMock.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
   },
 });

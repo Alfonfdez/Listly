@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { listRepo, collectionRepo } from '../database';
-import { logError, ERROR_SCOPE } from '../utils/errors';
-import { isOn } from '../utils/flags';
+import { logError } from '../utils/errors';
+import { resolvePinSelectionState } from '../utils/pinSelection';
+import { useBusyGuard } from './useBusyGuard';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 
 interface Options {
@@ -29,21 +30,19 @@ export function useListsSelection({
     [collections, selectedCollectionIds],
   );
 
-  const hasPinSelection = selectedListItems.length + selectedCollectionItems.length > 0;
-  const allSelectedPinned = useMemo(
-    () =>
-      hasPinSelection &&
-      selectedListItems.every(l => isOn(l.pinned)) &&
-      selectedCollectionItems.every(col => isOn(col.pinned)),
-    [hasPinSelection, selectedListItems, selectedCollectionItems],
+  const pinState = useMemo(
+    () => resolvePinSelectionState(selectedListItems, selectedCollectionItems),
+    [selectedListItems, selectedCollectionItems],
   );
+  const allSelectedPinned = pinState.allPinned;
+  const { isBusy, run } = useBusyGuard();
 
   const handlePinPress = useMemo(
     () => () => {
-      if (!hasPinSelection) return;
-      const nextPinned = !allSelectedPinned;
-      const scope = allSelectedPinned ? ERROR_SCOPE.unpinLists : ERROR_SCOPE.pinLists;
-      void (async () => {
+      if (!pinState.hasSelection || isBusy()) return;
+      const nextPinned = pinState.nextPinned;
+      const { scope } = pinState;
+      void run(async () => {
         try {
           for (const l of selectedListItems) {
             await listRepo.setPinned(l.id, nextPinned);
@@ -51,13 +50,16 @@ export function useListsSelection({
           for (const col of selectedCollectionItems) {
             await collectionRepo.setPinned(col.id, nextPinned);
           }
-          await refresh();
         } catch (error) {
           logError(scope, error);
+        } finally {
+          // A partial write (or a failure after some writes) must still reload
+          // so the grid does not keep stale stars/order.
+          await refresh();
         }
-      })();
+      });
     },
-    [hasPinSelection, allSelectedPinned, selectedListItems, selectedCollectionItems, refresh],
+    [pinState, selectedListItems, selectedCollectionItems, refresh, isBusy, run],
   );
 
   return { selectedListItems, selectedCollectionItems, allSelectedPinned, handlePinPress };

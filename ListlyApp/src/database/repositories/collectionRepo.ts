@@ -1,16 +1,18 @@
-import { desc, eq, inArray, ne, type SQL } from 'drizzle-orm';
+import { desc, eq, inArray } from 'drizzle-orm';
 import { read, write } from '../access';
 import { collections, items, lists } from '../drizzle/schema';
 import type { Collection, CollectionWithCounts } from '../types';
 import { collectionSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { toFlag } from '../../utils/flags';
-import { pickDefined } from '../../utils/pickDefined';
+import { dbTimestamp } from '../../utils/formatters';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
-import { countRows, countsSelection, picturesOfLists, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, caseInsensitiveEquals, inCollection, writeDeletingPhotos } from './shared';
+import { countsSelection, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, inCollection, nameExists, updateWithTimestamp } from './shared';
+import { deleteListsWithPhotos, writeDeletingPhotos } from './photoReferences';
+import { TABLE_NAMES } from '../constants';
 import type { DrizzleDb } from '../drizzle/engine';
 
-type NewCollection = Omit<Collection, 'id' | 'created_at' | 'position' | 'pinned'>;
+type NewCollection = Omit<Collection, 'id' | 'created_at' | 'updated_at' | 'position' | 'pinned'>;
 
 /**
  * Unlinks the member lists of the given collections and appends them to the
@@ -31,25 +33,42 @@ async function moveMembersToStandalone(db: DrizzleDb, collectionIds: number[]): 
   for (const member of members) {
     await db
       .update(lists)
-      .set({ collection_id: null, position })
+      .set({ collection_id: null, position, updated_at: dbTimestamp() })
       .where(eq(lists.id, member.id))
       .run();
     position += 1;
   }
 }
 
+async function removeCollectionsWithMembers(db: DrizzleDb, ids: number[]): Promise<void> {
+  await moveMembersToStandalone(db, ids);
+  await db.delete(collections).where(inArray(collections.id, ids)).run();
+}
+
+async function deleteCollectionsCascade(
+  db: DrizzleDb,
+  ids: number[],
+): Promise<{ pictures: string | null }[]> {
+  const listIds = (
+    await db.select({ id: lists.id }).from(lists).where(inArray(lists.collection_id, ids)).all()
+  ).map(row => row.id);
+  const photos = await deleteListsWithPhotos(db, listIds);
+  await db.delete(collections).where(inArray(collections.id, ids)).run();
+  return photos;
+}
+
 export const collectionRepo = {
   async list(): Promise<Collection[]> {
     return read(async db => {
       const rows = await db.select().from(collections).orderBy(desc(collections.pinned), collections.position, collections.id).all();
-      return parseRows(collectionSchema, 'collections', rows);
+      return parseRows(collectionSchema, TABLE_NAMES.collections, rows);
     });
   },
 
   async get(id: number): Promise<Collection | null> {
     return read(async db => {
       const row = await db.select().from(collections).where(eq(collections.id, id)).get();
-      return parseRowOrNull(collectionSchema, 'collections', row);
+      return parseRowOrNull(collectionSchema, TABLE_NAMES.collections, row);
     });
   },
 
@@ -66,7 +85,7 @@ export const collectionRepo = {
         })
         .returning()
         .all();
-      return requireCreatedRow(collectionSchema, 'collections', rows);
+      return requireCreatedRow(collectionSchema, TABLE_NAMES.collections, rows);
     });
   },
 
@@ -93,60 +112,30 @@ export const collectionRepo = {
   },
 
   async update(id: number, data: Partial<Omit<NewCollection, 'id' | 'created_at'>>): Promise<void> {
-    await write(async db => {
-      const set = pickDefined({
-        name: data.name,
-        color: data.color,
-        icon: data.icon,
-      });
-      if (Object.keys(set).length === 0) return;
-      await db.update(collections).set(set).where(eq(collections.id, id)).run();
+    await updateWithTimestamp(collections, collections.id, id, {
+      name: data.name,
+      color: data.color,
+      icon: data.icon,
     });
   },
 
   async delete(id: number, mode: CollectionDeleteMode): Promise<void> {
     if (mode === COLLECTION_DELETE_MODES.move) {
-      await write(async db => {
-        await moveMembersToStandalone(db, [id]);
-        await db.delete(collections).where(eq(collections.id, id)).run();
-      });
+      await write(db => removeCollectionsWithMembers(db, [id]));
       return;
     }
 
-    await writeDeletingPhotos(async db => {
-      const listIds = (
-        await db.select({ id: lists.id }).from(lists).where(eq(lists.collection_id, id)).all()
-      ).map(r => r.id);
-      const photos = await picturesOfLists(db, listIds);
-      if (listIds.length > 0) {
-        await db.delete(lists).where(inArray(lists.id, listIds)).run();
-      }
-      await db.delete(collections).where(eq(collections.id, id)).run();
-      return photos;
-    });
+    await writeDeletingPhotos(db => deleteCollectionsCascade(db, [id]));
   },
 
   async deleteMany(ids: number[], mode: CollectionDeleteMode = COLLECTION_DELETE_MODES.cascade): Promise<void> {
     if (ids.length === 0) return;
     if (mode === COLLECTION_DELETE_MODES.move) {
-      await write(async tx => {
-        await moveMembersToStandalone(tx, ids);
-        await tx.delete(collections).where(inArray(collections.id, ids)).run();
-      });
+      await write(db => removeCollectionsWithMembers(db, ids));
       return;
     }
 
-    await writeDeletingPhotos(async db => {
-      const listIds = (
-        await db.select({ id: lists.id }).from(lists).where(inArray(lists.collection_id, ids)).all()
-      ).map(r => r.id);
-      const photos = await picturesOfLists(db, listIds);
-      if (listIds.length > 0) {
-        await db.delete(lists).where(inArray(lists.id, listIds)).run();
-      }
-      await db.delete(collections).where(inArray(collections.id, ids)).run();
-      return photos;
-    });
+    await writeDeletingPhotos(db => deleteCollectionsCascade(db, ids));
   },
 
   async withCounts(): Promise<CollectionWithCounts[]> {
@@ -158,6 +147,7 @@ export const collectionRepo = {
           color: collections.color,
           icon: collections.icon,
           created_at: collections.created_at,
+          updated_at: collections.updated_at,
           position: collections.position,
           pinned: collections.pinned,
           ...countsSelection,
@@ -171,10 +161,6 @@ export const collectionRepo = {
   },
 
   async existsByName(name: string, excludeId?: number): Promise<boolean> {
-    return read(async db => {
-      const conditions: SQL[] = [caseInsensitiveEquals(collections.name, name)];
-      if (excludeId !== undefined) conditions.push(ne(collections.id, excludeId));
-      return (await countRows(db, collections, conditions)) > 0;
-    });
+    return read(db => nameExists(db, collections, collections.name, collections.id, name, { excludeId }));
   },
 };

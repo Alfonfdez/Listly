@@ -15,7 +15,7 @@
 ### 2. Add flow (ListDetailScreen inline add bar)
 - The existing chevron toggle that expands the note input now expands a "details" area: the note input plus an "Add photos" section beneath it.
 - In the inline add bar the details area is **compact**: photo tiles are **56×56** (18px remove badge, 20px image icon, tighter gaps), the "Photos" title is hidden, and the note input reserves **3 lines** by default (`ADD_ITEM_NOTE_LINES`), scrolling longer text inside the field. The edit modal keeps the regular 80×80 tiles, the "Photos" title and the 5-line note.
-- The photo section shows existing thumbnails with a remove button per photo (remove requires confirmation); a dashed "Add photo" box opens a source modal (Take photo — native only; Add from gallery).
+- The photo section shows existing thumbnails with a remove button per photo (remove requires confirmation; the message says the photo is removed from this item and the file is permanently deleted only if no other item uses it); a dashed "Add photo" box opens a source modal (Take photo — native only; Add from gallery).
 - The add box is hidden once 3 photos are attached.
 - Submitting the add bar serializes the chosen photos into the item; the photo state clears along with the name/note after creation.
 
@@ -31,7 +31,7 @@
 - Native: picked photos are copied to the app document directory and stored as file URIs; removing a photo or deleting the owning item/list deletes the files.
 - Web: photos are stored as base64 data URLs inline in the DB (persisted via IndexedDB); no file cleanup is needed.
 - `itemRepo.delete` / `deleteMany` and `listRepo.delete` / `deleteMany` gather the affected `pictures` before the row deletion and clean up files after (no-op on web / empty lists).
-- **Photo files follow the row, not the form.** Removing a saved photo only marks it: the file is deleted when the edit commits (`finalizePhotos`), so cancelling an edit never leaves the stored row pointing at a deleted file. Files added in the form but never saved are deleted as soon as they are removed, when the edit is cancelled and when the form unmounts.
+- **Photo files follow the row, not the form.** Removing a saved photo only marks it: the file is deleted when the edit commits (`finalizePhotos`), so cancelling an edit never leaves the stored row pointing at a deleted file. Files added in the form but never saved are deleted as soon as they are removed, when the edit is cancelled, when the edited item is successfully deleted and when the form unmounts; a failed item delete keeps them for retry or cancel. Deleting legacy/imported vault items in an unlocked locked-list releases their app-owned photo files after the vault save succeeds (skipping files still referenced by remaining vault or plaintext items); photos inside a list deleted while still locked are swept by wipe.
 - **Only app-owned files can be deleted** (`isAppPhotoUri`): a `file://` URI under the app documents directory whose basename is an `item_photo_<timestamp>_<counter>.<jpg|png|webp>`. Data URIs, foreign paths and hand-edited backups are ignored.
 - **Import validates photos** (`isImportablePhotoUri`): each entry must be a base64 image data URI or an app photo file name, at most 3 per item and at most 8 MB each; otherwise the backup is rejected as invalid and the database is untouched (the storage schema stays permissive so existing rows keep loading).
 
@@ -55,7 +55,7 @@
 - [x] The edit modal shows the photo section under the Note field, pre-loaded with the item's photos, and saving changes (including removing all) persists.
 - [x] Item rows with pictures render a thumbnail strip under the name; tapping a thumbnail opens a full-screen viewer with a close button (and tap-outside-to-close).
 - [x] Removing a photo requires confirmation; web photos are data URLs stored inline; native file cleanup is wired in item/list delete paths.
-- [x] Removing a saved photo and cancelling the edit keeps the file (the thumbnail still shows); committing the edit deletes it, and photos added but never saved are cleaned up on remove, cancel and unmount.
+- [x] Removing a saved photo and cancelling the edit keeps the file (the thumbnail still shows); committing the edit deletes it, and photos added but never saved are cleaned up on remove, cancel, successful item delete and unmount (a failed delete keeps them); legacy vault item photos are released on unlocked vault deletion when unreferenced.
 - [x] File deletion only touches app-owned photos, and an import whose pictures are not app photos (or exceed 3 / 8 MB) is rejected as invalid.
 - [x] All new UI respects theme tokens and `fs()` scaling; all visible text exists in en and es.
 - [x] All tests pass (repo contract tests, util tests, component tests, typecheck, lint).

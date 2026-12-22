@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_PHOTO_URI_LENGTH,
+  dataUriPayload,
   isDataPhotoUri,
   isFilePhotoUri,
   isImportablePhotoUri,
@@ -10,6 +11,7 @@ import {
 } from '../../src/utils/photoUri';
 
 const DATA_URI = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+const HASH = 'a'.repeat(64);
 
 describe('photoUri', () => {
   describe('isPhotoFileName', () => {
@@ -17,6 +19,7 @@ describe('photoUri', () => {
       expect(isPhotoFileName('item_photo_1700000000000_1.jpg')).toBe(true);
       expect(isPhotoFileName('item_photo_1700000000000_12.png')).toBe(true);
       expect(isPhotoFileName('item_photo_1700000000000_3.webp')).toBe(true);
+      expect(isPhotoFileName(`item_photo_${HASH}.jpg`)).toBe(true);
     });
 
     it('rejects other names', () => {
@@ -24,6 +27,8 @@ describe('photoUri', () => {
       expect(isPhotoFileName('item_photo_1_1.gif')).toBe(false);
       expect(isPhotoFileName('item_photo_1_1.jpg.exe')).toBe(false);
       expect(isPhotoFileName('item_photo_a_1.jpg')).toBe(false);
+      expect(isPhotoFileName(`item_photo_${HASH.slice(1)}.jpg`)).toBe(false);
+      expect(isPhotoFileName(`item_photo_${'z'.repeat(64)}.jpg`)).toBe(false);
     });
   });
 
@@ -32,6 +37,10 @@ describe('photoUri', () => {
       expect(parsePhotoFilePath('file:///docs/item_photo_1_2.jpg')).toEqual({
         path: '/docs/item_photo_1_2.jpg',
         name: 'item_photo_1_2.jpg',
+      });
+      expect(parsePhotoFilePath(`file:///docs/item_photo_${HASH}.jpg`)).toEqual({
+        path: `/docs/item_photo_${HASH}.jpg`,
+        name: `item_photo_${HASH}.jpg`,
       });
     });
 
@@ -48,6 +57,19 @@ describe('photoUri', () => {
       expect(isDataPhotoUri('data:image/png;base64,AAA')).toBe(true);
       expect(isDataPhotoUri('data:text/plain;base64,AAA')).toBe(false);
       expect(isDataPhotoUri('data:image/jpeg,not-base64')).toBe(false);
+    });
+  });
+
+  describe('dataUriPayload', () => {
+    it('returns the base64 payload after the marker', () => {
+      expect(dataUriPayload(DATA_URI)).toBe('/9j/4AAQSkZJRg==');
+      expect(dataUriPayload('data:image/png;base64,AAA')).toBe('AAA');
+    });
+
+    it('rejects non-base64 data uris and other schemes', () => {
+      expect(dataUriPayload('data:image/jpeg,not-base64')).toBeNull();
+      expect(dataUriPayload('file:///docs/item_photo_1_2.jpg')).toBeNull();
+      expect(dataUriPayload('')).toBeNull();
     });
   });
 

@@ -1,11 +1,9 @@
 import { type ReactNode } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useConfig } from '../../context/ConfigContext';
-import { useFontSize } from '../../hooks/useFontSize';
-import { withAlpha } from '../../utils/color';
-import { ALPHA_SELECTED, BUTTON_BORDER_RADIUS, PRESSED_OPACITY } from '../componentStyles';
-import { TRANSPARENT } from '../../constants/themes';
-import { TYPE_SCALE } from '../../constants/typography';
+import { StyleSheet, View } from 'react-native';
+import { useStackedLayout } from '../../hooks/useStackedLayout';
+import { STACKED_COLUMN } from '../componentStyles';
+import SelectorInlineOption from './SelectorInlineOption';
+import { SPACING } from '../../constants/layout';
 
 export interface Option<T extends string = string> {
   label: string;
@@ -20,39 +18,20 @@ interface Props<T extends string> {
 }
 
 export default function SelectorInline<T extends string>({ options, selected, onSelect }: Props<T>) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
+  const stacked = useStackedLayout();
 
   return (
-    <View style={styles.row}>
-      {options.map(option => {
-        const isSelected = option.value === selected;
-        return (
-          <TouchableOpacity
-            key={option.value}
-            style={[
-              styles.option,
-              {
-                borderColor: isSelected ? c.primary : c.border,
-                backgroundColor: isSelected ? withAlpha(c.primary, ALPHA_SELECTED) : TRANSPARENT,
-              },
-            ]}
-            onPress={() => onSelect(option.value)}
-            activeOpacity={PRESSED_OPACITY}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isSelected }}
-            accessibilityLabel={option.label}
-          >
-            {option.icon ? <View style={styles.iconWrap}>{option.icon}</View> : null}
-            <Text
-              style={[styles.label, { color: isSelected ? c.primary : c.text, fontSize: fs(TYPE_SCALE.body) }]}
-              numberOfLines={1}
-            >
-              {option.label}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+    <View style={[styles.row, stacked && styles.rowStacked]}>
+      {options.map(option => (
+        <SelectorInlineOption
+          key={option.value}
+          label={option.label}
+          selected={option.value === selected}
+          stacked={stacked}
+          onPress={() => onSelect(option.value)}
+          icon={option.icon}
+        />
+      ))}
     </View>
   );
 }
@@ -60,25 +39,9 @@ export default function SelectorInline<T extends string>({ options, selected, on
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 8,
+    gap: SPACING.sm,
   },
-  option: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-  },
-  label: {
-    fontWeight: '600',
-  },
-  iconWrap: {
-    height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+  rowStacked: {
+    ...STACKED_COLUMN,
   },
 });

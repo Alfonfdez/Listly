@@ -10,8 +10,8 @@ vi.mock('expo-sqlite', async () => {
 await import('expo-sqlite');
 
 const EXPECTED_COLUMNS: Record<string, string[]> = {
-  lists: ['id', 'name', 'color', 'icon', 'created_at', 'position', 'pinned', 'kind', 'collection_id', 'currency', 'amount_format'],
-  collections: ['id', 'name', 'color', 'icon', 'created_at', 'position', 'pinned'],
+  lists: ['id', 'name', 'color', 'icon', 'created_at', 'position', 'pinned', 'kind', 'collection_id', 'currency', 'amount_format', 'updated_at'],
+  collections: ['id', 'name', 'color', 'icon', 'created_at', 'position', 'pinned', 'updated_at'],
   items: ['id', 'list_id', 'name', 'checked', 'note', 'position', 'created_at', 'updated_at', 'pictures', 'amount_minor', 'quantity'],
   vaults: ['list_id', 'salt', 'kdf_iterations', 'kdf_digest', 'kdf_version', 'verifier', 'payload', 'updated_at'],
   config: ['key', 'value'],
@@ -51,6 +51,64 @@ describe('db drift', () => {
 
     expect(Object.keys(listSchema.shape)).toEqual(await columnNames(db, 'lists'));
     expect(Object.keys(itemSchema.shape)).toEqual(await columnNames(db, 'items'));
+  });
+
+  it('item insert helper and backup columns cover every item column', async () => {
+    const { itemInsertValues } = await import('../../src/database/repositories/shared');
+    const { itemSchema } = await import('../../src/database/schemas');
+    const { BACKUP_INSERT_COLUMNS } = await import('../../src/database/backup');
+    const expectedColumns = Object.keys(itemSchema.shape);
+
+    expect([...BACKUP_INSERT_COLUMNS.items]).toEqual(expectedColumns);
+
+    const full = itemInsertValues({
+      id: 1,
+      listId: 1,
+      name: 'Item',
+      checked: 0,
+      note: null,
+      pictures: null,
+      position: 0,
+      amountMinor: null,
+      quantity: 0,
+      createdAt: '2020-01-01 00:00:00',
+      updatedAt: '2020-01-01 00:00:00',
+    });
+    expect(Object.keys(full).sort()).toEqual([...expectedColumns].sort());
+
+    const minimal = itemInsertValues({ listId: 2, name: 'Minimal', position: 3 });
+    expect(minimal).toMatchObject({
+      list_id: 2,
+      name: 'Minimal',
+      checked: 0,
+      note: null,
+      position: 3,
+      pictures: null,
+      amount_minor: null,
+      quantity: 0,
+    });
+    expect(minimal).not.toHaveProperty('id');
+    expect(minimal).not.toHaveProperty('created_at');
+    expect(minimal).not.toHaveProperty('updated_at');
+  });
+
+  it('backup insert columns match every table schema and real column order', async () => {
+    const db = await getHandle();
+    await db.execAsync('PRAGMA foreign_keys = ON;');
+    const { migrateDatabase } = await import('../../src/database/migrations');
+    await migrateDatabase(db);
+    const { BACKUP_INSERT_COLUMNS } = await import('../../src/database/backup');
+    const { collectionSchema, itemSchema, listSchema, vaultSchema } = await import('../../src/database/schemas');
+
+    expect([...BACKUP_INSERT_COLUMNS.collections]).toEqual(Object.keys(collectionSchema.shape));
+    expect([...BACKUP_INSERT_COLUMNS.lists]).toEqual(Object.keys(listSchema.shape));
+    expect([...BACKUP_INSERT_COLUMNS.items]).toEqual(Object.keys(itemSchema.shape));
+    expect([...BACKUP_INSERT_COLUMNS.vaults]).toEqual(Object.keys(vaultSchema.shape));
+    expect([...BACKUP_INSERT_COLUMNS.config]).toEqual(['key', 'value']);
+
+    for (const table of ['collections', 'lists', 'items', 'vaults', 'config'] as const) {
+      expect([...BACKUP_INSERT_COLUMNS[table]]).toEqual(await columnNames(db, table));
+    }
   });
 
   it('config goes through the db key map to snake_case keys', async () => {

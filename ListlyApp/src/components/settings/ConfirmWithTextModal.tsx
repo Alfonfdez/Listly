@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { useConfig } from '../../context/ConfigContext';
-import { useFontSize } from '../../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS, fieldSurface } from '../componentStyles';
 import ConfirmModal from '../ConfirmModal';
+import { matchesConfirmationText } from '../../utils/confirmText';
 import { ICONS } from '../../constants/icons';
-import type { IconName } from '../../constants/types';
+import { MODAL_TONES, type IconName } from '../../constants/types';
 import type { ModalTone } from '../ModalHeader';
-import { TYPE_SCALE } from '../../constants/typography';
+import ConfirmTextField from './ConfirmTextField';
 
 interface Props {
   visible: boolean;
@@ -37,17 +34,15 @@ export default function ConfirmWithTextModal({
   onConfirm,
   busy = false,
   icon = ICONS.warning,
-  iconTone = 'warning',
+  iconTone = MODAL_TONES.warning,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const [typed, setTyped] = useState('');
 
   useEffect(() => {
     if (visible) setTyped('');
   }, [visible]);
 
-  const matches = typed.trim() === confirmationText;
+  const matches = matchesConfirmationText(typed, confirmationText);
 
   if (!visible) return null;
 
@@ -68,41 +63,13 @@ export default function ConfirmWithTextModal({
         if (matches) onConfirm();
       }}
     >
-      <View style={styles.field}>
-        <Text style={[styles.hint, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>{hint}</Text>
-        <TextInput
-          value={typed}
-          onChangeText={setTyped}
-          editable={!busy}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          placeholder={confirmationText}
-          placeholderTextColor={c.textSecondary}
-          style={[
-            styles.input,
-            fieldSurface(c),
-            { color: c.text, fontSize: fs(TYPE_SCALE.control) },
-          ]}
-          accessibilityLabel={hint}
-        />
-      </View>
+      <ConfirmTextField
+        hint={hint}
+        value={typed}
+        onChangeText={setTyped}
+        placeholder={confirmationText}
+        editable={!busy}
+      />
     </ConfirmModal>
   );
 }
-
-const styles = StyleSheet.create({
-  field: {
-    marginTop: 12,
-    gap: 8,
-  },
-  hint: {
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-});

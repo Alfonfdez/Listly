@@ -1,16 +1,12 @@
-import { useCallback, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { useApp } from '../context/AppContext';
-import { useConfig } from '../context/ConfigContext';
-import { useLabels } from '../hooks/useLabels';
-import { useListsViewData } from '../hooks/useListsViewData';
-import { useListsSelection } from '../hooks/useListsSelection';
-import { useListsDrag } from '../hooks/useListsDrag';
-import { LIST_VIEW_MODES, type ListViewMode, type ListLayout } from '../constants/types';
-import SearchBar from './SearchBar';
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useListsView } from '../hooks/useListsView';
+import type { ListViewMode, ListLayout } from '../constants/types';
+import ListsViewHeader from './ListsViewHeader';
 import ListsSections from './ListsSections';
 import ListsActions from './ListsActions';
+import LoadingIndicator from './LoadingIndicator';
+import { SCREEN_PADDING } from './componentStyles';
 
 export type { ListViewMode };
 export type ListsViewVariant = ListLayout;
@@ -24,7 +20,6 @@ interface Props {
   searchActive: boolean;
   query: string;
   onQueryChange: (text: string) => void;
-  onSearchClose: () => void;
   selectMode: boolean;
   selectedIds: ReadonlySet<number>;
   selectedCollectionIds: ReadonlySet<number>;
@@ -36,6 +31,11 @@ interface Props {
   onCancelDeleteConfirm: () => void;
   onConfirmDelete: () => void;
   selectedCount: number;
+  /** Selects/clears every visible entity of the screen (lists + collections). */
+  onToggleSelectAll: (listIds: readonly number[], collectionIds: readonly number[]) => void;
+  /** Drops selected lists/collections hidden by search or mode changes. */
+  onReconcileSelection: (visibleIds: readonly number[]) => void;
+  onReconcileCollections: (visibleIds: readonly number[]) => void;
 }
 
 /**
@@ -52,7 +52,6 @@ export default function ListsView({
   searchActive,
   query,
   onQueryChange,
-  onSearchClose,
   selectMode,
   selectedIds,
   selectedCollectionIds,
@@ -64,84 +63,52 @@ export default function ListsView({
   onCancelDeleteConfirm,
   onConfirmDelete,
   selectedCount,
+  onToggleSelectAll,
+  onReconcileSelection,
+  onReconcileCollections,
 }: Props) {
   const {
-    lists,
-    collections,
-    listsByCollectionId,
-    baseLists,
-    itemNamesByListId,
-    lockedListIds,
     loading,
-    refresh,
-  } = useApp();
-  const { activeColors: c } = useConfig();
-  const labels = useLabels();
-
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-    }, [refresh]),
-  );
-
-  const { filteredLists, displayCollections, handleCollectionsDragEnd, moveCollectionBy } =
-    useListsViewData({
-      mode,
-      collectionId,
-      query,
-      lists,
-      collections,
-      listsByCollectionId,
-      baseLists,
-      itemNamesByListId,
-      refresh,
-    });
-
-  const drag = useListsDrag({
-    refresh,
-    inCollectionDetail: mode === LIST_VIEW_MODES.collection,
-    filteredLists,
-  });
-  const { resetDragState } = drag;
-
-  // Safety net: never leave the remove target / hovered zone visible after the
-  // screen loses focus (a drag gesture interrupted by navigation).
-  useFocusEffect(
-    useCallback(() => {
-      return () => resetDragState();
-    }, [resetDragState]),
-  );
-
-  const { allSelectedPinned, handlePinPress } = useListsSelection({
-    lists,
     collections,
+    lockedListIds,
+    drag,
+    allSelectedPinned,
+    handlePinPress,
+    searching,
+    selectableListIds,
+    selectableCollectionIds,
+    selectableCount,
+    allSelected,
+  } = useListsView({
+    mode,
+    collectionId,
+    query,
+    searchActive,
+    selectMode,
     selectedIds,
     selectedCollectionIds,
-    refresh,
+    onReconcileSelection,
+    onReconcileCollections,
   });
 
-  const searching = searchActive && query.trim().length > 0;
-
   if (loading) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color={c.primary} />
-      </View>
-    );
+    return <LoadingIndicator />;
   }
 
   return (
     <View style={styles.content}>
-      {header}
-      {searchActive ? (
-        <SearchBar
-          placeholder={labels.home_search_placeholder}
-          value={query}
-          onChangeText={onQueryChange}
-          onClose={onSearchClose}
-          autoFocus
-        />
-      ) : null}
+      <ListsViewHeader
+        header={header}
+        searchActive={searchActive}
+        query={query}
+        onQueryChange={onQueryChange}
+        selectMode={selectMode}
+        selectableCount={selectableCount}
+        allSelected={allSelected}
+        selectableListIds={selectableListIds}
+        selectableCollectionIds={selectableCollectionIds}
+        onToggleSelectAll={onToggleSelectAll}
+      />
 
       <ListsSections
         mode={mode}
@@ -153,11 +120,8 @@ export default function ListsView({
         selectedCollectionIds={selectedCollectionIds}
         onToggleItem={onToggleItem}
         onToggleCollection={onToggleCollection}
-        displayCollections={displayCollections}
         collections={collections}
         lockedListIds={lockedListIds}
-        moveCollectionBy={moveCollectionBy}
-        handleCollectionsDragEnd={handleCollectionsDragEnd}
         drag={drag}
       />
 
@@ -181,12 +145,7 @@ export default function ListsView({
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-    paddingHorizontal: 12,
-    paddingTop: 12,
-  },
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingHorizontal: SCREEN_PADDING,
+    paddingTop: SCREEN_PADDING,
   },
 });

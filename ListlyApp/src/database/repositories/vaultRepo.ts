@@ -1,49 +1,27 @@
-import { z } from 'zod';
 import { asc, eq } from 'drizzle-orm';
 import { read, write } from '../access';
 import { items, vaults } from '../drizzle/schema';
-import type { Item, Vault } from '../types';
+import type { Vault } from '../types';
 import { itemSchema, vaultSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { dbTimestamp } from '../../utils/formatters';
-import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError, VAULT_ERROR, type SealedVault } from '../../utils/vaultCrypto';
+import { parseItemPhotos } from '../../utils/itemPhotos';
+import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError, VAULT_ERROR } from '../../utils/vaultCrypto';
+import { DOMAIN_ERRORS } from '../../constants/domainErrors';
+import { TABLE_NAMES } from '../constants';
+import { itemInsertValues } from './shared';
+import {
+  deserializeVaultItems,
+  sealedVaultOf,
+  serializeVaultItems,
+  type UnlockedItems,
+} from './vaultPayload';
 
-const VAULT_NOT_FOUND = 'vault not found';
-const VAULT_PAYLOAD_INVALID = 'vault payload is not a list';
-
-/** Vault payload rows are full items; keep one type for both stores. */
-export type VaultItemRecord = Item;
-export type UnlockedItems = VaultItemRecord[];
-
-function serializeItems(unlocked: UnlockedItems): string {
-  return JSON.stringify(unlocked);
-}
-
-function deserializeItems(json: string): UnlockedItems {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(json);
-  } catch {
-    throw new Error(VAULT_PAYLOAD_INVALID);
-  }
-  const result = z.array(itemSchema).safeParse(parsed);
-  if (!result.success) throw new Error(VAULT_PAYLOAD_INVALID);
-  return result.data;
-}
-
-function sealedOf(row: Vault): SealedVault {
-  return {
-    salt: row.salt,
-    iterations: row.kdf_iterations,
-    digest: row.kdf_digest,
-    verifier: row.verifier,
-    payload: row.payload,
-  };
-}
+export type { UnlockedItems, VaultItemRecord } from './vaultPayload';
 
 async function readVault(listId: number): Promise<Vault | null> {
   return read(async db =>
-    parseRowOrNull(vaultSchema, 'vaults', await db.select().from(vaults).where(eq(vaults.list_id, listId)).get()));
+    parseRowOrNull(vaultSchema, TABLE_NAMES.vaults, await db.select().from(vaults).where(eq(vaults.list_id, listId)).get()));
 }
 
 export const vaultRepo = {
@@ -63,12 +41,17 @@ export const vaultRepo = {
   async readPlainItems(listId: number): Promise<UnlockedItems> {
     return read(async db => {
       const rows = await db.select().from(items).where(eq(items.list_id, listId)).orderBy(asc(items.position)).all();
-      return parseRows(itemSchema, 'items', rows);
+      return parseRows(itemSchema, TABLE_NAMES.items, rows);
     });
   },
 
   async lock(listId: number, passphrase: string, unlocked: UnlockedItems): Promise<void> {
-    const sealed = await vaultCrypto.seal(passphrase, serializeItems(unlocked), KDF_ITERATIONS, KDF_DIGEST);
+    // Second line of defence behind the lock modal: photos are not encrypted
+    // in v1, so a photo reference must never end up inside the ciphertext.
+    if (unlocked.some(item => parseItemPhotos(item.pictures).length > 0)) {
+      throw new Error(DOMAIN_ERRORS.vaultPhotosNotAllowed);
+    }
+    const sealed = await vaultCrypto.seal(passphrase, serializeVaultItems(unlocked), KDF_ITERATIONS, KDF_DIGEST);
     const updatedAt = dbTimestamp();
     await write(async tx => {
       await tx.delete(vaults).where(eq(vaults.list_id, listId)).run();
@@ -91,16 +74,18 @@ export const vaultRepo = {
 
   async unlock(listId: number, passphrase: string): Promise<UnlockedItems> {
     const row = await readVault(listId);
-    if (!row) throw new Error(VAULT_NOT_FOUND);
-    return deserializeItems(await vaultCrypto.unseal(sealedOf(row), passphrase));
+    if (!row) throw new Error(DOMAIN_ERRORS.vaultNotFound);
+    return deserializeVaultItems(await vaultCrypto.unseal(sealedVaultOf(row), passphrase));
   },
 
   async saveUnlocked(listId: number, passphrase: string, unlocked: UnlockedItems): Promise<void> {
+    // Deliberately not photo-guarded: an imported/legacy payload may already
+    // carry pictures and must stay editable instead of blocking every save.
     const row = await readVault(listId);
-    if (!row) throw new Error(VAULT_NOT_FOUND);
+    if (!row) throw new Error(DOMAIN_ERRORS.vaultNotFound);
     const sealed = await vaultCrypto.seal(
       passphrase,
-      serializeItems(unlocked),
+      serializeVaultItems(unlocked),
       row.kdf_iterations,
       row.kdf_digest,
     );
@@ -115,8 +100,8 @@ export const vaultRepo = {
 
   async changePassphrase(listId: number, currentPassphrase: string, newPassphrase: string): Promise<void> {
     const row = await readVault(listId);
-    if (!row) throw new Error(VAULT_NOT_FOUND);
-    const sealed = sealedOf(row);
+    if (!row) throw new Error(DOMAIN_ERRORS.vaultNotFound);
+    const sealed = sealedVaultOf(row);
     if (!(await vaultCrypto.verify(sealed, currentPassphrase))) {
       throw new VaultCryptoError(VAULT_ERROR.wrongPassphrase);
     }
@@ -138,28 +123,28 @@ export const vaultRepo = {
 
   async removeLock(listId: number, passphrase: string): Promise<void> {
     const row = await readVault(listId);
-    if (!row) throw new Error(VAULT_NOT_FOUND);
-    const unlocked = deserializeItems(await vaultCrypto.unseal(sealedOf(row), passphrase));
+    if (!row) throw new Error(DOMAIN_ERRORS.vaultNotFound);
+    const unlocked = deserializeVaultItems(await vaultCrypto.unseal(sealedVaultOf(row), passphrase));
     await write(async tx => {
       for (const item of unlocked) {
         await tx
           .insert(items)
-          .values({
+          .values(itemInsertValues({
             // Vault-only temp ids are negative and can repeat across vaults;
             // let SQLite assign a fresh positive id instead. Positive ids keep
             // their value, so a normal lock/unlock round-trip is stable.
-            ...(item.id > 0 ? { id: item.id } : {}),
-            list_id: listId,
+            id: item.id > 0 ? item.id : undefined,
+            listId,
             name: item.name,
             checked: item.checked,
             note: item.note,
-            position: item.position,
-            created_at: item.created_at,
-            updated_at: item.updated_at,
             pictures: item.pictures,
-            amount_minor: item.amount_minor,
+            position: item.position,
+            amountMinor: item.amount_minor,
             quantity: item.quantity,
-          })
+            createdAt: item.created_at,
+            updatedAt: item.updated_at,
+          }))
           .run();
       }
       await tx.delete(vaults).where(eq(vaults.list_id, listId)).run();

@@ -1,26 +1,19 @@
-import { Text, View, StyleSheet, Image } from 'react-native';
 import { memo, useEffect, useMemo, type ComponentType } from 'react';
-import appConfig from '../../app.json';
-import { Ionicons } from '@expo/vector-icons';
-import { NavigationContainer, useNavigation, CommonActions } from '@react-navigation/native';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
   type NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
-import {
-  createDrawerNavigator,
-  DrawerContentScrollView,
-  DrawerItem,
-  type DrawerContentComponentProps,
-} from '@react-navigation/drawer';
+import { createDrawerNavigator } from '@react-navigation/drawer';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ROUTES, type RootStackParamList, type IconName } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import { ICONS } from '../constants/icons';
 import HomeScreen from '../screens/HomeScreen';
 import ListsScreen from '../screens/ListsScreen';
 import CollectionsScreen from '../screens/CollectionsScreen';
+import PhotosScreen from '../screens/PhotosScreen';
 import ListDetailScreen from '../screens/ListDetailScreen';
 import CreateListScreen from '../screens/CreateListScreen';
 import EditListScreen from '../screens/EditListScreen';
@@ -32,13 +25,15 @@ import AppearanceScreen from '../screens/settings/AppearanceScreen';
 import RegionalScreen from '../screens/settings/RegionalScreen';
 import PersonalizationScreen from '../screens/settings/PersonalizationScreen';
 import DataScreen from '../screens/settings/DataScreen';
-import DrawerMenuButton from '../components/DrawerMenuButton';
+import CustomDrawerContent from './CustomDrawerContent';
+import { HeaderTitle, StackHeaderLeft } from './StackHeader';
+import { DRAWER_ROUTE, setStackNavigation } from './stackNavigation';
 import { TYPE_SCALE } from '../constants/typography';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Drawer = createDrawerNavigator();
 
-let _stackNav: NativeStackNavigationProp<RootStackParamList> | null = null;
+const DRAWER_WIDTH = 260;
 
 type ScreenDef = {
   name: keyof RootStackParamList;
@@ -48,93 +43,10 @@ type ScreenDef = {
   headerLeft?: boolean;
 };
 
-const HeaderTitle = memo(function HeaderTitle({ icon, title }: { icon?: IconName; title: string }) {
-  const fs = useFontSize();
-  const { activeColors: c } = useConfig();
-  return (
-    <View style={styles.headerTitleRow}>
-      {icon ? <Ionicons name={icon} size={ICON_SIZES.md} color={c.text} /> : null}
-      <Text style={[styles.headerTitleText, { color: c.text, fontSize: fs(17) }]}>{title}</Text>
-    </View>
-  );
-});
-
-const StackHeaderLeft = memo(function StackHeaderLeft() {
-  const labels = useLabels();
-  return <DrawerMenuButton accessibilityLabel={labels.home_open_menu} />;
-});
-
-type DrawerScreenName = typeof ROUTES.Home | typeof ROUTES.Lists | typeof ROUTES.Collections | typeof ROUTES.Settings;
-
-const DRAWER_ROUTE = 'Main' as const;
-
-type DrawerItemDef =
-  | { label: string; icon: IconName; screen: DrawerScreenName }
-  | { separator: true };
-
-function openDrawerScreen(navigation: DrawerContentComponentProps['navigation'], screen: DrawerScreenName) {
-  if (screen === ROUTES.Home || screen === ROUTES.Lists || screen === ROUTES.Collections) {
-    if (_stackNav) {
-      _stackNav.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [{ name: screen }],
-        }),
-      );
-    }
-  } else {
-    navigation.navigate(DRAWER_ROUTE, { screen });
-  }
-  navigation.closeDrawer();
-}
-
-function CustomDrawerContent(props: DrawerContentComponentProps) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const labels = useLabels();
-
-  const drawerItems: DrawerItemDef[] = [
-    { label: labels.nav_home, icon: ICONS.home, screen: ROUTES.Home },
-    { label: labels.nav_collections, icon: ICONS.collection, screen: ROUTES.Collections },
-    { label: labels.nav_lists, icon: ICONS.list, screen: ROUTES.Lists },
-    { separator: true },
-    { label: labels.nav_settings, icon: ICONS.settings, screen: ROUTES.Settings },
-  ];
-
-  return (
-    <View style={[styles.drawerContainer, { backgroundColor: c.surface }]}>
-      <DrawerContentScrollView {...props} style={{ backgroundColor: c.surface }}>
-        <View style={[styles.drawerHeader, { borderBottomColor: c.border }]}>
-          <Image source={require('../../assets/icon.png')} style={styles.drawerLogo} />
-          <Text style={[styles.drawerTitle, { color: c.primary, fontSize: fs(24) }]}>
-            {labels.app_name}
-          </Text>
-        </View>
-        {drawerItems.map((item, index) =>
-          'separator' in item ? (
-            <View key={`sep-${index}`} style={[styles.separator, { backgroundColor: c.border }]} />
-          ) : (
-            <DrawerItem
-              key={item.screen}
-              label={item.label}
-              onPress={() => openDrawerScreen(props.navigation, item.screen)}
-              icon={({ color, size }) => <Ionicons name={item.icon} size={size} color={color} />}
-              labelStyle={{ color: c.text, fontSize: fs(TYPE_SCALE.body) }}
-              inactiveTintColor={c.primary}
-            />
-          ))}
-      </DrawerContentScrollView>
-      <Text style={[styles.drawerVersion, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.micro) }]}>
-        v{appConfig.expo.version}
-      </Text>
-    </View>
-  );
-}
-
 function createNavCapture(Screen: ComponentType) {
   return function NavCapture() {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-    useEffect(() => { _stackNav = navigation; }, [navigation]);
+    useEffect(() => { setStackNavigation(navigation); }, [navigation]);
     return <Screen />;
   };
 }
@@ -157,6 +69,7 @@ const HomeStack = memo(function HomeStack() {
     { name: ROUTES.Home, component: HomeNavCapture, title: labels.app_name, icon: ICONS.home, headerLeft: true },
     { name: ROUTES.Lists, component: ListsNavCapture, title: labels.nav_lists, icon: ICONS.list, headerLeft: true },
     { name: ROUTES.Collections, component: CollectionsNavCapture, title: labels.nav_collections, icon: ICONS.collection, headerLeft: true },
+    { name: ROUTES.Photos, component: PhotosScreen, title: labels.nav_photos, icon: ICONS.images, headerLeft: true },
     { name: ROUTES.ListDetail, component: ListDetailScreen, title: labels.list_detail_title, icon: ICONS.checkbox },
     { name: ROUTES.CreateList, component: CreateListScreen, title: labels.create_list_title, icon: ICONS.add },
     { name: ROUTES.EditList, component: EditListScreen, title: labels.edit_list_title, icon: ICONS.edit },
@@ -196,7 +109,7 @@ function AppDrawer() {
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
-        drawerStyle: { backgroundColor: c.surface, width: 260 },
+        drawerStyle: { backgroundColor: c.surface, width: DRAWER_WIDTH },
         drawerLabelStyle: { color: c.text, fontSize: fs(TYPE_SCALE.subtitle) },
         drawerActiveTintColor: c.primary,
         drawerInactiveTintColor: c.textSecondary,
@@ -218,41 +131,3 @@ export default function AppNavigator() {
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  drawerContainer: { flex: 1 },
-  drawerHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 20,
-    borderBottomWidth: 1,
-    marginBottom: 8,
-  },
-  drawerLogo: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-  },
-  drawerTitle: {
-    fontWeight: '700',
-  },
-  separator: {
-    height: 1,
-    marginVertical: 8,
-    marginHorizontal: 16,
-  },
-  drawerVersion: {
-    textAlign: 'right',
-    paddingVertical: 12,
-    paddingRight: 16,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  headerTitleText: {
-    fontWeight: '600',
-  },
-});

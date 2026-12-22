@@ -5,11 +5,14 @@ import { resetStub, setConfig } from '../helpers/configStub';
 import { darkColors } from '../../src/constants/themes';
 import AddItemBar from '../../src/components/AddItemBar';
 import { itemRepo } from '../../src/database';
-import { currencySuffixWidth } from '../../src/constants/currencies';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH } from '../../src/constants/types';
+import type { Item } from '../../src/database/types';
+import { CURRENCY_NONE, currencySuffixWidth } from '../../src/constants/currencies';
+import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, AMOUNT_FORMATS, TEXT_SIZES } from '../../src/constants/types';
+import { scaleFontSize } from '../../src/utils/formatters';
 import {
   ADD_ITEM_NOTE_LINES,
   ADD_ITEM_NOTE_VERTICAL_PADDING,
+  FIELD_HEIGHT,
   ITEM_FIELD_LINE_HEIGHT,
   LINE_TOTAL_SLOT_WIDTH,
   PHOTO_METRICS,
@@ -61,6 +64,68 @@ describe('AddItemBar', () => {
 
     expect(view.getByLabelText('Note')).toBeTruthy();
     expect(view.getByLabelText('Add photo')).toBeTruthy();
+  });
+
+  it('calculates the amount from the compact numeric row', async () => {
+    const user = userEvent.setup();
+    const view = await render(
+      <AddItemBar
+        {...baseProps}
+        numeric
+        amountFormat={{ currency: CURRENCY_NONE, amountFormat: AMOUNT_FORMATS.comma }}
+      />,
+    );
+
+    await user.press(view.getByLabelText('Open calculator'));
+    await user.press(view.getByLabelText('2'));
+    await user.press(view.getByLabelText('+'));
+    await user.press(view.getByLabelText('3'));
+    await user.press(view.getByLabelText('×'));
+    await user.press(view.getByLabelText('4'));
+    await user.press(view.getByLabelText('='));
+    await user.press(view.getByLabelText('Accept'));
+
+    expect(view.getByLabelText('Amount').props.value).toBe('14,00');
+  });
+
+  it('keeps the numeric fields and calculator usable in the stacked large-text layout', async () => {
+    setConfig({ textSize: 'large' });
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} numeric />);
+
+    expect(view.getByLabelText('Amount')).toBeTruthy();
+    expect(view.getByLabelText('Quantity')).toBeTruthy();
+    expect(view.getByLabelText('Open calculator')).toBeTruthy();
+
+    await user.press(view.getByLabelText('Open calculator'));
+    await user.press(view.getByLabelText('2'));
+    await user.press(view.getByLabelText('='));
+    await user.press(view.getByLabelText('Accept'));
+
+    expect(view.getByLabelText('Amount').props.value).toBe('2.00');
+  });
+
+  it('keeps single-line composer controls at the shared field height at normal scale', async () => {
+    const view = await render(<AddItemBar {...baseProps} numeric />);
+
+    expect(flattenStyle(view.getByLabelText('Add an item...').props.style).height).toBe(FIELD_HEIGHT);
+    expect(flattenStyle(view.getByLabelText('Toggle details').props.style).height).toBe(FIELD_HEIGHT);
+    expect(flattenStyle(view.getByLabelText('Add').props.style).height).toBe(FIELD_HEIGHT);
+    expect(flattenStyle(view.getByLabelText('Amount').props.style).height).toBe(FIELD_HEIGHT);
+    expect(flattenStyle(view.getByLabelText('Quantity').props.style).height).toBe(FIELD_HEIGHT - 8);
+  });
+
+  it('lets the stacked line total wrap inside the bar and align right', async () => {
+    setConfig({ textSize: 'large' });
+    const view = await render(<AddItemBar {...baseProps} numeric />);
+    const total = flattenStyle(view.getByLabelText(/^Total: /).props.style);
+
+    expect(total.maxWidth).toBe('100%');
+    expect(total.marginLeft).toBe('auto');
+    expect(total.width).toBe(
+      scaleFontSize(LINE_TOTAL_SLOT_WIDTH, TEXT_SIZES.large)
+      + scaleFontSize(currencySuffixWidth(CURRENCY_NONE), TEXT_SIZES.large),
+    );
   });
 
   it('uses a three-line note that starts at the top-left and compact photo tiles in the details area', async () => {
@@ -170,7 +235,7 @@ describe('AddItemBar', () => {
     const view = await render(<AddItemBar {...baseProps} numeric />);
 
     expect(view.getByLabelText('Amount')).toBeTruthy();
-    expect(view.getByLabelText('Quantity: 1')).toBeTruthy();
+    expect(view.getByLabelText('Quantity').props.value).toBe('1');
     expect(view.queryByLabelText('Toggle details')).toBeNull();
   });
 
@@ -187,6 +252,16 @@ describe('AddItemBar', () => {
 
     expect(view.getByLabelText('Total: 999999.99')).toBeTruthy();
     expect(flattenStyle(view.getByLabelText(/^Total: /).props.style).width).toBe(style.width);
+  });
+
+  it('recomputes the line total from a typed quantity', async () => {
+    const view = await render(<AddItemBar {...baseProps} numeric />);
+
+    await fireEvent.changeText(view.getByLabelText('Amount'), '2.50');
+    await fireEvent.changeText(view.getByLabelText('Quantity'), '99');
+
+    expect(view.getByLabelText('Quantity').props.value).toBe('99');
+    expect(view.getByLabelText('Total: 247.50')).toBeTruthy();
   });
 
   it('uses the configured currency and decimal separator', async () => {
@@ -274,5 +349,45 @@ describe('AddItemBar', () => {
     });
     await waitFor(() => expect(onAdded).toHaveBeenCalledTimes(1));
     expect(view.getByLabelText('Add').props.accessibilityState).toMatchObject({ disabled: false });
+  });
+
+  it('passes the created row to onAdded', async () => {
+    const created: Item = {
+      id: 42,
+      list_id: 1,
+      name: 'Milk',
+      checked: 0,
+      note: null,
+      position: 3,
+      created_at: 'x',
+      updated_at: 'x',
+      pictures: null,
+      amount_minor: null,
+      quantity: 0,
+    };
+    vi.mocked(itemRepo.create).mockResolvedValueOnce(created);
+    const onAdded = vi.fn();
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} onAdded={onAdded} />);
+
+    fireEvent.changeText(view.getByLabelText('Add an item...'), 'Milk');
+    await user.press(view.getByLabelText('Add'));
+
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(created));
+  });
+
+  it('does not report a successful add when the insert fails', async () => {
+    vi.mocked(itemRepo.create).mockRejectedValue(new Error('boom'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onAdded = vi.fn();
+    const user = userEvent.setup();
+    const view = await render(<AddItemBar {...baseProps} onAdded={onAdded} />);
+
+    fireEvent.changeText(view.getByLabelText('Add an item...'), 'Milk');
+    await user.press(view.getByLabelText('Add'));
+
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
+    expect(onAdded).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 });

@@ -162,6 +162,18 @@ describe('listRepo.reorder positions', () => {
     expect((await b.lists.get(a1.id))?.position).toBe(1);
     expect((await b.lists.get(free.id))?.position).toBe(0);
   });
+
+  it('empty reorder calls are no-ops and do not change the pin', async () => {
+    const { a1, a2, free } = await seedTwoCollections(b);
+
+    await b.lists.reorder([]);
+    await b.lists.reorderFromDrag([], a1.id, true);
+
+    expect((await b.lists.get(a1.id))?.position).toBe(0);
+    expect((await b.lists.get(a1.id))?.pinned).toBe(0);
+    expect((await b.lists.get(a2.id))?.position).toBe(1);
+    expect((await b.lists.get(free.id))?.position).toBe(0);
+  });
 });
 
 describe('listRepo.removeFromCollection', () => {
@@ -336,7 +348,7 @@ describe('listRepo.duplicate', () => {
     expect(copies.map(i => i.position)).toEqual([0, 1]);
     expect(copies[0].checked).toBe(1);
     expect(copies[0].note).toBe('n1');
-    expect(copies[0].pictures).toBe('["copy-of-p1.jpg"]');
+    expect(copies[0].pictures).toBe('["p1.jpg"]');
 
     const sourceItems = await b.items.listByList(source.id);
     expect(sourceItems.map(i => i.name)).toEqual(['a1', 'a2']);
@@ -516,5 +528,61 @@ describe('listRepo kind', () => {
     const source = await b.lists.create({ name: 'N', color: '#34D399', icon: 'gift-outline', collection_id: null, kind: 'numeric' });
     const copy = await b.lists.duplicate(source.id, { name: 'N copy', color: source.color, icon: source.icon, collection_id: null });
     expect(copy.kind).toBe('numeric');
+  });
+});
+
+describe('listRepo.updated_at', () => {
+  const SENTINEL = '2020-01-01 00:00:00';
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  async function setSentinel(id: number): Promise<void> {
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync('UPDATE lists SET updated_at = ? WHERE id = ?', SENTINEL, id);
+  }
+
+  it('starts null, stamps metadata edits and keeps created_at', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    expect((await b.lists.get(list.id))?.updated_at).toBeNull();
+
+    await setSentinel(list.id);
+    await b.lists.update(list.id, { name: 'Renamed' });
+
+    const edited = await b.lists.get(list.id);
+    expect(edited?.name).toBe('Renamed');
+    expect(edited?.updated_at).not.toBe(SENTINEL);
+    expect(edited?.created_at).toBe(list.created_at);
+  });
+
+  it('does not stamp pin or reorder changes', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+
+    await setSentinel(list.id);
+    await b.lists.setPinned(list.id, true);
+    expect((await b.lists.get(list.id))?.updated_at).toBe(SENTINEL);
+
+    await setSentinel(list.id);
+    await b.lists.reorder([list.id]);
+    expect((await b.lists.get(list.id))?.updated_at).toBe(SENTINEL);
+  });
+
+  it('stamps moving a list into and out of a collection', async () => {
+    const collection = await b.collections.create({ name: 'Box', color: '#A855F7', icon: 'folder-outline' });
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+
+    await setSentinel(list.id);
+    await b.lists.moveToCollection(list.id, collection.id);
+    expect((await b.lists.get(list.id))?.updated_at).not.toBe(SENTINEL);
+
+    await setSentinel(list.id);
+    await b.lists.removeFromCollection(list.id);
+    expect((await b.lists.get(list.id))?.updated_at).not.toBe(SENTINEL);
   });
 });

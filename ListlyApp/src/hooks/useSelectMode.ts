@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
-import { toggleInSet } from '../utils/set';
+import { useSelectionSet } from './useSelectionSet';
+import { useBusyGuard } from './useBusyGuard';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 
 interface Options {
@@ -9,47 +10,31 @@ interface Options {
 }
 
 export function useSelectMode({ deleteMany, afterDelete }: Options) {
-  const [selectMode, setSelectMode] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(new Set());
+  const selection = useSelectionSet<number>();
+  const { selectedIds, exitSelectMode } = selection;
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
-
-  const toggleSelectMode = useCallback(() => {
-    setSelectMode(prev => {
-      if (prev) setSelectedIds(new Set());
-      return !prev;
-    });
-  }, []);
-
-  const toggleItem = useCallback((id: number) => {
-    setSelectedIds(prev => toggleInSet(prev, id));
-  }, []);
-
-  const exitSelectMode = useCallback(() => {
-    setSelectedIds(new Set());
-    setSelectMode(false);
-  }, []);
+  const { isBusy, run } = useBusyGuard();
 
   const closeDeleteConfirm = useCallback(() => setDeleteConfirmVisible(false), []);
 
   const confirmDelete = useCallback(async () => {
+    if (isBusy()) return;
     setDeleteConfirmVisible(false);
-    try {
-      await deleteMany([...selectedIds]);
-      exitSelectMode();
-      await afterDelete?.();
-    } catch (error) {
-      logError(ERROR_SCOPE.deleteSelectedItems, error);
-      exitSelectMode();
-    }
-  }, [selectedIds, deleteMany, afterDelete, exitSelectMode]);
+    await run(async () => {
+      try {
+        await deleteMany([...selectedIds]);
+        exitSelectMode();
+        await afterDelete?.();
+      } catch (error) {
+        logError(ERROR_SCOPE.deleteSelectedItems, error);
+        exitSelectMode();
+      }
+    });
+  }, [selectedIds, deleteMany, afterDelete, exitSelectMode, isBusy, run]);
 
   return {
-    selectMode,
-    selectedIds,
+    ...selection,
     deleteConfirmVisible,
-    toggleSelectMode,
-    toggleItem,
-    exitSelectMode,
     openDeleteConfirm: useCallback(() => setDeleteConfirmVisible(true), []),
     closeDeleteConfirm,
     confirmDelete,

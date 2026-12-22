@@ -11,7 +11,7 @@
 - If asked for a commit message, the agent only returns the summary in standard git format. Never executes commit, push, pull, fetch, or checkout — the developer does it manually.
 
 ## TECH STACK
-- React Native 0.86.3 + Expo SDK 57 (`expo@57.0.26`)
+- React Native 0.86.3 + Expo SDK 57 (`expo@57.0.34`)
 - TypeScript strict mode, no `any`
 - Drizzle ORM (query builder over a shared `DatabaseHandle`; no `drizzle-kit`, migrations stay on `PRAGMA user_version`)
 - Zod 4 (`src/database/schemas.ts`) — single source of truth for row shapes, `z.infer` types, read-path validation
@@ -128,14 +128,14 @@ npm run lint:fix   # the same with --fix (indent, quotes, commas, EOL)
 ## SCREENSHOTS
 ```bash
 cd ListlyApp
-npm run screenshots                        # full v1.3.0 set into images/screenshots/
+npm run screenshots                        # full v1.4.0 set into images/screenshots/
 npm run screenshots -- --only 03-create-list   # one screen (imports the fixture when needed)
 npm run screenshots -- --no-server             # reuse a dev server already on :8081
 ```
-- The harness (`scripts/screenshots/capture.mjs` + `manifest.mjs` + `fixture.json`) starts Expo web on 8081 with `--clear`, imports the fixture through Settings -> Data -> Import, captures 23 screens at 375x812 (DPR 1, English, dark) and always stops the server it started.
-- **Bump the version first** (`app.json` `version` / `ios.buildNumber` / `android.versionCode`, `package.json`, the 9 README version rows) **and** `SET` in `manifest.mjs`: the drawer footer renders the app version, so a capture taken before the bump shows the old one.
-- Filenames are `<set>-<key>.png` (`v1.3.0-01-a-home-empty.png`). The 9 READMEs must reference the same files in manifest order; `tests/tooling/screenshots.test.ts` enforces it and validates the fixture.
-- `scripts/screenshots/fixture.json` is a real Listly backup (schema 10) with fixed dates and a data-URI photo; keep ids/FKs/config keys consistent. See `docs/screenshots.md`.
+- The harness (`scripts/screenshots/capture.mjs` + `manifest.mjs` + `fixture.json`) starts Expo web on 8081 with `--clear`, imports the fixture through Settings -> Data -> Import, captures 24 screens at 375x812 (DPR 1, English, dark) and always stops the server it started.
+- **Bump the version first** (`app.json` `version` / `ios.buildNumber` / `android.versionCode`, `package.json` / `package-lock.json`, the 9 README version rows) **and** `SET` in `manifest.mjs`: the drawer footer renders the app version, so a capture taken before the bump shows the old one.
+- Filenames are `<set>-<key>.png` (`v1.4.0-01-a-home-empty.png`). The 9 READMEs must reference the same files in manifest order; `tests/tooling/screenshots.test.ts` enforces it and validates the fixture.
+- `scripts/screenshots/fixture.json` is a real Listly backup (schema 11) with fixed dates, entity `updated_at` values and enriched data-URI photos; keep ids/FKs/config keys consistent. See `docs/screenshots.md`.
 
 ## VERIFICATION
 - A change is only "done" when `npm run test:all` passes (typecheck + lint + tests).
@@ -146,12 +146,12 @@ npm run screenshots -- --no-server             # reuse a dev server already on :
 
 ## DATABASE
 - One `DatabaseHandle` interface on all platforms (`src/database/types.ts`); `engine.ts` (native) / `engine.web.ts` (web) select the engine.
-- The migration chain lives in `src/database/migrations/index.ts`: `MIGRATIONS` is an ordered list of `{ version, run }` steps and `SCHEMA_VERSION` (10 since the currency feature; 9 was v1.0.0) is the version this build writes to `PRAGMA user_version`.
+- The migration chain lives in `src/database/migrations/index.ts`: `MIGRATIONS` is an ordered list of `{ version, run }` steps and `SCHEMA_VERSION` (11; 10 added per-list currency/format, 11 added entity `updated_at`; 9 was v1.0.0) is the version this build writes to `PRAGMA user_version`.
 - **Never drop a database at or above `RELEASED_BASELINE` (9).** Bumping `SCHEMA_VERSION` means appending one idempotent step to `MIGRATIONS`; `tests/database/migrations.test.ts` fails if the chain does not end at `SCHEMA_VERSION`. Only pre-release databases (`1..8`) are rebuilt.
 - `tests/fixtures/upgrade/v1.0.0.sql` is a frozen v9 snapshot; `tests/database/upgrade.test.ts` proves an upgrade keeps every row. See `docs/upgrade-testing.md`.
 - Drizzle schema in `src/database/drizzle/schema.ts`; repositories written with the Drizzle query builder.
 - Every stored row is validated at the storage boundary with Zod (`src/database/schemas.ts`); `src/database/types.ts` re-exports the `z.infer` types.
-- Repositories: list, item, config, collection, vault.
+- Repositories: list, item, itemPhoto (photo references/rewrite), config, collection, vault.
 
 ## I18N
 - Languages: English, Spanish, Catalan, Galician, Basque, French, German, Portuguese, Italian (en, es, ca, gl, eu, fr, de, pt, it).
@@ -176,21 +176,24 @@ npm run i18n -- remove --key foo
 ## PROJECT STRUCTURE
 ```
 ListlyApp/
+  modules/         — local Expo module (listly-share)
+  patches/         — patch-package native fixes
+  scripts/         — assets, i18n, screenshots and fixtures
   src/
     components/    — Reusable UI components
-    constants/     — Themes, types, colors, icons
-    context/       — AppContext, ConfigContext (global state)
+    constants/     — Themes, types, colors, icons, layout, typography
+    context/       — AppContext, ConfigContext, ToastContext (global state)
     database/      — Drizzle schema, Zod schemas, repos, migrations, types
     hooks/         — Custom hooks
     i18n/          — Translations (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — Screen components (PascalCase)
-    utils/         — Formatters, platform, validation, numeric
+    utils/         — Formatters, search, numeric, photos, platform, validation
 ```
 
 ## NAMING CONVENTIONS
-- Screens: `PascalCaseScreen.tsx` (e.g., `ListScreen.tsx`)
+- Screens: `PascalCaseScreen.tsx` (e.g., `ListDetailScreen.tsx`)
 - Components: `PascalCase.tsx` (e.g., `ItemRow.tsx`)
 - Repositories: `camelCaseRepo.ts` (e.g., `listRepo.ts`)
-- Hooks: `useHookName.ts`
+- Hooks: `useHookName.ts` (e.g., `useListsView.ts`)
 - i18n keys: `snake_case` (e.g., `home_empty`, `settings_title`)

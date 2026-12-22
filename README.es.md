@@ -9,7 +9,7 @@ Todo funciona **en el dispositivo**: tus datos viven en una base de datos SQLite
 | | |
 |---|---|
 | **Plataformas** | iOS, Android y Web |
-| **Versión** | 1.2.0 |
+| **Versión** | 1.4.0 |
 | **Idiomas** | Inglés, Español, Catalán, Gallego, Euskera, Francés, Alemán, Portugués e Italiano |
 | **Datos** | 100 % locales (SQLite en nativo, sql.js + IndexedDB en web) |
 | **Temas** | Oscuro, Claro y Automático (sigue el sistema) |
@@ -18,42 +18,45 @@ Todo funciona **en el dispositivo**: tus datos viven en una base de datos SQLite
 
 - **Listas** — crea tantas listas como quieras, cada una con su propio icono y color, y elige entre dos tipos de lista: **Estándar** (de comprobación) o **Numérica**, con un importe y una cantidad por elemento.
 - **Elementos** — añade elementos rápidamente desde la barra inferior, márcalos y abre un elemento para añadir una **nota** o una **foto** (galería en todas las plataformas, cámara en iOS y Android).
-- **Listas numéricas** — asigna a cada elemento un importe y una cantidad; la cabecera de la lista muestra una **barra de progreso por valor** (siempre visible, p. ej. `3.20 / 22.17 · 14.43 %`) y cada elemento muestra su total de línea (importe × cantidad). Tocar el importe de un elemento cuando está vacío o a `0.00` vacía el campo para poder escribir un precio directamente.
+- **Listas numéricas** — asigna a cada elemento un importe y una cantidad; la cabecera de la lista muestra una **barra de progreso por valor** (siempre visible, p. ej. `3.20 / 22.17 · 14.43 %`) y cada elemento muestra su total de línea (importe × cantidad). Tocar el importe de un elemento cuando está vacío o a `0.00` vacía el campo para poder escribir un precio directamente, ajusta la cantidad con los botones o el teclado y usa la **calculadora** integrada para sumas rápidas.
 - **Colecciones** — agrupa listas en colecciones (carpetas) como *Casa* o *Trabajo*, y arrastra una lista sobre una colección para moverla dentro.
 - **Arrastrar y soltar** — reordena listas y elementos manteniendo pulsado y arrastrando; se guarda mediante una columna `position`.
 - **Listas bloqueadas** — protege una lista con una contraseña; sus elementos se cifran **en el dispositivo** con AES-256-GCM. Si olvidas la contraseña, no hay recuperación.
 - **Duplicar, copiar y fusionar** — duplica una lista entera, copia una lista con o sin sus notas, copia los elementos seleccionados a otra lista o fusiona elementos en otra lista. Al copiar una lista numérica también se incluye el importe × cantidad = total de cada elemento y las sumas Total/Hecho.
 - **Ordenación** — ordena una lista manualmente, por nombre o por el momento en que se añadió cada elemento, de forma ascendente o descendente.
-- **Modo selección** — entra en modo selección desde la cabecera para seleccionar varios elementos y eliminarlos (o seleccionar varias listas a la vez) de una sola vez.
-- **Búsqueda** — filtra listas y elementos desde la búsqueda de la cabecera en Inicio, Listas y dentro de una lista.
-- **Ajustes** — tema, tamaño del texto, idioma, diseños por pantalla (cuadrícula o filas) y campos opcionales por tipo de lista (notas y fotos en la vista del elemento y en la pantalla de edición).
-- **Copia de seguridad** — exporta toda tu base de datos como un archivo JSON e impórtala de nuevo cuando quieras, con acciones protegidas de borrado total y restablecimiento de fábrica.
+- **Modo selección** — entra en modo selección desde la cabecera para elegir todo lo visible con **Seleccionar todo / Deseleccionar todo** y eliminar en bloque elementos, listas, colecciones o fotos; la selección y «seleccionar todo» actúan solo sobre el conjunto visible filtrado.
+- **Búsqueda** — filtra listas, colecciones, elementos y fotos desde la búsqueda de la cabecera; las consultas de varios términos coinciden con nombres de listas y elementos, y el botón de borrar del campo limpia la consulta sin cerrar la búsqueda.
+- **Biblioteca de fotos** — explora todas las fotos de los elementos por colección y lista, con un resumen del tamaño total y del uso de la copia de seguridad, limpieza de referencias rotas, búsqueda, propietarios compartidos, visor a pantalla completa y selección/eliminación en bloque.
+- **Ajustes** — tema, tamaño del texto, idioma, **Formato de dinero** (divisa y separador decimal), diseños por pantalla (cuadrícula o filas) y campos opcionales por tipo de lista (notas y fotos en la vista del elemento y en la pantalla de edición).
+- **Copia de seguridad** — exporta e importa un archivo JSON que incluye fotos redimensionadas y bóvedas cifradas (hasta 100 MB), con acciones protegidas de borrado total y restablecimiento de fábrica.
+- **Metadatos** — los formularios de edición muestran las fechas de creación y actualización de listas, colecciones y elementos.
 
 ## Capturas de pantalla
 
-![Pantalla de inicio](images/screenshots/v1.3.0-01-a-home-empty.png)<br>*Pantalla de inicio antes de que exista ninguna colección o lista.*<br><br>
-![Inicio con datos](images/screenshots/v1.3.0-01-b-home.png)<br>*Inicio con dos colecciones y listas sueltas, con el progreso de cada colección.*<br><br>
-![Menú lateral](images/screenshots/v1.3.0-02-hamburger.png)<br>*Menú lateral con Inicio, Colecciones, Listas y Ajustes — y la versión de la app abajo.*<br><br>
-![Crear lista](images/screenshots/v1.3.0-03-create-list-v2.png)<br>*Crear una lista: nombre, tipo (Estándar o Numérica), icono y color.*<br><br>
-![Detalle de lista](images/screenshots/v1.3.0-04-a-list-detail.png)<br>*Una lista estándar con elementos marcados, notas, una foto, el control de orden y las acciones por lotes — la cabecera permanece fija mientras te desplazas.*<br><br>
-![Lista numérica](images/screenshots/v1.3.0-04-b-numeric-list.png)<br>*Una lista numérica con barra de progreso por valor, totales de línea y la fila de importe/cantidad.*<br><br>
-![Editar lista](images/screenshots/v1.3.0-05-edit-list-v2.png)<br>*La pantalla Editar lista: renombrar, cambiar el tipo, el icono y el color, y mover la lista a una colección.*<br><br>
-![Añadir elemento ampliado](images/screenshots/v1.3.0-06-a-add-item-expanded-v2.png)<br>*La barra de añadir ampliada para adjuntar una nota y fotos al nuevo elemento.*<br><br>
-![Editar elemento](images/screenshots/v1.3.0-06-b-item-edit-v2.png)<br>*Editar un elemento: nombre de dos líneas, nota y fotos.*<br><br>
-![Listas](images/screenshots/v1.3.0-07-a-lists.png)<br>*La pantalla de Listas, con la pertenencia a colecciones y el progreso por lista.*<br><br>
-![Colecciones](images/screenshots/v1.3.0-07-b-collections.png)<br>*La pantalla de Colecciones.*<br><br>
-![Detalle de colección](images/screenshots/v1.3.0-07-c-collection-detail.png)<br>*Una colección con sus listas miembro.*<br><br>
-![Acciones de la lista](images/screenshots/v1.3.0-07-d-list-actions.png)<br>*El menú de acciones de la lista: copiar elementos a otra lista, mover a una colección, combinar, duplicar o eliminar la lista.*<br><br>
-![Bloquear lista](images/screenshots/v1.3.0-08-a-lock-list.png)<br>*Bloquear una lista con una contraseña.*<br><br>
-![Lista bloqueada](images/screenshots/v1.3.0-08-b-locked-list.png)<br>*Una lista bloqueada, esperando la contraseña.*<br><br>
-![Modo selección](images/screenshots/v1.3.0-09-select-mode.png)<br>*Modo selección con la barra de acciones inferior.*<br><br>
-![Ajustes](images/screenshots/v1.3.0-10-a-settings.png)<br>*Ajustes: Apariencia, Regional, Personalización y Datos.*<br><br>
-![Ajustes de apariencia](images/screenshots/v1.3.0-10-b-appearance.png)<br>*Apariencia: tema y tamaño del texto.*<br><br>
-![Ajustes regionales](images/screenshots/v1.3.0-10-c-regional.png)<br>*Ajustes regionales: idioma.*<br><br>
-![Selector de idioma](images/screenshots/v1.3.0-10-d-language.png)<br>*El selector de idioma con los nueve idiomas y sus banderas.*<br><br>
-![Selector de moneda](images/screenshots/v1.3.0-10-e-currency-picker.png)<br>*El selector de moneda: todas las monedas disponibles con su símbolo, con búsqueda.*<br><br>
-![Ajustes de personalización](images/screenshots/v1.3.0-10-f-personalization.png)<br>*Personalización: diseños por pantalla y campos opcionales por tipo de lista.*<br><br>
-![Ajustes de datos](images/screenshots/v1.3.0-10-g-data.png)<br>*Datos: exportar/importar y las acciones protegidas de borrado y restablecimiento.*<br><br>
+![Pantalla de inicio](images/screenshots/v1.4.0-01-a-home-empty.png)<br>*Pantalla de inicio antes de que exista ninguna colección o lista.*<br><br>
+![Inicio con datos](images/screenshots/v1.4.0-01-b-home.png)<br>*Inicio con dos colecciones y listas sueltas, con el progreso de cada colección.*<br><br>
+![Menú lateral](images/screenshots/v1.4.0-02-hamburger.png)<br>*Menú lateral con Inicio, Colecciones, Listas, Fotos y Ajustes — y la versión de la app abajo.*<br><br>
+![Crear lista](images/screenshots/v1.4.0-03-create-list-v2.png)<br>*Crear una lista: nombre, tipo (Estándar o Numérica), icono y color.*<br><br>
+![Detalle de lista](images/screenshots/v1.4.0-04-a-list-detail.png)<br>*Una lista estándar con elementos marcados, notas, una foto, el control de orden y las acciones por lotes — la cabecera permanece fija mientras te desplazas.*<br><br>
+![Lista numérica](images/screenshots/v1.4.0-04-b-numeric-list.png)<br>*Una lista numérica con barra de progreso por valor, totales de línea y la fila de importe/cantidad.*<br><br>
+![Editar lista](images/screenshots/v1.4.0-05-edit-list-v2.png)<br>*La pantalla Editar lista: renombrar, cambiar el tipo, el icono y el color, y mover la lista a una colección.*<br><br>
+![Añadir elemento ampliado](images/screenshots/v1.4.0-06-a-add-item-expanded-v2.png)<br>*La barra de añadir ampliada para adjuntar una nota y fotos al nuevo elemento.*<br><br>
+![Editar elemento](images/screenshots/v1.4.0-06-b-item-edit-v2.png)<br>*Editar un elemento: nombre de dos líneas, nota y fotos.*<br><br>
+![Listas](images/screenshots/v1.4.0-07-a-lists.png)<br>*La pantalla de Listas, con la pertenencia a colecciones y el progreso por lista.*<br><br>
+![Colecciones](images/screenshots/v1.4.0-07-b-collections.png)<br>*La pantalla de Colecciones.*<br><br>
+![Detalle de colección](images/screenshots/v1.4.0-07-c-collection-detail.png)<br>*Una colección con sus listas miembro.*<br><br>
+![Acciones de la lista](images/screenshots/v1.4.0-07-d-list-actions.png)<br>*El menú de acciones de la lista: copiar elementos a otra lista, mover a una colección, combinar, duplicar o eliminar la lista.*<br><br>
+![Biblioteca de fotos](images/screenshots/v1.4.0-07-e-photos.png)<br>*Fotos: resumen de la biblioteca, bandas de colecciones/listas y miniaturas.*<br><br>
+![Bloquear lista](images/screenshots/v1.4.0-08-a-lock-list.png)<br>*Bloquear una lista con una contraseña.*<br><br>
+![Lista bloqueada](images/screenshots/v1.4.0-08-b-locked-list.png)<br>*Una lista bloqueada, esperando la contraseña.*<br><br>
+![Modo selección](images/screenshots/v1.4.0-09-select-mode.png)<br>*Modo selección con la barra de acciones inferior.*<br><br>
+![Ajustes](images/screenshots/v1.4.0-10-a-settings.png)<br>*Ajustes: Apariencia, Regional, Personalización y Datos.*<br><br>
+![Ajustes de apariencia](images/screenshots/v1.4.0-10-b-appearance.png)<br>*Apariencia: tema y tamaño del texto.*<br><br>
+![Ajustes regionales](images/screenshots/v1.4.0-10-c-regional.png)<br>*Ajustes regionales: idioma.*<br><br>
+![Selector de idioma](images/screenshots/v1.4.0-10-d-language.png)<br>*El selector de idioma con los nueve idiomas y sus banderas.*<br><br>
+![Selector de moneda](images/screenshots/v1.4.0-10-e-currency-picker.png)<br>*El selector de moneda: todas las monedas disponibles con su símbolo, con búsqueda.*<br><br>
+![Ajustes de personalización](images/screenshots/v1.4.0-10-f-personalization.png)<br>*Personalización: diseños por pantalla y campos opcionales por tipo de lista.*<br><br>
+![Ajustes de datos](images/screenshots/v1.4.0-10-g-data.png)<br>*Datos: exportar/importar y las acciones protegidas de borrado y restablecimiento.*<br><br>
 
 ## Tecnologías
 
@@ -70,7 +73,9 @@ Todo funciona **en el dispositivo**: tus datos viven en una base de datos SQLite
 | ORM | Drizzle ORM (query builder sobre un `DatabaseHandle` compartido) |
 | Validación | Esquemas Zod como única fuente de verdad para las filas almacenadas |
 | Web | react-native-web |
-| Estado | Context API (AppContext + ConfigContext) |
+| Estado | Context API (AppContext + ConfigContext + ToastContext) |
+| Fotos | expo-image-picker, expo-image-manipulator, expo-file-system |
+| Copia de seguridad | expo-sharing, expo-document-picker, módulo local listly-share |
 | i18n | Sistema propio (en, es, ca, gl, eu, fr, de, pt, it) |
 
 ## Desarrollo
@@ -114,6 +119,8 @@ Esto arranca Metro Bundler. Después:
 | `npm test` | Ejecuta la suite de Vitest |
 | `npm run test:watch` | Ejecuta Vitest en modo watch |
 | `npm run test:all` | typecheck + lint + tests (la puerta local completa) |
+| `npm run screenshots` | Captura el conjunto de capturas de la versión (Playwright) |
+| `npm run i18n` | Gestiona las claves de traducción en los 9 idiomas |
 
 ### Pruebas
 
@@ -127,16 +134,19 @@ Esto arranca Metro Bundler. Después:
 
 ```
 ListlyApp/
+  modules/       — módulo local de Expo (listly-share)
+  patches/       — parches nativos de patch-package
+  scripts/       — herramientas de assets, i18n, capturas y fixtures
   src/
     components/    — componentes de UI reutilizables
     constants/     — temas, tipos, colores, iconos
-    context/       — AppContext, ConfigContext (estado global)
+    context/       — AppContext, ConfigContext, ToastContext (estado global)
     database/      — motores SQLite/sql.js, repositorios, migraciones, esquema Drizzle
     hooks/         — hooks propios
     i18n/          — traducciones (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — componentes de pantalla (PascalCase)
-    utils/         — formateadores, plataforma, idioma
+    utils/         — formateadores, búsqueda, numérico, fotos, plataforma
 ```
 
 ### Base de datos

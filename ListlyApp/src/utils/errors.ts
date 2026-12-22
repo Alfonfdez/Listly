@@ -8,10 +8,13 @@ export const ERROR_SCOPE = {
   saveDatabase: 'save database',
   initDatabase: 'initialize database',
   addItem: 'add item',
-  updateItem: 'update item',
   toggleItem: 'toggle item',
   deleteItem: 'delete item',
   addPhoto: 'add photo',
+  loadPhotos: 'load photos',
+  deletePhotos: 'delete photos',
+  deletePhotoFile: 'delete photo file',
+  embedPhoto: 'embed photo in the backup',
   duplicatePhotos: 'duplicate photos',
   reorderLists: 'reorder lists',
   reorderItems: 'reorder items',
@@ -37,6 +40,7 @@ export const ERROR_SCOPE = {
   saveLockedList: 'save locked list',
   changePassphrase: 'change passphrase',
   saveEntity: 'save entity',
+  checkDuplicate: 'check duplicate name',
   exportBackup: 'export backup',
   importBackup: 'import backup',
   deleteAllData: 'delete all data',
@@ -52,6 +56,14 @@ export class BackupFileTooLargeError extends Error {
   constructor() {
     super('Backup file is too large to import');
     this.name = 'BackupFileTooLargeError';
+  }
+}
+
+/** Thrown by the exporter when the embedded photos would exceed the cap. */
+export class BackupTooLargeError extends Error {
+  constructor(readonly estimatedBytes: number, readonly maxBytes: number) {
+    super(`Backup would be larger than ${maxBytes} bytes`);
+    this.name = 'BackupTooLargeError';
   }
 }
 

@@ -1,0 +1,135 @@
+import { useCallback, useMemo } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import type { SortableGridRenderItem } from 'react-native-sortables';
+import type { CollectionWithCounts, ListWithCounts } from '../database/types';
+import { LIST_VIEW_MODES, ROUTES, type NavigationProp, type ListViewMode } from '../constants/types';
+import { shouldShowPinHint } from '../utils/pinDrop';
+import { moveActionsForIndex } from '../utils/listsSection';
+import type { MoveDelta } from '../utils/order';
+import { ListSectionTile } from '../components/ListSectionTile';
+import { useCollectionTileRenderer } from './useCollectionTileRenderer';
+
+interface Options {
+  mode: ListViewMode;
+  isGrid: boolean;
+  isCollectionsGrid: boolean;
+  selectMode: boolean;
+  selectedIds: ReadonlySet<number>;
+  selectedCollectionIds: ReadonlySet<number>;
+  onToggleItem: (id: number) => void;
+  onToggleCollection: (id: number) => void;
+  collections: CollectionWithCounts[];
+  displayLists: ListWithCounts[];
+  displayCollections: CollectionWithCounts[];
+  lockedListIds: ReadonlySet<number>;
+  isDragging: boolean;
+  draggingId: number | null;
+  canReorderLists: boolean;
+  canReorderCollections: boolean;
+  handleListMove: (id: number, delta: MoveDelta) => void;
+  moveCollectionBy: (id: number, delta: MoveDelta) => void;
+}
+
+/** Tile press routing, reorder actions and sortable renderers for ListsSections. */
+export function useListsSectionTiles({
+  mode,
+  isGrid,
+  isCollectionsGrid,
+  selectMode,
+  selectedIds,
+  selectedCollectionIds,
+  onToggleItem,
+  onToggleCollection,
+  collections,
+  displayLists,
+  displayCollections,
+  lockedListIds,
+  isDragging,
+  draggingId,
+  canReorderLists,
+  canReorderCollections,
+  handleListMove,
+  moveCollectionBy,
+}: Options) {
+  const navigation = useNavigation<NavigationProp<'Home'>>();
+
+  const handleTilePress = useCallback(
+    (item: ListWithCounts) => {
+      if (selectMode) {
+        onToggleItem(item.id);
+      } else {
+        navigation.navigate(ROUTES.ListDetail, { listId: item.id });
+      }
+    },
+    [selectMode, onToggleItem, navigation],
+  );
+
+  // Screen-reader reordering needs the sorted position of each tile to know
+  // which actions to expose; the map avoids an O(n) find per tile render.
+  const listIndexById = useMemo(
+    () => new Map(displayLists.map((list, index) => [list.id, index])),
+    [displayLists],
+  );
+
+  const renderItem = useCallback<SortableGridRenderItem<ListWithCounts>>(
+    ({ item }) => {
+      const collection =
+        mode === LIST_VIEW_MODES.lists && item.collection_id != null
+          ? collections.find(col => col.id === item.collection_id)
+          : undefined;
+      // While dragging a NON-pinned list, tint the pinned block as a hint that
+      // dropping there pins it (spec 021 §5, A2).
+      const pinZoneHint = shouldShowPinHint(item, {
+        isDragging,
+        draggingId,
+        items: displayLists,
+      });
+      return (
+        <ListSectionTile
+          item={item}
+          mode={mode}
+          selectMode={selectMode}
+          selected={selectedIds.has(item.id)}
+          grid={isGrid}
+          locked={lockedListIds.has(item.id)}
+          collection={collection}
+          pinZoneHint={pinZoneHint}
+          moveActions={moveActionsForIndex(
+            listIndexById.get(item.id),
+            displayLists.length,
+            canReorderLists,
+            delta => handleListMove(item.id, delta),
+          )}
+          onPress={handleTilePress}
+        />
+      );
+    },
+    [
+      isGrid,
+      selectMode,
+      selectedIds,
+      handleTilePress,
+      mode,
+      collections,
+      lockedListIds,
+      isDragging,
+      draggingId,
+      handleListMove,
+      displayLists,
+      canReorderLists,
+      listIndexById,
+    ],
+  );
+
+  const { renderCollection } = useCollectionTileRenderer({
+    isCollectionsGrid,
+    selectMode,
+    selectedCollectionIds,
+    onToggleCollection,
+    displayCollections,
+    canReorderCollections,
+    moveCollectionBy,
+  });
+
+  return { renderItem, renderCollection };
+}

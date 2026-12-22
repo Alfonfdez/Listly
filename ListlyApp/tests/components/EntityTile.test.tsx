@@ -1,11 +1,18 @@
 import { flattenStyle } from '../helpers/style';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, userEvent } from '@testing-library/react-native';
 import { type ComponentProps } from 'react';
-import { resetStub } from '../helpers/configStub';
+import { resetStub, setConfig } from '../helpers/configStub';
+import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import EntityTile, { type TileEntity } from '../../src/components/EntityTile';
 import { contrastInk, withAlpha } from '../../src/utils/color';
 import { darkColors } from '../../src/constants/themes';
+import {
+  TILE_BADGE_SLOT_SIZE,
+  TILE_PIN_SLOT_WIDTH,
+  TILE_PROGRESS_SLOT_WIDTH,
+} from '../../src/constants/layout';
+import { TEXT_SIZE_SCALE } from '../../src/constants/typography';
 
 const LIST: TileEntity = {
   id: 1,
@@ -40,6 +47,11 @@ function renderTile(entity: TileEntity, overrides: Overrides = {}) {
 describe('EntityTile', () => {
   beforeEach(() => {
     resetStub();
+    resetFontScale();
+  });
+
+  afterEach(() => {
+    resetFontScale();
   });
 
   it('renders a list card with name, icon, progress and type badge', async () => {
@@ -149,7 +161,7 @@ describe('EntityTile', () => {
     expect(view.getByText('cart-outline').props.color).toBe(contrastInk('#22D3EE'));
   });
 
-  it('shows the collection name on a list tile when provided and hides it in select mode', async () => {
+  it('shows the collection name on a list tile when provided and keeps it in select mode', async () => {
     const view = await renderTile(LIST, { entity: { ...LIST, collection: { name: 'Shopping', color: '#A855F7' } } });
     expect(view.getByText('Shopping')).toBeTruthy();
 
@@ -157,7 +169,7 @@ describe('EntityTile', () => {
       entity: { ...LIST, collection: { name: 'Shopping', color: '#A855F7' } },
       selectMode: true,
     });
-    expect(selecting.queryByText('Shopping')).toBeNull();
+    expect(selecting.getByText('Shopping')).toBeTruthy();
   });
 
   it('shows a star when pinned and hides it otherwise (kept visible in select mode)', async () => {
@@ -202,20 +214,37 @@ describe('EntityTile', () => {
     expect(flattenStyle(dark.getByText('Shopping').props.style).color).toBe(contrastInk('#0F172A'));
   });
 
-  it('exposes the drop hint when it is a drop target', async () => {
-    const view = await renderTile(COLLECTION, { dropTarget: true });
-
-    expect(view.getByLabelText('Shopping').props.accessibilityHint).toBe(
-      'Drop to move the list into this collection',
-    );
-  });
-
   it('marks the tile as a selectable checkbox in select mode', async () => {
     const view = await renderTile(LIST, { selectMode: true, selected: true });
 
-    const tile = view.getByLabelText('Groceries, 1 selected');
+    const tile = view.getByLabelText('Groceries');
     expect(tile.props.accessibilityRole).toBe('checkbox');
     expect(tile.props.accessibilityState).toEqual({ checked: true });
+  });
+
+  it('leads a selected row with the checkbox and shows the chip on a card', async () => {
+    const row = await renderTile(LIST, { layout: 'row', selectMode: true, selected: true });
+    expect(row.getByText('checkbox')).toBeTruthy();
+
+    const card = await renderTile(LIST, { selectMode: true, selected: true });
+    expect(card.getByText('checkbox')).toBeTruthy();
+    expect(card.queryByText('checkmark')).toBeNull();
+  });
+
+  it('draws the selected border in the primary colour, not the entity colour', async () => {
+    const card = await renderTile(COLLECTION, { selectMode: true, selected: true });
+    expect(flattenStyle(card.getByLabelText('Shopping').props.style).borderColor).toBe(darkColors.primary);
+
+    const row = await renderTile(COLLECTION, { layout: 'row', selectMode: true, selected: true });
+    expect(flattenStyle(row.getByLabelText('Shopping').props.style).borderColor).toBe(darkColors.primary);
+  });
+
+  it('keeps the checkbox outline on unselected rows and cards', async () => {
+    const row = await renderTile(LIST, { layout: 'row', selectMode: true, selected: false });
+    expect(row.getByText('checkbox-outline')).toBeTruthy();
+
+    const card = await renderTile(LIST, { selectMode: true, selected: false });
+    expect(card.getByText('checkbox-outline')).toBeTruthy();
   });
 
   it('clears the pressed opacity when the gesture ends', async () => {
@@ -265,5 +294,102 @@ describe('EntityTile', () => {
 
     const plain = await renderTile(LIST, { layout: 'row' });
     expect(plain.queryByTestId('tile-collection')).toBeNull();
+  });
+
+  it('reserves a fixed pin slot on cards and rows whether pinned or not', async () => {
+    for (const layout of ['card', 'row'] as const) {
+      const unpinned = await renderTile(LIST, { layout });
+      expect(flattenStyle(unpinned.getByTestId('tile-pin-slot').props.style).width)
+        .toBe(TILE_PIN_SLOT_WIDTH);
+      expect(unpinned.queryByLabelText('Pinned')).toBeNull();
+
+      const pinned = await renderTile({ ...LIST, pinned: 1 }, { layout });
+      expect(flattenStyle(pinned.getByTestId('tile-pin-slot').props.style).width)
+        .toBe(TILE_PIN_SLOT_WIDTH);
+      expect(pinned.getByLabelText('Pinned')).toBeTruthy();
+    }
+  });
+
+  it('gives cards a flexible title that fills the row before the pin slot', async () => {
+    const view = await renderTile(LIST);
+    const name = flattenStyle(view.getByText('Groceries').props.style);
+
+    expect(name.flex).toBe(1);
+    expect(name.minWidth).toBe(0);
+  });
+
+  it('uses a fixed top-right badge cluster on cards and rows across lists and collections', async () => {
+    for (const layout of ['card', 'row'] as const) {
+      for (const entity of [LIST, { ...LIST, listKind: 'numeric' as const }, COLLECTION]) {
+        const view = await renderTile(entity, { layout });
+
+        expect(view.getByTestId('tile-badge-cluster')).toBeTruthy();
+        expect(flattenStyle(view.getByTestId('tile-pin-slot').props.style).width)
+          .toBe(TILE_PIN_SLOT_WIDTH);
+        expect(flattenStyle(view.getByTestId('tile-numeric-slot').props.style).width)
+          .toBe(TILE_BADGE_SLOT_SIZE);
+        expect(flattenStyle(view.getByTestId('tile-type-slot').props.style).width)
+          .toBe(TILE_BADGE_SLOT_SIZE);
+
+        if (layout === 'row') {
+          expect(view.getByTestId('tile-meta')).toBeTruthy();
+          expect(flattenStyle(view.getByTestId('tile-progress-slot').props.style).width)
+            .toBe(TILE_PROGRESS_SLOT_WIDTH);
+        }
+      }
+    }
+  });
+
+  it('places the card badge cluster top-right and keeps the card progress right-aligned', async () => {
+    const view = await renderTile(LIST);
+    const cluster = flattenStyle(view.getByTestId('tile-badge-cluster').props.style);
+
+    expect(cluster.position).toBe('absolute');
+    expect(cluster.right).toBeGreaterThan(0);
+
+    const progress = flattenStyle(view.getByText('2/5').props.style);
+    expect(progress.textAlign).toBe('right');
+    expect(progress.alignSelf).toBe('stretch');
+    expect(progress.fontVariant).toEqual(['tabular-nums']);
+  });
+
+  it('keeps the progress slot right-aligned with tabular numerals in rows', async () => {
+    const view = await renderTile(LIST, { layout: 'row' });
+    const progress = flattenStyle(view.getByText('2/5').props.style);
+
+    expect(progress.textAlign).toBe('right');
+    expect(progress.fontVariant).toEqual(['tabular-nums']);
+  });
+
+  it('keeps the badge slots reserved when they are empty in select mode', async () => {
+    const row = await renderTile({ ...LIST, listKind: 'numeric' }, { layout: 'row', selectMode: true });
+
+    expect(flattenStyle(row.getByTestId('tile-numeric-slot').props.style).width).toBe(TILE_BADGE_SLOT_SIZE);
+    expect(flattenStyle(row.getByTestId('tile-type-slot').props.style).width).toBe(TILE_BADGE_SLOT_SIZE);
+    expect(row.queryByText('calculator-outline')).toBeNull();
+    expect(row.queryByText('list-outline')).toBeNull();
+
+    const card = await renderTile({ ...LIST, listKind: 'numeric', pinned: 1 }, { selectMode: true, selected: true });
+    expect(flattenStyle(card.getByTestId('tile-numeric-slot').props.style).width).toBe(TILE_BADGE_SLOT_SIZE);
+    expect(flattenStyle(card.getByTestId('tile-type-slot').props.style).width).toBe(TILE_BADGE_SLOT_SIZE);
+    expect(card.getByLabelText('Pinned')).toBeTruthy();
+    expect(card.queryByText('calculator-outline')).toBeNull();
+    expect(card.queryByText('list-outline')).toBeNull();
+  });
+
+  it('scales the progress slot with the OS font scale', async () => {
+    setFontScale(2);
+    const view = await renderTile(LIST, { layout: 'row' });
+
+    expect(flattenStyle(view.getByTestId('tile-progress-slot').props.style).width)
+      .toBe(TILE_PROGRESS_SLOT_WIDTH * 2);
+  });
+
+  it('scales the progress slot with the app text size', async () => {
+    setConfig({ textSize: 'large' });
+    const view = await renderTile(LIST, { layout: 'row' });
+
+    expect(flattenStyle(view.getByTestId('tile-progress-slot').props.style).width)
+      .toBe(Math.ceil(TILE_PROGRESS_SLOT_WIDTH * TEXT_SIZE_SCALE.large));
   });
 });

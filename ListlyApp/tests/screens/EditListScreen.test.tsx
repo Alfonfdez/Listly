@@ -50,9 +50,10 @@ vi.mock('../../src/context/AppContext', () => ({
 }));
 
 const nav = { goBack: vi.fn() };
+const routeState = vi.hoisted(() => ({ listId: 1 }));
 
 vi.mock('@react-navigation/native', () => ({
-  useRoute: () => ({ params: { listId: 1 } }),
+  useRoute: () => ({ params: { listId: routeState.listId } }),
   useNavigation: () => nav,
 }));
 
@@ -62,7 +63,8 @@ const LIST: ListWithCounts = {
   color: '#22D3EE',
   icon: 'cart-outline',
   collection_id: null,
-  created_at: 'x',
+  created_at: '2026-01-02 09:30:00',
+  updated_at: '2026-02-03 14:05:00',
   position: 0,
   pinned: 0,
   kind: 'standard',
@@ -91,6 +93,7 @@ describe('EditListScreen', () => {
     resetStub();
     resetAppStub();
     nav.goBack.mockClear();
+    routeState.listId = 1;
     listRepositoryMock.existsByName.mockReset();
     listRepositoryMock.update.mockReset();
     listRepositoryMock.existsByName.mockResolvedValue(false);
@@ -105,6 +108,8 @@ describe('EditListScreen', () => {
     expect(view.getByLabelText(colorLabel('#22D3EE')).props.accessibilityState.selected).toBe(true);
     expect(view.getByLabelText('Save')).toBeTruthy();
     expect(view.getByText(`9/${MAX_LIST_NAME_LENGTH}`)).toBeTruthy();
+    expect(view.getByText('Created: 09:30 - 2 jan 2026')).toBeTruthy();
+    expect(view.getByText('Updated: 14:05 - 3 feb 2026')).toBeTruthy();
   });
 
   it('shows the required hint and a red border after clearing the name', async () => {
@@ -209,6 +214,40 @@ describe('EditListScreen', () => {
     const view = await render(<EditListScreen />);
     expect(await view.findByText('No lists yet')).toBeTruthy();
     expect(view.queryByLabelText('Save')).toBeNull();
+  });
+
+  it('loads the numeric overrides when the list arrives after mount', async () => {
+    setLists([]);
+    const view = await render(<EditListScreen />);
+    expect(await view.findByText('No lists yet')).toBeTruthy();
+
+    setLists([{ ...LIST, kind: 'numeric', currency: 'currency_chf', amount_format: 'dot' }]);
+    await view.rerender(<EditListScreen />);
+    expect(view.getByLabelText('Currency: Swiss Franc')).toBeTruthy();
+    expect(view.getByLabelText('Decimal separator: Dot (1,234.56)')).toBeTruthy();
+
+    const user = userEvent.setup();
+    await user.press(view.getByLabelText('Save'));
+    await waitFor(() =>
+      expect(listRepositoryMock.update).toHaveBeenCalledWith(1, {
+        name: 'Groceries',
+        color: '#22D3EE',
+        icon: 'cart-outline',
+        kind: 'numeric',
+        currency: 'currency_chf',
+        amount_format: 'dot',
+      }));
+  });
+
+  it('re-seeds the form when the route switches to another list', async () => {
+    setLists([{ ...LIST, kind: 'numeric', currency: 'currency_chf', amount_format: 'dot' }, OTHER]);
+    const view = await render(<EditListScreen />);
+    expect(view.getByLabelText('Currency: Swiss Franc')).toBeTruthy();
+
+    routeState.listId = 2;
+    await view.rerender(<EditListScreen />);
+    expect(view.getByLabelText('Name').props.value).toBe('Work Tasks');
+    expect(view.queryByLabelText(/^Currency:/)).toBeNull();
   });
 
   it('keeps only the form and Save: no collection row, merge, duplicate or delete', async () => {

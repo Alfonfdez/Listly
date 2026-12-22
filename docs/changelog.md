@@ -1612,3 +1612,1581 @@ pm run test:all green.
 [2026-12-05] docs | docs/upgrade-testing.md, spec/constitution/3-roadmap.md
 - Record the 1.3.0 EAS build IDs and SHA-256 hashes (Android preview versionCode 4, iOS simulator).
 - Record the in-place 1.2.0 -> 1.3.0 upgrade result (data preserved, schema unchanged) and mark the 1.3.0 release as released.
+
+[2026-12-10] feat | ListlyApp/src/database/migrations/011_entity_updated_at.ts, ListlyApp/src/database/migrations/index.ts, ListlyApp/src/database/drizzle/schema.ts, ListlyApp/src/database/schemas.ts, ListlyApp/src/database/types.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/utils/formatters.ts, ListlyApp/src/i18n
+- Add schema 11: nullable updated_at on lists and collections, stamped on metadata edits and collection moves (not pin/reorder).
+- Show read-only Created/Updated footers on list and collection detail and in the item edit modal, localized with short month names in 9 languages.
+- Carry updated_at in backups (legacy backups import NULL); update migration/backup/drift/repo/formatter/component tests and the feature spec.
+
+[2026-12-10] refactor | ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ListForm.tsx, ListlyApp/src/components/CollectionForm.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/screens/EditCollectionScreen.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/constants/icons.ts
+- Move list/collection metadata from the detail footers to the Edit screens (above the actions); the item edit modal keeps its block.
+- Add the Finly-style 11px clock/refresh marks to EntityTimestamps and a shared time icon.
+- Drop the ItemList/ListsView/ListsSections footer plumbing and move the screen assertions to the Edit-screen tests.
+
+[2026-12-10] fix | ListlyApp/src/components/DrawerFooter.tsx, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/tests/components/DrawerFooter.test.tsx, spec/constitution/6-screens.md
+- Extract the drawer version footer and add the bottom safe-area inset so the system navigation/gesture bar no longer covers it.
+- Keep the previous right alignment/top spacing (web and 3-button navigation unchanged); test zero and 24dp insets.
+
+[2026-12-10] feat | ListlyApp/src/utils/calculator.ts, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/icons.ts, ListlyApp/src/i18n, ListlyApp/tests/utils/calculator.test.ts, ListlyApp/tests/components/CalculatorModal.test.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx
+- Add a safe calculator (+ - x /, precedence, comma/dot, max/zero rules) and a keypad modal for numeric lists.
+- Open it from the compact add row and the item modal Amount label; prefill non-zero amounts and accept the result into Importe.
+- Remove the edit Amount 6px padding override so it matches Name/Note (12px).
+- Cover util/modal/add/edit flows and update specs, roadmap and harness (116 files / 1051 tests).
+
+[2026-12-10] feat | ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/database/backup.ts, ListlyApp/tests/components/ItemFields.test.tsx, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, ListlyApp/tests/database/backup.test.ts, spec/features/040-quantity-input/, spec/features/026-numeric-lists/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Quantity is now a digits-only TextInput between the -/+ steppers with select-all on focus, live line totals, 0 on blur and clamping to 9,999.
+- MAX_QUANTITY drops 99,999 -> 9,999; backups still accept legacy 10,000..99,999 quantities through LEGACY_MAX_QUANTITY.
+- The value slot scales with the OS font scale and compact stepper buttons shrink to 24 dp, keeping Amount + calculator + Quantity + Total on one row at 375 px.
+- Added typing/sanitization/clamp/bounds/blur and live-total tests plus the feature 040 spec, roadmap and harness updates.
+
+[2026-12-10] fix | ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/hooks/useStackedNumericRow.ts, ListlyApp/tests/hooks/useStackedNumericRow.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, spec/features/040-quantity-input/1-spec.md, spec/features/040-quantity-input/2-plan.md, spec/features/040-quantity-input/3-tasks.md, spec/features/026-numeric-lists/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Rebalance the quantity slot to fs(44) x fontScale: 58 px squeezed the edit-model Amount input even at Medium text.
+- Add useStackedNumericRow; Large text or fontScale > 1.15 stacks Amount + calculator and Quantity + Total in the add bar and edit modal.
+- Cover the hook and the large-text edit modal; gate 117 files / 1063 tests.
+
+[2026-12-10] feat | ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/utils/fileIo.ts, ListlyApp/src/i18n, ListlyApp/package.json, ListlyApp/package-lock.json, ListlyApp/vitest.config.mts, ListlyApp/tests/helpers/imageManipulatorMock.ts, ListlyApp/tests/database/fileSystemMock.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/backupService.test.ts, ListlyApp/tests/utils/itemPhotos.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, spec/features/041-photo-backup/, spec/features/005-settings-screen/1-spec.md, spec/constitution/2-tech-stack.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Re-encode new photos as JPEG and downscale to 1600 px with expo-image-manipulator (native and web); cache copies are removed.
+- Backup format 2 embeds every app photo file as base64 in data.photos; format 1 still imports.
+- Raise MAX_BACKUP_BYTES to 100 MB and refuse an over-cap export before reading the photo bytes.
+- Import writes the bytes back, rewrites item URIs (data URIs on web), keeps restored locked-list photos and reports missing photos.
+- Data screen export-too-large and partial-import alerts; 9-language keys and a 100 MB import message.
+- Cover format 1/2, embedding/cap, import rewrite/missing count, resize/JPEG and alerts; gate 117 files / 1076 tests.
+
+[2026-12-10] feat | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/src/hooks/usePhotoSelection.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/formatBytes.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/i18n, ListlyApp/tests/screens/PhotosScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, ListlyApp/tests/components/SelectAllRow.test.tsx, ListlyApp/tests/hooks/usePhotoLibrary.test.ts, ListlyApp/tests/hooks/usePhotoSelection.test.ts, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/formatBytes.test.ts, ListlyApp/tests/database/itemRepo.test.ts, spec/features/042-photos-library/, spec/constitution/6-screens.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Add a Photos drawer screen with photos grouped by list/item, per-photo sizes, a summary of local size, the 100 MB backup estimate bar and the locked/unlinked size.
+- Support search, a missing-photo filter with Remove missing, the fullscreen viewer and navigation to the item's list.
+- Select mode with per-photo selection, SelectAllRow (select all/deselect all over visible photos) and confirmed bulk delete.
+- itemRepo.removePhotos rewrites every referencing item's pictures in one transaction and deletes app-owned files only after the commit.
+- Add photo library/size/filter utilities, library/selection hooks, 9-language keys and tests (124 files / 1110 tests).
+
+[2026-12-10] fix | ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/mocks/react-native-sortables.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Disable react-native-sortables' scale-in/out item animations so a row added while the note/photo details collapse is not left at half scale.
+- Assert the item grid keeps entering/exiting animations disabled; document full-size inserts and update the harness (124 files / 1111 tests).
+
+[2026-12-10] fix | ListlyApp/package.json, ListlyApp/package-lock.json, ListlyApp/patches/, ListlyApp/src/utils/pickerErrors.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/i18n, ListlyApp/tests/utils/pickerErrors.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Backport Expo PR #49634 into expo-modules-core 57.0.26 so a re-created Android activity re-registers its activity-result launchers; gallery and camera open after font/display-size changes or app switches instead of rejecting until a process restart.
+- Add patch-package plus the postinstall hook, patches/expo-modules-core+57.0.26.patch and patches/README.md (remove the patch at expo-modules-core 58+).
+- Detect the unregistered-launcher rejection in pickerErrors and show the localized restart alert from useItemPhotos for gallery and camera; ordinary errors stay quiet.
+- Add item_photos_picker_unavailable and item_photos_picker_restart to the 9 language packs.
+- Cover the detection and alerts in tests (125 files / 1117 tests); document the recovery path in the list-detail spec, harness and roadmap.
+
+[2026-12-10] feat | ListlyApp/src/hooks/useScrollToNewItem.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useScrollToNewItem.test.ts, ListlyApp/tests/utils/itemScroll.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Scroll the item list to the end after a successful add, so the new row is visible above the compact bar; the scroll runs from an effect after the row is committed.
+- Limit the jump to Manual sort with an empty search (shouldScrollToNewItem); sorted and filtered views stay put.
+- Call AddItemBar's onAdded only after a written row, so a failed insert keeps the draft and never scrolls.
+- Cover the guard, the hook, the success-only callback and the screen wiring (127 files / 1125 tests); update the list-detail spec, roadmap and harness.
+
+[2026-12-10] fix | ListlyApp/src/hooks/useScrollToNewItem.ts, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useScrollToNewItem.test.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx
+- Scroll on the list's next content-size change instead of right after the insert, so the new row's height is part of the target; the first version landed one row short on web.
+- Forward the content-size callback through ItemList and cover the screen wiring; gate 127 files / 1127 tests.
+
+[2026-12-10] fix | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Keep a 12px gap above the first item row while the keyboard is open, when the batch toolbar is hidden: ItemList takes contentPaddingTop and reuses ITEM_LIST_EDGE_GAP for both edges; select mode and the normal view are unchanged.
+- Cover the keyboard-open padding and the toolbar visibility in the screen test (127 files / 1128 tests).
+
+[2026-12-10] fix | ListlyApp/src/hooks/useItemStore.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/src/utils/search.ts, ListlyApp/tests/utils/itemScroll.test.ts, ListlyApp/tests/hooks/useItemScroll.test.ts, ListlyApp/tests/hooks/useItemStore.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, ListlyApp/tests/utils/search.test.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Reveal the exact row that was added (minimum scroll with the 12px edge gap) in every sort: the store and add bar return the created item, rows register their refs, and the reveal waits for the grid to stop moving the new cell before scrolling.
+- Close a search that would hide the new item so the row can be shown.
+- Keep a list that was already at the bottom anchored when the keyboard opens; a mid-list position is left alone.
+- Cover the reveal/at-bottom math, the settled reveal, the returned row, searchHidesItem and the screen wiring (127 files / 1138 tests).
+
+[2026-12-10] feat | ListlyApp/src/utils/photoUri.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/tests/utils/photoUri.test.ts, ListlyApp/tests/utils/itemPhotos.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/listRepo.test.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/backupService.test.ts, spec/features/043-photo-content-addressing/, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Name new photos by the SHA-256 of the stored bytes (item_photo_<64hex>.jpg) and reuse an existing file; legacy timestamp names still parse, list, delete and import.
+- Share URIs for item/list duplicates and merges instead of copying files; the draft tracks only files it created and ignores duplicate additions.
+- Delete app files only when no item still references them: the repositories scan pictures after the mutation inside the transaction, and the add/edit form uses itemRepo.deletePhotosIfUnreferenced; wipe still removes everything.
+- Keep backups unchanged (one data.photos entry per name, both name formats); add tests for hashed save/reuse, shared deletion, copy/merge and backups (127 files / 1142 tests), plus spec 043 and the roadmap entry.
+
+[2026-12-10] feat | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoMerge.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/i18n, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/photoMerge.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, spec/features/044-photo-sharing/, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Show a shared count badge and an 'In N items' label on photos used by more than one item.
+- Select and delete per reference (itemId:uri) with select-all over the visible refs; files go only with the last reference and the confirmation says so.
+- Add Merge duplicates: hash stored files, repoint every item to the canonical hash name, delete the old files after the commit and report the freed size (native only).
+- Add the 9-language shared/merge strings, update the delete copy, and cover the library, merge, repo and screen flows (128 files / 1155 tests); spec 044 + roadmap.
+
+[2026-12-10] feat | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoMerge.ts, ListlyApp/src/database/photoDedupe.ts, ListlyApp/src/database/index.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/i18n, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/photoMerge.test.ts, ListlyApp/tests/database/photoDedupe.test.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, ListlyApp/tests/context/AppContext.test.tsx, spec/features/044-photo-sharing/, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Replace the manual Merge duplicates button with an automatic cleanup at startup and after a backup import (size prefilter, SHA-256, silent, failures logged).
+- Show the other owners of a shared photo ('Also in ...') plus a Used in sheet listing every list/item; keep the count badge and per-reference deletion.
+- Move the missing-photo actions into a warning card with an explanation and two centred, wrapping buttons (Show only missing / Show all, Remove missing).
+- Remove the merge strings, add the owner/missing strings in 9 packs, and cover the library owners, merge prepare, automatic service and screen flows (129 files / 1160 tests).
+
+[2026-12-10] feat | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/i18n, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Group the Photos list sections under their collection: a tappable band shows the collection icon, name and totals, its lists keep their own (now tappable) header, and lists with no collection fall into a final 'Not in a collection' band shown only when a collection band exists.
+- Add collectionId to the photo groups, match collections in the search filter and lift the visible lists into collection bands (empty collections and collections whose lists have no photos are hidden).
+- Add the photos_no_collection string in the 9 packs and cover the band grouping/order, the collection-name filter and the screen navigation (129 files / 1163 tests); update spec 044, the roadmap entry and the harness baseline.
+
+[2026-12-11] feat | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/screens/PhotosScreen.test.tsx, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Wrap each collection in one container card: the band becomes its header row (hairline divider, left accent in the collection colour) and the lists plus their item cards render inside, so the ownership is visible at a glance.
+- Switch the item cards to the screen background fill and the photo tiles to the surface fill so the nesting reads without adding borders; the standalone lists keep one neutral card under the 'Not in a collection' label (no label and no extra chrome when the user has no collections).
+- Replace the SectionList with a FlatList of cards and cover the card containment, the standalone card and the label rules in the screen test (129 files / 1163 tests); spec 044 and the roadmap note updated.
+
+[2026-12-11] refactor | ListlyApp/src/utils/photoUri.ts, ListlyApp/src/utils/byteSize.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoMerge.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/utils/formatBytes.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/utils/calculator.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/utils, ListlyApp/tests/database/itemRepo.test.ts, docs/harnesses.md
+- Share the photo URI syntax (data URI prefix/marker, JPEG prefix, file scheme, file extension) in photoUri.ts, add dataUriPayload and build the content-addressed file name from PHOTO_FILE_PREFIX instead of repeating the literals in the library, the save path and the backup.
+- Add utils/byteSize.ts (base64 encoded/decoded sizes and one estimateBackupBytes) and use it for the library summary and the export preflight instead of two divergent 4/3 formulas with inline overheads.
+- Export decimalSeparator from numeric.ts and reuse it in formatBytes, the amount inputs and the photos summary; the calculator reuses MINOR_UNITS/DECIMALS and exports isCalcOperator/currentOperand so the keypad drops its duplicate operator set and regex.
+- Remove the unused photoMergeMapping, duplicateItemPhotos, isStoredPhotoName and visiblePhotoUris helpers (and their tests) and route deleted/embedded photo failures through logError with the new deletePhotoFile/embedPhoto scopes.
+- Cover the new primitives (dataUriPayload, byteSize, decimalSeparator, calculator operators) and keep the screen and component tests untouched: 130 files / 1168 tests.
+
+[2026-12-11] refactor | ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/migrations/columns.ts, ListlyApp/src/database/migrations/010_list_amount_format.ts, ListlyApp/src/database/migrations/011_entity_updated_at.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/photoDedupe.test.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, docs/harnesses.md
+- Extract rewriteItemPictures so removePhotoRefs, replacePhotoUris and removePhotos share one transaction that parses, rewrites and serializes pictures and stamps updated_at only on changed rows; removePhotoRefs now also queries just its items with a single inArray.
+- Count only the references an item actually had (a request for two URIs where the row has one reports one) and rename filesRemoved to filesReleased with its real meaning: distinct photo URIs no other item references any more, which may already be missing.
+- Share addColumnIfMissing between migrations 010 and 011 (one PRAGMA check per column) and add the partial-reference case to the repo tests: 130 files / 1169 tests.
+
+[2026-12-11] refactor | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/photos/MissingPhotosCard.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/src/components/photos/PhotoListRow.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/utils/photoLibrary.test.ts, docs/harnesses.md
+- Move the photo library UI into components/photos: summary card, missing-photo card, Used in sheet, collection card, list row and item card, each with its own styles; PhotosScreen keeps the hooks, state, selection, delete flow and navigation wiring.
+- Add photoLibrary.photoCards() to build the render cards from the collection bands, removing the screen-local PhotoCard type and its standalone sentinel.
+- Keep every testID, accessibility label and callback identical so both screen suites pass untouched, and cover photoCards in the library tests (130 files / 1169 tests). Web 375 renders the same cards; the phone build installs and shows the empty state.
+
+[2026-12-11] refactor | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/photos, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/layout.ts
+- Memoize the photo summary, missing-photo card, collection card, list row and item card, and stabilize the screen handlers, renderItem and keyExtractor so modals, loading and unrelated state stop re-rendering the whole card tree (selection still re-renders on purpose).
+- Move the photo library geometry to PHOTO_LIBRARY_METRICS and the backup bar thresholds / confirmation targets to constants, replacing the 95/80/1 sliver literals, the tile/badge sizes and the delete/missing strings.
+- Centralize the photo testIDs in one factory used by the components and the screen; the tests keep their literals so the values stay pinned. No behaviour or visual change: 130 files / 1169 tests, web screenshot byte-identical.
+
+[2026-12-11] fix | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/utils/photoLibrary.test.ts, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Count distinct photo files at list, collection and card level instead of summing references: one shared URI now counts once, so a collection card reads the same as the summary (Home 1 photo, not 2).
+- Keep item headers showing what the item references and reuse the same aggregation in build, filter and band grouping; document the distinct totals on the library types.
+- Cover the shared-file totals across list, band, summary, filter and render cards (130 files / 1170 tests); spec 044, roadmap and harness updated.
+
+[2026-12-11] refactor | ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/CalculatorTrigger.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/DrawerFooter.tsx, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/CalculatorTrigger.test.tsx, docs/harnesses.md
+- Name the item-scroll reveal constants (frame fallback, stability tolerance/frames, measure attempts), the at-bottom threshold and share the 16 ms scroll throttle and 8 px row gap in the item list.
+- Extract CalculatorTrigger for the add bar (field square) and the item form (inline icon with a larger hit area), replace the 22/16/12 icon literals with ICON_SIZES/HIT_SLOP tokens and cover both variants.
+- Name the quantity-stepper metrics and the drawer footer inset gap; no visual or behaviour change (131 files / 1172 tests).
+
+[2026-12-11] fix | ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/i18n, ListlyApp/tests/components/EntityTimestamps.test.tsx, docs/harnesses.md
+- Replace the hard-coded 'Created: ' / 'Updated: ' composition with meta_created_value/meta_updated_value functions in all 9 packs (French keeps its space before the colon), and drop the now unused meta_created/meta_updated keys.
+- Cover the Spanish composition in the component test and refresh the harness count; English output is unchanged (131 files / 1173 tests).
+
+[2026-12-11] fix | ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/tests/database/vaultRepo.test.ts, spec/features/027-locked-lists/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Make vaultRepo.lock reject items that still reference photos, enforcing the v1 photo rule at the data layer behind the lock modal; saveUnlocked stays permissive so imported/legacy payloads with pictures remain editable.
+- Document why referencedPhotoUris may ignore vault payloads (locked lists cannot hold photos) and that a plaintext URI index is the prerequisite for allowing them.
+- Cover the rejected lock (nothing sealed, plaintext rows intact): 131 files / 1174 tests; spec 027, roadmap and harness updated.
+
+[2026-12-11] feat | ListlyApp/src/components/SelectionCheckbox.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/componentStyles.ts, ListlyApp/tests/components/SelectionCheckbox.test.tsx, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/components/ItemRow.test.tsx, spec/features/045-selection-ux/, docs/harnesses.md
+- Replace the small selection circle with Finly's indicators: a leading checkbox glyph (primary when selected) on rows, the select-all row and item rows.
+- Selected cards get a border in the entity colour, a stronger tint and an 18 px corner check badge; selected photos get a primary 2 px border and a primary check badge; removal of SelectionCheck and its tokens.
+- Seed feature 045 (spec/plan/tasks) for the two-part selection UX; cover the new indicators (131 files / 1176 tests) and update the harness.
+
+[2026-12-11] feat | ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/SelectionCheckbox.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, spec/features/045-selection-ux/1-spec.md, docs/harnesses.md
+- Give every photo tile a checkbox chip in select mode (top-left, surface background, outline/filled glyph) so the tap target is visible; the selected tile keeps its primary border and the chip replaces the old corner badge.
+- Switch the photo tile to the checkbox role and checked state in select mode, keep the shared count badge, and cover the chip/role/tap in the selection test (131 files / 1177 tests).
+
+[2026-12-11] feat | ListlyApp/src/hooks/useSelectMode.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/i18n, ListlyApp/tests/hooks/useSelectMode.test.ts, ListlyApp/tests/screens/HomeSelectionFlow.test.tsx, ListlyApp/tests/screens/CollectionsScreen.test.tsx, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/components/ListsView.test.tsx, ListlyApp/tests/components/ListsViewReorder.test.tsx, spec/features/045-selection-ux/, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Add the Select all / Deselect all row above the list on Home, Lists, Collections and Collection detail (ListsView, mode-aware visible ids) and on List detail over the visible items; one tap selects or clears everything visible and the count shows the visible total.
+- Extend useSelectMode with allSelected, setSelection and toggleSelectAll; Home's row selects its collections and standalone lists together, Collections selects its collections and Collection detail its member lists.
+- Add select_all, deselect_all and select_count (n items) to the 9 packs; cover the hook API and the Home/Collections/Collection detail/List detail rows (131 files / 1182 tests); web and phone verified; spec 045 criteria, roadmap, harness and changelog.
+
+[2026-12-11] fix | ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsView.test.tsx, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Pad the lists grid by 12 px in select mode so the first tile/section no longer touches the select-all row's bottom border (Lists, Collections, Collection detail and Home).
+- Cover the scroll content padding in the ListsView test (131 files / 1183 tests).
+
+[2026-12-11] fix | ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/testIds.ts, ListlyApp/src/constants/layout.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Fix the photo cell to the 56 px tile width and wrap the shared caption inside it (up to 3 lines) instead of letting a long 'Also in ...' name widen the cell and shift the grid.
+- Cover the fixed cell width, the full-width caption and the 3-line cap in the shared-owners screen test; spec 044, roadmap and harness updated.
+
+[2026-12-11] fix | ListlyApp/src/components/SelectionChip.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/tests/components/EntityTile.test.tsx, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Replace the circular check badge on grid cards with the standard selection checkbox on a 28 px chip at the card's top-right (outline unselected, filled primary selected), while keeping the entity-colour border and stronger tint.
+- Share the chip between grid cards and photo tiles through SelectionChip and drop the circular badge from TileBadge; update the EntityTile indicators test and spec 045/roadmap/harness.
+
+[2026-12-11] fix | ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTile.test.tsx, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md, docs/harnesses.md
+- Draw the selected border of grid cards and rows in the theme primary instead of the entity colour, which blended into the entity-coloured tint and made selected items hard to spot; drop the now-unused selectionColor prop from TileShell.
+- Assert the primary border on a selected collection card and row (entity colours differ from primary) and update spec 045, the roadmap and the harness.
+
+[2026-12-11] refactor | ListlyApp/src/hooks/useSelectionSet.ts, ListlyApp/src/hooks/useSelectMode.ts, ListlyApp/src/hooks/usePhotoSelection.ts, ListlyApp/src/utils/set.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/tests/utils/set.test.ts, ListlyApp/tests/hooks/useSelectionSet.test.ts, ListlyApp/tests/components/EntityTile.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Extract useSelectionSet (select mode, toggle, set/all/toggle-all, reconcile, exit) and compose useSelectMode (delete confirm) and usePhotoSelection on it; the mode toggle is now a pure state update instead of a side effect inside an updater.
+- Add allInSet / everyInSet / toggleSelectionSet to utils/set and reuse them in ListsView and ListsScreenBase, removing three copies of the all-selected rule.
+- Announce a selected tile through the checkbox role/state only and drop the fabricated '1 selected' label; remove SelectAllRow's unused disabled prop.
+- Cover the set helpers and the generic hook (133 files / 1193 tests); spec 045, roadmap and harness updated.
+
+[2026-12-11] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/SelectionChip.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/tests/components/SelectionChip.test.tsx, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Name the selection/tile metrics: TILE_CORNER_INSET, SCREEN_PADDING and LIST_ROW_GAP in componentStyles; chip size/radius/border and row star/lock glyph sizes as named constants; TYPE_SCALE for the tile progress fonts.
+- Photo library metrics: one PHOTO_LIBRARY_TILE_SIZE for tile/cell, sizeLines/sharedCaptionLines and borderWidth/selectedBorderWidth tokens; drop the dead checkOffset and rename selectChipSize to selectionChipSize.
+- Reuse tileStyles.badgeWrap instead of the EntityTile copy, drop the unused tileBadgeSize export, use LIST_LAYOUTS.grid and stable EMPTY_SELECTION/NOOP props in Collection detail, and pass toggleSelectAll directly.
+- Add the SelectionChip unit test and update the Collection detail select-all call assertion; no visual change (134 files / 1195 tests).
+
+[2026-12-11] fix | ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Keep the collection pill visible on list tiles in select mode so selecting no longer drops a line and reflows the Lists screen; the tile keeps its normal height and content.
+- Raise List detail's select-mode item-grid top padding from 8 to ITEM_LIST_EDGE_GAP (12) so it matches Home/Lists/Collections/Collection detail.
+- Assert the pill in select mode and the 12 px item-list padding; spec 045, roadmap and harness updated (134 files / 1195 tests).
+
+[2026-12-11] fix | ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, docs/harnesses.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Render the Photos select-all row outside the FlatList header so it stays pinned under the app header while the summary and photo cards scroll, matching Home/Lists/Collection detail/List detail.
+- Assert the row is outside the photos list in the selection test; spec 045, roadmap and harness updated (134 files / 1195 tests).
+
+[2026-12-11] fix | ListlyApp/src/hooks/useItemStore.ts, ListlyApp/tests/hooks/useItemStore.test.ts, docs/harnesses.md, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Make useItemStore.update/remove propagate itemRepo failures instead of swallowing them through runSafelyAsync, so a failed save or delete keeps the edit modal open with its draft and photos; background toggle/batch/reorder actions still log and continue.
+- Cover the rejected repo update/delete (refresh not called) and update spec 003, roadmap, harness and changelog (134 files / 1196 tests).
+
+[2026-12-11] fix | ListlyApp/src/utils/byteSize.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupService.ts, ListlyApp/tests/utils/byteSize.test.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/database/backupService.test.ts, docs/harnesses.md, spec/features/041-photo-backup/1-spec.md, spec/constitution/3-roadmap.md
+- Reject non-string picture entries as invalid format instead of letting isImportablePhotoUri throw a TypeError on hand-edited backups.
+- Measure the backup cap in UTF-8 bytes for both the pre-read estimate and the final/import checks; JS string length counted UTF-16 units and could let an accented backup exceed 100 MB.
+- Read the previous bytes of an existing photo file before an import overwrites it and restore them (deleting only newly created files) when the import fails.
+- Cover the malformed pictures, UTF-8 cap and overwrite rollback; spec 041, roadmap, harness and changelog updated (134 files / 1199 tests).
+
+[2026-12-11] fix | ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/collectionRepo.test.ts, ListlyApp/tests/hooks/usePhotoLibrary.test.ts, ListlyApp/tests/utils/photoLibrary.test.ts, docs/harnesses.md, spec/features/038-entity-metadata/1-spec.md, spec/features/042-photos-library/1-spec.md, spec/constitution/3-roadmap.md
+- Keep background photo dedupe from rewriting item updated_at: rewriteItemPictures gained a touchUpdatedAt option and replacePhotoUris disables it, so autoMergeDuplicatePhotos no longer makes old items look edited.
+- Stamp updated_at when a collection delete in keep-lists mode moves its members to standalone.
+- Sequence usePhotoLibrary loads so a slower earlier response cannot replace a newer library.
+- Include the item/list JSON base (utf8ByteLength) in the Photos backup estimate; on web use the base instead of decoded bytes, and drop the redundant storedBytes term.
+- Cover the dedupe timestamp, collection move stamp, stale load and base-bytes estimate (134 files / 1202 tests); spec 038/042, roadmap, harness and changelog updated.
+
+[2026-12-12] refactor | ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/src/components/photos/PhotoListRow.tsx (removed), ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/photos/MissingPhotosCard.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/PhotoSectionHeader.test.tsx, docs/harnesses.md, spec/features/042-photos-library/1-spec.md, spec/constitution/3-roadmap.md
+- Extract PhotoSectionHeader for the collection and nested list headers (badge, name, count, optional chevron, disabled state) and remove the redundant PhotoListRow wrapper.
+- Add PHOTO_CARD_METRICS for photo page gutters, card/header spacing, badge sizes, summary/missing-card padding and use it across the Photos components.
+- Replace PhotoOwnersSheet's literal maxHeight with MODAL_MAX_HEIGHT.default; no visual change.
+- Cover both header variants, badge sizes and disabled press; spec 042, roadmap, harness and changelog updated (135 files / 1204 tests).
+
+[2026-12-12] fix | ListlyApp/src/constants/languages.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/tests/utils/formatters.test.ts, ListlyApp/tests/components/EntityTimestamps.test.tsx, docs/harnesses.md, spec/features/038-entity-metadata/1-spec.md, spec/constitution/3-roadmap.md
+- Keep German month nouns capitalised in metadata dates: formatDateTimeShort/formatDbTimestamp gained an optional keepMonthCase flag and EntityTimestamps passes it for the languages in KEEP_MONTH_CASE_LANGUAGES (German); every other locale keeps the lowercase output.
+- Cover the German formatter and EntityTimestamps cases; spec 038, roadmap, harness and changelog updated (135 files / 1206 tests).
+
+[2026-12-13] fix | ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/tests/hooks/useListsSelection.test.ts, docs/harnesses.md, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
+- Refresh the lists/collections after the pin loop in a finally block, so a failed or partially applied pin still reloads the grid instead of leaving stale stars/order; the error is logged as before.
+- Cover a partial pin failure (refresh once, both writes attempted) and update spec 021, roadmap, harness and changelog (135 files / 1207 tests).
+
+[2026-12-13] refactor | ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/tests/utils/photoLibrary.test.ts, docs/harnesses.md, spec/features/042-photos-library/1-spec.md, spec/constitution/3-roadmap.md
+- Estimate the backup JSON base without serializing the item photo payloads: serialize a metadata projection with empty picture placeholders, then add their escaped UTF-8 lengths separately, avoiding a second full copy of a large base64 library.
+- Pin the helper to the exact JSON byte length in the photoLibrary test; spec 042, roadmap, harness and changelog updated (135 files / 1208 tests).
+
+[2026-12-13] fix | ListlyApp/src/database/backupService.ts, ListlyApp/src/utils/backupIO.ts, ListlyApp/tests/database/backupService.test.ts, ListlyApp/tests/utils/backupIO.test.ts, docs/harnesses.md, spec/features/041-photo-backup/1-spec.md, spec/constitution/3-roadmap.md
+- Skip stored photos whose data URI would exceed MAX_PHOTO_URI_LENGTH during export (logged; import reports them as missing) so a legacy oversized file cannot make the backup unimportable.
+- Delete the temporary export file in the no-sharing branch too, not only after the share sheet.
+- Cover the oversized-photo skip and temp cleanup; spec 041, roadmap, harness and changelog updated (135 files / 1209 tests).
+
+[2026-12-13] refactor | ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/utils/errors.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/tests/utils/formatters.test.ts, docs/harnesses.md, spec/features/038-entity-metadata/1-spec.md, spec/constitution/3-roadmap.md
+- Make the amount-focus handler pure: read amountBeforeFocus from the render amount and only clear the field when the parsed value is zero, instead of writing a ref inside setAmount.
+- Remove the unused PhotoSectionHeader style prop and the dead ERROR_SCOPE.updateItem key.
+- Treat out-of-range timestamp times (24:00, 12:99, 12:00:99) as invalid so the metadata block stays hidden; cover them in the formatter test.
+- Spec 038, roadmap, harness and changelog updated (135 files / 1209 tests).
+
+[2026-12-13] test | ListlyApp/tests/utils/backupIO.web.test.ts, ListlyApp/tests/hooks/useItemEditing.test.ts, ListlyApp/tests/components/photos/PhotoSummaryCard.test.tsx, ListlyApp/tests/components/photos/PhotoOwnersSheet.test.tsx, docs/harnesses.md
+- Cover the web backup IO path: blob download/anchor/revoke, oversized picker rejection, file text read and focus-cancel.
+- Cover useItemEditing directly: successful save closes the editor while rejected save/delete keep it open and log.
+- Cover PhotoSummaryCard values/threshold colours and PhotoOwnersSheet owners/current highlight/navigation/close.
+- Test-only change; harness updated (139 files / 1223 tests).
+
+[2026-12-14] fix | ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/components/PhotoSection.test.tsx, spec/features/011-item-pictures/1-spec.md, spec/features/044-photo-sharing/1-spec.md, spec/constitution/3-roadmap.md
+- Update `item_photos_remove_message` in all nine language packs so the item-form removal confirmation says the photo is removed from that item and the file is permanently deleted only if no other item uses it.
+- Assert the new confirmation copy in the PhotoSection test; update specs 011/044 and the roadmap. Gate green (139 files / 1223 tests); phone check showed the new Spanish message on a Deuda item and cancelling left the reference untouched.
+
+[2026-12-14] refactor | ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/tests/database/listRepo.test.ts, spec/constitution/3-roadmap.md
+- Extract shared list insert mapping (`listRepo.create`/`duplicate`), per-container reorder helper (`listRepo.reorder`/`reorderFromDrag`), and collection move/cascade delete helpers (`collectionRepo.delete`/`deleteMany`); behavior unchanged.
+- Add an empty-reorder no-op regression test; update roadmap and changelog. Gate green (139 files / 1224 tests); phone check passed for duplicate, drag reorder persistence, and cascade collection delete, then the safety backup was restored.
+
+[2026-12-14] refactor | ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/database/backup.ts, ListlyApp/tests/database/dbDrift.test.ts, spec/constitution/3-roadmap.md
+- Add `itemInsertValues` as the single Drizzle item insert mapping for `itemRepo.create`, `copyItemsInto` and `vaultRepo.removeLock`, preserving defaults and optional id/timestamps.
+- Derive `backup.applyBackup` item INSERT columns/placeholders from `itemSchema.shape` and map snapshot values by column; add a db drift test for full column coverage and minimal insert defaults.
+- Gate green (139 files / 1225 tests); phone smoke passed for create/duplicate/lock-remove-lock and safety-backup re-import, then restored the original data.
+
+[2026-12-14] refactor | ListlyApp/src/hooks/useTransientValue.ts, ListlyApp/src/hooks/useClipboardCopy.ts, ListlyApp/src/hooks/useListDetailActions.ts, ListlyApp/src/hooks/useMergeNotice.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/constants/icons.ts, ListlyApp/src/components/SelectSearchHeader.tsx, ListlyApp/src/components/SelectToggleButton.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/components/settings/regionalOptions.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/tests/hooks/useTransientValue.test.ts, spec/constitution/3-roadmap.md
+- Add `useTransientValue` and migrate clipboard copy feedback, list-detail move/passphrase notices and the merge notice; show replaces the value and restarts the timer, clear/unmount cancels it.
+- Move remaining raw Ionicon literals into `ICONS` and add `buildLanguageOptions`/`selectedOptionLabel` helpers used by Regional settings; update roadmap and changelog.
+- Add hook tests for show/clear, replacement timer reset, explicit clear and unmount cleanup. Gate green (140 files / 1229 tests); phone check confirmed copy feedback and the Regional language picker (nine languages with flags/selection).
+
+[2026-12-14] refactor | ListlyApp/src/hooks/useListDetailVault.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, spec/constitution/3-roadmap.md
+- Move lock and change-passphrase repository calls, wrong-passphrase suppression and unexpected error logging into `useListDetailVault`; `ListDetailScreen` builds a single `submitLock` handler preserving close/refresh/notice order.
+- Make `ListDetailModals` presentational for locking and pass `list`, `collections` and `unlockedLists` from the screen (one memo also derives `hasOtherLists`).
+- Add screen tests for successful lock submission and unexpected lock failure; update roadmap and changelog. Gate green (140 files / 1231 tests); phone check passed for lock, unlock, passphrase change and remove lock, then restored the safety backup.
+
+[2026-12-14] refactor | ListlyApp/src/components/ListKindFields.tsx, ListlyApp/src/utils/listKind.ts, ListlyApp/src/screens/CreateListScreen.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/utils/listKind.test.ts, spec/constitution/3-roadmap.md
+- Extract `ListKindFields` for the shared kind selector + numeric currency/format fields in Create/Edit list (duplicate flow unchanged).
+- Add `listKindOverrides` helper for create/update payloads (numeric includes currency/amount_format, standard sends kind only) and reuse `selectedOptionLabel` in `NumericListFormatFields`.
+- Add a unit test for the payload helper; update roadmap and changelog. Gate green (141 files / 1233 tests); phone check passed for numeric list creation with overrides, hide/show on kind toggle and retained values, then restored the safety backup.
+
+[2026-12-14] refactor | ListlyApp/src/hooks/useItemCalculator.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemFields.tsx, ListlyApp/tests/hooks/useItemCalculator.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, spec/constitution/3-roadmap.md
+- Add `useItemCalculator` for calculator open/cancel/accept wiring and shared decimal separator; use it in `AddItemBar` and `ItemFormFields`.
+- Build the composer numeric field elements once for stacked and inline layouts, share `lineTotalSlotWidth` between `ItemLineTotal` and the modal Total field, and build the `ItemFormModal` seed once.
+- Add `useItemCalculator` hook tests and an `AddItemBar` stacked large-text check; update roadmap and changelog. Gate green (142 files / 1236 tests); phone check passed for calculator/quantity/line total in add and edit, non-zero focus, stacked large-text layout, then restored the safety backup.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useDataActions.ts, ListlyApp/src/screens/settings/DataScreen.tsx, spec/constitution/3-roadmap.md
+- Add `useDataActions` owning export/import/delete-all/factory-reset workflows, busy state and confirm/typed-confirm modal configs; collapse the typed-modal booleans and replace the confirm ternary with a switch.
+- Slim `DataScreen` to rows plus modal wrappers with no database/backup/Alert/platform imports.
+- Keep existing DataScreen tests green; update roadmap and changelog. Gate green (142 files / 1236 tests); phone check passed for export feedback, safety backup import, and cancelling delete-all/factory-reset typed modals, then removed the temp export and closed the app.
+
+[2026-12-15] refactor | ListlyApp/src/constants/currencies.ts, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, spec/constitution/3-roadmap.md
+- Add `CURRENCY_NONE_LABEL_KEY` and use `CURRENCY_NONE`/it in the currency table; replace the raw `'none'` total-currency fallback in `ItemFormFields`.
+- Replace the repeated `'inherit'` literals in `NumericListFormatFields` with one `FORMAT_INHERIT` sentinel constant and use its fallback label key.
+- Keep existing Create/Edit list and ItemFormModal tests green; update roadmap and changelog. Gate green (142 files / 1236 tests); phone check confirmed the numeric Create List inherited options/picker and an item edit Total row.
+
+[2026-12-15] refactor | ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/components/CharCounter.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/components/FieldError.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/ModalHeader.tsx, ListlyApp/src/components/NoteViewer.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/components/photos/MissingPhotosCard.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/RemoveFromCollectionTarget.tsx, ListlyApp/src/components/SectionTitle.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/settings/CheckboxRow.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/components/settings/regionalOptions.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/settings/settingsStyles.ts, ListlyApp/src/components/textStyles.ts, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/Toast.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/constants/typography.ts, ListlyApp/src/hooks/useStackedNumericRow.ts, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/screens/settings/AppearanceScreen.tsx, ListlyApp/src/utils/formatters.ts, ListlyApp/tests/tooling/fontWeight.test.ts, ListlyApp/tests/tooling/typeScale.test.ts, spec/constitution/3-roadmap.md
+- Add `FONT_WEIGHT`, `LARGE_TEXT_SCALE` and header/drawer type roles; replace all raw numeric `fontWeight` literals in `src` and name loose line-height/preview values without changing rendered sizes or weights.
+- Add a tooling guard for raw numeric font weights and extend the type-scale guard; reuse the large-text scale in formatters and the stacked numeric row.
+- Update roadmap and changelog. Gate green (143 files / 1237 tests); phone check confirmed Home, list detail and Appearance render normally.
+
+[2026-12-15] refactor | ListlyApp/src/constants/typography.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/hooks/useStackedNumericRow.ts, spec/constitution/3-roadmap.md
+- Move all text-size multipliers into `TEXT_SIZE_SCALE` in `constants/typography.ts`; `formatters.ts` reads the map directly and `useStackedNumericRow.ts` derives the large threshold from it.
+- Update the roadmap wording accordingly.
+
+[2026-12-15] refactor | ListlyApp/src/database/constants.ts, ListlyApp/src/database/database.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/database/wipe.ts, ListlyApp/src/database/backup.ts, spec/constitution/3-roadmap.md
+- Add `FOREIGN_KEYS_SQL` and reuse it in native init and the web engine.
+- Extract `clearTables(database, { keepConfig })` shared by `wipeRows` and `backup.applyBackup`, preserving delete order and transactions.
+- Keep wipe/backup/sqliteWeb tests green; update roadmap and changelog. Gate green (143 files / 1237 tests); phone check re-imported the safety backup and restored data.
+
+[2026-12-15] refactor | ListlyApp/src/database/backup.ts, ListlyApp/tests/database/dbDrift.test.ts, spec/constitution/3-roadmap.md
+- Derive `BACKUP_INSERT_COLUMNS` for collections, lists, items, vaults and config from their row schemas and build one parameterized INSERT per table; map snapshot values by column with legacy undefined to null.
+- Extend the db drift test to verify every backup column list matches its schema keys and real migrated table columns.
+- Keep backup/upgrade tests green; update roadmap and changelog. Gate green (143 files / 1238 tests); phone check re-imported the safety backup and restored data.
+
+[2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/Fab.tsx, ListlyApp/src/components/ModalShell.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/constants/flagGeometry.ts, ListlyApp/src/components/settings/FlagIcon.tsx, ListlyApp/src/components/settings/FlagIcon.web.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/ItemRow.tsx, spec/constitution/3-roadmap.md
+- Add `SMALL_BORDER_RADIUS`, flag corner/stripe tokens and FAB/modal shadow/elevation tokens; replace paired size/radius magic numbers and shadow literals across flags, pickers, modals, vault badge, item edit button, FAB and modal shell.
+- Keep all rendered values identical; update roadmap and changelog.
+- Keep existing style tests green. Gate green (143 files / 1238 tests); phone check confirmed the Home FAB, Add chooser modal and Regional flags.
+
+[2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/components/settings/settingsStyles.ts, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/ColorPickerModal.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemRow.tsx, spec/constitution/3-roadmap.md
+- Add shared surface, modal-footer, button-padding and subtle-pressed tokens in `componentStyles.ts` and reuse them across settings/form chrome, modal footers, error boundary and the add chooser.
+- Name the remaining small layout literals in the drawer width/logo, photos empty state, color-picker preview, note focus margin, item note preview lines and text-confirm modal field.
+- Keep all rendered values identical; update roadmap and changelog. Gate green (143 files / 1238 tests); phone check confirmed Home, Settings, Add chooser/modal footer and color picker.
+
+[2026-12-15] refactor | ListlyApp/src/constants/icons.ts, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/screens/settings/AppearanceScreen.tsx, ListlyApp/tests/tooling/icons.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add ICONS.move and themeDark/themeLight/themeSystem; replace the remaining raw icon names in CollectionDeleteModal, SelectionActionBar's default pin icon and AppearanceScreen.
+- Add a tooling guard rejecting raw icon glyph literals in JSX/icon fields, allowing only icons.ts and listIcons.ts; update the harness baseline, roadmap and changelog.
+- Gate green (144 files / 1240 tests); phone check confirmed Appearance theme icons, selection action bar icons and collection-delete chooser icons.
+
+[2026-12-15] fix | ListlyApp/src/utils/formatters.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/utils/formatters.test.ts, ListlyApp/tests/components/AddItemBar.test.tsx, docs/harnesses.md, spec/features/003-list-detail-screen/1-spec.md, spec/features/026-numeric-lists/1-spec.md, spec/features/040-quantity-input/1-spec.md, spec/constitution/3-roadmap.md
+- Add `scaledControlHeight` (scaled text + OS font scale, never below `FIELD_HEIGHT`) and use it for the add-bar inputs, details toggle, Add button and `QuantityStepper` row/value height so placeholders/text no longer clip vertically.
+- Let the stacked numeric add-bar Total wrap onto its own right-aligned line inside the composer padding when Quantity + Total no longer fit.
+- Update specs/harness baseline/roadmap; gate green (144 files / 1245 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] fix | ListlyApp/src/utils/formatters.ts, ListlyApp/src/hooks/useStackedNumericRow.ts, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/utils/formatters.test.ts, ListlyApp/tests/hooks/useStackedNumericRow.test.tsx, ListlyApp/tests/components/ItemFormModal.test.tsx, ListlyApp/tests/components/ItemRow.test.tsx, ListlyApp/tests/helpers/dimensions.ts, docs/harnesses.md, spec/features/026-numeric-lists/1-spec.md, spec/features/040-quantity-input/1-spec.md, spec/constitution/3-roadmap.md
+- Add effectiveTextScale and numericLayoutFor/useNumericLayout with a wide mode above effective scale 1.5 (app text scale x OS font scale).
+- At wide scale give the edit modal Total its own full-width right-aligned row and stack numeric item-row detail above the right-aligned Total, keeping Large + OS 1.0 unchanged.
+- Add tests for effective scale, layout thresholds and wide modal/item layouts; update specs, harness baseline, roadmap and changelog. Gate green (144 files / 1251 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] fix | ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/components/SelectionActionBar.test.tsx, docs/harnesses.md, spec/features/010-bulk-select-delete/1-spec.md, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
+- Add selectionBarUsesStackedActions using effectiveTextScale (threshold 1.5) and stack compact selection actions vertically full-width at very large effective scale so labels stay on one line.
+- Keep natural and moderate compact action-bar layouts unchanged; add threshold/component tests and update specs, harness baseline, roadmap and changelog.
+- Gate green (144 files / 1253 tests); phone check passed at Large + OS 2.0 (Home and List detail) and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] fix | ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/screens/settings/AppearanceScreen.test.tsx, ListlyApp/tests/components/PickerModal.test.tsx, ListlyApp/tests/components/ModalFooter.test.tsx, docs/harnesses.md, spec/features/007-home-and-nav-polish/1-spec.md, spec/features/015-settings-sections/1-spec.md, spec/features/022-item-sorting/1-spec.md, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Reserve header-title padding and shrink/ellipsize long stack titles so they never touch the right-side actions.
+- Stack SelectorInline options full-width above effective scale 1.5, allow PickerRow labels/descriptions to wrap to 2/4 lines, and stack ModalFooter buttons full-width above effective scale 1.5 so long localized labels stay readable.
+- Add selector/picker/footer tests; update specs, design system, roadmap and harness baseline. Gate green (145 files / 1257 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] refactor | ListlyApp/src/constants/typography.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/src/hooks/useNumericLayout.ts, ListlyApp/src/hooks/useStackedNumericRow.ts (removed), ListlyApp/tests/utils/formatters.test.ts, ListlyApp/tests/hooks/useNumericLayout.test.tsx, ListlyApp/tests/hooks/useStackedNumericRow.test.tsx (removed), ListlyApp/tests/components/SelectionActionBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Centralize the 1.5 effective-scale threshold in STACKED_LAYOUT_FONT_SCALE and usesStackedLayout; reuse it in SelectionActionBar, SelectorInline, ModalFooter and numericLayoutFor.
+- Rename hooks/useStackedNumericRow to hooks/useNumericLayout, drop the compatibility alias and update AddItemBar, ItemFormFields, ItemRow and tests; behavior unchanged.
+- Update roadmap and harness baseline. Gate green (145 files / 1256 tests); phone spot-check passed at Large + OS 2.0, then restored Medium + OS 1.0.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useStackedLayout.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/hooks/useNumericLayout.ts, ListlyApp/tests/hooks/useStackedLayout.test.tsx, ListlyApp/tests/utils/formatters.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add useStackedLayout hook owning config + OS font-scale lookup and reuse it in SelectorInline, ModalFooter and SelectionActionBar.
+- Add isStackedTextScale so numericLayoutFor reuses its computed effective scale; add hook tests and update roadmap/harness baseline.
+- Gate green (146 files / 1259 tests); phone spot-check passed at Large + OS 2.0, then restored Medium + OS 1.0.
+
+[2026-12-15] fix | ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/tests/components/BatchToolbar.test.tsx, ListlyApp/tests/components/SelectAllRow.test.tsx, docs/harnesses.md, spec/features/020-complete-all-and-clear-completed/1-spec.md, spec/features/045-selection-ux/1-spec.md, spec/constitution/3-roadmap.md
+- Wrap BatchToolbar bulk pills into two lines with a wider basis above effective text scale 1.5 so Todo/Nada/Limpiar stay readable; keep the normal single row unchanged.
+- Stack SelectAllRow label above the count at high effective scale with a 2-line label allowance; keep the normal single-line layout unchanged.
+- Add BatchToolbar and SelectAllRow layout tests; update specs, roadmap and harness baseline. Gate green (147 files / 1262 tests); phone check passed at Large + OS 2.0 and Large + OS 1.0, then restored Medium/1.0.
+
+[2026-12-15] refactor | ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/hooks/useDataActions.ts, spec/constitution/3-roadmap.md
+- Add BACKUP_ERROR map and derive BackupValidationCode; replace raw validation error codes in backup.ts, backupService.ts and useDataActions comparisons.
+- Keep existing wire code strings unchanged; update roadmap and changelog. Gate green (147 files / 1262 tests); phone smoke opened Settings > Data on the release build, then restored Medium + OS 1.0.
+
+[2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/QuantityStepper.tsx, spec/constitution/3-roadmap.md
+- Add shared FIELD_BOX tokens and reuse them in ConfirmWithTextModal, LockListModal, VaultUnlockView, SettingsPickerRow, NumericListFormatFields and EntityForm; name QuantityStepper's value vertical inset.
+- Keep rendered values unchanged; update roadmap and changelog. Gate green (147 files / 1262 tests); phone smoke checked Regional picker triggers and the Create list name field.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useScreenSearch.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/useScreenSearch.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add useScreenSearch hook and replace duplicated search state/callbacks in CollectionDetail, ListsScreenBase, ListDetail and Photos screens.
+- Add tests/hooks/useScreenSearch.test.ts; update roadmap, changelog and harness baseline (148 files / 1266 tests). Gate green; phone smoke checked Home and List detail search open/filter/close on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/ModalMessage.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/components/ModalMessage.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add ModalMessage component with secondary/danger tones and body/label sizes; reuse it in ConfirmModal, InfoModal and LockListModal.
+- Add tests/components/ModalMessage.test.tsx; update roadmap, changelog and harness baseline (149 files / 1269 tests). Gate green; phone smoke checked lock and delete-confirm modals on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useFormatBytes.ts, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/tests/hooks/useFormatBytes.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add useFormatBytes hook bound to the configured decimal separator and reuse it in PhotoItemCard, PhotoSummaryCard and PhotoSectionHeader; reuse FIELD_BOX in PhotoOwnersSheet rows.
+- Add tests/hooks/useFormatBytes.test.ts; update roadmap, changelog and harness baseline (150 files / 1271 tests). Gate green; phone smoke checked Photos summary and section sizes on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useResolvedAmountFormat.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/hooks/useResolvedAmountFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add useResolvedAmountFormat hook for per-list override with global fallback and reuse it in AddItemBar, ItemFormModal and ItemRow.
+- Add tests/hooks/useResolvedAmountFormat.test.ts; update roadmap, changelog and harness baseline (151 files / 1273 tests). Gate green; phone smoke checked numeric list total and edit modal formatting on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/settings/SettingsScrollView.tsx, ListlyApp/src/screens/SettingsScreen.tsx, ListlyApp/src/screens/settings/AppearanceScreen.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/src/screens/settings/PersonalizationScreen.tsx, ListlyApp/src/screens/settings/DataScreen.tsx, ListlyApp/tests/components/settings/SettingsScrollView.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add SettingsScrollView shared container and replace the repeated ScrollView wrapper across SettingsScreen and the Appearance, Regional, Personalization and Data screens.
+- Add tests/components/settings/SettingsScrollView.test.tsx; update roadmap, changelog and harness baseline (152 files / 1274 tests). Gate green; phone smoke opened Settings and its four sub-screens on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/dragSessionReducer.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/hooks/useDragSession.test.ts, spec/constitution/3-roadmap.md
+- Move drag session state types, initial state and reducer into dragSessionReducer.ts so useDragSession only owns persistence, refresh side effects and handlers.
+- Update useDragSession test imports; update roadmap and changelog. Gate green (152 files / 1274 tests); phone smoke opened Lists and a list detail on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/utils/byteSize.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoBands.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/utils/byteSize.test.ts, ListlyApp/tests/utils/photoBands.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move estimateBackupBaseBytes into byteSize.ts and collection bands/cards into photoBands.ts; update photo library, hook and screen imports.
+- Move base-size and band/card tests into byteSize.test.ts and new photoBands.test.ts; update roadmap, changelog and harness baseline (153 files / 1274 tests). Gate green; phone smoke verified Photos summary and section sizes on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useAddItemSubmit.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemSubmit.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the add-composer submit flow into useAddItemSubmit (validation, photo serialization, repo/override insert, duplicate-press guard, photo finalize/reset and error logging) and simplify AddItemBar to UI.
+- Add tests/hooks/useAddItemSubmit.test.ts; update roadmap, changelog and harness baseline (154 files / 1278 tests). Gate green; phone smoke typed into the add composer on a list detail and closed the app without changing data.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/dataActionFeedback.ts, ListlyApp/src/hooks/useBackupExport.ts, ListlyApp/src/hooks/useDataResetActions.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/tests/hooks/dataActionFeedback.test.ts, ListlyApp/tests/screens/settings/DataScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split useDataActions into pure dataActionFeedback builders, useBackupExport and useDataResetActions while keeping the DataScreen API and all alerts/confirmations unchanged.
+- Add tests/hooks/dataActionFeedback.test.ts and update DataScreen validation-error mocks; update roadmap, changelog and harness baseline (155 files / 1284 tests). Gate green; phone smoke cancelled both destructive confirmations on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useListDetailItems.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailItems.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract list-detail item cache/readiness and versioned fetch effect into useListDetailItems; remove the inline state and effect from ListDetailScreen.
+- Add tests/hooks/useListDetailItems.test.ts; update roadmap, changelog and harness baseline (156 files / 1287 tests). Gate green; phone smoke opened a list detail and returned on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/LoadingIndicator.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/listDetailStyles.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/LoadingIndicator.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the centered large loading spinner into LoadingIndicator and reuse it in ListsView, ListDetailScreen and PhotosScreen; remove the duplicate loading styles and unused config colors.
+- Add tests/components/LoadingIndicator.test.tsx; update roadmap, changelog and harness baseline (157 files / 1288 tests). Gate green; phone smoke opened Lists, list detail and Photos on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/PhotoSection.tsx, spec/constitution/3-roadmap.md
+- Add STACKED_COLUMN, STACKED_CONTROL and MODAL_OPTION_ROW tokens and reuse them across stacked footers/selectors and modal option rows.
+- Keep rendered values unchanged; update roadmap and changelog. Gate green (157 files / 1288 tests); phone smoke checked Appearance, add chooser, select mode and collection-delete modal on the release build.
+
+[2026-12-15] refactor | ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/components/FieldError.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/RemoveFromCollectionTarget.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/Toast.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/photos/MissingPhotosCard.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/settings/CheckboxRow.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/textStyles.ts, ListlyApp/src/navigation/AppNavigator.tsx, spec/constitution/3-roadmap.md
+- Add PRESSED_STYLE, DISABLED_STYLE, SUBTLE_PRESSED_STYLE and textWeightStyles tokens; replace repeated single-property opacity and fontWeight style keys and remove unused imports.
+- Keep rendered values unchanged; update roadmap and changelog. Gate green (157 files / 1288 tests); phone smoke checked Appearance, Data delete confirmation and Lists select mode on the release build.
+
+[2026-12-15] fix | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTile.test.tsx, docs/harnesses.md, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
+- Replace inline tile metadata with a fixed two-row metadata column (star + tabular progress slot above, reserved numeric/type badge slots below) and a fixed right-aligned pin slot on cards; keep titles flexibly sized with max 2 lines.
+- Add EntityTile tests for fixed slots, alignment and progress scaling; update pin spec, roadmap and harness baseline (157 files / 1294 tests). Gate green; phone check verified aligned star/count/badge columns on the current list view (also at OS font scale 2.0) and closed the app.
+
+[2026-12-15] fix | ListlyApp/src/components/Tile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/EntityTile.test.tsx, docs/harnesses.md, spec/features/021-pin-favorites/1-spec.md, spec/constitution/3-roadmap.md
+- Unify grid and list tile metadata corners: fixed top-right badge cluster (star + numeric + type slots, card selection chip in the type slot) and bottom-right tabular progress count; reserve empty slots.
+- Update EntityTile tests, pin spec and roadmap for the unified layout; harness baseline 157 files / 1295 tests. Gate green; phone verified grid cards and Lists rows alignment on the release build, then closed the app.
+
+[2026-12-15] refactor | ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/EntityTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Deduplicate badge-cluster props in EntityTile, use effectiveTextScale for the progress-slot width, unexport TilePin and drop the unused name-row gap; add an app text-size scaling test.
+- Update roadmap, changelog and harness baseline (157 files / 1296 tests). Gate green; phone smoke checked Home grid and Lists rows on the release build, then closed the app.
+
+[2026-12-15] refactor | ListlyApp/src/database/backupPhotos.ts, ListlyApp/src/database/backupService.ts, spec/constitution/3-roadmap.md
+- Extract backup photo embedding, import staging, rollback and orphan cleanup into `backupPhotos.ts`, leaving `backupService.ts` as export/import orchestration.
+- Keep existing backup suites as coverage; gate green (157 files / 1296 tests). Phone smoke exported a gallery-photo item and verified the embedded payload, deleted/re-imported to restore it, then restored the safety backup and removed temp files.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/usePhotoLibraryView.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/usePhotoLibraryView.test.ts, ListlyApp/tests/hooks/usePhotoDeleteFlow.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract Photos library derivation into usePhotoLibraryView and confirmation/delete/cleanup workflow into usePhotoDeleteFlow; PhotosScreen keeps selection, navigation, viewer and markup wiring.
+- Add hook suites with 8 tests and update harness baseline (159 files / 1304 tests); existing PhotosScreen suites remain the integration gate. Phone smoke verified photo/missing cards, delete and missing-cancel confirmations, then restored the safety backup and removed temp files.
+
+[2026-12-15] refactor | ListlyApp/src/database/repositories/itemPhotoRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/index.ts, ListlyApp/src/database/photoDedupe.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/tests/database/itemPhotoRepo.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/photoDedupe.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, ListlyApp/tests/hooks/usePhotoDeleteFlow.test.ts, ListlyApp/tests/screens/PhotosScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract explicit item photo operations and the transactional picture rewrite into itemPhotoRepo; keep item CRUD, copy/merge and deletion photo cleanup in itemRepo and update database callers/mocks.
+- Move 13 photo-reference tests to itemPhotoRepo.test.ts and update harness baseline (160 files / 1304 tests). Phone smoke verified remove-photo-on-save cleanup and Photos delete-reference confirmation, then restored the safety backup.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/hooks/useEntityForm.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract entity form name/icon/color state, debounced duplicate validation, touched errors and submit lifecycle into useEntityForm; EntityForm keeps layout and accessibility.
+- Add useEntityForm hook tests (6 cases) and update harness baseline (161 files / 1310 tests). Phone smoke verified duplicate/edit/required hints, icon/color selection and custom-picker cancel without saving.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useCalculatorInput.ts, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/hooks/useCalculatorInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract calculator expression editing, visibility seeding, evaluation and error state into useCalculatorInput; CalculatorModal keeps display formatting, keypad styling and modal chrome.
+- Add useCalculatorInput hook tests (5 cases) and update harness baseline (162 files / 1315 tests). Phone smoke verified add-bar calculator input/equals/clear/cancel and edit modal seeded amount.
+
+[2026-12-15] refactor | ListlyApp/src/database/backupFormat.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/backupPhotos.ts, ListlyApp/src/database/backupService.ts, ListlyApp/src/hooks/dataActionFeedback.ts, ListlyApp/tests/database/backupFormat.test.ts, ListlyApp/tests/database/backup.test.ts, ListlyApp/tests/helpers/backupFixture.ts, ListlyApp/tests/hooks/dataActionFeedback.test.ts, ListlyApp/tests/tooling/screenshots.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move backup snapshot schemas, limits, errors, reference validation and parse/serialize into backupFormat; backup keeps insert columns plus build/apply and re-exports the format API.
+- Split pure format tests into backupFormat.test.ts with a shared backup fixture and keep service/reset/guard tests in backup.test.ts; update harness baseline (163 files / 1315 tests). Phone smoke exported and re-imported the current backup unchanged.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/tests/hooks/useListsSelectionActions.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract collection selection, select-all coordination, delete-path branching and collection/list deletion workflow into useListsSelectionActions; ListsScreenBase keeps data/search/select-mode hooks and modal wiring.
+- Add useListsSelectionActions hook tests (6 cases) and update harness baseline (164 files / 1321 tests). Phone smoke verified list delete confirm cancel and collection chooser cancel from Home select mode.
+
+[2026-12-15] refactor | ListlyApp/src/utils/encoding.ts, ListlyApp/src/utils/vaultCryptoCore.ts, ListlyApp/src/utils/vaultCrypto.ts, ListlyApp/src/utils/vaultCrypto.native.ts, ListlyApp/tests/utils/encoding.test.ts, ListlyApp/tests/utils/vaultCrypto.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move base64, UTF-8, hex and Web Crypto digest-name helpers into encoding.ts; vault crypto core and web/native adapters import them directly while seal/verify/key derivation stay in the core.
+- Split encoding round-trip tests into encoding.test.ts with hex/digest-name cases and update harness baseline (165 files / 1323 tests). Phone smoke locked and unlocked a list with a passphrase, then restored the safety backup and removed the temp export.
+
+[2026-12-15] refactor | ListlyApp/src/database/repositories/photoReferences.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/itemPhotoRepo.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, spec/constitution/3-roadmap.md
+- Move photo reference lookup, unreferenced-file deletion, post-commit photo cleanup, list picture queries and item picture duplication into photoReferences.ts; shared.ts keeps generic repository helpers.
+- Update repository imports; existing itemRepo/itemPhotoRepo/listRepo/collectionRepo/backup suites cover all moved helpers (165 files / 1323 tests unchanged). Phone smoke verified remove-photo-on-save and list-delete photo cleanup, then restored the safety backup.
+
+[2026-12-15] refactor | ListlyApp/src/hooks/useItemFormModal.ts, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/hooks/useItemFormModal.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract edit-item draft seeding, save/cancel lifecycle, photo finalize/discard, delete-confirm state and failure logging into useItemFormModal; ItemFormModal keeps modal/fields/footer wiring.
+- Add useItemFormModal hook tests (6 cases) and update harness baseline (166 files / 1329 tests). Phone smoke verified edit cancel/reopen and delete-confirm cancel without data changes.
+
+[2026-12-16] refactor | ListlyApp/src/utils/photoQueries.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/hooks/usePhotoLibraryView.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/tests/helpers/photoLibraryFixture.ts, ListlyApp/tests/utils/photoQueries.test.ts, ListlyApp/tests/utils/photoLibrary.test.ts, ListlyApp/tests/hooks/usePhotoLibraryView.test.ts, ListlyApp/tests/hooks/usePhotoDeleteFlow.test.ts, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx, ListlyApp/tests/utils/photoBands.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move PhotoRef/photoRefKey, visiblePhotoRefs, missingPhotoUris and filterPhotoLibrary into photoQueries.ts; update hook, screen, photo-card and test imports while photoLibrary keeps build/sizing/summary.
+- Split reference/filter tests into photoQueries.test.ts with a shared fixture and update harness baseline (167 files / 1329 tests). Phone smoke verified Photos missing-reference filtering and restored the safety backup.
+
+[2026-12-16] refactor | ListlyApp/src/components/PhotoSection.tsx, ListlyApp/src/components/ItemPhotosField.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/PhotoSection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Remove ItemPhotosField adapter; PhotoSection accepts sync/async pick and remove handlers directly so AddItemBar and ItemFormFields render it with compact/regular sizing.
+- Add pending async handler coverage to PhotoSection tests and update harness baseline (167 files / 1330 tests). Phone smoke opened/cancelled the gallery picker from the edit modal and compact add bar without changing data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/hooks/useLockListForm.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract lock/change-passphrase form state, reset-on-open, validation order, error mapping and submit lifecycle into useLockListForm; LockListModal keeps field styling, photo block and modal layout.
+- Add useLockListForm hook tests (6 cases) and update harness baseline (168 files / 1336 tests). Phone smoke verified too-short and mismatch validation and cancelled without locking.
+
+[2026-12-16] refactor | ListlyApp/src/navigation/AppNavigator.tsx, ListlyApp/src/navigation/stackNavigation.ts, ListlyApp/src/navigation/CustomDrawerContent.tsx, ListlyApp/src/navigation/StackHeader.tsx, ListlyApp/tests/navigation/stackNavigation.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split AppNavigator into stackNavigation (capture/reset and drawer routing), CustomDrawerContent (drawer UI/styles) and StackHeader (header title/menu components); AppNavigator keeps navigator setup and route definitions.
+- Add stackNavigation route/capture tests and update harness baseline (169 files / 1339 tests). Phone smoke navigated drawer screens and Settings Appearance/back with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract list/collection section tiles into ListsSectionTiles and share moveActionsForIndex for accessible up/down actions; ListsSections keeps grid/drag/empty orchestration.
+- Add listsSection move-action tests and update harness baseline (170 files / 1344 tests). Phone smoke checked Home/Collections/Lists tiles and select mode with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useAddItemComposer.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemComposer.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemBar flags/format, draft/calculator, note expansion/collapse, max announcements and submit wiring into useAddItemComposer; AddItemBar keeps layout/fields/photos/styles.
+- Add useAddItemComposer hook tests (5 cases) and update harness baseline (171 files / 1349 tests). Phone smoke toggled composer details and used/cancelled the calculator with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/vaultItems.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/tests/utils/vaultItems.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract unlocked-vault row mutations (add/update/remove/toggle/set-all/completed/reorder) into utils/vaultItems; useVaultSession keeps refs, persistence queue and session lifecycle.
+- Add 9 vaultItems utility tests and update harness baseline (172 files / 1358 tests). Phone smoke opened Home/list detail and cancelled the Lock list modal with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/hooks/useItemFormFields.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormFields layout, currency total label, calculator wiring, field heights and note-focus scroll into useItemFormFields; component keeps field JSX/photos/styles.
+- Add 5 useItemFormFields hook tests and update harness baseline (173 files / 1363 tests). Phone smoke opened/cancelled the edit-item calculator and modal with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useItemRow.ts, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/hooks/useItemRow.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRow display flags, resolved amount format, wide numeric layout, parsed photos and viewer state into useItemRow; component keeps JSX/accessibility/styles.
+- Add 5 useItemRow hook tests and update harness baseline (174 files / 1368 tests). Phone smoke opened Home/list detail, verified rows and entered/cancelled select mode with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/usePhotoSection.ts, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/hooks/usePhotoSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoSection source picker, photo delete confirmation and add-limit state/handlers into usePhotoSection; component keeps tiles/modals/layout/styles.
+- Add 5 usePhotoSection hook tests and update harness baseline (175 files / 1373 tests). Phone smoke opened/cancelled the Add photo picker and edit modal with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/selectionBar.ts, ListlyApp/src/hooks/useSelectionActionBar.ts, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/hooks/useSelectionActionBar.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move selection bar fit helpers into utils/selectionBar and compact measurement state/effect/refs into useSelectionActionBar; component keeps props/buttons/styles and helper re-exports.
+- Add 5 useSelectionActionBar hook tests and update harness baseline (176 files / 1378 tests). Phone smoke entered/cancelled select mode and verified the action bar with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/usePhotoScreenInteractions.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/usePhotoScreenInteractions.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract Photos screen missing filter, viewer/owners state, photo press select-mode handling and list/collection navigation into usePhotoScreenInteractions; share PhotoOwnersTarget from utils/photoLibrary.
+- Add 5 usePhotoScreenInteractions hook tests and update harness baseline (177 files / 1383 tests). Phone smoke opened Photos from the drawer and verified summary/empty state with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useListsSelectable.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/tests/hooks/useListsSelectable.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsView visible selectable IDs, count and all-selected derivation into useListsSelectable; view keeps data/drag/selection hooks and rendering.
+- Add 5 useListsSelectable hook tests and update harness baseline (178 files / 1388 tests). Phone smoke entered/cancelled Home select mode and verified the Select all row/action bar with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListsSectionState for section visibility/titles/content and reorder/sort gating; ListsSections uses it and keeps grid/drag layout unchanged.
+- Extend listsSection tests with 5 state-resolver cases and update harness baseline (178 files / 1393 tests). Phone smoke verified Home sections, Collections grid and Lists rows with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/listDetailState.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/utils/listDetailState.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListDetailActions and resolveListDetailFeedback for move/copy/merge availability and header notice precedence; ListDetailScreen uses the helpers.
+- Add 5 listDetailState tests and update harness baseline (179 files / 1398 tests). Phone smoke verified list More actions entries and cancelled with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/batchActions.ts, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/tests/utils/batchActions.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add buildBatchActions for complete/uncomplete/clear descriptors with labels, icons, disabled rules, tones and callbacks; BatchToolbar uses the helper.
+- Add 5 batchActions tests and update harness baseline (180 files / 1403 tests). Phone smoke verified batch toolbar disabled states and opened/cancelled Sort items with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/tests/components/ListDetailModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split ListDetailModals into ListDetailItemModals and ListDetailListModals; parent keeps same props/API and modal order.
+- Add 11 ListDetailModals component tests and update harness baseline (181 files / 1414 tests). Phone smoke opened/cancelled edit-item and More actions modals with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/tileStyles.ts, ListlyApp/src/components/TileShell.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/Tile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split Tile.tsx into tileStyles, TileShell, TileParts and a compatibility barrel; preserve component props/behavior and add tile-progress testID.
+- Add 6 direct Tile component tests and update harness baseline (182 files / 1420 tests). Phone smoke verified Home tiles, Collections cards and Lists rows with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/modalFooter.ts, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/utils/modalFooter.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveModalFooterState for secondary/confirm visibility, inactive state and confirm color roles; ModalFooter maps roles to theme colors and keeps layout/styles.
+- Add 5 modalFooter tests and update harness baseline (183 files / 1425 tests). Phone smoke verified edit-item and More actions footers and cancelled with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useAddItemBarLayout.ts, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/hooks/useAddItemBarLayout.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract add-bar stacked state, control height, note line height and note input height into useAddItemBarLayout; AddItemBar keeps fields/details/calculator/styles.
+- Add 5 useAddItemBarLayout hook tests and update harness baseline (184 files / 1430 tests). Phone smoke expanded/collapsed add-bar details with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/photoItemMeta.ts, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/tests/utils/photoItemMeta.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add nonMissingPhotoCount and photoCellMeta helpers for PhotoItemCard counts, item-scoped selection keys and shared-owner captions; component keeps rendering/styles.
+- Add 5 photoItemMeta tests and update harness baseline (185 files / 1435 tests). Phone smoke opened Photos and verified header/empty state with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/ListDetailItemRow.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailItemRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailItemRow for measured row registration, select-mode press routing, edit forwarding and numeric/format props; screen uses the component.
+- Add 4 ListDetailItemRow tests and update harness baseline (186 files / 1439 tests). Phone smoke verified list detail rows and select mode enter/cancel with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/ListDetailModals.tsx, ListlyApp/src/hooks/listDetailModalProps.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/listDetailModalProps.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Export ListDetailModalsProps and add buildListDetailModalProps to assemble modal prop groups from list-detail hook results; screen passes spread props with unchanged callbacks.
+- Add 5 listDetailModalProps tests and update harness baseline (187 files / 1444 tests). Phone smoke cancelled edit-item/More actions modals with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/calculatorKeys.ts, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/utils/calculatorKeys.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add calcKeyPresentation and isCalcKeyDisabled for calculator keypad labels, color roles and equals disabled state; CalculatorModal maps tone roles to theme colors.
+- Add 5 calculatorKeys tests and update harness baseline (188 files / 1449 tests). Phone smoke opened/cancelled the list add-bar calculator with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/entityTile.ts, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/utils/entityTile.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add buildTileMoveActions and tileProgressSlotWidth for tile accessibility actions and scaled progress width; EntityTile uses them and keeps rendering/styles.
+- Add 5 entityTile tests and update harness baseline (189 files / 1454 tests). Phone smoke verified Home tiles/progress and Collections cards with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/utils/listDragEnd.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/utils/listDragEnd.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListDragEnd for handled-zone refresh gating, hover plans and metadata-based reorder/pin planning; useDragSession uses the planner with unchanged side effects.
+- Add 5 listDragEnd tests and update harness baseline (190 files / 1459 tests). Phone smoke verified Home tiles, Collections cards and Lists rows with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/dataActionAlerts.ts, ListlyApp/src/hooks/dataActionConfirms.ts, ListlyApp/src/hooks/dataActionFeedback.ts, spec/constitution/3-roadmap.md
+- Split dataActionFeedback into dataActionAlerts (alert descriptors/error mapping/export/import/reset alerts) and dataActionConfirms (confirm/typed-confirm configs); keep dataActionFeedback.ts as a barrel.
+- Existing dataActionFeedback and DataScreen suites stay green (190 files / 1459 tests). Phone smoke verified Settings Data rows without triggering actions.
+
+[2026-12-16] refactor | ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/components/EntityFormActions.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityForm delete/secondary/submit actions and styles into EntityFormActions, re-exporting SecondaryAction; EntityForm keeps fields/timestamps/slots unchanged.
+- Add 5 EntityFormActions component tests and update harness baseline (191 files / 1464 tests). Phone smoke verified Edit list Save action and backed out with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/components/ItemFields.tsx, ListlyApp/src/components/itemFields/itemFieldStyles.ts, ListlyApp/src/components/itemFields/ItemNameField.tsx, ListlyApp/src/components/itemFields/ItemAmountField.tsx, ListlyApp/src/components/itemFields/ItemQuantityField.tsx, ListlyApp/src/components/itemFields/ItemNoteField.tsx, ListlyApp/src/components/itemFields/ItemLineTotal.tsx, spec/constitution/3-roadmap.md
+- Split ItemFields into itemFields modules (shared input style, name/amount/quantity/note fields, line total) and keep ItemFields.tsx as a compatibility barrel.
+- Existing ItemFields, ItemFormModal, AddItemBar and ListDetailScreen suites stay green (191 files / 1464 tests). Phone smoke verified add-bar and edit-item fields with unchanged data.
+
+[2026-12-16] refactor | ListlyApp/src/hooks/useListDetailLockSubmit.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailLockSubmit.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract useListDetailLockSubmit for lock/change-passphrase flow order and failure behavior; ListDetailScreen passes the hook callback to modal props.
+- Add 5 useListDetailLockSubmit tests and update harness baseline (192 files / 1469 tests). Phone smoke opened/cancelled Lock list dialog with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/AddItemDetails.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemDetails.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemDetails for expanded note/photo section with collapsed/unavailable guard, note metrics/hint/typing and compact photo section; AddItemBar keeps composer/numeric layout/styles.
+- Add 5 AddItemDetails tests and update harness baseline (193 files / 1474 tests). Phone smoke expanded/collapsed add-bar details with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/ItemFormNumericFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormNumericFields for amount/quantity/total fields, inline/stacked/wide layouts and numeric styles; ItemFormFields keeps scroll/name/note/photos/timestamps/calculator modal.
+- Add 5 ItemFormNumericFields tests and update harness baseline (194 files / 1479 tests). Phone smoke verified edit-item numeric fields and cancelled with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemNumericFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemNumericFields for numeric amount/calculator/quantity/total fields, inline/stacked layouts and styles; AddItemBar keeps composer/add button/details/calculator modal.
+- Add 5 AddItemNumericFields tests and update harness baseline (195 files / 1484 tests). Phone smoke verified Mercadona numeric add-bar fields with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/utils/listsSection.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/utils/listsSection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Move responsive breakpoints to constants/layout and extract columnCount into utils/listsSection; ListsSections uses the helper with unchanged grid rendering.
+- Extend listsSection tests with 5 column-count cases and update harness baseline (195 files / 1489 tests). Phone smoke verified Home/Collections/Lists grids with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/PhotoSourceModal.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSourceModal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoSourceModal for add-photo source picker with camera/gallery options, cancel footer and styles; PhotoSection keeps tiles/remove confirmation and passes close-then-source wrappers.
+- Add 5 PhotoSourceModal tests and update harness baseline (196 files / 1494 tests). Phone smoke verified Add photo source picker and cancelled picker/edit modal with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/listDetailProgress.ts, ListlyApp/src/hooks/useListDetailProgress.ts, ListlyApp/tests/utils/listDetailProgress.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListDetailProgress for count/value progress math and formatting; useListDetailProgress becomes a memoized wrapper with unchanged shape.
+- Add 5 listDetailProgress tests and update harness baseline (197 files / 1499 tests). Phone smoke verified Mercadona header count/value progress with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/photoSummary.ts, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/tests/utils/photoSummary.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolvePhotoSummaryProgress for backup percent, fill sliver and tone thresholds; PhotoSummaryCard maps tone to theme colors with unchanged rendering.
+- Add 5 photoSummary tests and update harness baseline (198 files / 1504 tests). Phone smoke verified Photos summary/empty state with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/photos/PhotosHeader.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/photos/PhotosHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotosHeader for summary card, missing-reference warning and search bar with header style; PhotosScreen keeps list/cards/modals/empty state.
+- Add 5 PhotosHeader tests and update harness baseline (199 files / 1509 tests). Phone smoke verified Photos summary/empty state with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListsSectionGrid.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsSectionGrid.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsSectionGrid for shared sortable grid config (key/data/renderer/columns/gaps/sortEnabled/scrollRef/auto-scroll/drag callbacks + optional active-item-dropped); ListsSections keeps provider, scroll view, titles, empty state and remove target.
+- Add 5 ListsSectionGrid tests and update harness baseline (200 files / 1514 tests). Phone smoke verified Home/Collections/Lists grids with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/modalShell.ts, ListlyApp/src/components/ModalShell.tsx, ListlyApp/tests/utils/modalShell.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveModalShellLayout for keyboard lift/Android inset, numeric and percentage maxHeight, available-height clamping and overlay bottom padding; ModalShell uses the resolved values with unchanged rendering.
+- Add 5 modalShell tests and update harness baseline (201 files / 1519 tests). Phone smoke verified edit-item modal open/cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/quantityInput.ts, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/utils/quantityInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add quantityInput helpers (QUANTITY_MAX_DIGITS, sanitizeQuantityDigits, quantityFromDigits) for digit stripping, length cap and clamped parsing; QuantityStepper keeps identical styling and state behavior.
+- Add 5 quantityInput tests and update harness baseline (202 files / 1524 tests). Phone smoke verified Tomates edit-item Quantity 1 and Total 4.50 with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/DetailProgressSection.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/components/DetailProgressSection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract DetailProgressSection for count/value progress rows, accessibility label, contrast-adjusted bar colors and moved styles; DetailHeader keeps title/actions/feedback with unchanged props.
+- Add 5 DetailProgressSection tests and update harness baseline (203 files / 1529 tests). Phone smoke verified Mercadona header count/value progress with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemRowNumericDetails.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowNumericDetails.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowNumericDetails for amount x quantity detail, line total, wide stacked layout and done-dimmed total color with moved styles; ItemRow keeps checkbox/name/edit/note/photos/viewers unchanged.
+- Add 5 ItemRowNumericDetails tests and update harness baseline (204 files / 1534 tests). Phone smoke verified Mercadona numeric row details and totals with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/lockListForm.ts, ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/tests/utils/lockListForm.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add validateLockListForm for ordered current-passphrase, length, mismatch and acknowledgement checks; useLockListForm maps the result to labels with unchanged reset/async/error behavior.
+- Add 5 lockListForm tests and update harness baseline (205 files / 1539 tests). Phone smoke verified the Lock list modal short-passphrase validation error and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/tests/components/AddItemInputRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemInputRow for name input, optional note/details toggle with rotated chevron, Add button disabled while adding and moved input-row styles; AddItemBar keeps error line, numeric fields, details and calculator unchanged.
+- Add 5 AddItemInputRow tests and update harness baseline (206 files / 1544 tests). Phone smoke verified Mercadona add-item bar and note toggle expand/collapse with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemFormFooter.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/tests/components/ItemFormFooter.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormFooter for normal cancel/save footer with optional delete danger trigger and save-disabled state, plus inline delete-confirmation prompt/footer and moved styles; ItemFormModal keeps shell/header/fields/hook wiring unchanged.
+- Add 5 ItemFormFooter tests and update harness baseline (207 files / 1549 tests). Phone smoke verified edit-item Delete confirmation, Cancel restore and modal cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/itemFormDisplay.ts, ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/tests/utils/itemFormDisplay.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveItemTotalDisplay for inline symbol currencies and moving three-letter currency codes into the Total label; useItemFormFields keeps identical returned fields and form behavior.
+- Add 5 itemFormDisplay tests and update harness baseline (208 files / 1554 tests). Phone smoke verified Tomates edit-item Total label/value and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/listsSelection.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/tests/utils/listsSelection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListsDeleteIntent and isSelectAllClear in utils/listsSelection.ts; useListsSelectionActions keeps identical selection state, reset/exit/toggle and delete flows.
+- Add 5 listsSelection tests and update harness baseline (209 files / 1559 tests). Phone smoke verified Home collection Delete dialog and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemFormNameField.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/ItemFormNameField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormNameField for the edit-item name label, character counter, validation error, multiline sizing and moved padding style; ItemFormFields keeps numeric, note, photo, timestamps, calculator and scroll shell unchanged.
+- Add 5 ItemFormNameField tests and update harness baseline (210 files / 1564 tests). Phone smoke verified Tomates edit-item Name field/counter and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemFormNoteField.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/tests/components/ItemFormNoteField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormNoteField for the edit-item note label, character counter, layout-Y tracking, multiline sizing and moved padding style; ItemFormFields keeps name/numeric fields, photo section, timestamps, calculator and scroll shell unchanged.
+- Add 5 ItemFormNoteField tests and update harness baseline (211 files / 1569 tests). Phone smoke verified Tomates edit-item Note field/counter and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/photos/PhotosEmptyState.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/photos/PhotosEmptyState.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotosEmptyState for query/missing-only no-results, empty-library message with conditional hint and moved min-height style; PhotosScreen keeps header, list/cards, selection bar, modals and loading path unchanged.
+- Add 5 PhotosEmptyState tests and update harness baseline (212 files / 1574 tests). Phone smoke verified Photos summary/empty state with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/itemDraft.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/utils/itemDraft.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add buildItemDraftPayload in utils/itemDraft.ts for name/note trimming, blank-note-to-null, numeric-only amount/quantity handling and quantity clamping; useItemDraft keeps state, photo handlers, seeds and validation unchanged.
+- Add 5 itemDraft tests and update harness baseline (213 files / 1579 tests). Phone smoke verified Tomates edit-item draft seeding and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListsSelectionModals.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/tests/components/ListsSelectionModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsSelectionModals for collection-delete and combined-delete modals with mode routing and empty-many message; ListsScreenBase keeps ListsView, selection/search hooks and layout wiring unchanged.
+- Add 5 ListsSelectionModals tests and update harness baseline (214 files / 1584 tests). Phone smoke verified Home collection Delete dialog and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/numericListFormat.ts, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/utils/numericListFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add numericListFormat helpers for per-list/global currency and decimal-format display labels; NumericListFormatFields keeps pickers, selected values, null mapping and styles unchanged.
+- Add 5 numericListFormat tests and update harness baseline (215 files / 1589 tests). Phone smoke verified Mercadona Edit list currency/separator rows and back with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/EntityNameField.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/components/EntityNameField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityNameField for the shared entity form name label, character counter, error text, max length, fixed input metrics and moved top margin; EntityForm keeps kind/icon/color/field slots, timestamps, actions, scroll container and hook wiring unchanged.
+- Add 5 EntityNameField tests and update harness baseline (216 files / 1594 tests). Phone smoke verified Mercadona Edit list name field/counter and back with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/entityFormState.ts, ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/tests/utils/entityFormState.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveEntityFormState for trimmed name, base-vs-duplicate error, submit gating and touched error visibility; useEntityForm keeps debounced duplicate checks, handlers, submit lifecycle and API unchanged.
+- Add 5 entityFormState tests and update harness baseline (217 files / 1599 tests). Phone smoke verified Mercadona Edit list name field/counter and back with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/EntityAppearanceFields.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/tests/components/EntityAppearanceFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityAppearanceFields for entity form icon grid, color grid and custom color picker; EntityForm keeps name field, kind/field slots, timestamps, actions and scroll shell unchanged.
+- Add 5 EntityAppearanceFields tests and update harness baseline (218 files / 1604 tests). Phone smoke verified Mercadona Edit list icon/color sections and back with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/pinSelection.ts, ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/tests/utils/pinSelection.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolvePinSelectionState for selection presence, all-pinned detection, next pin target and pin/unpin error scope; useListsSelection keeps filtered selection memoization, repository writes, refresh behavior and API unchanged.
+- Add 5 pinSelection tests and update harness baseline (219 files / 1609 tests). Phone smoke verified Home selection action bar Pin action and exit with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/DetailTitleRow.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/components/DetailTitleRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract DetailTitleRow for the list detail icon badge, two-line ellipsized name and edit action with moved styles; DetailHeader keeps header block, progress section and actions/feedback slot unchanged.
+- Add 5 DetailTitleRow tests and update harness baseline (220 files / 1614 tests). Phone smoke verified Mercadona title, Edit list button and progress rows with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/collectionSearch.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/tests/utils/collectionSearch.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add filterCollectionsByQuery in utils/collectionSearch.ts for trimmed case-insensitive collection filtering; useListsViewData keeps list filtering, drag ordering, refresh behavior and API unchanged.
+- Add 5 collectionSearch tests and update harness baseline (221 files / 1619 tests). Phone smoke verified Home search filtering to Viajes with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/listsSelectable.ts, ListlyApp/src/hooks/useListsSelectable.ts, ListlyApp/tests/utils/listsSelectable.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListsSelectable for mode-filtered selectable list/collection IDs, selectable count and all-selected state; useListsSelectable is now a memoized wrapper with unchanged shape.
+- Add 5 listsSelectable tests and update harness baseline (222 files / 1624 tests). Phone smoke verified Home select-all row and exit with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/CalculatorKeypad.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorKeypad.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CalculatorKeypad for the keypad grid, blank cells, key colors/labels/disabled rule and moved styles; CalculatorModal keeps shell, display, accept/cancel footer and hook wiring unchanged.
+- Add 5 CalculatorKeypad tests and update harness baseline (223 files / 1629 tests). Phone smoke verified Tomates edit-item calculator open/cancel and modal cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/calculatorInput.ts, ListlyApp/src/hooks/useCalculatorInput.ts, ListlyApp/tests/utils/calculatorInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add applyCalculatorKey in utils/calculatorInput.ts for clear/backspace/equals transitions, operator replacement/leading-minus rules, decimal-once-per-operand and post-evaluation start-new behavior; useCalculatorInput keeps reset/live result/API unchanged.
+- Add 5 calculatorInput tests and update harness baseline (224 files / 1634 tests). Phone smoke verified Tomates edit-item calculator key entry/result and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/CalculatorDisplay.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorDisplay.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CalculatorDisplay for expression/result display, separator formatting, error label and moved display styles; CalculatorModal keeps shell, header, keypad, footer and hook wiring unchanged.
+- Add 5 CalculatorDisplay tests and update harness baseline (225 files / 1639 tests). Phone smoke verified Tomates edit-item calculator display and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/DetailActionsSlot.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/tests/components/DetailActionsSlot.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract DetailActionsSlot for the trailing actions row and reserved feedback slot with moved styles; DetailHeader keeps title/progress sections and trailing/feedback props unchanged.
+- Add 5 DetailActionsSlot tests and update harness baseline (226 files / 1644 tests). Phone smoke verified Mercadona header actions row and unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/settings/OptionalFieldsCard.tsx, ListlyApp/src/screens/settings/PersonalizationScreen.tsx, ListlyApp/tests/components/settings/OptionalFieldsCard.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract OptionalFieldsCard from PersonalizationScreen into components/settings with title/subtitle card styling and Notes/Photos checkbox rows; screen keeps layout options, headings, flag toggles and config updates unchanged.
+- Add 5 OptionalFieldsCard tests and update harness baseline (227 files / 1649 tests). Phone smoke verified Settings Personalization optional-fields card with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/optionFilter.ts, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/utils/optionFilter.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add filterOptionsByQuery in utils/optionFilter.ts for enabled/trimmed case-insensitive option label filtering; OptionPickerModal keeps reset, search field, radio selection, footer and visibility behavior unchanged.
+- Add 5 optionFilter tests and update harness baseline (228 files / 1654 tests). Phone smoke verified Settings Regional Currency picker search filtering to Euro with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListsViewHeader.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/tests/components/ListsViewHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsViewHeader for optional header, search bar and select-all row with moved wrapper style; ListsView keeps data hooks, loading state, ListsSections, ListsActions and props unchanged.
+- Add 5 ListsViewHeader tests and update harness baseline (229 files / 1659 tests). Phone smoke verified Home search bar and select-all row with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/confirmText.ts, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/tests/utils/confirmText.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add matchesConfirmationText in utils/confirmText.ts for trimmed exact case-sensitive confirmation matching; ConfirmWithTextModal keeps reset, busy handling, footer wiring and styles unchanged.
+- Add 5 confirmText tests and update harness baseline (230 files / 1664 tests). Phone smoke verified typed DELETE confirmation modal and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/listsViewScope.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/tests/utils/listsViewScope.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveListsViewScope in utils/listsViewScope.ts for collection/home/collections/lists scope selection; useListsViewData keeps filtering, drag ordering, refresh behavior and API unchanged.
+- Add 5 listsViewScope tests and update harness baseline (231 files / 1669 tests). Phone smoke verified Home/Collections/Lists views with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/itemDraftSeed.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/utils/itemDraftSeed.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveItemDraftSeed in utils/itemDraftSeed.ts for single-line seed name, note/photos/quantity passthrough and null/positive/zero minor amount text; useItemDraft keeps state, photo handlers, reset/validation and API unchanged.
+- Add 5 itemDraftSeed tests and update harness baseline (232 files / 1674 tests). Phone smoke verified Tomates edit-item draft seed fields and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListDetailBottomBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailBottomBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailBottomBar for the add-item/selection action bar switch; ListDetailScreen passes grouped add/selection props and keeps header/search/list/modals/keyboard wiring unchanged.
+- Add 5 ListDetailBottomBar tests and update harness baseline (233 files / 1679 tests). Phone smoke verified Mercadona add bar, select-mode action bar and restore with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/itemSortLabel.ts, ListlyApp/src/hooks/useItemSort.tsx, ListlyApp/tests/utils/itemSortLabel.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add sortModeLabelFor and sortLabelFor in utils/itemSortLabel.ts for manual/name/created mode labels and direction-aware accessible sort label; useItemSort keeps sort state, display sorting, options/icons and modal visibility unchanged.
+- Add 5 itemSortLabel tests and update harness baseline (234 files / 1684 tests). Phone smoke verified Mercadona sort label and sort picker dismiss with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListDetailSelectAllRow.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailSelectAllRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailSelectAllRow for the list-detail select-all row and labels, computing all-selected with allInSet; ListDetailScreen keeps selection state, item list, header, bottom bar and modals unchanged.
+- Add 5 ListDetailSelectAllRow tests and update harness baseline (235 files / 1689 tests). Phone smoke verified Mercadona select-all row and exit with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListDetailSearchBar.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailSearchBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailSearchBar for the conditional list-detail search wrapper and localized SearchBar; ListDetailScreen keeps search state, filtering, header/list/bottom bar and modals unchanged.
+- Add 5 ListDetailSearchBar tests and update harness baseline (236 files / 1694 tests). Phone smoke verified Mercadona search open/close with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ListDetailStickyHeader.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/components/ListDetailStickyHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailStickyHeader for the header surface card and conditional BatchToolbar; ListDetailScreen keeps header construction, search, select-all, item list, bottom bar, modals and hooks unchanged.
+- Add 5 ListDetailStickyHeader tests and update harness baseline (237 files / 1699 tests). Phone smoke verified Mercadona header and batch toolbar with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/photoDeleteTargets.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/tests/utils/photoDeleteTargets.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolvePhotoDeleteTargets in utils/photoDeleteTargets.ts for selected ref/missing URI targets and empty detection; usePhotoDeleteFlow keeps confirmation state, busy handling, repo calls, refresh/reload ordering and API unchanged.
+- Add 5 photoDeleteTargets tests and update harness baseline (238 files / 1704 tests). Phone smoke verified Photos screen opens empty with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/ItemRowPreviews.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowPreviews.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowPreviews for the item row note preview and photo thumbnail strips with moved styles; ItemRow keeps checkbox/name/edit row, numeric details, viewers, memo export and remaining styles unchanged.
+- Add 5 ItemRowPreviews tests and update harness baseline (239 files / 1709 tests). Phone smoke verified Mercadona item rows with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/copyFeedback.ts, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/utils/copyFeedback.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add resolveCopyFeedbackText in utils/copyFeedback.ts for notice precedence, to-list target label, all-notes/names labels and fallback; ListHeaderActions keeps visibility guard, live region, styles and copy action icon/color logic unchanged.
+- Add 5 copyFeedback tests and update harness baseline (240 files / 1714 tests). Phone smoke verified Mercadona header copy/lock/more actions with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/photos/PhotoCell.tsx, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/tests/components/photos/PhotoCell.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoCell for the per-photo tile, missing/shared/select overlays, size text, shared owner caption and moved styles; PhotoItemCard keeps item header/meta, card layout, memo export and photo row unchanged.
+- Add 5 PhotoCell tests and update harness baseline (241 files / 1719 tests). Phone smoke verified Photos screen opens empty with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/LockListFields.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/tests/components/LockListFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract LockListFields for the lock/change-passphrase modal inputs, invalid-field mapping, acknowledgement checkbox, error text and moved styles; LockListModal keeps shell/header/footer, blocked-by-photos message and useLockListForm wiring unchanged.
+- Add 5 LockListFields tests and update harness baseline (242 files / 1724 tests). Phone smoke verified Mercadona Lock list fields and cancel with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/selectionReconcile.ts, ListlyApp/src/hooks/useSelectionSet.ts, ListlyApp/tests/utils/selectionReconcile.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add reconcileSelectedIds in utils/selectionReconcile.ts for dropping hidden selection keys while preserving set identity/order when unchanged; useSelectionSet keeps select-mode/toggle/select-all helpers and API unchanged.
+- Add 5 selectionReconcile tests and update harness baseline (243 files / 1729 tests). Phone smoke verified Home select-all toggle and exit with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/utils/photoLibraryView.ts, ListlyApp/src/hooks/usePhotoLibraryView.ts, ListlyApp/tests/utils/photoLibraryView.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add buildPhotoLibraryView in utils/photoLibraryView.ts for summary counts, filtered cards/bands, visible refs/keys, library-wide missing URIs and standalone label; usePhotoLibraryView is a memoized wrapper with unchanged shape.
+- Add 5 photoLibraryView tests and update harness baseline (244 files / 1734 tests). Phone smoke verified Photos screen opens empty with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/photos/PhotosScreenModals.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/photos/PhotosScreenModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotosScreenModals for the delete/missing confirmation, owners sheet and photo viewer; PhotosScreen keeps hooks, loading/header/list/empty state, select-all and selection bar unchanged.
+- Add 5 PhotosScreenModals tests and update harness baseline (245 files / 1739 tests). Phone smoke verified Photos screen opens empty with unchanged data.
+
+[2026-12-17] refactor | ListlyApp/src/components/SelectionActionButton.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/components/SelectionActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract SelectionActionButton for the selection bar delete/pin/cancel buttons with shared button styles and disabled/color/callback handling; SelectionActionBar keeps layout/measurement, compact/stacked classes and exported helpers unchanged.
+- Add 5 SelectionActionButton tests and update harness baseline (246 files / 1744 tests). Phone smoke verified Home select-all selection action bar buttons and exit with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailPickerModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailPickerModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailPickerModals for copy-to-list, move-to-collection and merge-target pickers plus exported picker state types; ListDetailListModals keeps actions menu, merge/delete confirmations, lock/info modals and re-exports types unchanged.
+- Add 5 ListDetailPickerModals tests and update harness baseline (247 files / 1749 tests). Phone smoke verified Mercadona move picker options and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailItemEditModal.tsx, ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/tests/components/ListDetailItemEditModal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailItemEditModal for the item edit form bridge with exact ItemFormModal prop mapping and re-exported EditState; ListDetailItemModals keeps selection/clear confirmations, sort picker and existing public types unchanged.
+- Add 5 ListDetailItemEditModal tests and update harness baseline (248 files / 1754 tests). Phone smoke verified Mercadona Tomates edit modal opens with saved values and cancels with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/QuantityStepperButton.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/components/QuantityStepperButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract QuantityStepperButton for the quantity stepper decrement/increment controls with shared 32/24px geometry, hit slop, disabled state and icon colors; QuantityStepper keeps the row/value input, typed-digit sanitization, focus/blur, clamping and labels unchanged.
+- Add 5 QuantityStepperButton tests and update harness baseline (249 files / 1759 tests). Phone smoke verified compact quantity stepper in the Tomates edit modal, draft increment, and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/BatchActionButton.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/tests/components/BatchActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract BatchActionButton for the bulk-action pills with shared pill/bulk geometry, stacked layout, tone/disabled colors and accessibility wiring; BatchToolbar keeps the area wrapper, sort chip, buildBatchActions and labels unchanged.
+- Add 5 BatchActionButton tests and update harness baseline (250 files / 1764 tests). Phone smoke verified the Mercadona batch toolbar and sort picker cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListHeaderActionButton.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/components/ListHeaderActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListHeaderActionButton for the header copy/lock/more icon buttons with shared 20px icon size, 4px padding, hit slop, color prop and accessibility wiring; ListHeaderActions keeps copy/lock/more logic, active copied state, feedback line and labels unchanged.
+- Add 5 ListHeaderActionButton tests and update harness baseline (251 files / 1769 tests). Phone smoke verified the Mercadona header action buttons and More actions menu dismiss with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityFormOutlineButton.tsx, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/tests/components/EntityFormOutlineButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityFormOutlineButton for the outlined delete/secondary form actions with shared outlined geometry, tone colors, margin spacing, pressed state, semibold typography and accessibility wiring; EntityFormActions keeps the conditional mapping and filled submit button unchanged.
+- Add 5 EntityFormOutlineButton tests and update harness baseline (252 files / 1774 tests). Phone smoke verified the Edit collection Delete collection and Save buttons and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ModalFooterButton.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooterButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ModalFooterButton for the shared close/cancel/confirm footer buttons with neutral surface and filled confirm variants, disabled opacity, busy spinner, accessibility state and stacked full-width layout; ModalFooter keeps footer state mapping, outer row, danger action and actions-group wrapper unchanged.
+- Add 5 ModalFooterButton tests and update harness baseline (253 files / 1779 tests). Phone smoke verified the Tomates edit modal Cancel and Save footer buttons and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/CollectionDeleteOption.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/tests/components/CollectionDeleteOption.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CollectionDeleteOption for the collection delete modal option rows with shared neutral surface, option row geometry, circular icon badge, tone colors, press styling and accessibility wiring; CollectionDeleteModal keeps the header/message, collection list rows, option stack and footer unchanged.
+- Add 5 CollectionDeleteOption tests and update harness baseline (254 files / 1784 tests). Phone smoke verified the Delete collection option rows and Cancel returning with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddChooserOptionRow.tsx, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/tests/components/AddChooserOptionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddChooserOptionRow for the add chooser option rows with shared option row geometry, primary icon circle, label/chevron styling, pressed state and accessibility wiring; AddChooserModal keeps the modal shell, header, stack, footer and add callbacks unchanged.
+- Add 5 AddChooserOptionRow tests and update harness baseline (255 files / 1789 tests). Phone smoke verified the Home add chooser rows and Close returning with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/CalculatorKeyButton.tsx, ListlyApp/src/components/CalculatorKeypad.tsx, ListlyApp/tests/components/CalculatorKeyButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CalculatorKeyButton for the calculator keypad buttons with existing key presentation/color mapping, disabled equals rules, pressed opacity, geometry, backspace icon and accessibility labels; CalculatorKeypad keeps the grid, row styles, blank-cell placeholders and props unchanged.
+- Add 5 CalculatorKeyButton tests and update harness baseline (256 files / 1794 tests). Phone smoke verified the calculator modal keypad and cancel with unchanged data.
+
+[2026-12-18] fix | ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/tests/components/CalculatorModal.test.tsx, docs/harnesses.md, spec/features/039-calculator/1-spec.md, spec/constitution/3-roadmap.md
+- Add MODAL_FOOTER_TOP_MARGIN (16 px) bottom clearance around the calculator keypad so the backspace and equals keys no longer touch the footer divider; modal header/display/keys/footer unchanged.
+- Add CalculatorModal keypad spacing regression test, update harness baseline (256 files / 1795 tests) and calculator spec; phone check confirmed the gap above the divider with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityPickerOptionRow.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/tests/components/EntityPickerOptionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityPickerOptionRow for the entity picker badge + name rows with navigating chevron and selecting checkmark/tint modes, 36px entity icon badge, contrast ink and accessibility wiring; EntityPickerModal keeps pick/close, exclusion filtering, empty state, standalone row and footer unchanged and re-exports EntityOption.
+- Add 5 EntityPickerOptionRow tests and update harness baseline (257 files / 1800 tests). Phone smoke verified the Move to collection picker rows and Cancel returning with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/settings/SelectorInlineOption.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/tests/components/SelectorInlineOption.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract SelectorInlineOption for the inline selector option buttons with shared option geometry, selected/unselected border/text/background colors, optional 20px icon wrapper, stacked full-width layout and accessibility wiring; SelectorInline keeps the generic Option type, row layout and selection callback unchanged.
+- Add 5 SelectorInlineOption tests and update harness baseline (258 files / 1805 tests). Phone smoke verified the Edit list Standard/Numeric selector options and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/LockPassphraseField.tsx, ListlyApp/src/components/LockListFields.tsx, ListlyApp/tests/components/LockPassphraseField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract LockPassphraseField for the secure passphrase inputs with shared FormField wrapper, invalid border mapping, optional placeholder and secure input props; LockListFields keeps its mode conditional, error mapping, acknowledgement checkbox and callbacks unchanged.
+- Add 5 LockPassphraseField tests and update harness baseline (259 files / 1810 tests). Phone smoke verified the Lock list modal passphrase fields and Cancel returning with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/NumericFormatTrigger.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/components/NumericFormatTrigger.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract NumericFormatTrigger for the numeric list format picker triggers with shared field box geometry, surface colors, pressed state, single-line label, trailing chevron and accessibility label; NumericListFormatFields keeps its FormFields, option builders, pickers and callbacks unchanged.
+- Add 5 NumericFormatTrigger tests and update harness baseline (260 files / 1815 tests). Phone smoke verified the Edit list Currency/Decimal separator triggers and picker cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddItemSubmitButton.tsx, ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/tests/components/AddItemSubmitButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemSubmitButton for the inline add-item submit button with shared filled-button geometry, primary fill, passed height, plus icon/label styles, pressed/disabled feedback and accessibility wiring; AddItemInputRow keeps the name input, details toggle, row layout and callbacks unchanged.
+- Add 5 AddItemSubmitButton tests and update harness baseline (261 files / 1820 tests). Phone smoke verified the Mercadona add bar Add button and Toggle details control with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddItemDetailsToggle.tsx, ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/tests/components/AddItemDetailsToggle.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemDetailsToggle for the inline add-item details toggle with shared surface/border geometry, passed height, rotating chevron, secondary icon color and accessibility label; AddItemInputRow keeps the name field, Add submit button, layout and callbacks unchanged.
+- Add 5 AddItemDetailsToggle tests and update harness baseline (262 files / 1825 tests). Phone smoke verified the Mercadona details toggle expand/collapse with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemRowEditButton.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowEditButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowEditButton for the circular item-row edit button with shared 30px geometry, selected primary tint, primary edit icon, hit slop, pressed opacity and accessibility label; ItemRow keeps checkbox/status icon, name, numeric details, previews, viewers, row styles and select-mode behavior unchanged.
+- Add 5 ItemRowEditButton tests and update harness baseline (263 files / 1830 tests). Phone smoke verified the Tomates edit icon modal and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemRowCheckSlot.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowCheckSlot.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowCheckSlot for the leading item-row selection/completion slot with shared select-mode checkbox choice, checked/unchecked completion icon, colors, xl icon size and right margin; ItemRow keeps row press/selection styling, name, edit button, details, previews, viewers and select-mode behavior unchanged.
+- Add 5 ItemRowCheckSlot tests and update harness baseline (264 files / 1835 tests). Phone smoke verified list detail rows and select mode enter/exit with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ModalFooterDangerAction.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooterDangerAction.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ModalFooterDangerAction for the icon-only destructive footer trigger with shared 46px/min-tap geometry, red border/icon, medium icon, stacked full width, disabled opacity and accessibility state; ModalFooter keeps close/cancel/confirm buttons, state mapping, row/actions group and border-top unchanged.
+- Add 5 ModalFooterDangerAction tests and update harness baseline (265 files / 1840 tests). Phone smoke verified the Tomates edit modal Delete danger action and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailListConfirmModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailListConfirmModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailListConfirmModals for the merge-target and delete-list confirmations with exact merge message/icon/warning tone/busy disabled mapping and delete labels/callbacks; ListDetailListModals keeps pickers, actions menu, lock/info modals and re-exports MergeConfirmState.
+- Add 5 ListDetailListConfirmModals tests and update harness baseline (266 files / 1845 tests). Phone smoke verified the Delete list confirmation and Cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailLockModals.tsx, ListlyApp/src/components/ListDetailListModals.tsx, ListlyApp/tests/components/ListDetailLockModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailLockModals for the lock/change-passphrase and vault-unsupported info modals with exact visible/hasPhotos/mode mapping and localized info labels/icon; ListDetailListModals keeps pickers, actions menu, confirmations and re-exports LockState.
+- Add 5 ListDetailLockModals tests and update harness baseline (267 files / 1850 tests). Phone smoke verified the Lock list modal and Cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/settings/OptionPickerOptionRow.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/components/OptionPickerOptionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract OptionPickerOptionRow for the shared option picker rows with selected/unselected radio icons and colors, optional leading icon wrapper, label, accessibility wiring and press callback; OptionPickerModal keeps search, filtering, temp selection, footer and confirm/cancel behavior unchanged.
+- Add 5 OptionPickerOptionRow tests and update harness baseline (268 files / 1855 tests). Phone smoke verified the Edit list Currency picker option rows and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/PhotoSectionAddTile.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSectionAddTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoSectionAddTile for the dashed add-photo tile with shared rounded tile geometry, passed dimensions/colors, dashed border, pressed feedback, secondary icon and accessibility label; PhotoSection keeps photo thumbnails, remove badges, source/confirm modals and metrics unchanged.
+- Add 5 PhotoSectionAddTile tests and update harness baseline (269 files / 1860 tests). Phone smoke verified the Add photo tile and photo source modal cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/PickerRow.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/tests/components/PickerRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PickerRow and pickerStyles into their own module with selected primary label/tint, destructive red label, optional description/leading/trailing slots, themed bottom border and pressed opacity; PickerModal keeps modal shell/header/scroll body and re-exports PickerRow/pickerStyles.
+- Add 5 PickerRow tests and update harness baseline (270 files / 1865 tests). Phone smoke verified the Move to collection picker rows and Cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/settings/SettingsPickerTrigger.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/tests/components/SettingsPickerTrigger.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract SettingsPickerTrigger for the settings picker value/chevron trigger with shared FIELD_BOX geometry, space-between alignment, medium value text, small secondary chevron-down, pressed opacity and accessibility label; SettingsPickerRow keeps wrapper/label and props unchanged.
+- Add 5 SettingsPickerTrigger tests and update harness baseline (271 files / 1870 tests). Phone smoke verified the Settings Regional triggers and Currency picker cancel with unchanged settings.
+
+[2026-12-18] refactor | ListlyApp/src/components/ColorSwatchButton.tsx, ListlyApp/src/components/ColorGrid.tsx, ListlyApp/tests/components/ColorSwatchButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ColorSwatchButton for the quick/custom color circles with shared 36px circle geometry, transparent base border, selected theme border/checkmark with contrast ink, accessibility selected state and press callback; ColorGrid keeps label lookup, row layout and More colors trigger unchanged.
+- Add 5 ColorSwatchButton tests and update harness baseline (272 files / 1875 tests). Phone smoke verified the Edit list color swatches and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityTimestampRow.tsx, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/tests/components/EntityTimestampRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityTimestampRow for the timestamp icon/text rows with centered row layout, decorative meta icon accessibility/size/color, flexible medium timestamp text and testID forwarding; EntityTimestamps keeps timestamp formatting, month-case handling, Updated visibility and wrap/compact spacing unchanged.
+- Add 5 EntityTimestampRow tests and update harness baseline (273 files / 1880 tests). Phone smoke verified the Tomates edit modal Created/Updated timestamp rows and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityFormSubmitButton.tsx, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/tests/components/EntityFormSubmitButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityFormSubmitButton for the filled form submit button with shared submit geometry, primary background/background label, pressed/disabled feedback, async submit wiring and disabled accessibility state; EntityFormActions now composes only the outline buttons and submit button.
+- Add 5 EntityFormSubmitButton tests and update harness baseline (274 files / 1885 tests). Phone smoke verified the Edit list Save button and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/DetailEditButton.tsx, ListlyApp/src/components/DetailTitleRow.tsx, ListlyApp/tests/components/DetailEditButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract DetailEditButton for the header edit button with shared 6px padding, hit slop, medium theme-colored edit icon, accessibility label and press callback; DetailTitleRow keeps entity badge, two-line title and row styles unchanged.
+- Add 5 DetailEditButton tests and update harness baseline (275 files / 1890 tests). Phone smoke verified the Edit list header icon and back navigation with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/PhotoSourceOption.tsx, ListlyApp/src/components/PhotoSourceModal.tsx, ListlyApp/tests/components/PhotoSourceOption.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoSourceOption for the camera/gallery option rows with shared modal option geometry, surface background, primary xl icon, medium themed label, pressed feedback and accessibility label; PhotoSourceModal keeps modal shell/header/footer and native camera gating unchanged.
+- Add 5 PhotoSourceOption tests and update harness baseline (276 files / 1895 tests). Phone smoke verified the Add photo source modal options and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListActionRow.tsx, ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/tests/components/ListActionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListActionRow for the list actions menu rows with shared picker row layout, tinted circular icon badge, description, destructive label color, accessibility label and press callback; ListActionsModal keeps action ordering, visibility gates and choose/close wiring unchanged.
+- Add 5 ListActionRow tests and update harness baseline (277 files / 1900 tests). Phone smoke verified the More actions menu rows and Back dismissal with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListDetailItemConfirmModals.tsx, ListlyApp/src/components/ListDetailItemModals.tsx, ListlyApp/tests/components/ListDetailItemConfirmModals.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailItemConfirmModals for the selection-delete and clear-completed confirmations with exact count/done titles, messages, destructive styling and callbacks; ListDetailItemModals keeps edit modal, sort picker and re-exports ConfirmState.
+- Add 5 ListDetailItemConfirmModals tests and update harness baseline (278 files / 1905 tests). Phone smoke verified the selection delete confirmation and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemFormTotalField.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/tests/components/ItemFormTotalField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormTotalField for the line-total field with shared FormField wrapper, fixed-width vs wide stretch layout, line-total slot width calculation, currency/format forwarding and bold total styling; ItemFormNumericFields keeps amount/quantity fields, layout branches and callbacks unchanged.
+- Add 5 ItemFormTotalField tests and update harness baseline (279 files / 1910 tests). Phone smoke verified the Tomates edit modal Total field and unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemFormAmountField.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/tests/components/ItemFormAmountField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormAmountField for the amount field with shared FormField label/inline calculator trigger, amount input surface/geometry/callbacks and inline vs stacked field wrapper styling; ItemFormNumericFields keeps quantity and total fields, layout branches and props unchanged.
+- Add 5 ItemFormAmountField tests and update harness baseline (280 files / 1915 tests). Phone smoke verified the Tomates edit modal Amount field and calculator trigger with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemFormQuantityField.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/tests/components/ItemFormQuantityField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemFormQuantityField for the quantity field with shared FormField label and compact quantity stepper/change forwarding; ItemFormNumericFields is now a thin layout composing the Amount, Quantity and Total field components.
+- Add 5 ItemFormQuantityField tests and update harness baseline (281 files / 1920 tests). Phone smoke verified the Tomates edit modal Quantity stepper draft increment and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddItemAmountField.tsx, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/tests/components/AddItemAmountField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemAmountField for the add-bar amount input plus calculator trigger with shared field surface, passed height, flex/min-width geometry, centered text alignment and callback forwarding; AddItemNumericFields keeps quantity, line total and inline/stacked layouts unchanged.
+- Add 5 AddItemAmountField tests and update harness baseline (282 files / 1925 tests). Phone smoke verified the Mercadona add bar Amount/Open calculator and calculator cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/AddItemLineTotal.tsx, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/tests/components/AddItemLineTotal.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract AddItemLineTotal for the add-bar line total with shared bold/max-width styling, stacked auto margin, control font size and currency/format forwarding; AddItemNumericFields keeps amount, quantity and inline/stacked rows unchanged.
+- Add 5 AddItemLineTotal tests and update harness baseline (283 files / 1930 tests). Phone smoke verified the Mercadona add bar numeric fields and bold Total with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityTileCardContent.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTileCardContent.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityTileCardContent for the card-layout tile body with badge cluster, entity badge, name typography, optional collection pill, progress node and TileEntity re-export; EntityTile keeps shell/styles, accent stripe, row layout, progress/accessibility actions and props unchanged.
+- Add 5 EntityTileCardContent tests and update harness baseline (284 files / 1935 tests). Phone smoke verified Home collection/list tiles and progress counts with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/EntityTileRowContent.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/tests/components/EntityTileRowContent.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract EntityTileRowContent for the row-layout tile body with selection checkbox, badge wrap, name/collection column, badge cluster, progress slot width and row styles; EntityTile keeps shell/styles, accent stripes, card content, progress/accessibility actions and props unchanged.
+- Add 5 EntityTileRowContent tests and update harness baseline (285 files / 1940 tests). Phone smoke verified Home collection/list row tiles and progress counts with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/settings/ConfirmTextField.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/tests/components/ConfirmTextField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ConfirmTextField for the typed confirmation hint/input block with shared field spacing, centered medium hint, field-surface input geometry, uppercase confirmation formatting, editable state and change forwarding; ConfirmWithTextModal keeps reset-on-visible, text matching and ConfirmModal state/callbacks unchanged.
+- Add 5 ConfirmTextField tests and update harness baseline (286 files / 1945 tests). Phone smoke verified the Factory reset typed confirmation field and cancel with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ItemRowTitle.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/tests/components/ItemRowTitle.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ItemRowTitle for the item-row top line with shared two-line title typography, done-state secondary color, select-mode edit-button hiding and edit callback; ItemRow keeps row shell, check slot, numeric details, previews, viewers and toggle/select behavior unchanged.
+- Add 5 ItemRowTitle tests and update harness baseline (287 files / 1950 tests). Phone smoke verified the Mercadona detail item title/edit icon opening the edit modal and returning unchanged.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileProgress.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/TileProgress.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileProgress into its own module with shared localized progress label, secondary medium typography, right/stretch alignment/tabular numerals and hidden NBSP/opacity/accessibility behavior; TileParts and Tile re-export the component so existing tile imports stay unchanged.
+- Add 5 TileProgress tests and update harness baseline (288 files / 1955 tests). Phone smoke verified Home tile progress counts with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileCollection.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileCollection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileCollection into its own module with shared collection pill, icon/name contrast ink, hidden reserved line with NBSP and TileCollectionProps; TileParts re-exports the component so existing tile imports stay unchanged.
+- Add 5 TileCollection tests and update harness baseline (289 files / 1960 tests). Phone smoke verified Home collection/list tiles with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileBadge.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileBadge.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileBadge into its own module with shared entity icon badge size/contrast ink and locked overlay surface/border/icon/accessibility; TileParts re-exports the component so existing tile imports stay unchanged.
+- Add 5 TileBadge tests and update harness baseline (290 files / 1965 tests). Phone smoke verified Home collection/list tiles and badges with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileBadgeCluster.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileBadgeCluster.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileBadgeCluster and its private pin slot into their own module with shared pin/numeric/type slots, selection chip behavior and TileBadgeClusterProps; TileParts re-exports the component so existing tile imports stay unchanged.
+- Add 5 TileBadgeCluster tests and update harness baseline (291 files / 1970 tests). Phone smoke verified Home collection/list tiles with badges and progress counts intact.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileName.tsx, ListlyApp/src/components/TileParts.tsx, ListlyApp/tests/components/TileName.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract TileName and its two-line reserved-height constants into their own module with shared TileNameProps, line-height rounding and name/row styles; TileParts re-exports the component so existing tile imports stay unchanged.
+- Add 5 TileName tests and update harness baseline (292 files / 1975 tests). Phone smoke verified Home collection/list tile names and progress counts intact.
+
+[2026-12-18] refactor | ListlyApp/src/components/TileParts.tsx, ListlyApp/src/components/Tile.tsx, ListlyApp/tests/components/Tile.test.tsx, spec/constitution/3-roadmap.md
+- Remove the empty TileParts re-export barrel after the per-component extractions; Tile.tsx re-exports each tile component and prop type directly from its own module with the ./Tile API unchanged, and Tile.test.tsx imports from ./Tile.
+- No behavior or test-count change (292 files / 1975 tests); phone smoke verified Home tile names, badges and progress counts intact.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListSectionTile.tsx, ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/tests/components/ListSectionTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListSectionTile into its own module with shared entity mapping for list tiles, card/row layout switch, collection-line reservation, select/lock/pin-hint forwarding and move actions; ListsSectionTiles re-exports the component so existing imports stay unchanged.
+- Add 5 ListSectionTile tests and update harness baseline (293 files / 1980 tests). Phone smoke verified Home tiles and opening the Deuda list detail with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/CollectionSectionTile.tsx, ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/tests/components/CollectionSectionTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CollectionSectionTile into its own module with shared collection entity mapping, card/row layout switch, Sortable.BaseZone activation distance, zone callback forwarding, selection/drop-target states and move actions; ListsSectionTiles re-exports both section tile components so existing imports stay unchanged.
+- Add 5 CollectionSectionTile tests and update harness baseline (294 files / 1985 tests). Phone smoke verified Home tiles and opening the Compras collection detail with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListsSectionTiles.tsx, ListlyApp/src/components/ListsSections.tsx, spec/constitution/3-roadmap.md
+- Remove the empty ListsSectionTiles re-export barrel after the section tile extractions; ListsSections.tsx imports ListSectionTile and CollectionSectionTile directly from their own modules with behavior unchanged.
+- No behavior or test-count change (294 files / 1985 tests); phone smoke verified Home tiles and opening the Deuda list detail unchanged.
+
+[2026-12-18] refactor | ListlyApp/src/components/CopyFeedback.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/components/CopyFeedback.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CopyFeedback and CopyFeedbackProps into their own module with shared empty-state guard, copy-feedback text resolution, green semibold single-line live-region styling and scaled caption/line-height; ListHeaderActions re-exports the component so existing imports stay unchanged.
+- Add 5 CopyFeedback tests and update harness baseline (295 files / 1990 tests). Phone smoke verified the Deuda list detail header copy/lock controls with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/CopyActions.tsx, ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/tests/components/CopyActions.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract CopyActions and CopyActionsProps into their own module with shared copy/lock/more button specs, locked/empty visibility rules, copied-state icon/color feedback and right-aligned group layout; ListHeaderActions re-exports both header action components so existing imports stay unchanged.
+- Add 5 CopyActions tests and update harness baseline (296 files / 1995 tests). Phone smoke verified the Deuda list detail header copy/lock controls with unchanged data.
+
+[2026-12-18] refactor | ListlyApp/src/components/ListHeaderActions.tsx, ListlyApp/src/components/ListDetailHeader.tsx, spec/constitution/3-roadmap.md
+- Remove the empty ListHeaderActions re-export barrel after the copy action/feedback extractions; ListDetailHeader.tsx imports CopyActions and CopyFeedback directly from their own modules with behavior unchanged.
+- No behavior or test-count change (296 files / 1995 tests); phone smoke verified the Deuda list detail header copy/lock/more controls unchanged.
+
+[2026-12-19] refactor | ListlyApp/src/components/PhotoSectionTile.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSectionTile.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the inline photo preview/remove tile from PhotoSection into PhotoSectionTile with shared image uri, tile size/background, remove-badge geometry/icon and remove callback; PhotoSection keeps the title, photo row, add tile, source picker and delete confirmation unchanged.
+- Add 5 PhotoSectionTile tests and update harness baseline (297 files / 2000 tests). Phone smoke verified the Fotos section and add photo tile in the item edit modal with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/CollectionDeleteRow.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/tests/components/CollectionDeleteRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the inline collection row from CollectionDeleteModal into CollectionDeleteRow with shared tinted surface, 28px entity icon badge/xs contrast glyph, semibold single-line name and row layout; CollectionDeleteModal keeps the scroll sizing, message, options and footer unchanged.
+- Add 5 CollectionDeleteRow tests and update harness baseline (298 files / 2005 tests). Phone smoke verified the Compras/Viajes delete-many modal rows and cancelled with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/EntityPickerStandaloneRow.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/tests/components/EntityPickerStandaloneRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the optional standalone collection row from EntityPickerModal into EntityPickerStandaloneRow with shared selected tint/checkmark, collection icon badge, theme colors and press callback; EntityPickerModal keeps the picker shell, option filtering, empty state and close-on-pick unchanged.
+- Add 5 EntityPickerStandaloneRow tests and update harness baseline (299 files / 2010 tests). Phone smoke opened the move-to-collection picker from Deuda More actions and dismissed it with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/QuantityStepperValue.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/components/QuantityStepperValue.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the quantity value TextInput into QuantityStepperValue with shared input configuration, ref forwarding, centered semibold tabular styling, theme color, scaled font/geometry and callback wiring; QuantityStepper keeps stepper state, clamping, typing sanitization, blur normalization and increment/decrement buttons unchanged.
+- Add 5 QuantityStepperValue tests and update harness baseline (300 files / 2015 tests). Phone smoke verified the item edit Quantity value updated 0 -> 1 via Cantidad + and cancelled with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/VaultActionButton.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/tests/components/VaultActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the unlock primary button and remove-lock link from VaultUnlockView into VaultActionButton with shared primary/link variants, icon/text sizes and weights, theme colors, disabled style/state guard, press callbacks and layout geometry; VaultUnlockView keeps passphrase state, validation, wrong-passphrase error and async run semantics unchanged.
+- Add 5 VaultActionButton tests and update harness baseline (301 files / 2020 tests). Phone smoke verified Home and Deuda list detail opened normally; no locked list present on device, closed with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/DetailProgressCounterRow.tsx, ListlyApp/src/components/DetailProgressSection.tsx, ListlyApp/tests/components/DetailProgressCounterRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the repeated caption counter row from DetailProgressSection into DetailProgressCounterRow with shared left/right text, optional percentage, row layout, medium secondary caption typography, optional testID/accessibility label and scaled font size; DetailProgressSection keeps bars, contrast/track colors, value slot and conditionals unchanged.
+- Add 5 DetailProgressCounterRow tests and update harness baseline (302 files / 2025 tests). Phone smoke verified the Deuda detail header progress counts and percentages with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/NumericFormatField.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/components/NumericFormatField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the repeated labeled FormField + NumericFormatTrigger composition from NumericListFormatFields into NumericFormatField with shared label/valueLabel/accessibilityLabel/onPress forwarding; NumericListFormatFields keeps option builders, picker state, OptionPickerModal instances and field spacing unchanged.
+- Add 5 NumericFormatField tests and update harness baseline (303 files / 2030 tests). Phone smoke verified the Create list numeric kind showed the currency and decimal separator fields, then backed out with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ListsFab.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/tests/components/ListsFab.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the mode-aware floating add button from ListsActions into ListsFab with shared Home chooser callback, Collections create-collection navigation, Collection-detail create-list navigation with collectionId, default create-list navigation and label selection; ListsActions keeps selection bar, add chooser and delete confirmation unchanged.
+- Add 5 ListsFab tests and update harness baseline (304 files / 2035 tests). Phone smoke verified the Home add chooser and Compras FAB to Create list screen, backed out with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ListsSelectionBar.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/tests/components/ListsSelectionBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the selection-mode bar wiring from ListsActions into ListsSelectionBar with shared count/Delete/Cancel labels, delete/exit accessibility labels, pin/unpin labels and icons, callbacks and SelectionActionBar props; ListsActions keeps the FAB branch, add chooser and delete confirmation unchanged.
+- Add 5 ListsSelectionBar tests and update harness baseline (305 files / 2040 tests). Phone smoke verified Home select mode showed 1 seleccionado with Eliminar/Fijar/Cancelar and cancelling restored the grid with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ListsActionsDialogs.tsx, ListlyApp/src/components/ListsActions.tsx, ListlyApp/tests/components/ListsActionsDialogs.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the add chooser and list delete confirmation wiring from ListsActions into ListsActionsDialogs with controlled chooser/delete visibility, close/add callbacks, selected count and confirm/cancel callbacks; ListsActions keeps the FAB/selection bar branch, chooser state and navigation callbacks unchanged.
+- Add 5 ListsActionsDialogs tests and update harness baseline (306 files / 2045 tests). Phone smoke verified the Home add chooser close and Deuda list-delete confirmation cancel with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ListsGridSection.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsGridSection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the repeated section-title + sortable-grid block from ListsSections into generic ListsGridSection with shared optional title, optional grid, gridKey/data/renderItem/columns/gaps/sortEnabled forwarding, scrollRef and drag callbacks including optional active-item-dropped.
+- Add 5 ListsGridSection tests and update harness baseline (307 files / 2050 tests). Phone smoke verified Home collections/lists and opening Compras with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/NumericFormatPicker.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/tests/components/NumericFormatPicker.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the shared currency/decimal-separator OptionPickerModal wrapper from NumericListFormatFields into generic NumericFormatPicker owning the localized cancel/select labels and optional searchable forwarding; NumericListFormatFields keeps option builders, picker state and format mapping unchanged.
+- Add 5 NumericFormatPicker tests and update harness baseline (308 files / 2055 tests). Phone smoke verified the numeric Create list currency picker opened and cancelled with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/PhotoSectionRow.tsx, ListlyApp/src/components/PhotoSection.tsx, ListlyApp/tests/components/PhotoSectionRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the photo tile row (mapped PhotoSectionTile previews plus optional PhotoSectionAddTile) from PhotoSection into PhotoSectionRow with shared row gap, regular/compact metrics, background/border colors, labels, add/remove callbacks and add-at-limit guard; PhotoSection keeps the title, hook state, source picker and delete confirmation unchanged.
+- Add 5 PhotoSectionRow tests and update harness baseline (309 files / 2060 tests). Phone smoke verified the item edit Fotos section with Añadir foto and cancelled with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/EntityPickerOptionList.tsx, ListlyApp/src/components/EntityPickerModal.tsx, ListlyApp/tests/components/EntityPickerOptionList.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the filtered option rows and empty-message branch from EntityPickerModal into EntityPickerOptionList with shared excluded-id filtering, selecting-mode selection/checkmark logic, default/overridden empty label, hide-empty behavior for standalone rows and pick callback; EntityPickerModal keeps the modal shell, standalone row, close-on-pick and exported EntityOption type unchanged.
+- Add 5 EntityPickerOptionList tests and update harness baseline (310 files / 2065 tests). Phone smoke verified the Deuda move-to-collection picker rows and dismissed with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/PhotosSelectionBar.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/PhotosSelectionBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the Photos selection bar wiring from PhotosScreen into PhotosSelectionBar with shared count label, Delete/Cancel labels, delete accessibility label and callbacks; PhotosScreen keeps the select-all row, photo list, header/modals and selection hooks unchanged.
+- Add 5 PhotosSelectionBar tests and update harness baseline (311 files / 2070 tests). Phone smoke verified the Fotos screen and select-mode 0 seleccionados bar with Eliminar/Cancelar and unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/VaultUnlockFields.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/tests/components/VaultUnlockFields.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the lock badge, unlock title/hint, passphrase input and wrong-passphrase error from VaultUnlockView into VaultUnlockFields with shared theme colors, text scaling, secure input props, field box/error border and error display; VaultUnlockView keeps passphrase/busy state, async run flow, wrapper layout and both action buttons unchanged.
+- Add 5 VaultUnlockFields tests and update harness baseline (312 files / 2075 tests). Phone smoke verified Home and Deuda list detail opened normally; no locked list present, closed with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/PhotosSelectAllRow.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/PhotosSelectAllRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the Photos select-all row wiring from PhotosScreen into PhotosSelectAllRow with shared localized photo count, select-all/deselect-all labels, allSelected state and toggle callback; PhotosScreen keeps the visible-keys guard, FlatList, header/empty state, selection bar, modals and selection hooks unchanged.
+- Add 5 PhotosSelectAllRow tests and update harness baseline (313 files / 2080 tests). Phone smoke verified the Fotos select-mode row showed Seleccionar todas las fotos with 1 foto and cancelled with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ItemListEmpty.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/components/ItemListEmpty.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the empty/no-results EmptyState selection from ItemList into ItemListEmpty with shared search-icon no-results message, passed empty icon with item-empty message/hint and labels hook; ItemList keeps the scroll container, sortable grid, auto-scroll/drag/enter-exit settings and content padding unchanged.
+- Add 5 ItemListEmpty tests and update harness baseline (314 files / 2085 tests). Phone smoke verified the Deuda no-results state (zzzz -> Sin resultados) and return to unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ItemListGrid.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/tests/components/ItemListGrid.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the single-column Sortable.Grid configuration from ItemList into ItemListGrid with shared id string keys, renderer/columns/sort state/row gap, disabled enter/exit animations, scroll ref, vertical auto-scroll tuning and drag-end callback; ItemList keeps the scroll container, empty state, padding/select-mode styles and layout/scroll handlers unchanged.
+- Add 5 ItemListGrid tests and update harness baseline (315 files / 2090 tests). Phone smoke verified the Deuda list detail items and edit controls with unchanged data.
+
+[2026-12-19] test | ListlyApp/tests/components/QuantityStepper.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add 5 direct QuantityStepper component tests covering bounds-disabled controls, clamped increment/decrement callbacks, typed digit sanitization/truncation, external value sync with focus/blur normalization, and compact layout/field surface styling with callback swapping.
+- Update harness baseline (316 files / 2095 tests). Phone smoke verified Quantity 0 -> 1 via Cantidad + in the Deuda item edit modal and cancelled with unchanged data.
+
+[2026-12-19] test | ListlyApp/tests/components/ListDetailHeader.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add 5 direct ListDetailHeader tests covering title/badge/progress/edit rendering, copy/lock/more callbacks, keyboard-open hiding, value-progress and notice precedence, and rerender state/callback updates.
+- Update harness baseline (317 files / 2100 tests). Phone smoke verified the Deuda detail header progress counts and controls with unchanged data.
+
+[2026-12-19] test | ListlyApp/tests/components/EntityIconBadge.test.tsx, ListlyApp/tests/components/NumericBadge.test.tsx, ListlyApp/tests/components/SectionTitle.test.tsx, ListlyApp/tests/components/EmptyState.test.tsx, ListlyApp/tests/components/ListsEmptyState.test.tsx, ListlyApp/tests/components/SearchBar.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add batched 5-case test suites for EntityIconBadge, NumericBadge, SectionTitle, EmptyState, ListsEmptyState and SearchBar covering geometry/styles, theme and text-size scaling, accessibility labels, press/callback forwarding and rerender updates.
+- Update harness baseline (323 files / 2130 tests) and tests/components inventory. Phone smoke verified Home tiles and the Deuda detail header/items with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/components/ListDetailBody.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/src/screens/listDetailStyles.ts, ListlyApp/tests/components/ListDetailBody.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the list-detail body JSX (search bar, sticky header/batch toolbar, select-all row, item list, bottom bar and body keyboard padding) from ListDetailScreen into ListDetailBody with grouped component props and local body/top-pad/header-surface styles; remove the unused screens/listDetailStyles.ts while ListDetailScreen keeps hooks, early states and modal/header builders unchanged.
+- Add 5 ListDetailBody tests and update harness baseline (324 files / 2135 tests). Phone smoke verified the Deuda list detail body, toolbar, items and add bar with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/hooks/listDetailBodyProps.ts, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/listDetailBodyProps.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Add pure buildListDetailBodyProps helper to assemble ListDetailBody prop groups (search bar visibility/callbacks, sticky header/batch toolbar visibility and sort/bulk callbacks, select-all/item-list sort and keyboard-padding conditionals, bottom bar add-item mapping and selection labels/callbacks) from raw list-detail state; ListDetailScreen now calls the builder and spreads the result into ListDetailBody.
+- Add 5 listDetailBodyProps tests and update harness baseline (325 files / 2140 tests). Phone smoke verified the Deuda list detail body, toolbar, items and add bar with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailItemControls.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the item-facing hook orchestration from ListDetailScreen into useListDetailItemControls covering search state, select mode/header wiring, normalized names/filtering, drag/sort ordering, selectable ids, item scroll ref/handlers, clipboard copy/feedback, merge notice, editing, batch actions, numeric detection/progress, handleAdded, renderItem and noResults; ListDetailScreen keeps vault/actions/items/store/merge setup, early states and header/body/modal composition.
+- Add 5 useListDetailItemControls tests and update harness baseline (326 files / 2145 tests). Phone smoke verified the Deuda list detail body, toolbar, items and add bar with unchanged data.
+
+[2026-12-19] refactor | ListlyApp/src/hooks/useListsSectionTiles.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/hooks/useListsSectionTiles.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsSections tile press routing, index maps, move-action builders and both sortable tile renderer callbacks into useListsSectionTiles while preserving navigation/selection routing, lists-mode collection lookup, pin-zone hints, index move actions and collection zone callbacks; ListsSections keeps layout/state resolution, frozen grid keys and grid/empty/remove-target composition.
+- Add 5 useListsSectionTiles tests and update harness baseline (327 files / 2150 tests). Phone smoke verified Home tiles and the Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/components/ListsSectionsContent.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/components/ListsSectionsContent.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the ListsSections scroll container, section grids, empty state and remove-from-collection target into ListsSectionsContent, owning localized section/remove labels, section icons, the shared scroll ref and scroll styles while ListsSections keeps layout/state resolution, frozen grid keys and grouped section/remove-target props.
+- Add 5 ListsSectionsContent tests and update harness baseline (328 files / 2155 tests). Phone smoke verified Home section titles/tiles and the Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/components/ModalFooterActions.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/tests/components/ModalFooterActions.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ModalFooter secondary/confirm button rendering and confirm color mapping into ModalFooterActions while ModalFooter keeps state resolution, stacked layout, danger trigger and action-group composition unchanged.
+- Add 5 ModalFooterActions tests and update harness baseline (329 files / 2160 tests). Phone smoke verified the Home add chooser modal footer close button and unchanged Home data.
+
+[2026-12-20] refactor | ListlyApp/src/components/photos/PhotoCellThumbnail.tsx, ListlyApp/src/components/photos/PhotoSharedCaption.tsx, ListlyApp/src/components/photos/PhotoCardShell.tsx, ListlyApp/src/components/photos/PhotoListGroup.tsx, ListlyApp/src/components/photos/PhotoCell.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/tests/components/photos/PhotoCellThumbnail.test.tsx, ListlyApp/tests/components/photos/PhotoSharedCaption.test.tsx, ListlyApp/tests/components/photos/PhotoCardShell.test.tsx, ListlyApp/tests/components/photos/PhotoListGroup.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotoCell tile and shared-owner caption into PhotoCellThumbnail and PhotoSharedCaption, and PhotoCollectionCard card shell and list groups into PhotoCardShell and PhotoListGroup while preserving testIDs, styles, accessibility and press behavior.
+- Add 4 photo card component test suites (20 cases) and update harness baseline (333 files / 2180 tests). Phone smoke verified the Photos screen collection card, list groups and photo cells with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/components/SortChip.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/tests/components/SortChip.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the BatchToolbar sort chip into SortChip, owning active fill/border, sort and direction icons, chevron and pill geometry while BatchToolbar keeps bulk-action mapping and row/stacked layout unchanged.
+- Add 5 SortChip tests and update harness baseline (334 files / 2185 tests). Phone smoke verified the Deuda sort chip, bulk actions and sort picker cancel with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useRowReveal.ts, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/tests/hooks/useRowReveal.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split useItemScroll into useRowReveal (row registration, pending reveal id, frame/timer lifecycle, stable-row measurement loop and scrollTo) and useItemScroll (scroll metrics, bottom tracking, keyboard anchoring and event handlers), preserving reveal timing and the ItemListScrollRef re-export.
+- Add 5 useRowReveal tests and update harness baseline (335 files / 2190 tests). Phone smoke verified Deuda item rows and scrolling with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/components/settings/OptionalFieldsGroup.tsx, ListlyApp/src/components/settings/SettingsLayoutRow.tsx, ListlyApp/src/screens/settings/PersonalizationScreen.tsx, ListlyApp/tests/components/settings/OptionalFieldsGroup.test.tsx, ListlyApp/tests/components/settings/SettingsLayoutRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract personalization settings pieces into OptionalFieldsGroup (display/edit OptionalFieldsCard pair owning flag toggles and labels) and SettingsLayoutRow (localized Grid/List selector wired to a layout config key), keeping PersonalizationScreen section structure, card wrapper and headings unchanged.
+- Add 2 settings component test suites (10 cases) and update harness baseline (337 files / 2200 tests). Phone smoke verified the Personalization screen layout sections and optional-field cards with unchanged config.
+
+[2026-12-20] refactor | ListlyApp/src/components/SelectionBarActions.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/tests/components/SelectionBarActions.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the SelectionActionBar delete/pin/cancel button row into SelectionBarActions, owning action colors, disabled styling, button style rules, measure handlers and the selection-actions container while SelectionActionBar keeps bar/count layout, measurement hook and public props/export unchanged.
+- Add 5 SelectionBarActions tests and update harness baseline (338 files / 2205 tests). Phone smoke verified the Home selection bar Eliminar/Fijar/Cancelar actions and cancel exit with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useItemCache.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/tests/hooks/useItemCache.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the per-list item cache from AppContext into useItemCache, owning itemsByListId, the per-list fetch sequence guard, ensureListItems, clearListItemsCache and pruneLists; AppContext calls pruneLists from applyData and keeps data loading, refresh, dedupe effect and context value unchanged.
+- Add 5 useItemCache tests and update harness baseline (339 files / 2210 tests). Phone smoke verified Deuda and Compras collection detail loading rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/tests/hooks/useDragSessionHandlers.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split useDragSession into reducer/state wiring plus useDragSessionHandlers (drag start/end/move/zone/remove handlers and persistence side effects), keeping stateRef/dispatchSync in useDragSession and preserving pin-aware drag-end, zone/remove moves, accessible moves and failure logging.
+- Add 5 useDragSessionHandlers tests and update harness baseline (340 files / 2215 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useVaultPersistence.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/tests/hooks/useVaultPersistence.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split useVaultSession into useVaultPersistence (unlocked/items/wrong-passphrase state, refs, serialized write queue, publish, persist, unlock, relock, removeLock, changePassphrase, mutate, readItems) and useVaultSession (item mutation wrappers and unchanged public return shape), preserving queue/session/rollback behavior.
+- Add 5 useVaultPersistence tests and update harness baseline (341 files / 2220 tests). Phone smoke verified Deuda and Compras collection detail with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useAmountInput.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/hooks/useAmountInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract amount state, sanitization, display formatting and focus/blur restoration from useItemDraft into useAmountInput (including applyAmount to reset interaction state on seed application), keeping useItemDraft name/note/photos/quantity/validation/seed/payload wiring and public return shape unchanged.
+- Add 5 useAmountInput tests and update harness baseline (342 files / 2225 tests). Phone smoke verified Deuda list detail rows and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/usePhotoPicker.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/tests/hooks/usePhotoPicker.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract camera/gallery permission, launch, save and error-recovery flow from useItemPhotos into usePhotoPicker, keeping photo state, baseline/created/removed refs, remove/finalize/discard/syncBaseline bookkeeping and public return shape in useItemPhotos unchanged.
+- Add 5 usePhotoPicker tests and update harness baseline (343 files / 2230 tests). Phone smoke verified Deuda list detail rows and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useCollectionDeleteFlow.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/tests/hooks/useCollectionDeleteFlow.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract collection/combined delete modal state and persistence flow from useListsSelectionActions into useCollectionDeleteFlow (open/close/reset modals, delete ordering, failure cleanup, cascade combined delete), keeping collection selection/toggle/select-all state and public return shape unchanged.
+- Add 5 useCollectionDeleteFlow tests and update harness baseline (344 files / 2235 tests). Phone smoke verified opening and cancelling the Home collection delete modal with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useBackupImport.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/tests/hooks/useBackupImport.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract the backup import flow from useDataActions into useBackupImport (pending file state, picker/confirm handoff, import execution, cache clearing before refresh, success/failure alerts and busy/finally cleanup), keeping export, reset actions and confirm/typed-confirm modal wiring in useDataActions unchanged.
+- Add 5 useBackupImport tests and update harness baseline (345 files / 2240 tests). Phone smoke verified the Ajustes -> Datos action rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListsSectionsLayout.ts, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/hooks/useListsSectionsLayout.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsSections layout/state/prop assembly into useListsSectionsLayout (window columns and grid/list flags, resolveListsSectionState, frozen grid keys, useListsSectionTiles wiring, grouped collection/list section and remove-target props), leaving ListsSections as a thin wrapper around ListsSectionsContent with the same public props.
+- Add 5 useListsSectionsLayout tests and update harness baseline (346 files / 2245 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/database/backupSchemas.ts, ListlyApp/src/database/backupFormat.ts, ListlyApp/tests/database/backupSchemas.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split backupFormat into backupSchemas (format constants, snapshot/list/collection/item/photo Zod schemas and BackupSnapshot/ConfigRow types) and backupFormat (error codes/type, limits, importability assertions, parseBackup, serializeBackup), with compatibility re-exports keeping existing imports unchanged.
+- Add 5 backupSchemas tests and update harness baseline (347 files / 2250 tests). Phone smoke verified the Ajustes -> Datos action rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListsView.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/tests/hooks/useListsView.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListsView app data, drag, selection and selectable hook wiring plus focus refresh/blur drag-reset effects into useListsView, keeping ListsView public props/exports and presentational header/sections/actions composition unchanged.
+- Add 5 useListsView tests and update harness baseline (348 files / 2255 tests). Phone smoke verified Home tiles and Compras collection list rows with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/usePhotosScreen.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/hooks/usePhotosScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract PhotosScreen navigation/app/library/selection/search/interactions/view/delete-flow wiring, selection reconcile effect, useSelectSearchHeader call and card-render callback into usePhotosScreen, keeping the loading guard, header, select-all row, FlatList, selection bar and modals render unchanged.
+- Add 5 usePhotosScreen tests and update harness baseline (349 files / 2260 tests). Phone smoke verified the Fotos Compras collection card, list groups and missing-photo labels with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListDetailScreen.tsx, ListlyApp/src/screens/ListDetailScreen.tsx, ListlyApp/tests/hooks/useListDetailScreen.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract ListDetailScreen route/app/vault/actions/items/store/merge/item-controls/lock-submit wiring, header JSX and body/modal prop assembly into useListDetailScreen with notFound/locked/loading/ready states, keeping the screen not-found, lock-gate, loading and body/modals render branches unchanged.
+- Add 5 useListDetailScreen tests and update harness baseline (350 files / 2265 tests). Phone smoke verified the Deuda list detail header, progress and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListDetailSearchSelection.ts, ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/tests/hooks/useListDetailSearchSelection.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract search/selection wiring (useScreenSearch, useSelectMode, useSelectSearchHeader, existing-name normalization and query filtering) from useListDetailItemControls into useListDetailSearchSelection, keeping drag/sort/scroll/clipboard/edit/batch/progress/render wiring and public return shape unchanged.
+- Add 5 useListDetailSearchSelection tests and update harness baseline (351 files / 2270 tests). Phone smoke verified the Deuda list detail header, progress and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/utils/photoLibraryBuild.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/utils/photoLibraryBuild.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split the photo-library construction pipeline (dataUriBytes, itemTotals, photoEntry, owner collection, grouping, summary and buildPhotoLibrary) from utils/photoLibrary.ts into utils/photoLibraryBuild.ts, keeping public types and backupPercent in photoLibrary.ts and re-exporting the moved functions for existing imports.
+- Add 5 photoLibraryBuild tests and update harness baseline (352 files / 2275 tests). Phone smoke verified the Fotos Compras collection card, list groups and missing-photo labels with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/utils/amountFormat.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/tests/utils/amountFormat.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split amount parsing/formatting helpers (AmountFormatOptions, list format resolution, separators, clampAmountMinor, sanitizeAmountText, parseAmountInput, formatMinor/formatAmount/formatAmountCode, toDisplayAmount, formatAmountInput, formatPercent2) from utils/numeric.ts into utils/amountFormat.ts, keeping clamps/line totals/sums/progress helpers in numeric.ts and re-exporting the moved API.
+- Add 5 amountFormat tests and update harness baseline (353 files / 2280 tests). Phone smoke verified the Deuda formatted values and progress with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useListDetailItemOrdering.ts, ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/tests/hooks/useListDetailItemOrdering.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract drag/sort ordering, scroll ref/reveal handlers and progress wiring from useListDetailItemControls into useListDetailItemOrdering, keeping search/selection, clipboard, merge, editing, batch, handleAdded, renderItem and noResults with the same public return keys.
+- Add 5 useListDetailItemOrdering tests and update harness baseline (354 files / 2285 tests). Phone smoke verified the Deuda list detail header, progress and toolbar with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/utils/photoStorage.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/tests/utils/photoStorage.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split stored-file helpers (itemPhotoFileName, appPhotoUri, StoredPhotoFile, stored listing/read/write/exists, isAppPhotoUri, deleteItemPhotos) from utils/itemPhotos.ts into utils/photoStorage.ts, keeping parse/serialize and savePickedPhoto in itemPhotos.ts with compatibility re-exports.
+- Add 5 photoStorage tests and update harness baseline (355 files / 2290 tests). Phone smoke verified the Fotos Compras collection card, list groups and missing-photo labels with unchanged data.
+
+[2026-12-20] refactor | ListlyApp/src/utils/calcExpression.ts, ListlyApp/src/utils/calculator.ts, ListlyApp/tests/utils/calcExpression.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split the calculator expression engine (operator/operand helpers, tokenizer, precedence/evaluator, roundTo2, evaluate, CalcResult) from utils/calculator.ts into utils/calcExpression.ts, keeping amount/display helpers in calculator.ts with a compatibility re-export.
+- Add 5 calcExpression tests and update harness baseline (356 files / 2295 tests). Phone smoke evaluated 2+3×4 = 14 in the Deuda item calculator and cancelled without saving; data unchanged at OS font scale 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/utils/textScale.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/tests/utils/textScale.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split text scaling helpers (scaleFontSize, effectiveTextScale, isStackedTextScale, usesStackedLayout, scaledControlHeight, typography constants) from utils/formatters.ts into utils/textScale.ts, keeping date/backup formatting in formatters.ts with a compatibility re-export.
+- Add 5 textScale tests and update harness baseline (357 files / 2300 tests). Phone smoke opened Ajustes > Personalizacion, confirmed layout controls render unchanged and backed out without changes at OS font scale 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/database/repositories/positions.ts, ListlyApp/src/database/repositories/itemCopy.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/tests/database/positions.test.ts, ListlyApp/tests/database/itemCopy.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split repository position/reorder helpers into database/repositories/positions.ts and item insert/copy helpers into database/repositories/itemCopy.ts, keeping shared.ts as a compatibility facade for existing imports.
+- Add positions.test.ts and itemCopy.test.ts (5 cases each) and update harness baseline (359 files / 2310 tests). Phone smoke verified Home tiles and Deuda detail counts/amounts/items render unchanged with no writes at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useDragZoneHandlers.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/tests/hooks/useDragZoneHandlers.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split collection drag start and drop-zone/remove-zone handlers from hooks/useDragSessionHandlers.ts into hooks/useDragZoneHandlers.ts, keeping list reorder/pin handlers, runPendingMove and the same handler surface in useDragSessionHandlers.
+- Add useDragZoneHandlers.test.ts (5 cases) and update harness baseline (360 files / 2315 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no drag mutation at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/tests/database/sqliteWebPersistence.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split the web SQLite persistence lifecycle (DatabaseStorage, PersistenceDb, onPersistenceError, SqlJsPersistence dirty flag, burst coalescing, flush sharing, retry and once-per-session error reporting) from database/sqliteWeb.ts into database/sqliteWebPersistence.ts; SqlJsDatabase keeps statement/transaction handling, delegates requestPersist/flush and re-exports onPersistenceError and DatabaseStorage.
+- Add sqliteWebPersistence.test.ts (5 cases) and update harness baseline (361 files / 2320 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no writes at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useCollectionTileRenderer.tsx, ListlyApp/src/hooks/useListsSectionTiles.tsx, ListlyApp/tests/hooks/useCollectionTileRenderer.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split collection press routing, collection index move actions and renderCollection from hooks/useListsSectionTiles.tsx into hooks/useCollectionTileRenderer.tsx, keeping list tile routing/pin-zone hint and the same options/return surface in useListsSectionTiles.
+- Add useCollectionTileRenderer.test.tsx (5 cases) and update harness baseline (362 files / 2325 tests). Phone smoke verified Home tiles and Deuda detail render unchanged with no writes at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useQuantityStepperInput.ts, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/tests/hooks/useQuantityStepperInput.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract quantity input state (text/focus retention, external value sync, digit sanitization, clamped apply and blur/submit normalization) from components/QuantityStepper.tsx into hooks/useQuantityStepperInput.ts; QuantityStepper keeps layout, metrics, bounds-disabled buttons and styling.
+- Add useQuantityStepperInput.test.ts (5 cases) and update harness baseline (363 files / 2330 tests). Phone smoke verified Cantidad -/1/Cantidad + and + then - back to 1 without saving at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/useOptionPickerState.ts, ListlyApp/src/components/settings/OptionPickerSearchField.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/hooks/useOptionPickerState.test.ts, ListlyApp/tests/components/settings/OptionPickerSearchField.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split option picker draft/search state (temp, query, reset-on-open, filtered options, selectOption, confirm) into hooks/useOptionPickerState.ts and the search input UI into components/settings/OptionPickerSearchField.tsx; OptionPickerModal keeps the same props/defaults as a thin composition shell.
+- Add useOptionPickerState.test.ts and OptionPickerSearchField.test.tsx (5 cases each) and update harness baseline (365 files / 2340 tests). Phone smoke opened Ajustes > Regional > Divisa picker, filtered to Euro via search and cancelled without selecting at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/components/photos/MissingPhotosActions.tsx, ListlyApp/src/components/photos/MissingPhotosCard.tsx, ListlyApp/src/hooks/useColorPickerState.ts, ListlyApp/src/components/ColorPickerModal.tsx, ListlyApp/tests/components/photos/MissingPhotosActions.test.tsx, ListlyApp/tests/hooks/useColorPickerState.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split the missing-photos filter/remove buttons and styles from components/photos/MissingPhotosCard.tsx into components/photos/MissingPhotosActions.tsx; the card keeps its header/message.
+- Split the color picker draft/reset/confirm state from components/ColorPickerModal.tsx into hooks/useColorPickerState.ts; the modal keeps shell/header/picker/footer wiring.
+- Add MissingPhotosActions.test.tsx and useColorPickerState.test.ts (5 cases each) and update harness baseline (367 files / 2350 tests). Phone smoke toggled the Fotos missing-photos filter and opened/cancelled the color picker without changes at OS 1.0.
+
+[2026-12-20] refactor | ListlyApp/src/hooks/listsSectionProps.ts, ListlyApp/src/hooks/useListsSectionsLayout.ts, ListlyApp/src/database/repositories/photoRewrite.ts, ListlyApp/src/database/repositories/itemPhotoRepo.ts, ListlyApp/tests/hooks/listsSectionProps.test.ts, ListlyApp/tests/database/photoRewrite.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract pure section/remove-target prop builders (buildCollectionsSectionProps, buildListsSectionProps, buildRemoveTargetProps) from hooks/useListsSectionsLayout.ts into hooks/listsSectionProps.ts, preserving grid/list keys, columns, gaps and callbacks.
+- Extract the transactional picture rewrite helper (rewriteItemPictures, ItemPicturesRow, PictureRewrite) from database/repositories/itemPhotoRepo.ts into database/repositories/photoRewrite.ts; itemPhotoRepo keeps its public photo operations.
+- Add listsSectionProps.test.ts and photoRewrite.test.ts (5 cases each) and update harness baseline (369 files / 2360 tests). Phone smoke verified Home sections and Fotos summary/missing card render unchanged at OS 1.0.
+
+[2026-12-21] refactor | ListlyApp/src/hooks/useRepoItemActions.ts, ListlyApp/src/hooks/useVaultItemActions.ts, ListlyApp/src/hooks/useItemStore.ts, ListlyApp/src/components/VaultAcknowledgeRow.tsx, ListlyApp/src/components/LockListFields.tsx, ListlyApp/tests/hooks/useRepoItemActions.test.ts, ListlyApp/tests/hooks/useVaultItemActions.test.ts, ListlyApp/tests/components/VaultAcknowledgeRow.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split hooks/useItemStore.ts action paths into hooks/useRepoItemActions.ts and hooks/useVaultItemActions.ts; useItemStore keeps ItemDraft/ItemUpdate exports, item selection memo and the same API by composing the matching action set.
+- Extract the unrecoverable-warning checkbox row and styles from components/LockListFields.tsx into components/VaultAcknowledgeRow.tsx; LockListFields keeps the passphrase fields and error rendering.
+- Add useRepoItemActions.test.ts, useVaultItemActions.test.ts and VaultAcknowledgeRow.test.tsx (5 cases each) and update harness baseline (372 files / 2375 tests). Phone smoke verified Deuda detail items/counts/amounts and the photos-block lock modal (cancelled) at OS 1.0.
+
+[2026-12-21] refactor | ListlyApp/src/hooks/listDetailBodySections.ts, ListlyApp/src/hooks/listDetailBodyProps.ts, ListlyApp/src/database/repositories/vaultPayload.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/tests/hooks/listDetailBodySections.test.ts, ListlyApp/tests/database/vaultPayload.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Extract pure body prop-group builders (search bar, sticky header/batch, select-all, item list, bottom bar) from hooks/listDetailBodyProps.ts into hooks/listDetailBodySections.ts; buildListDetailBodyProps composes them with unchanged visibility, sort, padding and mapping rules.
+- Extract vault payload helpers (VaultItemRecord, UnlockedItems, serializeVaultItems, deserializeVaultItems, sealedVaultOf) from database/repositories/vaultRepo.ts into database/repositories/vaultPayload.ts; vaultRepo re-exports types and keeps repository methods unchanged.
+- Add listDetailBodySections.test.ts and vaultPayload.test.ts (5 cases each) and update harness baseline (374 files / 2385 tests). Phone smoke verified Deuda detail header/items/batch controls and open/close search bar without typing at OS 1.0.
+
+[2026-12-21] refactor | ListlyApp/src/components/settings/flagRenderers.tsx, ListlyApp/src/components/settings/FlagIcon.web.tsx, ListlyApp/src/components/ModalFooterLayout.tsx, ListlyApp/src/components/ModalFooter.tsx, ListlyApp/src/components/pickerRowStyles.ts, ListlyApp/src/components/PickerRow.tsx, ListlyApp/src/components/SelectionBarActionButton.tsx, ListlyApp/src/components/SelectionBarActions.tsx, ListlyApp/tests/components/settings/flagRenderers.test.tsx, ListlyApp/tests/components/ModalFooterLayout.test.tsx, ListlyApp/tests/components/pickerRowStyles.test.ts, ListlyApp/tests/components/SelectionBarActionButton.test.tsx, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Split web flag renderers into components/settings/flagRenderers.tsx (renderFlag), leaving FlagIcon.web.tsx as a thin wrapper.
+- Split modal footer row/danger/actions layout and styles into components/ModalFooterLayout.tsx; ModalFooter keeps state resolution and actions wiring.
+- Split pickerStyles into components/pickerRowStyles.ts with a compatibility re-export from PickerRow.
+- Split the variant-configured selection button into components/SelectionBarActionButton.tsx; SelectionBarActions keeps row layout and button ordering.
+- Add four 5-case test files and update harness baseline (378 files / 2405 tests). Phone smoke verified Regional Divisa picker and Deuda select-mode actions without writes at OS 1.0.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/components/CalculatorDisplay.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/DetailActionsSlot.tsx, ListlyApp/src/components/DetailProgressSection.tsx, ListlyApp/src/components/DrawerFooter.tsx, ListlyApp/src/components/EntityIconBadge.tsx, ListlyApp/src/components/EntityTileRowContent.tsx, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/components/FullscreenViewer.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ListDetailBody.tsx, ListlyApp/src/components/ListDetailStickyHeader.tsx, ListlyApp/src/components/ListsSectionsContent.tsx, ListlyApp/src/components/LoadingIndicator.tsx, ListlyApp/src/components/ModalFooterButton.tsx, ListlyApp/src/components/ModalFooterLayout.tsx, ListlyApp/src/components/ModalHeader.tsx, ListlyApp/src/components/ModalShell.tsx, ListlyApp/src/components/PhotoSectionTile.tsx, ListlyApp/src/components/ScreenShell.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/SelectionBarActions.tsx, ListlyApp/src/components/SelectionChip.tsx, ListlyApp/src/components/settings/SettingsScrollView.tsx, ListlyApp/src/components/SortChip.tsx, ListlyApp/src/components/TileBadge.tsx, ListlyApp/src/components/TileBadgeCluster.tsx, ListlyApp/src/components/TileCollection.tsx, ListlyApp/src/components/TileName.tsx, ListlyApp/src/components/TileProgress.tsx, ListlyApp/src/constants/testIds.ts, ListlyApp/tests/constants/testIds.test.ts, spec/constitution/3-roadmap.md
+- Add grouped component test ID constants in constants/testIds.ts (app, modal, calculator, detail, item-form, selection, tile) and replace raw testID literals across 36 components; photos testIds and test literals stay unchanged.
+- Add testIds.test.ts (5 cases pinning groups, uniqueness, kebab-case and photo-ID disjointness) and update harness baseline (379 files / 2410 tests). Phone smoke verified Deuda detail and select-mode actions without writes at OS 1.0.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/components/settings/OptionalFieldsGroup.tsx, ListlyApp/src/components/settings/SettingsLayoutRow.tsx, ListlyApp/src/database/configDefaults.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/CollectionsScreen.tsx, ListlyApp/src/screens/HomeScreen.tsx, ListlyApp/src/screens/ListsScreen.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/screens/settings/PersonalizationScreen.tsx, ListlyApp/tests/database/configKeys.test.ts, spec/constitution/3-roadmap.md
+- Add layout and optional-field config key constants with derived types in database/configDefaults.ts; use them in SettingsLayoutRow, OptionalFieldsGroup, PersonalizationScreen, Home/Collections/Lists screens, ListsScreenBase and CollectionDetailScreen.
+- Add configKeys.test.ts (5 cases) and update harness baseline (380 files / 2415 tests). Phone smoke verified Home tiles and Personalizacion layout rows/cards without toggles at OS 1.0.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/NumericFieldsLayout.tsx, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/tests/components/NumericFieldsLayout.test.tsx, spec/constitution/3-roadmap.md
+- Export ItemNumericDraft from hooks/useItemDraft.ts and add components/NumericFieldsLayout.tsx to share inline/stacked/wide arrangement and metrics between AddItemNumericFields and ItemFormNumericFields; both components keep their fields/callbacks/testIDs.
+- Add NumericFieldsLayout.test.tsx (5 cases) and update harness baseline (381 files / 2420 tests). Phone smoke verified Deuda add bar and item edit modal numeric fields, cancelled without saving at OS 1.0.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/components/photos/PhotoOwnerRow.tsx, ListlyApp/src/components/photos/PhotoOwnersSheet.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/tests/components/photos/PhotoOwnerRow.test.tsx, spec/constitution/3-roadmap.md
+- Extract components/photos/PhotoOwnerRow.tsx from PhotoOwnersSheet.tsx (owner row markup, selected border, names/chevron) and add PHOTO_CARD_METRICS.owners tokens for sheet/row spacing.
+- Add PhotoOwnerRow.test.tsx (5 cases) and update harness baseline (382 files / 2425 tests). Phone smoke verified Fotos summary/missing card/list groups unchanged at OS 1.0; owners sheet trigger not reachable on single-owner data (covered by tests).
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/ConfirmModal.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/ErrorBoundary.tsx, ListlyApp/src/components/ErrorFallback.tsx, ListlyApp/src/components/ModalFooterActions.tsx, ListlyApp/src/components/ModalFooterButton.tsx, ListlyApp/src/components/ModalHeader.tsx, ListlyApp/src/components/photos/PhotoCollectionCard.tsx, ListlyApp/src/components/photos/PhotoListGroup.tsx, ListlyApp/src/components/photos/PhotoSectionHeader.tsx, ListlyApp/src/components/QuantityStepper.tsx, ListlyApp/src/components/QuantityStepperButton.tsx, ListlyApp/src/components/SelectionBarActionButton.tsx, ListlyApp/src/components/SelectionBarActions.tsx, ListlyApp/src/components/tileStyles.ts, ListlyApp/src/constants/domainErrors.ts, ListlyApp/src/constants/layout.ts, ListlyApp/src/constants/listIcons.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/database/repositories/itemCopy.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/vaultPayload.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/utils/itemPhotos.ts, ListlyApp/src/utils/selectionBar.ts, ListlyApp/tests/components/ErrorFallback.test.tsx, ListlyApp/tests/constants/domainErrors.test.ts, spec/constitution/3-roadmap.md
+- Share QUANTITY_STEPPER_METRICS between QuantityStepper and QuantityStepperButton, add SELECTION_BAR_TOP_MARGIN for SelectionBarActions and use MODAL_PADDING.default in CollectionDeleteModal.
+- Extract components/ErrorFallback.tsx from ErrorBoundary.tsx and move EntityTile shell/accent geometry into tileStyles.ts.
+- Add constants/domainErrors.ts and modal/footer/selection variant constants; use them across repos/utils/modal/selection components, use ENTITY_KINDS in photo section headers and ICONS in LIST_ICONS.
+- Add ErrorFallback.test.tsx and domainErrors.test.ts (5 cases each) and update harness baseline (384 files / 2435 tests). Phone smoke verified Home tiles, Deuda stepper/select actions and Fotos headers/cards at OS 1.0.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/components/BatchActionButton.tsx, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/src/components/EntityFormOutlineButton.tsx, ListlyApp/src/components/ListDetailHeader.tsx, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/ModalFooterActions.tsx, ListlyApp/src/components/ModalMessage.tsx, ListlyApp/src/constants/layout.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/hooks/listDetailBodyProps.ts, ListlyApp/src/hooks/listDetailBodySections.ts, ListlyApp/src/hooks/listDetailHeaderProps.ts, ListlyApp/src/hooks/useListDetailScreen.tsx, ListlyApp/src/utils/batchActions.ts, ListlyApp/src/utils/modalFooter.ts, ListlyApp/src/utils/photoBands.ts, ListlyApp/tests/constants/uiLiterals.test.ts, ListlyApp/tests/hooks/listDetailHeaderProps.test.ts, spec/constitution/3-roadmap.md
+- Export builder option types from listDetailBodySections and compose buildListDetailBodyProps Options from their intersection plus keyboardHeight.
+- Add hooks/listDetailHeaderProps.ts (buildListDetailHeaderProps) and use it from useListDetailScreen; export ListDetailHeaderProps.
+- Add SPACING tokens and adopt in ModalMessage/BatchActionButton; add MODAL_MESSAGE_TONES, ACTION_TONES, modal footer role constants and PHOTO_CARD_KEYS across components/utils.
+- Add listDetailHeaderProps.test.ts and uiLiterals.test.ts (5 cases each) and update harness baseline (386 files / 2445 tests). Phone smoke verified Home, Deuda header/search/select, Regional picker and Fotos without writes at OS 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/tests/hooks/useItemScroll.test.ts, ListlyApp/tests/utils/itemScroll.test.ts, spec/constitution/3-roadmap.md, spec/features/003-list-detail-screen/1-spec.md
+- Fix revealScrollTarget so a stale contentHeight cannot clamp a new row's reveal back to the top; clamp cached scroll offset on layout/content changes in useItemScroll when the keyboard closes/viewport grows.
+- Add stale-content itemScroll case and viewport-growth/stale-offset useItemScroll regression (+2 tests, 386 files / 2447 tests); clarify feature 003 new-item reveal requirement and update harness baseline.
+- Phone verified fresh list threshold flow: Item 09 via keyboard Enter now reveals at the bottom, Item 10 via Anadir also reveals; temporary test lists removed, original data unchanged at OS 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/components/LockListModal.tsx, ListlyApp/src/components/ListDetailLockModals.tsx, ListlyApp/src/components/ModalMessage.tsx, ListlyApp/src/constants/types.ts, ListlyApp/src/context/AppContext.tsx, ListlyApp/src/hooks/useClipboardCopy.ts, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/hooks/useKeyboardEventHeight.ts, ListlyApp/src/hooks/useKeyboardHeight.ts, ListlyApp/src/hooks/useKeyboardInset.ts, ListlyApp/tests/constants/uiLiterals.test.ts, ListlyApp/tests/hooks/useItemScroll.test.ts, ListlyApp/tests/hooks/useKeyboardEventHeight.test.ts, spec/constitution/3-roadmap.md, spec/features/003-list-detail-screen/1-spec.md
+- Replace raw copy-action strings in useClipboardCopy with COPY_ACTIONS and raw lock modes in ListDetailLockModals with VAULT_MODES.
+- Add MODAL_MESSAGE_SIZES/ModalMessageSize in constants/types.ts, use them in ModalMessage/LockListModal and pin them in uiLiterals.test.ts.
+- Extract useKeyboardEventHeight(showEvent, hideEvent, enabled) so useKeyboardHeight and useKeyboardInset share listener/reset logic with unchanged APIs; add useKeyboardEventHeight.test.ts (5 cases).
+- Refresh useItemScroll's bottom flag when the viewport grows so a list that now fits or sits at the end re-anchors on the next keyboard open; add a close/grow/reopen regression in useItemScroll.test.ts.
+- Guard AppContext startup photo dedupe with an active flag so unmount during the merge skips the follow-up refresh.
+- Update harness baseline (387 files / 2453 tests) and feature 003 keyboard-anchor requirement for close/grow/reopen.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/constants/domainTokens.ts, ListlyApp/src/constants/limits.ts, ListlyApp/src/constants/routes.ts, ListlyApp/src/constants/types.ts, ListlyApp/src/constants/uiTokens.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/photoReferences.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/tests/database/repoHelpers.test.ts, spec/constitution/3-roadmap.md
+- Add nameExists in repositories/shared.ts and deleteItemsWithPhotos/deleteListsWithPhotos in repositories/photoReferences.ts; use them in listRepo/itemRepo/collectionRepo (including mergeInto photo lookup) with unchanged public APIs.
+- Split constants/types.ts into domainTokens.ts, uiTokens.ts, limits.ts and routes.ts behind a compatibility barrel.
+- Add repoHelpers.test.ts (5 cases) and update harness baseline (388 files / 2458 tests).
+- Phone smoke verified Home counts, Deuda detail header/items/add bar and Fotos summary unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/hooks/useItemCache.ts, ListlyApp/src/hooks/useDragOrder.ts, ListlyApp/src/hooks/useListDetailItemOrdering.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/utils/backupIO.web.ts, ListlyApp/src/hooks/useItemPhotos.ts, ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/src/hooks/useItemFormModal.ts, ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/src/hooks/useMergeFlow.ts, ListlyApp/tests/hooks/useItemCache.test.ts, ListlyApp/tests/hooks/useDragOrder.test.ts, ListlyApp/tests/hooks/useListsDrag.test.ts, ListlyApp/tests/utils/backupIO.web.test.ts, ListlyApp/tests/hooks/useItemPhotos.test.ts, ListlyApp/tests/hooks/useEntityForm.test.ts, ListlyApp/tests/hooks/useItemFormModal.test.ts, ListlyApp/tests/hooks/useLockListForm.test.ts, ListlyApp/tests/hooks/useMergeFlow.test.ts, spec/constitution/3-roadmap.md
+- Add monotonic fetch sequencing to useItemCache so post-clear refetch rows are not overwritten by an older in-flight read; add regression test.
+- Keep useDragOrder optimistic order until reorder/refresh settles, then fall back to the stored order on failure; propagate promises through list detail, lists drag and collection reorder; add regressions.
+- Cancel and remove the web backup picker focus timer on file change so slow FileReader reads are not treated as cancel; add slow-read test.
+- Catch and log committed-photo cleanup failures in useItemPhotos.finalizePhotos so a saved row is not reported as a failed save; add test.
+- Add same-tick submit/confirm ref guards to useEntityForm, useItemFormModal, useLockListForm and useMergeFlow; add useMergeFlow.test.ts (5 cases) and regressions; update harness baseline (389 files / 2470 tests).
+- Phone smoke verified Home counts and Deuda detail/edit modal open+cancel unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] refactor | docs/harnesses.md, ListlyApp/src/constants/layout.ts, ListlyApp/src/constants/uiTokens.ts, ListlyApp/src/utils/listsSelection.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/src/utils/photoSummary.ts, ListlyApp/src/utils/calculatorKeys.ts, ListlyApp/src/utils/photoLibraryBuild.ts, ListlyApp/src/components/CalculatorKeyButton.tsx, ListlyApp/src/components/VaultActionButton.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/InfoModal.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/settings/ConfirmWithTextModal.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/components/ListActionsModal.tsx, ListlyApp/src/components/ListDetailListConfirmModals.tsx, ListlyApp/src/components/ListDetailPickerModals.tsx, ListlyApp/src/components/settings/FlagIcon.tsx, ListlyApp/src/components/settings/flagRenderers.tsx, ListlyApp/src/components/settings/flagShapes.tsx, ListlyApp/tests/constants/uiLiterals.test.ts, ListlyApp/tests/components/settings/flagShapes.test.tsx, spec/constitution/3-roadmap.md
+- Add CALC_KEY_BG_TONES/CALC_KEY_FG_TONES, VAULT_ACTION_VARIANTS and PHOTO_BACKUP_TONES to uiTokens and LISTS_DELETE_INTENTS to listsSelection; adopt across calculator, vault, photo summary, list selection and modal iconTone defaults; use DATA_URI_PREFIX in photoLibraryBuild.
+- Extract shared SenyeraFlag/GalicianFlag/BasqueFlag into settings/flagShapes.tsx used by native FlagIcon and web flagRenderers, removing duplicated SVG drawings.
+- Add flagShapes.test.tsx (5 cases) and pin the new token maps in uiLiterals.test; update harness baseline (390 files / 2476 tests) and layout comment.
+- Phone smoke verified Regional language flags/picker and Deuda More actions modal unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/hooks/useVaultPersistence.ts, ListlyApp/src/hooks/useCollectionDeleteFlow.ts, ListlyApp/src/hooks/useBackupImport.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/src/hooks/useRowReveal.ts, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/database/repositories/shared.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/utils/listDetailState.ts, ListlyApp/src/hooks/useListDetailScreen.tsx, ListlyApp/tests/hooks/useVaultPersistence.test.ts, ListlyApp/tests/hooks/useCollectionDeleteFlow.test.ts, ListlyApp/tests/hooks/useBackupImport.test.ts, ListlyApp/tests/hooks/usePhotoDeleteFlow.test.ts, ListlyApp/tests/hooks/useDataActions.test.ts, ListlyApp/tests/database/sqliteWebPersistence.test.ts, ListlyApp/tests/hooks/useRowReveal.test.ts, ListlyApp/tests/database/repoHelpers.test.ts, ListlyApp/tests/utils/listDetailState.test.ts, spec/constitution/3-roadmap.md
+- Guard vault unlock/changePassphrase against relock races, serialize passphrase rotation on writeQueue and resolve the sealing passphrase when queued saves run; add tests.
+- Refresh collection delete flow after partial failure; add same-tick guards to backup import, data actions and photo delete; add useDataActions.test.ts (5 cases) and regressions.
+- Reschedule SqlJsPersistence flushes for writes in the drain/finally window and make flush await them; add regression.
+- Add a reveal token superseding in-flight reveals in useRowReveal; add regression; refresh the useItemScroll resize comment.
+- Add updateWithTimestamp repo helper and resetToMergedList list-detail util; extend repoHelpers and listDetailState tests; update harness baseline (391 files / 2492 tests).
+- Phone smoke verified Home counts, Deuda detail and Data delete-all confirm open+cancel unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/context/AppContext.tsx, ListlyApp/src/hooks/useVaultPersistence.ts, ListlyApp/src/hooks/useListDetailActions.ts, ListlyApp/src/hooks/listDetailModalProps.ts, ListlyApp/src/components/ListDetailItemConfirmModals.tsx, ListlyApp/src/components/ListDetailListConfirmModals.tsx, ListlyApp/src/hooks/useSelectMode.ts, ListlyApp/src/hooks/useCollectionDeleteFlow.ts, ListlyApp/src/hooks/useBatchItemActions.ts, ListlyApp/src/hooks/useItemEditing.ts, ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/src/hooks/useBackupExport.ts, ListlyApp/src/hooks/usePhotoLibrary.ts, ListlyApp/tests/context/AppContext.test.tsx, ListlyApp/tests/hooks/useVaultPersistence.test.ts, ListlyApp/tests/hooks/useListDetailActions.test.ts, ListlyApp/tests/hooks/useSelectMode.test.ts, ListlyApp/tests/hooks/useCollectionDeleteFlow.test.ts, ListlyApp/tests/hooks/useBatchItemActions.test.ts, ListlyApp/tests/hooks/useItemEditing.test.ts, ListlyApp/tests/hooks/useListsSelection.test.ts, ListlyApp/tests/hooks/useBackupExport.test.ts, ListlyApp/tests/hooks/usePhotoLibrary.test.ts, spec/constitution/3-roadmap.md
+- Sequence AppContext initial/refresh loads so only the newest result applies; unmount invalidates late loads; add race tests.
+- Track vault passphrase version to skip queued saves after rotation+relock and ignore wrong-passphrase after relock; add tests.
+- Add delete-list busy modal state and delete/move same-tick guards; add useListDetailActions.test.ts (5 cases).
+- Add same-tick guards to select mode, collection delete, batch clear, item edit delete, list pin and backup export; add useBatchItemActions.test.ts and useBackupExport.test.ts (5 cases each) and regressions.
+- Invalidate usePhotoLibrary load on unmount; add regression; update harness baseline (394 files / 2516 tests).
+- Phone smoke verified Home counts, Deuda delete-list confirm open+cancel and Data delete-all confirm open+cancel unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/tests/components/VaultUnlockView.test.tsx, spec/constitution/3-roadmap.md
+- Add running ref guard in VaultUnlockView so same-tick unlock/remove-lock actions only run once; add component regression.
+- Update harness baseline (394 files / 2517 tests), roadmap and changelog.
+- Phone smoke verified Home counts and Deuda detail unchanged without writes at OS font scale 1.0.
+
+[2026-12-21] test | docs/harnesses.md, docs/phone-testing.md, ListlyApp/scripts/generate-phone-fixture.mjs, ListlyApp/scripts/fixtures/phone-battery.json, ListlyApp/tests/tooling/phoneBatteryFixture.test.ts, ListlyApp/src/components/PickerModal.tsx, ListlyApp/tests/components/PickerModal.test.tsx, spec/constitution/3-roadmap.md
+- Add deterministic scripts/generate-phone-fixture.mjs and committed scripts/fixtures/phone-battery.json (format 2, schema 11) covering pinned/empty collections, standard/numeric lists with per-list overrides, max values, long notes/names, shared/legacy/missing photos, lock-ready lists and full config; canonical photo names hash the stored base64 string like the app.
+- Add tests/tooling/phoneBatteryFixture.test.ts (5 cases) validating parseBackup, ids/FKs/positions, photo hashes/shared/legacy/missing references, generator drift and battery states.
+- Add docs/phone-testing.md battery checklist and run log; update harness baseline (395 files / 2523 tests) and roadmap.
+- Fix searchable picker rows needing a second tap while the keyboard is open: PickerModal now uses keyboardShouldPersistTaps="handled"; add PickerModal.test.tsx regression.
+- Phone battery on R5CX303MYNH: full pass over upgrade/fresh reset, fixture import, all screens/flows (Home/Lists/Collections/Collection detail, standard/numeric lists, search/sort/select-all/batch/drag/pin/copy/duplicate/merge, Photos/shared owners/missing/viewer/selection, lock/unlock/wrong passphrase/change/remove/background relock, create/edit forms + custom color picker, gallery + camera, Settings, Large + OS 2.0 layouts, export/factory-reset/import round-trip with vault + photos, Delete all lists, restart persistence); original backup restored, test files removed, OS font scale 1.0.
+
+[2026-12-21] fix | ListlyApp/tests/tooling/phoneBatteryFixture.test.ts
+- Normalize checkout line endings in the phone battery fixture drift test so LF Linux checkouts match the CRLF generator output; verified with both CRLF and LF fixture copies.
+
+[2026-12-21] fix | docs/harnesses.md, ListlyApp/src/hooks/useOptionPickerState.ts, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/src/components/settings/OptionPickerEmptyState.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/i18n/it.ts, ListlyApp/tests/hooks/useOptionPickerState.test.ts, ListlyApp/tests/components/settings/OptionPickerEmptyState.test.tsx, ListlyApp/tests/components/NumericFormatPicker.test.tsx, ListlyApp/tests/screens/settings/RegionalScreen.test.tsx, ListlyApp/tests/components/ListDetailModals.test.tsx, ListlyApp/tests/screens/CreateListScreen.test.tsx, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Option pickers confirm only a changed visible draft: useOptionPickerState exposes canConfirm (different from selected and present in visibleOptions), confirm() no-ops otherwise, and OptionPickerModal disables Select via ModalFooter confirmDisabled; returning to the original option, empty search or a search hiding the draft disables Select while Cancel stays available.
+- Add OptionPickerEmptyState: compact centered inline no-results state using the picker's own icon, localized message and searchable-only hint (picker_no_results / picker_no_results_hint added to all 9 language packs via the i18n script), without flex:1 so it fits the keyboard-shrunk modal.
+- Tests: useOptionPickerState canConfirm/no-match/hidden-draft/confirm-no-op cases, new OptionPickerEmptyState.test.tsx (5 cases), NumericFormatPicker disabled/back/empty-state/icon/hint cases, RegionalScreen currency/language disabled + no-results cases, sort and per-list picker assertions; update harness baseline (396 files / 2535 tests), design-system spec and roadmap.
+- Verified on web at 375px (currency/language/separator/per-list currency pickers, no console errors) and on the release APK on R5CX303MYNH (currency/language/sort pickers disabled initial, enabled on change, disabled on return, Spanish no-results state); cancelled without writes and left original data at OS font scale 1.0.
+
+[2026-12-21] fix | ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/components/PickerModal.test.tsx, ListlyApp/tests/components/NumericFormatPicker.test.tsx, docs/harnesses.md, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add an optional top slot to PickerModal rendered between the header and the ScrollView (scroll top margin 0 when top is present; keyboardShouldPersistTaps="handled" stays on the scroll view).
+- Move OptionPickerSearchField into the fixed top slot so the search input stays visible while option rows and the no-results state scroll beneath it.
+- Add PickerModal fixed-top regression and NumericFormatPicker search-outside-scroll assertion; update harness baseline (396 files / 2536 tests), design-system spec and roadmap.
+- Verified on web at 375px (search field position unchanged after scrolling the currency list 300px, not inside a scrollable ancestor, empty state + disabled Select, no console errors) and on the release APK on R5CX303MYNH (search stayed fixed while scrolling the currency list, Spanish no-results state, cancelled without writes, original data at OS font scale 1.0).
+
+[2026-12-21] fix | ListlyApp/src/utils/pickerScroll.ts, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/PickerRow.tsx, ListlyApp/src/components/settings/OptionPickerOptionRow.tsx, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/utils/pickerScroll.test.ts, ListlyApp/tests/components/OptionPickerOptionRow.test.tsx, ListlyApp/tests/components/settings/OptionPickerModal.test.tsx, docs/harnesses.md, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add utils/pickerScroll.ts selectedOptionScrollOffset (visible row no scroll, centered above/below, bottom clamp, content-fits/invalid guards) and its 5-case test.
+- Add optional scrollRef/onScrollLayout/onScrollContentSizeChange props to PickerModal and onLayout forwarding to PickerRow/OptionPickerOptionRow; OptionPickerModal measures the selected row, viewport and content and scrolls the selected option into view once per open when offscreen (instant, centered/clamped), skipping stale filtered renders after the open search reset.
+- Add direct OptionPickerModal.test.tsx (6 scroll-to-selected cases) and OptionPickerOptionRow onLayout test; update harness baseline (398 files / 2548 tests), design-system spec and roadmap.
+- Verified on web at 375px (bottom selected currency reopened scrolled to the row, top currency opened at scrollTop 0, search fixed, no console errors) and on the release APK on R5CX303MYNH (Riyal saudí reopened scrolled into view, Euro reopened at top, currency restored to Euro, data unchanged at OS font scale 1.0).
+
+[2026-12-21] fix | ListlyApp/src/hooks/useOptionPickerState.ts, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/components/settings/OptionPickerModal.test.tsx, docs/harnesses.md, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Reset useOptionPickerState synchronously during render when opening or when selected changes while visible, replacing the passive useResetOnOpen effect so reopened pickers render the full list with an empty search instead of a stale filtered render.
+- Remove the queryRef workaround from OptionPickerModal and ignore undersized/stale content heights (contentHeight must cover the selected row) before consuming the pending open scroll, so layout event order after search + cancel + reopen cannot lose the scroll.
+- Add OptionPickerModal regression for filtered reopen with cleared search and stale content height ordering; update harness baseline (398 files / 2549 tests), design-system spec and roadmap.
+- Verified on web at 375px and on the release APK on R5CX303MYNH: selecting a bottom currency, searching and cancelling, then reopening re-scrolls to the selected currency with the search cleared; currency restored to Euro, data unchanged at OS font scale 1.0, no console errors.
+
+[2026-12-21] refactor | ListlyApp/src/hooks/useSelectedOptionScroll.ts, ListlyApp/src/components/settings/OptionPickerModal.tsx, ListlyApp/tests/hooks/useSelectedOptionScroll.test.ts, docs/harnesses.md, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Extracted the selected-row measurement, viewport/content tracking and once-per-open scroll effect from OptionPickerModal into hooks/useSelectedOptionScroll.ts (scrollRef, onSelectedRowLayout, onScrollLayout, onContentSizeChange); OptionPickerModal keeps props, modal shell, search slot, empty state and footer and only wires the hook handlers.
+- Added useSelectedOptionScroll.test.ts (5 cases) covering offscreen open scroll, visible/consumed no-op, stale content height wait, close/reopen reset and missing row layout; existing OptionPickerModal scroll tests (7 cases) stay integration gates. Baseline 399 files / 2554 tests.
+- Updated harness baseline, design-system spec and roadmap; verified web 375 and release APK phone smoke (selected bottom currency re-scrolls after search+cancel+reopen with cleared search, restored Yuan chino, data unchanged at OS font scale 1.0).
+
+[2026-12-21] fix | ListlyApp/src/hooks/useRowReveal.ts, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/src/components/ListDetailItemRow.tsx, ListlyApp/src/constants/domainErrors.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/access.ts, ListlyApp/src/database/transaction.ts, ListlyApp/src/hooks/useAddItemSubmit.ts, ListlyApp/src/hooks/useItemDraft.ts, ListlyApp/src/hooks/useItemFormModal.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/patches/expo-modules-core+57.0.26.patch, ListlyApp/patches/README.md, ListlyApp/tests/components/ListDetailItemRow.test.tsx, ListlyApp/tests/constants/domainErrors.test.ts, ListlyApp/tests/database/itemCopy.test.ts, ListlyApp/tests/database/itemRepo.test.ts, ListlyApp/tests/database/transaction.test.ts, ListlyApp/tests/hooks/useAddItemSubmit.test.ts, ListlyApp/tests/hooks/useItemFormModal.test.ts, ListlyApp/tests/hooks/useItemScroll.test.ts, ListlyApp/tests/hooks/useRowReveal.test.ts, ListlyApp/tests/hooks/useVaultSession.test.ts, ListlyApp/tests/utils/itemScroll.test.ts, docs/harnesses.md, spec/features/002-db-design/1-spec.md, spec/features/003-list-detail-screen/1-spec.md, spec/constitution/3-roadmap.md
+- Harden new-row reveal in useRowReveal/useItemScroll/ListDetailItemRow: reject zero-height/negative measurements, use measureLayout relative to the content view or validated paired page measurements, wait for stable row and scroll metrics for 4 frames, retry when metrics move, and drop an unstable reveal on timeout instead of scrolling to a stale position; skip/cancel the keyboard-open anchor while a reveal is pending and keep the row ref callback stable.
+- Enforce item-name uniqueness at the write boundary: itemRepo.create/update check case-insensitively within the list inside the transaction and throw DuplicateItemNameError; useVaultSession enforces the same for locked-list add/update; useAddItemSubmit/useItemFormModal map duplicates to the inline item_name_duplicate error without a toast; useAddItemSubmit still resets/reports after a successful insert when post-insert cleanup fails and blocks a rapid resubmit until the draft changes.
+- Backport Expo PR #49807 into patches/expo-modules-core+57.0.26.patch (retain shared-object argument JS objects during async calls) and serialize all database reads/writes through runSerialized as a second defence against the Android NativeDatabase released-handle race; document both fixes in patches/README.md.
+- Add regressions for zero-height/metric-drift/metrics-settle/measureLayout/timeout reveal, pending-reveal keyboard anchor skip, stable row ref, case-insensitive itemRepo create/update uniqueness, vault duplicate rejection, inline duplicate submit/save errors, post-insert cleanup and rapid resubmit, read/write serialization and valid/invalid measurement checks; baseline 399 files / 2574 tests.
+- Verified on web at 375px (8-item temp list scrolled to the last row, duplicate A1 inline error with one row and unchanged count, temp list deleted, no console errors) and on the release APK on R5CX303MYNH (12-item temp list with keyboard Done/hide/rapid toggles always revealed the new row, duplicate A1 inline error with unchanged count and no toast, logcat free of NativeDatabase rejections, temp list deleted, Home counts unchanged, app force-stopped at OS font scale 1.0).
+- Update list-detail and database specs, roadmap and harness baseline.
+
+[2026-12-21] refactor | ListlyApp/src/utils/frame.ts, ListlyApp/src/utils/itemScroll.ts, ListlyApp/src/hooks/useRowReveal.ts, ListlyApp/src/hooks/useItemScroll.ts, ListlyApp/src/hooks/useAddItemSubmit.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/tests/utils/frame.test.ts, ListlyApp/tests/utils/itemScroll.test.ts, docs/harnesses.md, spec/constitution/3-roadmap.md
+- Moved FrameHandle/requestFrame/cancelFrame and the 16ms node fallback from useRowReveal into utils/frame.ts; useRowReveal and useItemScroll import the shared helpers.
+- Extracted measureRevealRow (measureLayout and validated paired page-measure paths) and sameRevealMeasurement (row/metrics stability tolerance) from useRowReveal into utils/itemScroll.ts; the hook keeps refs, timers, retries, timeout and scrolling, and re-exports RevealMetrics.
+- Simplified useAddItemSubmit with one outer try/finally for addingRef/adding cleanup while preserving insert, duplicate, post-insert cleanup and rapid-resubmit behavior.
+- Deduplicated itemRepo create/update uniqueness checks through a local assertUniqueItemName helper.
+- Added tests/utils/frame.test.ts (5 cases) and 5 direct measureRevealRow/sameRevealMeasurement cases in tests/utils/itemScroll.test.ts; existing useRowReveal, useItemScroll, useAddItemSubmit and itemRepo suites stay integration gates. Baseline 400 files / 2584 tests.
+- Updated harness baseline and roadmap; verified non-destructive phone smoke (Home + Deuda detail rendered, cancelled without writes, app force-stopped at OS font scale 1.0).
+
+[2026-12-21] fix | ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/it.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/tests/components/VaultUnlockView.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, docs/harnesses.md, spec/features/027-locked-lists/1-spec.md, spec/constitution/4-design-system.md, spec/constitution/3-roadmap.md
+- Add a warning confirmation modal before removing a list lock in VaultUnlockView: Remove lock opens ConfirmModal with lock-open-outline/warning tone, Cancel keeps the lock screen and passphrase, Confirm runs the existing onRemoveLock path; Unlock stays immediate and wrong passphrases still show inline after confirming.
+- Add list_remove_lock_confirm and list_remove_lock_message to all nine language packs via the i18n script.
+- Update VaultUnlockView.test.tsx (Remove lock opens confirmation without callback, Cancel preserves passphrase/no removal, Confirm forwards once, disabled/same-tick/wrong-passphrase cases) and ListDetailScreen.test.tsx wrong-passphrase removal flow; baseline 400 files / 2586 tests.
+- Update locked-lists spec, design-system modal tone table, roadmap and harness baseline.
+- Verified on web at 375px (temp locked list, Cancel kept lock/passphrase, Confirm removed lock, temp list deleted, no console errors) and on the release APK on R5CX303MYNH (Spanish warning modal, Cancel kept Lista bloqueada, Confirm unlocked, temp list deleted, remaining Home counts unchanged, app force-stopped at OS font scale 1.0, logcat clean).
+
+[2026-12-21] fix | ListlyApp/src/hooks/useDragOrder.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useListsDrag.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/src/hooks/useListsView.ts, ListlyApp/src/hooks/listsSectionProps.ts, ListlyApp/src/hooks/useListsSectionsLayout.ts, ListlyApp/tests/components/ListsView.test.tsx, ListlyApp/tests/hooks/useDragOrder.test.ts, ListlyApp/tests/hooks/useDragSessionHandlers.test.ts, ListlyApp/tests/hooks/useListsDrag.test.ts, ListlyApp/tests/hooks/useListsSectionsLayout.test.tsx, ListlyApp/tests/hooks/useListsView.test.tsx, ListlyApp/tests/hooks/useListsViewData.test.ts
+- Route collection drag end through useDragSessionHandlers (reorderFromDrag/reorder, refresh, endDrag in finally) and own displayCollections/handleCollectionsDragEnd in useListsDrag; useListsViewData keeps filtering and moveCollectionBy.
+- Clear the drag session on unchanged/cancelled drags via useDragOrder onNoReorder and forward onActiveItemDropped to the collections grid so frozen grid keys remeasure without overlapping Home tiles.
+- Add regression tests for collection drag end/unchanged drag clearing isDragging, collections active-item-dropped forwarding, component drag wiring and per-test unmount cleanup; update specs, roadmap and harness baseline (400 files / 2590 tests).
+
+[2026-12-22] fix | ListlyApp/src/components/CollectionSectionTile.tsx, ListlyApp/src/components/EntityTile.tsx, ListlyApp/src/components/TileShell.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/src/components/ListsSectionsContent.tsx, ListlyApp/src/components/RemoveFromCollectionTarget.tsx, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/constants/icons.ts, ListlyApp/src/hooks/dragSessionReducer.ts, ListlyApp/src/hooks/listsSectionProps.ts, ListlyApp/src/hooks/useCollectionTileRenderer.tsx, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useDragZoneHandlers.ts, ListlyApp/src/hooks/useListsDrag.ts, ListlyApp/src/hooks/useListsSectionTiles.tsx, ListlyApp/src/hooks/useListsSectionsLayout.ts, ListlyApp/src/hooks/useListsView.ts, ListlyApp/src/utils/listDragEnd.ts, ListlyApp/src/utils/listsSection.ts, ListlyApp/src/i18n/*.ts, ListlyApp/tests/components/CollectionSectionTile.test.tsx, ListlyApp/tests/components/EntityTile.test.tsx, ListlyApp/tests/components/ListsSectionsContent.test.tsx, ListlyApp/tests/components/ListsView.test.tsx, ListlyApp/tests/hooks/listsSectionProps.test.ts, ListlyApp/tests/hooks/useCollectionTileRenderer.test.tsx, ListlyApp/tests/hooks/useDragSession.test.ts, ListlyApp/tests/hooks/useDragSessionHandlers.test.ts, ListlyApp/tests/hooks/useDragZoneHandlers.test.ts, ListlyApp/tests/hooks/useListsDrag.test.ts, ListlyApp/tests/hooks/useListsSectionTiles.test.tsx, ListlyApp/tests/hooks/useListsSectionsLayout.test.tsx, ListlyApp/tests/hooks/useListsView.test.tsx, ListlyApp/tests/mocks/react-native-sortables.tsx, ListlyApp/tests/utils/listDragEnd.test.ts, ListlyApp/tests/utils/listsSection.test.ts
+- Remove list drag-to-collection zones and hover highlight from collection tiles, plus the Collection-detail remove-from-collection target and its i18n keys, so dragging a list over a collection no longer suggests or performs a drop.
+- Simplify the drag session to reorder-only (list/collection start and endDrag/reset, delete useDragZoneHandlers and listDragEnd) and restore the >1 sort guard on Home and Collection detail; moving lists stays in the list actions menu.
+- Update/remove affected tests and add regression coverage for no drop highlight/move and no remove target; update specs 009/016/018/019/024, roadmap and harness baseline (398 files / 2557 tests).
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useListsDrag.ts, ListlyApp/src/hooks/useListsViewData.ts, ListlyApp/src/hooks/useListsView.ts, ListlyApp/src/hooks/useListsSectionsLayout.ts, ListlyApp/src/hooks/dragSessionReducer.ts, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ListsSections.tsx, ListlyApp/tests/hooks/useListsViewData.test.ts, ListlyApp/tests/hooks/useDragSessionHandlers.test.ts, ListlyApp/tests/hooks/useListsDrag.test.ts, ListlyApp/tests/hooks/useListsView.test.tsx, ListlyApp/tests/hooks/useListsSectionsLayout.test.tsx
+- Move accessible collection moves into useDragSessionHandlers/useListsDrag and make useListsViewData pure scope/filter derivation without repository or refresh dependencies.
+- Read displayCollections, handleCollectionsDragEnd and moveCollectionBy from drag in useListsSectionsLayout and remove duplicated drag props/return fields from ListsView, ListsSections and useListsView.
+- Extract shared persistDragReorder and persistAccessibleMove helpers in useDragSessionHandlers and simplify dragSessionReducer; update tests and harness baseline (398 files / 2558 tests).
+
+[2026-12-22] fix | ListlyApp/src/database/backupFormat.ts, ListlyApp/tests/database/backupFormat.test.ts, ListlyApp/tests/database/backup.test.ts
+- Reject backup snapshots where a vaulted list also has plaintext items rows, preserving the locked-list invariant and preventing remove-lock conflicts or hidden plaintext data on import.
+- Add backupFormat tests for rejecting vault + plaintext items and accepting a vault-only list, plus an applyBackup guard test proving existing data is untouched.
+- Update locked-lists spec, roadmap and harness baseline (398 files / 2561 tests).
+
+[2026-12-22] fix | ListlyApp/src/database/wipe.ts, ListlyApp/src/utils/photoStorage.ts, ListlyApp/tests/database/wipe.test.ts, ListlyApp/tests/utils/photoStorage.test.ts
+- Sweep every stored app photo file during delete-all/factory-reset, including orphan files and legacy vault photos, deduped with item-referenced URIs and deleted only after the wipe commits.
+- Add listStoredPhotoUris to photoStorage and cover stored orphan cleanup, dedupe, failed-wipe preservation and listing failure tolerance in tests.
+- Update content-addressing and settings-sections specs, roadmap and harness baseline (398 files / 2563 tests).
+
+[2026-12-22] fix | ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/src/hooks/useSelectSearchHeader.tsx, ListlyApp/src/hooks/listDetailBodySections.ts, ListlyApp/src/hooks/listDetailBodyProps.ts, ListlyApp/src/components/photos/PhotosHeader.tsx, ListlyApp/tests/components/ListsViewHeader.test.tsx, ListlyApp/tests/components/photos/PhotosHeader.test.tsx, ListlyApp/tests/hooks/listDetailBodySections.test.ts, ListlyApp/tests/hooks/listDetailBodyProps.test.ts, ListlyApp/tests/screens/HomeScreen.test.tsx, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/screens/PhotosScreen.selection.test.tsx
+- Keep the search bar visible and functional in select mode on list, item and photo screens, and allow the header search toggle while selecting.
+- Keep selection and select-all scoped to the filtered visible set and cover search-in-select behavior in header, hook and screen tests.
+- Update bulk-select, selection UX and photos specs, roadmap and harness baseline (398 files / 2568 tests).
+
+[2026-12-22] fix | ListlyApp/src/hooks/useItemEditing.ts, ListlyApp/src/hooks/useItemFormModal.ts, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ListDetailItemEditModal.tsx, ListlyApp/src/hooks/listDetailModalProps.ts, ListlyApp/tests/hooks/useItemEditing.test.ts, ListlyApp/tests/hooks/useItemFormModal.test.ts, ListlyApp/tests/components/ItemFormModal.test.tsx, ListlyApp/tests/components/ListDetailItemEditModal.test.tsx, ListlyApp/tests/components/ListDetailModals.test.tsx, ListlyApp/tests/hooks/listDetailModalProps.test.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx
+- Discard unsaved photos created in the edit-item form after a successful item delete, keeping them and the modal open when the delete fails.
+- Return success/failure from useItemEditing.deleteItem and guard concurrent delete, cancel and submit presses in useItemFormModal.
+- Update item-pictures and list-detail specs, roadmap, changelog and harness baseline (398 files / 2573 tests).
+
+[2026-12-22] fix | ListlyApp/src/database/storage/indexedDb.ts, ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/database/engine.web.ts, ListlyApp/tests/database/indexedDb.test.ts, ListlyApp/tests/database/sqliteWebPersistence.test.ts, ListlyApp/tests/database/sqliteWeb.test.ts
+- Clear the cached IndexedDB open handle on failure/blocked/close/versionchange and failed transaction creation so later operations retry, close late connections from blocked opens and reject blocked requests.
+- Propagate persistent snapshot failures from SqlJsPersistence.flush() while keeping committed statements resolving and background/durability-hook flushes handled.
+- Add indexedDb tests, update persistence tests, db-design spec, roadmap, changelog and harness baseline (399 files / 2582 tests).
+
+[2026-12-22] fix | ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/src/utils/errors.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/tests/hooks/useEntityForm.test.ts, ListlyApp/tests/hooks/useDragSessionHandlers.test.ts, ListlyApp/tests/hooks/useItemFormFields.test.ts, ListlyApp/tests/screens/EditListScreen.test.tsx
+- Catch and log failed debounced duplicate-name checks instead of leaving unhandled rejections.
+- Queue rapid accessible moves so each one computes from the latest order, stops at edges and continues after failed writes.
+- Clear the delayed note-focus scroll timer on unmount and replace it on re-focus.
+- Seed EditListScreen kind/currency/format from the loaded list and remount on list switches, updating specs, roadmap, changelog and harness baseline (399 files / 2591 tests).
+
+[2026-12-22] fix | ListlyApp/src/utils/vaultItems.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/tests/utils/vaultItems.test.ts, ListlyApp/tests/hooks/useVaultSession.test.ts
+- Release legacy/imported vault item photo files after successful unlocked item, selected-item or completed-item deletes, skipping URIs still referenced by remaining vault or plaintext items.
+- Keep vault deletes succeeding when photo cleanup fails by logging the cleanup error, and add pure/helper and hook regression tests.
+- Update locked-lists, item-pictures and photo-content-addressing specs, roadmap, changelog and harness baseline (399 files / 2596 tests).
+
+[2026-12-22] refactor | ListlyApp/src/constants/domainTokens.ts, ListlyApp/src/constants/domainErrors.ts, ListlyApp/src/constants/uiTokens.ts, ListlyApp/src/constants/currencies.ts, ListlyApp/src/hooks/useNumericLayout.ts, ListlyApp/src/hooks/useAddItemBarLayout.ts, ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/src/hooks/useItemRow.ts, ListlyApp/src/hooks/useAddItemSubmit.ts, ListlyApp/src/hooks/useItemFormModal.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/src/components/NumericFieldsLayout.tsx, ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/ModalFooterActions.tsx, ListlyApp/src/utils/photoDeleteTargets.ts, ListlyApp/src/utils/modalFooter.ts, ListlyApp/src/utils/vaultItems.ts, ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/tests/constants/uiLiterals.test.ts
+- Add numeric layout, photo delete target and item duplicate error tokens and replace repeated literals across hooks and components.
+- Derive currency IDs/options and label keys from one definitions table, move modal footer role tokens to uiTokens, and use flag helpers for vault/item checks.
+- Update constants tests, roadmap, changelog and harness baseline (399 files / 2598 tests).
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useVaultSession.ts, ListlyApp/src/hooks/useDragSessionHandlers.ts, ListlyApp/src/hooks/useDragSession.ts, ListlyApp/src/utils/order.ts, ListlyApp/src/utils/listsSection.ts, ListlyApp/src/hooks/useListsSectionTiles.tsx, ListlyApp/src/hooks/useCollectionTileRenderer.tsx, ListlyApp/src/hooks/useListKindFields.ts, ListlyApp/src/screens/CreateListScreen.tsx, ListlyApp/src/screens/EditListScreen.tsx, ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/tests/hooks/useListKindFields.test.ts, ListlyApp/tests/utils/order.test.ts
+- Extract the shared vault delete/release helper and use VaultItemRecord for removal types.
+- Add finishDrag, move PinnableItem/MoveDelta/applyAccessibleMove to utils/order, extract useListKindFields for create/edit list, and add SqlJsPersistence.scheduleFlush.
+- Add helper tests, update roadmap, changelog and harness baseline (400 files / 2604 tests).
+
+[2026-12-22] refactor | ListlyApp/src/database/constants.ts, ListlyApp/src/database/drizzle/schema.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/wipe.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/database/storage/indexedDb.ts, ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/tests/database/indexedDb.test.ts
+- Centralize table names, IndexedDB version and persistence retry attempts in database/constants and use them across schema, backup, wipe, repositories and web storage.
+- Add a sqlNowLocal schema default helper while leaving frozen migration SQL untouched.
+- Update IndexedDB test expectation and refresh roadmap and changelog.
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useBusyGuard.ts, ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/src/hooks/useAddItemSubmit.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/src/hooks/useListDetailActions.ts, ListlyApp/src/hooks/useMergeFlow.ts, ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/tests/hooks/useBusyGuard.test.ts
+- Add useBusyGuard with synchronous isBusy/setBusy and a run wrapper for same-tick async guards.
+- Migrate entity form, add-item, photo delete, data actions, list detail delete, merge flow and lock form hooks while preserving manual busy lifecycles.
+- Add busy guard tests, update roadmap, changelog and harness baseline (401 files / 2609 tests).
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useBackupExport.ts, ListlyApp/src/hooks/useBackupImport.ts, ListlyApp/src/hooks/useBatchItemActions.ts, ListlyApp/src/hooks/useCollectionDeleteFlow.ts, ListlyApp/src/hooks/useItemEditing.ts, ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/src/hooks/useSelectMode.ts, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/hooks/useItemFormModal.ts
+- Migrate the remaining same-tick busy guards to useBusyGuard across backup, batch, collection delete, item editing, list selection, select mode, vault unlock and item form modal hooks.
+- Preserve parent-owned import busy state, delete/save mutual exclusion and all existing error/refresh semantics.
+- Refresh roadmap and changelog; test suite stays green (401 files / 2609 tests).
+
+[2026-12-22] refactor | ListlyApp/src/constants/limits.ts, ListlyApp/src/database/backupSchemas.ts, ListlyApp/src/database/constants.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/hooks/useKeyboardInset.ts, ListlyApp/src/utils/color.ts, ListlyApp/src/utils/formatBytes.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/utils/percent.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoUri.ts, ListlyApp/src/utils/platform.ts, ListlyApp/src/utils/vaultCrypto.native.ts, ListlyApp/src/utils/vaultCrypto.ts, ListlyApp/src/utils/vaultCryptoCore.ts, ListlyApp/tests/database/backupSchemas.test.ts, ListlyApp/tests/utils/percent.test.ts, ListlyApp/tests/utils/platform.test.ts
+- Add shared byte units, config-key/icon-name limits and legacy backup format version; reuse across backup schemas, photo URI validation and byte formatting.
+- Centralize SQLite transaction/rowid SQL, vault key/algorithm/hash constants and platform isIOS; add clampPercent, formatter padding helpers and named WCAG constants.
+- Add percent tests, update backup/platform tests, roadmap and harness baseline (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/constants/domainTokens.ts, ListlyApp/src/constants/icons.ts, ListlyApp/src/constants/layout.ts, ListlyApp/src/constants/typography.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/BatchActionButton.tsx, ListlyApp/src/components/CharCounter.tsx, ListlyApp/src/components/textStyles.ts, ListlyApp/src/components/FormField.tsx, ListlyApp/src/components/TileName.tsx, ListlyApp/src/components/SortChip.tsx, ListlyApp/src/components/ListHeaderActionButton.tsx, ListlyApp/src/components/NumericBadge.tsx, ListlyApp/src/components/TypeBadge.tsx, ListlyApp/src/components/ColorGrid.tsx, ListlyApp/src/components/ColorSwatchButton.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/DetailTitleRow.tsx, ListlyApp/src/components/CollectionDeleteRow.tsx, ListlyApp/src/components/CollectionDeleteOption.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/CalculatorTrigger.tsx, ListlyApp/src/components/settings/OptionalFieldsCard.tsx, ListlyApp/src/components/settings/SettingsSelectRow.tsx, ListlyApp/src/utils/textScale.ts, ListlyApp/tests/components/settings/OptionalFieldsCard.test.tsx, ListlyApp/tests/components/NumericFormatField.test.tsx, ListlyApp/tests/constants/uiLiterals.test.ts
+- Replace remaining typography and icon literals with TYPE_SCALE and ICON_SIZES tokens, sharing LINE_HEIGHT_RATIO across tile names and control heights.
+- Add shared badge, swatch and detail icon-badge size tokens and reuse them across components; tokenize CalculatorTrigger variants and use LIST_VISIBLE_ROWS in CollectionDeleteModal.
+- Update callers, uiLiterals assertions, roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/textStyles.ts, ListlyApp/src/utils/selectionBar.ts, ListlyApp/src/utils/textScale.ts, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/src/components/EntityFormSubmitButton.tsx, ListlyApp/tests/constants/uiLiterals.test.ts
+- Extend SPACING with xxs/xsMid/smMid/mdMid/xxxl steps and derive existing layout spacing aliases from the scale.
+- Derive shared component and utility spacing from SPACING, and replace remaining AddChooserModal, EntityFormActions and EntityFormSubmitButton spacing literals.
+- Update the pinned spacing scale test, roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/components/AddItemBar.tsx, ListlyApp/src/components/AddItemDetailsToggle.tsx, ListlyApp/src/components/AddItemInputRow.tsx, ListlyApp/src/components/AddItemSubmitButton.tsx, ListlyApp/src/components/BatchActionButton.tsx, ListlyApp/src/components/BatchToolbar.tsx, ListlyApp/src/components/CalculatorDisplay.tsx, ListlyApp/src/components/CalculatorKeypad.tsx, ListlyApp/src/components/CalculatorModal.tsx, ListlyApp/src/components/CollectionDeleteModal.tsx, ListlyApp/src/components/CollectionDeleteRow.tsx, ListlyApp/src/components/ColorGrid.tsx, ListlyApp/src/components/ColorPickerModal.tsx, ListlyApp/src/components/DetailActionsSlot.tsx, ListlyApp/src/components/DetailEditButton.tsx, ListlyApp/src/components/DetailHeader.tsx, ListlyApp/src/components/DetailProgressCounterRow.tsx, ListlyApp/src/components/DetailProgressSection.tsx, ListlyApp/src/components/DetailTitleRow.tsx, ListlyApp/src/components/DrawerFooter.tsx, ListlyApp/src/components/DrawerMenuButton.tsx, ListlyApp/src/components/EmptyState.tsx, ListlyApp/src/components/EntityAppearanceFields.tsx, ListlyApp/src/components/EntityForm.tsx, ListlyApp/src/components/EntityNameField.tsx, ListlyApp/src/components/EntityPickerOptionList.tsx, ListlyApp/src/components/EntityTimestampRow.tsx, ListlyApp/src/components/EntityTimestamps.tsx, ListlyApp/src/components/ErrorFallback.tsx, ListlyApp/src/components/FormField.tsx, ListlyApp/src/components/FullscreenViewer.tsx, ListlyApp/src/components/IconGrid.tsx, ListlyApp/src/components/ItemFormAmountField.tsx, ListlyApp/src/components/ItemFormFields.tsx, ListlyApp/src/components/ItemFormFooter.tsx, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ItemFormNameField.tsx, ListlyApp/src/components/ItemFormNoteField.tsx, ListlyApp/src/components/ItemList.tsx, ListlyApp/src/components/ItemRow.tsx, ListlyApp/src/components/ItemRowCheckSlot.tsx, ListlyApp/src/components/ItemRowNumericDetails.tsx, ListlyApp/src/components/ItemRowPreviews.tsx, ListlyApp/src/components/ItemRowTitle.tsx, ListlyApp/src/components/ListDetailBody.tsx, ListlyApp/src/components/LockListFields.tsx, ListlyApp/src/components/LockPassphraseField.tsx
+- Replace spacing literals with SPACING tokens across 47 top-level components A-L, preserving exact values.
+- Handle expression and local-constant spacing in DetailHeader, DrawerFooter, CollectionDeleteModal, ItemFormFields and DetailProgressSection.
+- Refresh roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/components/ModalFooterButton.tsx, ListlyApp/src/components/ModalHeader.tsx, ListlyApp/src/components/NoteViewer.tsx, ListlyApp/src/components/NumericFieldsLayout.tsx, ListlyApp/src/components/NumericFormatTrigger.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/components/PhotoSourceModal.tsx, ListlyApp/src/components/PhotoSourceOption.tsx, ListlyApp/src/components/PickerModal.tsx, ListlyApp/src/components/SearchBar.tsx, ListlyApp/src/components/SectionTitle.tsx, ListlyApp/src/components/SelectAllRow.tsx, ListlyApp/src/components/SelectionActionBar.tsx, ListlyApp/src/components/SelectionActionButton.tsx, ListlyApp/src/components/SortChip.tsx, ListlyApp/src/components/Toast.tsx, ListlyApp/src/components/VaultAcknowledgeRow.tsx, ListlyApp/src/components/VaultActionButton.tsx, ListlyApp/src/components/VaultUnlockFields.tsx, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/components/pickerRowStyles.ts, ListlyApp/src/components/tileStyles.ts
+- Replace spacing literals with SPACING tokens across top-level components M-Z, preserving exact values.
+- Tokenize NumericFieldsLayout metrics, derive SelectAllRow row padding from SPACING and merge the multiline SPACING import in tileStyles.
+- Refresh roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/components/itemFields/itemFieldStyles.ts, ListlyApp/src/components/photos/PhotoItemCard.tsx, ListlyApp/src/components/photos/PhotoSummaryCard.tsx, ListlyApp/src/components/settings/CheckboxRow.tsx, ListlyApp/src/components/settings/ConfirmTextField.tsx, ListlyApp/src/components/settings/OptionPickerSearchField.tsx, ListlyApp/src/components/settings/SelectorInline.tsx, ListlyApp/src/components/settings/SelectorInlineOption.tsx, ListlyApp/src/components/settings/SettingsPickerRow.tsx, ListlyApp/src/components/settings/SettingsPickerTrigger.tsx, ListlyApp/src/components/settings/settingsStyles.ts, ListlyApp/src/navigation/CustomDrawerContent.tsx, ListlyApp/src/navigation/StackHeader.tsx, ListlyApp/src/screens/settings/RegionalScreen.tsx
+- Replace spacing literals with SPACING tokens across settings, photos, itemFields, navigation and settings screens, preserving exact values.
+- Derive ConfirmTextField field spacing from SPACING and merge SPACING into the existing PhotoItemCard and PhotoSummaryCard layout imports.
+- Refresh roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/components/AddItemNumericFields.tsx, ListlyApp/src/components/CharCounter.tsx, ListlyApp/src/components/CopyActions.tsx, ListlyApp/src/components/ItemFormNumericFields.tsx, ListlyApp/src/components/ListHeaderActionButton.tsx, ListlyApp/src/components/NumericFieldsLayout.tsx, ListlyApp/src/components/NumericListFormatFields.tsx, ListlyApp/src/constants/domainTokens.ts, ListlyApp/src/hooks/useItemFormFields.ts, ListlyApp/src/hooks/usePhotoPicker.ts, ListlyApp/src/screens/settings/RegionalScreen.tsx, ListlyApp/src/utils/amountFormat.ts, ListlyApp/src/utils/calcExpression.ts, ListlyApp/src/utils/calculator.ts, ListlyApp/src/utils/listDetailProgress.ts, ListlyApp/src/utils/modalShell.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/utils/percent.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/tests/constants/uiLiterals.test.ts, ListlyApp/tests/utils/percent.test.ts, ListlyApp/tests/tooling/spacing.test.ts
+- Replace remaining local spacing constants with SPACING and centralize amount decimal separators and percent constants across formatting, calculator and progress utilities.
+- Add NUMERIC_FIELDS_VARIANTS and SETTINGS_PICKERS tokens, local photo-picker constants, and a tooling guard for raw non-zero spacing literals.
+- Update token tests, roadmap and harness baseline (403 files / 2613 tests).
+
+[2026-12-22] fix | ListlyApp/src/components/ListsView.tsx, ListlyApp/src/hooks/useListDetailSearchSelection.ts, ListlyApp/src/hooks/useListsSelectionActions.ts, ListlyApp/src/hooks/useListsView.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/tests/components/ListsView.test.tsx, ListlyApp/tests/components/ListsViewReorder.test.tsx, ListlyApp/tests/hooks/useListDetailItemControls.test.tsx, ListlyApp/tests/hooks/useListDetailSearchSelection.test.tsx, ListlyApp/tests/hooks/useListsSelectionActions.test.ts, ListlyApp/tests/hooks/useListsView.test.tsx, ListlyApp/tests/screens/CollectionDetailScreen.test.tsx, ListlyApp/tests/screens/HomeScreen.test.tsx, ListlyApp/tests/screens/ListDetailScreen.test.tsx, ListlyApp/tests/screens/ListsScreen.test.tsx
+- Reconcile list-detail item selection with the filtered item ids while select mode is active.
+- Reconcile selected collections and pass list/collection reconciliation callbacks through ListsView/useListsView so hidden selections are dropped.
+- Add regression tests, update roadmap and harness baseline (403 files / 2616 tests).
+
+[2026-12-22] fix | ListlyApp/src/utils/search.ts, ListlyApp/tests/utils/search.test.ts
+- Combine list name and item names into one multi-term haystack in filterListsByQuery so queries like 'groceries milk' match.
+- Add cross-field multi-term list search tests; suite stays green (403 files / 2616 tests).
+
+[2026-12-22] fix | ListlyApp/src/components/ListDetailSearchBar.tsx, ListlyApp/src/components/ListsView.tsx, ListlyApp/src/components/ListsViewHeader.tsx, ListlyApp/src/components/SearchBar.tsx, ListlyApp/src/components/SelectSearchHeader.tsx, ListlyApp/src/components/photos/PhotosHeader.tsx, ListlyApp/src/components/settings/OptionPickerSearchField.tsx, ListlyApp/src/hooks/listDetailBodyProps.ts, ListlyApp/src/hooks/listDetailBodySections.ts, ListlyApp/src/hooks/useListDetailScreen.tsx, ListlyApp/src/hooks/usePhotosScreen.tsx, ListlyApp/src/i18n/ca.ts, ListlyApp/src/i18n/de.ts, ListlyApp/src/i18n/en.ts, ListlyApp/src/i18n/es.ts, ListlyApp/src/i18n/eu.ts, ListlyApp/src/i18n/fr.ts, ListlyApp/src/i18n/gl.ts, ListlyApp/src/i18n/it.ts, ListlyApp/src/i18n/pt.ts, ListlyApp/src/screens/CollectionDetailScreen.tsx, ListlyApp/src/screens/ListsScreenBase.tsx, ListlyApp/src/screens/PhotosScreen.tsx, ListlyApp/tests/components/ListDetailBody.test.tsx, ListlyApp/tests/components/ListDetailSearchBar.test.tsx, ListlyApp/tests/components/ListsView.test.tsx, ListlyApp/tests/components/ListsViewHeader.test.tsx, ListlyApp/tests/components/ListsViewReorder.test.tsx, ListlyApp/tests/components/NumericFormatPicker.test.tsx, ListlyApp/tests/components/SearchBar.test.tsx, ListlyApp/tests/components/photos/PhotosHeader.test.tsx, ListlyApp/tests/components/settings/OptionPickerSearchField.test.tsx, ListlyApp/tests/hooks/listDetailBodyProps.test.ts, ListlyApp/tests/hooks/listDetailBodySections.test.ts, ListlyApp/src/components/SearchClearButton.tsx, ListlyApp/tests/components/SearchClearButton.test.tsx, ListlyApp/tests/components/SelectSearchHeader.test.tsx
+- Add shared SearchClearButton used by SearchBar and OptionPickerSearchField, shown only when the query has text and clearing text without closing search or the picker.
+- Remove the duplicate in-field close control and dead close callbacks; keep closing search on the header toggle and label it Close while active.
+- Add common_clear_search to all nine language packs, new component tests and updated search/picker/body tests; update specs, roadmap and harness baseline (405 files / 2629 tests).
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/src/hooks/useListDetailSearchSelection.ts, ListlyApp/src/utils/search.ts, ListlyApp/tests/hooks/useListDetailItemControls.test.tsx, ListlyApp/tests/hooks/useListDetailScreen.test.tsx, ListlyApp/tests/hooks/useListDetailSearchSelection.test.tsx
+- Remove dead openSearch/closeSearch return fields from list-detail search hooks while keeping internal header and handleAdded close behavior.
+- Parse the search query once in searchHidesItem and reuse matchesTerms.
+- Update hook test assertions/mocks and roadmap; suite stays green at 405 files / 2629 tests.
+
+[2026-12-22] fix | ListlyApp/src/components/SearchBar.tsx, ListlyApp/src/components/settings/OptionPickerSearchField.tsx, ListlyApp/src/database/drizzle/proxy.ts, ListlyApp/src/hooks/useBackupExport.ts, ListlyApp/src/hooks/usePhotoSection.ts, ListlyApp/tests/hooks/useBackupExport.test.ts, ListlyApp/tests/hooks/usePhotoSection.test.ts, ListlyApp/src/hooks/useSearchClear.ts, ListlyApp/tests/hooks/useSearchClear.test.ts
+- Add useSearchClear so SearchBar and OptionPickerSearchField clear text and refocus their inputs.
+- Guard the Android backup share alert action with the busy guard and handle rejected photo-section callbacks through runSafely/logError.
+- Remove the unused runResultOf Drizzle helper; add hook/guard/rejection tests and update specs, roadmap and harness baseline (406 files / 2636 tests).
+
+[2026-12-23] docs | AGENTS.md, README.ca.md, README.de.md, README.es.md, README.eu.md, README.fr.md, README.gl.md, README.it.md, README.md, README.pt.md, docs/assets.md, docs/harnesses.md, docs/programming-concepts.md, docs/upgrade-testing.md, spec/constitution/1-mission.md, spec/constitution/2-tech-stack.md, spec/constitution/5-validations.md, spec/constitution/6-screens.md, spec/constitution/7-platform-differences.md, spec/features/002-db-design/1-spec.md
+- Sync all 9 READMEs with the current feature set (Photos library, calculator, quantity stepper, Money format, photo backup/vaults, metadata, selection UX), fix the six stale 1.2.0 version rows to 1.3.0, and refresh tech-stack, commands and project layout.
+- Update AGENTS, tech-stack, mission, validation, screens and platform-difference docs for Expo 57.0.34, schema 11, current modules/repositories/limits, Photos, and remove stale web splash documentation.
+- Refresh harness docs (sharp devDependency, tooling guards, generic E2E note), programming concepts (drawer, snake_case keys, FlatList, ScreenShell, CNG) and the database design spec to schema 11.
+
+[2026-12-23] chore | AGENTS.md, ListlyApp/app.json, ListlyApp/package-lock.json, ListlyApp/package.json, ListlyApp/scripts/screenshots/fixture.json, ListlyApp/scripts/screenshots/manifest.mjs, ListlyApp/tests/database/upgrade.test.ts, ListlyApp/tests/tooling/screenshots.test.ts, README.ca.md, README.de.md, README.es.md, README.eu.md, README.fr.md, README.gl.md, README.it.md, README.md, README.pt.md, docs/harnesses.md, docs/screenshots.md, docs/upgrade-testing.md, spec/constitution/3-roadmap.md, ListlyApp/tests/fixtures/upgrade/v1.3.0.sql, images/screenshots/v1.3.0-*.png, images/screenshots/v1.4.0-*.png
+- Bump the app to 1.4.0 (versionCode 5, iOS buildNumber 1.4.0) across app.json, package.json, package-lock.json and the 9 README version rows.
+- Enrich the screenshot fixture to schema 11 with entity updated_at timestamps, 4 photo-bearing items / 3 distinct data-URI photos (one shared) and replace the book title with The Hitchhiker's Guide to the Galaxy.
+- Add the Photos screen screenshot (07-e-photos), recapture the 24-screen v1.4.0 set, remove v1.3.0 images, and update READMEs, screenshot docs, AGENTS and harness baseline (406 files / 2639 tests).
+- Add the frozen v1.3.0 schema-10 upgrade fixture and tests, update upgrade-testing docs and add the Release 1.4.0 roadmap entry.

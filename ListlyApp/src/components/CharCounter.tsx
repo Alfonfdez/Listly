@@ -1,11 +1,8 @@
 import { StyleSheet, Text } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-
-const COUNTER_FONT_SIZE = 11;
-const COUNTER_MARGIN_TOP = 2;
-const COUNTER_FONT_WEIGHT = '500';
-const AT_MAX_FONT_WEIGHT = '700';
+import { SPACING } from '../constants/layout';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 
 interface Props {
   current: number;
@@ -19,7 +16,7 @@ interface Props {
  * only moment the field stops accepting input, so it reads as "you can't type
  * more" rather than "this is invalid".
  */
-export default function CharCounter({ current, max, fontSize = COUNTER_FONT_SIZE }: Props) {
+export default function CharCounter({ current, max, fontSize = TYPE_SCALE.micro }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
   const atMax = current >= max;
@@ -29,7 +26,7 @@ export default function CharCounter({ current, max, fontSize = COUNTER_FONT_SIZE
         styles.counter,
         {
           color: atMax ? c.red : c.textSecondary,
-          fontWeight: atMax ? AT_MAX_FONT_WEIGHT : COUNTER_FONT_WEIGHT,
+          fontWeight: atMax ? FONT_WEIGHT.bold : FONT_WEIGHT.medium,
           fontSize: fs(fontSize),
         },
       ]}
@@ -44,6 +41,6 @@ export default function CharCounter({ current, max, fontSize = COUNTER_FONT_SIZE
 const styles = StyleSheet.create({
   counter: {
     textAlign: 'right',
-    marginTop: COUNTER_MARGIN_TOP,
+    marginTop: SPACING.xxs,
   },
 });

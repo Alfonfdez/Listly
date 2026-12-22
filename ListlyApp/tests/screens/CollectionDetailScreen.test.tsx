@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { render } from '@testing-library/react-native';
+import { render, fireEvent, within, waitFor, act } from '@testing-library/react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import CollectionDetailScreen from '../../src/screens/CollectionDetailScreen';
@@ -26,7 +26,11 @@ const { collectionRepositoryMock, selectMocks, nav } = vi.hoisted(() => ({
     deleteMany: vi.fn(),
   },
   selectMocks: {
+    selectMode: false,
+    selectedIds: new Set<number>(),
     toggleSelectMode: vi.fn(),
+    setSelection: vi.fn(),
+    toggleSelectAll: vi.fn(),
   },
   nav: {
     setOptions: vi.fn(),
@@ -46,15 +50,19 @@ vi.mock('../../src/database', () => ({
 
 vi.mock('../../src/hooks/useSelectMode', () => ({
   useSelectMode: () => ({
-    selectMode: false,
-    selectedIds: new Set(),
+    selectMode: selectMocks.selectMode,
+    selectedIds: selectMocks.selectedIds,
     toggleItem: vi.fn(),
+    allSelected: vi.fn(() => false),
+    setSelection: selectMocks.setSelection,
+    toggleSelectAll: selectMocks.toggleSelectAll,
     toggleSelectMode: selectMocks.toggleSelectMode,
     exitSelectMode: vi.fn(),
     deleteConfirmVisible: false,
     openDeleteConfirm: vi.fn(),
     closeDeleteConfirm: vi.fn(),
     confirmDelete: vi.fn(),
+    reconcileSelection: vi.fn(),
   }),
 }));
 
@@ -95,7 +103,11 @@ describe('CollectionDetailScreen', () => {
     nav.setOptions.mockReset();
     nav.goBack.mockReset();
     nav.navigate.mockReset();
+    selectMocks.selectMode = false;
+    selectMocks.selectedIds = new Set();
     selectMocks.toggleSelectMode.mockReset();
+    selectMocks.setSelection.mockReset();
+    selectMocks.toggleSelectAll.mockReset();
     setCollections([COLLECTION]);
     setListsByCollectionId(new Map([[10, LISTS]]));
   });
@@ -106,6 +118,32 @@ describe('CollectionDetailScreen', () => {
     expect(view.getByText('Groceries')).toBeTruthy();
     expect(view.getByText('Errands')).toBeTruthy();
     expect(view.getByText('2/5')).toBeTruthy();
+  });
+
+  it('offers select-all for the member lists', async () => {
+    selectMocks.selectMode = true;
+    const view = await render(<CollectionDetailScreen />);
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('2 items')).toBeTruthy();
+
+    fireEvent.press(row);
+    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1, 2], []);
+  });
+
+  it('keeps search visible and filters the select-all set in select mode', async () => {
+    selectMocks.selectMode = true;
+    const view = await renderWithHeader();
+    fireEvent.press(view.getByLabelText('Search'));
+    const searchInput = await view.findByPlaceholderText('Search lists and items...');
+    await act(async () => {
+      searchInput.props.onChangeText('Groc');
+    });
+
+    await waitFor(() => expect(view.queryByText('Errands')).toBeNull());
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('1 item')).toBeTruthy();
+    await fireEvent.press(row);
+    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1], []);
   });
 
   it('renders exactly one screen shell (no nested safe-area inset)', async () => {

@@ -1,29 +1,31 @@
-import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TextInput, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { useLabels } from '../hooks/useLabels';
+import { useSearchClear } from '../hooks/useSearchClear';
+import SearchClearButton from './SearchClearButton';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   placeholder: string;
   value: string;
   onChangeText: (text: string) => void;
-  onClose: () => void;
   autoFocus?: boolean;
 }
 
-export default function SearchBar({ placeholder, value, onChangeText, onClose, autoFocus = false }: Props) {
+export default function SearchBar({ placeholder, value, onChangeText, autoFocus = false }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-  const labels = useLabels();
+  const { inputRef, handleClear } = useSearchClear(onChangeText);
 
   return (
     <View style={[styles.container, { backgroundColor: c.surface, borderColor: c.border }]}>
       <Ionicons name={ICONS.search} size={ICON_SIZES.md} color={c.textSecondary} style={styles.icon} />
       <TextInput
+        ref={inputRef}
         style={[styles.input, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}
         placeholder={placeholder}
         placeholderTextColor={c.textSecondary}
@@ -31,9 +33,12 @@ export default function SearchBar({ placeholder, value, onChangeText, onClose, a
         onChangeText={onChangeText}
         autoFocus={autoFocus}
       />
-      <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel={labels.common_close}>
-        <Ionicons name={ICONS.closeCircle} size={ICON_SIZES.md} color={c.textSecondary} />
-      </TouchableOpacity>
+      {value.length > 0 ? (
+        <SearchClearButton
+          onClear={handleClear}
+          style={styles.clearButton}
+        />
+      ) : null}
     </View>
   );
 }
@@ -44,17 +49,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    marginBottom: 16,
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.lg,
   },
   icon: {
-    marginRight: 8,
+    marginRight: SPACING.sm,
   },
   input: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
   },
-  closeButton: {
-    marginLeft: 8,
+  clearButton: {
+    marginLeft: SPACING.sm,
   },
 });

@@ -59,14 +59,23 @@ describe('collectionRepo', () => {
 
   it('deleteMany with move mode unlinks member lists and removes the collections', async () => {
     const { collectionId, insideIds, freeId } = await seedCollection(b);
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync(
+      "UPDATE lists SET updated_at = '2020-01-01 00:00:00' WHERE id IN (?, ?, ?)",
+      insideIds[0],
+      insideIds[1],
+      freeId,
+    );
 
     await b.collections.deleteMany([collectionId], 'move');
 
     expect(await b.collections.get(collectionId)).toBeNull();
     for (const id of insideIds) {
       expect((await b.lists.get(id))?.collection_id).toBeNull();
+      expect((await b.lists.get(id))?.updated_at).not.toBe('2020-01-01 00:00:00');
     }
     expect((await b.lists.get(freeId))?.collection_id).toBeNull();
+    expect((await b.lists.get(freeId))?.updated_at).toBe('2020-01-01 00:00:00');
     const lists = await b.lists.list();
     expect(lists).toHaveLength(3);
     // The moved lists are appended after the existing standalone list instead
@@ -195,5 +204,35 @@ describe('collectionRepo', () => {
 
     expect((await b.collections.get(pinned.id))?.pinned).toBe(0);
     expect((await b.collections.list()).map(c => c.name)).toEqual(['One', 'Two', 'Three']);
+  });
+});
+
+describe('collectionRepo.updated_at', () => {
+  const SENTINEL = '2020-01-01 00:00:00';
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('starts null, stamps metadata edits and ignores pin', async () => {
+    const collection = await b.collections.create({ name: 'Box', color: '#A855F7', icon: 'folder-outline' });
+    expect((await b.collections.get(collection.id))?.updated_at).toBeNull();
+
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync('UPDATE collections SET updated_at = ? WHERE id = ?', SENTINEL, collection.id);
+    await b.collections.update(collection.id, { name: 'Renamed' });
+
+    const edited = await b.collections.get(collection.id);
+    expect(edited?.updated_at).not.toBe(SENTINEL);
+    expect(edited?.created_at).toBe(collection.created_at);
+
+    await db.runAsync('UPDATE collections SET updated_at = ? WHERE id = ?', SENTINEL, collection.id);
+    await b.collections.setPinned(collection.id, true);
+    expect((await b.collections.get(collection.id))?.updated_at).toBe(SENTINEL);
   });
 });

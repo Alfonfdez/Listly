@@ -1,22 +1,25 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { useLabels } from '../../hooks/useLabels';
-import { TEXT_SIZES, THEMES, type TextSize, type Theme } from '../../constants/types';
+import { TEXT_SIZES, THEMES, type IconName, type TextSize, type Theme } from '../../constants/types';
 import ScreenShell from '../../components/ScreenShell';
 import SettingsSection from '../../components/settings/SettingsSection';
+import SettingsScrollView from '../../components/settings/SettingsScrollView';
 import SelectorInline, { type Option } from '../../components/settings/SelectorInline';
-import { settingsStyles } from '../../components/settings/settingsStyles';
-import { TYPE_SCALE } from '../../constants/typography';
-import { ICON_SIZES } from '../../constants/icons';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
+import { ICONS, ICON_SIZES } from '../../constants/icons';
+
+const SIZE_PREVIEW_LARGE_FONT_SIZE = 19;
+const SIZE_PREVIEW_LINE_HEIGHT = 20;
 
 export default function AppearanceScreen() {
   const { config, activeColors: c, updateConfig } = useConfig();
   const fs = useFontSize();
   const labels = useLabels();
 
-  const icon = (name: keyof typeof Ionicons.glyphMap) => (
+  const icon = (name: IconName) => (
     <Ionicons name={name} size={ICON_SIZES.xs} color={c.text} />
   );
 
@@ -27,19 +30,19 @@ export default function AppearanceScreen() {
   );
 
   const themeOptions: Option<Theme>[] = [
-    { label: labels.theme_dark, value: THEMES.dark, icon: icon('moon') },
-    { label: labels.theme_light, value: THEMES.light, icon: icon('sunny') },
-    { label: labels.theme_system, value: THEMES.system, icon: icon('phone-portrait-outline') },
+    { label: labels.theme_dark, value: THEMES.dark, icon: icon(ICONS.themeDark) },
+    { label: labels.theme_light, value: THEMES.light, icon: icon(ICONS.themeLight) },
+    { label: labels.theme_system, value: THEMES.system, icon: icon(ICONS.themeSystem) },
   ];
   const sizeOptions: Option<TextSize>[] = [
     { label: labels.size_small, value: TEXT_SIZES.small, icon: sizeIcon(fs(TYPE_SCALE.micro)) },
     { label: labels.size_medium, value: TEXT_SIZES.medium, icon: sizeIcon(fs(TYPE_SCALE.control)) },
-    { label: labels.size_large, value: TEXT_SIZES.large, icon: sizeIcon(fs(19)) },
+    { label: labels.size_large, value: TEXT_SIZES.large, icon: sizeIcon(fs(SIZE_PREVIEW_LARGE_FONT_SIZE)) },
   ];
 
   return (
     <ScreenShell>
-      <ScrollView style={settingsStyles.container} contentContainerStyle={settingsStyles.content}>
+      <SettingsScrollView>
         <SettingsSection title={labels.settings_theme}>
           <SelectorInline
             options={themeOptions}
@@ -55,14 +58,14 @@ export default function AppearanceScreen() {
             onSelect={textSize => void updateConfig({ textSize })}
           />
         </SettingsSection>
-      </ScrollView>
+      </SettingsScrollView>
     </ScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
   sizeIcon: {
-    fontWeight: '700',
-    lineHeight: 20,
+    fontWeight: FONT_WEIGHT.bold,
+    lineHeight: SIZE_PREVIEW_LINE_HEIGHT,
   },
 });

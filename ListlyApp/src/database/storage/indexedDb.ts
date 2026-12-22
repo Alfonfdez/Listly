@@ -1,5 +1,5 @@
 import { DB_FILE_KEY, type DatabaseStorage } from '../sqliteWeb';
-import { DATABASE_NAME, DB_STORE_NAME } from '../constants';
+import { DATABASE_NAME, DB_STORE_NAME, INDEXED_DB_VERSION } from '../constants';
 
 interface OpenHandle {
   db: IDBDatabase | null;
@@ -8,35 +8,75 @@ interface OpenHandle {
 
 let open: OpenHandle | null = null;
 
+function dropOpen(handle: OpenHandle): void {
+  if (open === handle) open = null;
+}
+
 function openDatabase(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
-  if (!open) {
-    const handle: OpenHandle = { db: null, promise: Promise.resolve(null) };
-    handle.promise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DATABASE_NAME, 1);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains(DB_STORE_NAME)) {
-          db.createObjectStore(DB_STORE_NAME);
-        }
-      };
-      request.onsuccess = () => {
-        handle.db = request.result;
-        resolve(request.result);
-      };
-      request.onerror = () => {
-        reject(request.error ?? new Error('Failed to open IndexedDB'));
-      };
-    });
-    open = handle;
+  if (open) return open.promise;
+  let request: IDBOpenDBRequest;
+  try {
+    request = indexedDB.open(DATABASE_NAME, INDEXED_DB_VERSION);
+  } catch (error) {
+    return Promise.reject(error);
   }
-  return open.promise;
+  const handle: OpenHandle = { db: null, promise: Promise.resolve(null) };
+  handle.promise = new Promise<IDBDatabase>((resolve, reject) => {
+    let settled = false;
+    const fail = (error: unknown) => {
+      if (settled) return;
+      settled = true;
+      dropOpen(handle);
+      reject(error);
+    };
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(DB_STORE_NAME)) {
+        db.createObjectStore(DB_STORE_NAME);
+      }
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      if (settled) {
+        // A blocked attempt already rejected and cleared the cache; close the
+        // late connection instead of leaking it.
+        db.close();
+        return;
+      }
+      settled = true;
+      handle.db = db;
+      db.onversionchange = () => {
+        db.close();
+        dropOpen(handle);
+      };
+      db.onclose = () => {
+        dropOpen(handle);
+      };
+      resolve(db);
+    };
+    request.onerror = () => {
+      fail(request.error ?? new Error('Failed to open IndexedDB'));
+    };
+    request.onblocked = () => {
+      fail(new Error('IndexedDB open blocked'));
+    };
+  });
+  open = handle;
+  return handle.promise;
 }
 
 function objectStore(mode: IDBTransactionMode): Promise<IDBObjectStore | null> {
   return openDatabase().then((db) => {
     if (!db) return null;
-    return db.transaction(DB_STORE_NAME, mode).objectStore(DB_STORE_NAME);
+    try {
+      return db.transaction(DB_STORE_NAME, mode).objectStore(DB_STORE_NAME);
+    } catch (error) {
+      // A closed or version-changed connection cannot be reused; drop it so
+      // the next operation reopens.
+      if (open?.db === db) open = null;
+      throw error;
+    }
   });
 }
 

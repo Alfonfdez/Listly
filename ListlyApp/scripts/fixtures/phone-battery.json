@@ -1,0 +1,625 @@
+{
+  "app": "Listly",
+  "kind": "backup",
+  "formatVersion": 2,
+  "exportedAt": "2026-12-21T10:00:00.000Z",
+  "schema": 11,
+  "data": {
+    "collections": [
+      {
+        "id": 1,
+        "name": "Home",
+        "color": "#22D3EE",
+        "icon": "home-outline",
+        "created_at": "2026-12-01 09:00:00",
+        "position": 0,
+        "pinned": 1,
+        "updated_at": "2026-12-02 10:30:00"
+      },
+      {
+        "id": 2,
+        "name": "Work",
+        "color": "#A855F7",
+        "icon": "briefcase-outline",
+        "created_at": "2026-12-01 09:05:00",
+        "position": 1,
+        "pinned": 0,
+        "updated_at": null
+      },
+      {
+        "id": 3,
+        "name": "Empty collection",
+        "color": "#34D399",
+        "icon": "albums-outline",
+        "created_at": "2026-12-01 09:10:00",
+        "position": 2,
+        "pinned": 0,
+        "updated_at": null
+      },
+      {
+        "id": 4,
+        "name": "Long collection name for wrapping checks",
+        "color": "#FBBF24",
+        "icon": "star-outline",
+        "created_at": "2026-12-01 09:15:00",
+        "position": 3,
+        "pinned": 0,
+        "updated_at": null
+      }
+    ],
+    "lists": [
+      {
+        "id": 1,
+        "name": "Groceries",
+        "color": "#34D399",
+        "icon": "cart-outline",
+        "created_at": "2026-12-01 10:00:00",
+        "position": 0,
+        "pinned": 1,
+        "kind": "standard",
+        "collection_id": 1,
+        "currency": null,
+        "amount_format": null,
+        "updated_at": "2026-12-03 11:45:00"
+      },
+      {
+        "id": 2,
+        "name": "Budget",
+        "color": "#F87171",
+        "icon": "wallet-outline",
+        "created_at": "2026-12-01 10:05:00",
+        "position": 1,
+        "pinned": 0,
+        "kind": "numeric",
+        "collection_id": 1,
+        "currency": "currency_usd",
+        "amount_format": "dot",
+        "updated_at": null
+      },
+      {
+        "id": 3,
+        "name": "Packing",
+        "color": "#FBBF24",
+        "icon": "briefcase-outline",
+        "created_at": "2026-12-01 10:10:00",
+        "position": 0,
+        "pinned": 0,
+        "kind": "standard",
+        "collection_id": 2,
+        "currency": null,
+        "amount_format": null,
+        "updated_at": null
+      },
+      {
+        "id": 4,
+        "name": "Someday",
+        "color": "#38BDF8",
+        "icon": "star-outline",
+        "created_at": "2026-12-01 10:15:00",
+        "position": 0,
+        "pinned": 1,
+        "kind": "standard",
+        "collection_id": null,
+        "currency": null,
+        "amount_format": null,
+        "updated_at": null
+      },
+      {
+        "id": 5,
+        "name": "Books to read",
+        "color": "#A78BFA",
+        "icon": "book-outline",
+        "created_at": "2026-12-01 10:20:00",
+        "position": 1,
+        "pinned": 0,
+        "kind": "standard",
+        "collection_id": null,
+        "currency": null,
+        "amount_format": null,
+        "updated_at": null
+      },
+      {
+        "id": 6,
+        "name": "Fuel",
+        "color": "#22D3EE",
+        "icon": "wallet-outline",
+        "created_at": "2026-12-01 10:25:00",
+        "position": 2,
+        "pinned": 0,
+        "kind": "numeric",
+        "collection_id": null,
+        "currency": null,
+        "amount_format": null,
+        "updated_at": null
+      },
+      {
+        "id": 7,
+        "name": "Locked diary",
+        "color": "#F472B6",
+        "icon": "heart-outline",
+        "created_at": "2026-12-01 10:30:00",
+        "position": 3,
+        "pinned": 0,
+        "kind": "standard",
+        "collection_id": null,
+        "currency": null,
+        "amount_format": null,
+        "updated_at": null
+      },
+      {
+        "id": 8,
+        "name": "To lock",
+        "color": "#A3E635",
+        "icon": "list-outline",
+        "created_at": "2026-12-01 10:35:00",
+        "position": 4,
+        "pinned": 0,
+        "kind": "standard",
+        "collection_id": null,
+        "currency": null,
+        "amount_format": null,
+        "updated_at": null
+      }
+    ],
+    "items": [
+      {
+        "id": 1,
+        "list_id": 1,
+        "name": "Milk",
+        "checked": 1,
+        "note": "Semi-skimmed, two bottles",
+        "position": 0,
+        "created_at": "2026-12-01 11:00:00",
+        "updated_at": "2026-12-02 08:00:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 2,
+        "list_id": 1,
+        "name": "Sourdough bread",
+        "checked": 0,
+        "note": "Ask for the seeded loaf",
+        "position": 1,
+        "created_at": "2026-12-01 11:05:00",
+        "updated_at": "2026-12-01 11:05:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 3,
+        "list_id": 1,
+        "name": "Organic bananas and seasonal fruit basket for the weekend",
+        "checked": 0,
+        "note": "Line one of a long note that should scroll inside the viewer.\nLine two with more details and a second paragraph.\nLine three.\nLine four.\nLine five.",
+        "position": 2,
+        "created_at": "2026-12-01 11:10:00",
+        "updated_at": "2026-12-01 11:10:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 4,
+        "list_id": 1,
+        "name": "Eggs",
+        "checked": 1,
+        "note": null,
+        "position": 3,
+        "created_at": "2026-12-01 11:15:00",
+        "updated_at": "2026-12-01 11:15:00",
+        "pictures": "[\"file:///data/user/0/com.listly.app/files/item_photo_dbc684a608910c98f4e204eda1f5e0c9b4b1900dbb07297ac9a9ba5a5ceb5419.jpg\",\"file:///data/user/0/com.listly.app/files/item_photo_4436e72156f9c459852ca212b696e353915459028e6a8eece0163f76da16c737.jpg\",\"file:///data/user/0/com.listly.app/files/item_photo_c80f818a45de359f5ec3a154d5eee53c26b46ef73b9757166583587805576634.jpg\"]",
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 5,
+        "list_id": 1,
+        "name": "Coffee beans",
+        "checked": 1,
+        "note": "Shared photo item",
+        "position": 4,
+        "created_at": "2026-12-01 11:20:00",
+        "updated_at": "2026-12-01 11:20:00",
+        "pictures": "[\"file:///data/user/0/com.listly.app/files/item_photo_dbc684a608910c98f4e204eda1f5e0c9b4b1900dbb07297ac9a9ba5a5ceb5419.jpg\"]",
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 6,
+        "list_id": 1,
+        "name": "Olive oil",
+        "checked": 0,
+        "note": null,
+        "position": 5,
+        "created_at": "2026-12-01 11:25:00",
+        "updated_at": "2026-12-01 11:25:00",
+        "pictures": "[\"file:///data/user/0/com.listly.app/files/item_photo_1700000000001_1.jpg\"]",
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 7,
+        "list_id": 1,
+        "name": "Tap water",
+        "checked": 0,
+        "note": "Missing photo reference",
+        "position": 6,
+        "created_at": "2026-12-01 11:30:00",
+        "updated_at": "2026-12-01 11:30:00",
+        "pictures": "[\"file:///data/user/0/com.listly.app/files/item_photo_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg\"]",
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 8,
+        "list_id": 1,
+        "name": "Dish soap",
+        "checked": 1,
+        "note": null,
+        "position": 7,
+        "created_at": "2026-12-01 11:35:00",
+        "updated_at": "2026-12-01 11:35:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 9,
+        "list_id": 2,
+        "name": "Rent",
+        "checked": 1,
+        "note": null,
+        "position": 0,
+        "created_at": "2026-12-01 12:00:00",
+        "updated_at": "2026-12-01 12:00:00",
+        "pictures": null,
+        "amount_minor": 120000,
+        "quantity": 1
+      },
+      {
+        "id": 10,
+        "list_id": 2,
+        "name": "Coffee beans",
+        "checked": 0,
+        "note": "Calculator check",
+        "position": 1,
+        "created_at": "2026-12-01 12:05:00",
+        "updated_at": "2026-12-01 12:05:00",
+        "pictures": null,
+        "amount_minor": 1299,
+        "quantity": 3
+      },
+      {
+        "id": 11,
+        "list_id": 2,
+        "name": "Internet",
+        "checked": 1,
+        "note": null,
+        "position": 2,
+        "created_at": "2026-12-01 12:10:00",
+        "updated_at": "2026-12-01 12:10:00",
+        "pictures": null,
+        "amount_minor": 3999,
+        "quantity": 1
+      },
+      {
+        "id": 12,
+        "list_id": 2,
+        "name": "Gym",
+        "checked": 0,
+        "note": null,
+        "position": 3,
+        "created_at": "2026-12-01 12:15:00",
+        "updated_at": "2026-12-01 12:15:00",
+        "pictures": null,
+        "amount_minor": 2999,
+        "quantity": 1
+      },
+      {
+        "id": 13,
+        "list_id": 2,
+        "name": "No amount item",
+        "checked": 0,
+        "note": null,
+        "position": 4,
+        "created_at": "2026-12-01 12:20:00",
+        "updated_at": "2026-12-01 12:20:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 14,
+        "list_id": 3,
+        "name": "Passport",
+        "checked": 1,
+        "note": "Check expiry date",
+        "position": 0,
+        "created_at": "2026-12-01 13:00:00",
+        "updated_at": "2026-12-01 13:00:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 15,
+        "list_id": 3,
+        "name": "Charger",
+        "checked": 1,
+        "note": null,
+        "position": 1,
+        "created_at": "2026-12-01 13:05:00",
+        "updated_at": "2026-12-01 13:05:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 16,
+        "list_id": 3,
+        "name": "Toothbrush",
+        "checked": 1,
+        "note": null,
+        "position": 2,
+        "created_at": "2026-12-01 13:10:00",
+        "updated_at": "2026-12-01 13:10:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 17,
+        "list_id": 4,
+        "name": "Learn Japanese",
+        "checked": 0,
+        "note": "Start with hiragana",
+        "position": 0,
+        "created_at": "2026-12-01 14:00:00",
+        "updated_at": "2026-12-01 14:00:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 18,
+        "list_id": 4,
+        "name": "Build a shelf",
+        "checked": 0,
+        "note": null,
+        "position": 1,
+        "created_at": "2026-12-01 14:05:00",
+        "updated_at": "2026-12-01 14:05:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 19,
+        "list_id": 5,
+        "name": "Dune",
+        "checked": 1,
+        "note": "Read in December",
+        "position": 0,
+        "created_at": "2026-12-01 15:00:00",
+        "updated_at": "2026-12-01 15:00:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 20,
+        "list_id": 5,
+        "name": "The Left Hand of Darkness",
+        "checked": 0,
+        "note": null,
+        "position": 1,
+        "created_at": "2026-12-01 15:05:00",
+        "updated_at": "2026-12-01 15:05:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 21,
+        "list_id": 5,
+        "name": "Project Hail Mary",
+        "checked": 0,
+        "note": "Lent by a friend",
+        "position": 2,
+        "created_at": "2026-12-01 15:10:00",
+        "updated_at": "2026-12-01 15:10:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 22,
+        "list_id": 6,
+        "name": "Full tank",
+        "checked": 0,
+        "note": "Diesel",
+        "position": 0,
+        "created_at": "2026-12-01 16:00:00",
+        "updated_at": "2026-12-01 16:00:00",
+        "pictures": null,
+        "amount_minor": 8500,
+        "quantity": 1
+      },
+      {
+        "id": 23,
+        "list_id": 6,
+        "name": "Max amount item",
+        "checked": 0,
+        "note": null,
+        "position": 1,
+        "created_at": "2026-12-01 16:05:00",
+        "updated_at": "2026-12-01 16:05:00",
+        "pictures": null,
+        "amount_minor": 99999999,
+        "quantity": 1
+      },
+      {
+        "id": 24,
+        "list_id": 6,
+        "name": "Max quantity item",
+        "checked": 0,
+        "note": null,
+        "position": 2,
+        "created_at": "2026-12-01 16:10:00",
+        "updated_at": "2026-12-01 16:10:00",
+        "pictures": null,
+        "amount_minor": 100,
+        "quantity": 9999
+      },
+      {
+        "id": 25,
+        "list_id": 7,
+        "name": "Morning pages",
+        "checked": 0,
+        "note": "Private note one",
+        "position": 0,
+        "created_at": "2026-12-01 17:00:00",
+        "updated_at": "2026-12-01 17:00:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 26,
+        "list_id": 7,
+        "name": "Ideas",
+        "checked": 1,
+        "note": "Private note two",
+        "position": 1,
+        "created_at": "2026-12-01 17:05:00",
+        "updated_at": "2026-12-01 17:05:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 27,
+        "list_id": 7,
+        "name": "Gratitude",
+        "checked": 0,
+        "note": null,
+        "position": 2,
+        "created_at": "2026-12-01 17:10:00",
+        "updated_at": "2026-12-01 17:10:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 28,
+        "list_id": 8,
+        "name": "Draft item",
+        "checked": 0,
+        "note": null,
+        "position": 0,
+        "created_at": "2026-12-01 18:00:00",
+        "updated_at": "2026-12-01 18:00:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      },
+      {
+        "id": 29,
+        "list_id": 8,
+        "name": "Another draft",
+        "checked": 0,
+        "note": null,
+        "position": 1,
+        "created_at": "2026-12-01 18:05:00",
+        "updated_at": "2026-12-01 18:05:00",
+        "pictures": null,
+        "amount_minor": null,
+        "quantity": 0
+      }
+    ],
+    "vaults": [],
+    "config": [
+      {
+        "key": "theme",
+        "value": "dark"
+      },
+      {
+        "key": "language",
+        "value": "en"
+      },
+      {
+        "key": "text_size",
+        "value": "medium"
+      },
+      {
+        "key": "currency",
+        "value": "currency_euro"
+      },
+      {
+        "key": "amount_format",
+        "value": "comma"
+      },
+      {
+        "key": "home_collections_layout",
+        "value": "grid"
+      },
+      {
+        "key": "home_lists_layout",
+        "value": "grid"
+      },
+      {
+        "key": "collections_layout",
+        "value": "grid"
+      },
+      {
+        "key": "collection_detail_layout",
+        "value": "list"
+      },
+      {
+        "key": "lists_layout",
+        "value": "list"
+      },
+      {
+        "key": "show_notes",
+        "value": "true"
+      },
+      {
+        "key": "show_photos",
+        "value": "true"
+      },
+      {
+        "key": "edit_show_notes",
+        "value": "true"
+      },
+      {
+        "key": "edit_show_photos",
+        "value": "true"
+      },
+      {
+        "key": "show_notes_numeric",
+        "value": "true"
+      },
+      {
+        "key": "show_photos_numeric",
+        "value": "true"
+      },
+      {
+        "key": "edit_show_notes_numeric",
+        "value": "true"
+      },
+      {
+        "key": "edit_show_photos_numeric",
+        "value": "true"
+      }
+    ],
+    "photos": {
+      "item_photo_dbc684a608910c98f4e204eda1f5e0c9b4b1900dbb07297ac9a9ba5a5ceb5419.jpg": "data:image/jpeg;base64,/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCeAJUB/9k=",
+      "item_photo_4436e72156f9c459852ca212b696e353915459028e6a8eece0163f76da16c737.jpg": "data:image/jpeg;base64,/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCeAsgj/9k=",
+      "item_photo_c80f818a45de359f5ec3a154d5eee53c26b46ef73b9757166583587805576634.jpg": "data:image/jpeg;base64,/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAAAP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAVAQEBAAAAAAAAAAAAAAAAAAAFBv/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AAA5Mv/Z",
+      "item_photo_1700000000001_1.jpg": "data:image/jpeg;base64,/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCeAJUB/9k="
+    }
+  }
+}

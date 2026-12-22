@@ -78,6 +78,11 @@ describe('PhotoSection', () => {
     const view = await renderSection(['data:image/a']);
     fireEvent.press(view.getAllByLabelText('Remove photo')[0]);
     expect(await view.findByText('Delete this photo?')).toBeTruthy();
+    expect(
+      await view.findByText(
+        'The photo is removed from this item. If no other item uses it, the file will be permanently deleted.',
+      ),
+    ).toBeTruthy();
     expect(handlers.onRemovePhoto).not.toHaveBeenCalled();
 
     const removes = view.getAllByLabelText('Remove photo');
@@ -108,5 +113,29 @@ describe('PhotoSection', () => {
     await view.findByText('Add from gallery');
     fireEvent.press(view.getByLabelText('Cancel'));
     expect(handlers.onPickFromGallery).not.toHaveBeenCalled();
+  });
+
+  it('closes dialogs and invokes pending async handlers from item forms', async () => {
+    const pending = () => new Promise<void>(() => {});
+    const pick = vi.fn(pending);
+    const remove = vi.fn(pending);
+    const view = await render(
+      <PhotoSection
+        photos={['data:image/a']}
+        onTakePhoto={handlers.onTakePhoto}
+        onPickFromGallery={pick}
+        onRemovePhoto={remove}
+      />,
+    );
+
+    fireEvent.press(view.getByLabelText('Add photo'));
+    fireEvent.press(await view.findByLabelText('Add from gallery'));
+    expect(pick).toHaveBeenCalledTimes(1);
+
+    fireEvent.press(view.getByLabelText('Remove photo'));
+    await view.findByText('Delete this photo?');
+    const removeButtons = view.getAllByLabelText('Remove photo');
+    fireEvent.press(removeButtons[removeButtons.length - 1]);
+    expect(remove).toHaveBeenCalledWith('data:image/a');
   });
 });

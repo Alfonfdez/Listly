@@ -22,7 +22,7 @@
 - Locking asks for a passphrase (entered twice to confirm) and requires an explicit acknowledgement that the passphrase is unrecoverable if lost.
 - Passphrase rule: **minimum 6 characters**, no maximum. The UI states that longer is stronger (a 6-char passphrase is weak against offline brute force) — the work factor compensates as far as possible.
 - On confirm, the list's items are encrypted into the vault and the plaintext item rows are **deleted** from the `items` table in one transaction. From that moment the items exist only as ciphertext.
-- A list that contains photos **cannot** be locked: the *Lock list* action is blocked with a clear message (photos are not encrypted in v1), and the user is told to remove the photos first.
+- A list that contains photos **cannot** be locked: the *Lock list* action is blocked with a clear message (photos are not encrypted in v1), and the user is told to remove the photos first. `vaultRepo.lock` enforces the same rule (it rejects items with pictures), so the invariant does not depend on the screen.
 
 ### 2. Locked state
 - A locked list shows a **lock badge** wherever the list is displayed (Home, Lists, Collections screen, Collection detail, list detail header).
@@ -35,10 +35,11 @@
 - A wrong passphrase is rejected with a clear error (verified without exposing whether decryption returned garbage).
 - The unlocked session lasts while the list screen is open and is **re-locked automatically when the user leaves the screen**: the in-memory items and derived key are discarded, and the list returns to the locked state. It also re-locks when the app goes to the **background** while the list is open (immediate, no grace period); the transient `inactive` state (iOS control centre, notification shade, permission prompts) does not lock.
 - While unlocked, the list behaves like a normal list (view, toggle, add, edit, delete, reorder, sort, copy clipboard, etc.), except that edits are persisted **encrypted**: every write re-encrypts the vault payload rather than inserting plaintext rows.
-- Photos remain disallowed while unlocked in a locked list (consistent with §1): the add bar and the edit-item modal hide the photo affordance whenever the list is locked (`locked`, regardless of the unlocked session), so a photo can never enter a locked list — the v1 rule is enforced at the add/edit step, not only at lock time.
+- Photos remain disallowed while unlocked in a locked list (consistent with §1): the add bar and the edit-item modal hide the photo affordance whenever the list is locked (`locked`, regardless of the unlocked session), so a photo can never enter a locked list - the v1 rule is enforced at the add/edit step, not only at lock time.
+- Legacy/imported vault items that already carry `pictures` stay editable; deleting an item, selected items, or completed items in an unlocked session releases the removed rows' app-owned photo files after the vault save succeeds, skipping files still referenced by remaining vault items or plaintext items. A cleanup failure is logged without undoing the delete. Photos inside a list deleted while still locked cannot be inspected (encrypted payload); wipe sweeps every stored photo file and removing the lock restores pictures as plaintext rows.
 
 ### 4. Removing the lock
-- An *Unlock permanently* / *Remove lock* action (from the locked/unlocked list) requires the passphrase, then decrypts and re-inserts the items as plaintext rows and deletes the vault row in one transaction; the list becomes a normal list again.
+- An *Unlock permanently* / *Remove lock* action (from the locked/unlocked list) requires the passphrase. Tapping *Remove lock* with a non-empty passphrase opens a confirmation modal warning that the list's items will no longer be encrypted on this device or in future backups; *Cancel* closes it and keeps the lock screen/passphrase, while confirming decrypts and re-inserts the items as plaintext rows and deletes the vault row in one transaction, so the list becomes a normal list again. A wrong passphrase is still rejected inline after confirming and changes no data.
 
 ### 4b. Changing the passphrase
 - A locked list (once unlocked) offers a *Change passphrase* action instead of *Lock list*. It requires the **current** passphrase plus the new passphrase (entered twice) and the unrecoverable warning; a wrong current passphrase is rejected inline.
@@ -55,7 +56,7 @@
 - **Key derivation:** PBKDF2-HMAC-SHA-512, **600,000 iterations** (measured ≈ 165 ms on the dev-build emulator; the count and digest are stored per vault row for future upgrades). Web uses `crypto.subtle` PBKDF2; native uses `react-native-quick-crypto`.
 - **Encryption:** AES-256-GCM; the sealed blob is stored as base64. A `verifier` (a salted hash of the derived key) lets the app reject a wrong passphrase without decrypting, and the GCM tag rejects tampered ciphertext.
 - The derived key and passphrase are **never** stored anywhere (not in the DB, not in backups, not in a keystore).
-- **Backup:** the vault row is exported as-is (still encrypted) and restored on import; locked items are **absent** from the plaintext `items` array. A backup of a locked list is unusable without its passphrase. Backups made before this feature import with no vaults (all lists unlocked, lenient).
+- **Backup:** the vault row is exported as-is (still encrypted) and restored on import; locked items are **absent** from the plaintext `items` array. A backup of a locked list is unusable without its passphrase. Backups made before this feature import with no vaults (all lists unlocked, lenient). Import validation rejects any snapshot where a vaulted list still carries plaintext `items` rows.
 
 ### 7. i18n and error handling
 - New keys in en/es covering: lock/unlock/remove-lock actions, passphrase label + confirm, the unrecoverable warning, the min-length hint, the "photos not allowed" message, wrong-passphrase error, the locked badge/progress placeholder, and the lock screen copy.
@@ -79,6 +80,7 @@
 - [x] A list can be locked with a passphrase (min 6 chars, entered twice, unrecoverable warning acknowledged), whether or not it has items; the *Lock list* action is always available for a non-locked list.
 - [x] A list containing photos cannot be locked (blocked with a clear message).
 - [x] The add bar and the edit-item modal hide the photo affordance whenever the list is **locked** (even while unlocked in a session), so photos cannot enter a locked list.
+- [x] Deleting legacy vault items in an unlocked session releases their unreferenced app-owned photo files only after the vault save succeeds, and cleanup failures are logged without failing the delete.
 - [x] *Change passphrase* is never blocked by photos (a locked list can always rotate its passphrase).
 - [x] Locking encrypts the items and deletes the plaintext item rows in one transaction; the vault row stores salt, iterations, digest, verifier, and ciphertext.
 - [x] A locked list shows a lock badge and hides its progress everywhere it appears, and its items are excluded from search and from all totals.
@@ -86,11 +88,11 @@
 - [x] Unlocking decrypts into memory only; the unlocked session re-locks automatically when leaving the list screen and when the app goes to the background (not on transient `inactive`).
 - [x] The lock screen keeps *Unlock* and *Remove lock* disabled (dimmed) while the passphrase field is empty, so neither action can no-op silently.
 - [x] Edits to an unlocked locked list are persisted encrypted (no plaintext item rows are created).
-- [x] *Remove lock* (with the correct passphrase) restores the items as plaintext rows and deletes the vault row.
+- [x] *Remove lock* (with the correct passphrase) asks for confirmation that the items will no longer be encrypted; Cancel keeps the lock screen and passphrase, and Confirm restores the items as plaintext rows and deletes the vault row.
 - [x] A locked list offers *Change passphrase* (current + new ×2 + warning, wrong current rejected); it re-seals with a fresh salt, keeps the items, and the unlocked session continues with the new passphrase. The action is shown even when the list has no items.
 - [x] An unlocked locked list renders as a normal list (bottom-pinned add bar, search, sort, batch actions, edit/delete) while writes stay encrypted.
 - [x] Copy-to-list, merge, and full duplicate are unavailable for a locked list (as source or target) while locked.
-- [x] Backup exports the vault encrypted and omits the locked items from plaintext; import restores the encrypted vault; older backups import with no vaults.
+- [x] Backup exports the vault encrypted and omits the locked items from plaintext; import restores the encrypted vault; older backups import with no vaults; a snapshot carrying both a vault and plaintext items for the same list is rejected as invalid format.
 - [x] Key derivation is PBKDF2-HMAC-SHA-512 with 600,000 iterations (digest/count stored per vault) and AES-256-GCM encryption, with no key or passphrase persisted.
 - [x] New labels and error scopes exist; `npm run test:all` passes.
 - [x] On a platform without the native crypto (Expo Go) the app runs normally and the lock action shows an explanatory message instead of crashing; web and development builds support locked lists fully.

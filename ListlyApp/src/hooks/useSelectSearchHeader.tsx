@@ -25,10 +25,9 @@ export function useSelectSearchHeader({
   onToggleSelect,
 }: Options): { toggleSearch: () => void } {
   const toggleSearch = useCallback(() => {
-    if (selectMode) return;
     if (searchActive) onSearchClose();
     else onSearchToggle();
-  }, [searchActive, selectMode, onSearchClose, onSearchToggle]);
+  }, [searchActive, onSearchClose, onSearchToggle]);
 
   useEffect(() => {
     navigation.setOptions({

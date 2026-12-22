@@ -1,15 +1,12 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
+import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import { CARD_BORDER_RADIUS, fieldSurface } from './componentStyles';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import AddChooserOptionRow from './AddChooserOptionRow';
+import { MODAL_PADDING } from './componentStyles';
+import { SPACING } from '../constants/layout';
+import { ICONS } from '../constants/icons';
 
 interface Props {
   visible: boolean;
@@ -19,35 +16,24 @@ interface Props {
 }
 
 export default function AddChooserModal({ visible, onClose, onAddList, onAddCollection }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
   const labels = useLabels();
 
-  const row = (icon: IconName, label: string, onPress: () => void, accessibilityLabel: string) => (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [
-        styles.option,
-        fieldSurface(c),
-        pressed && styles.pressed,
-      ]}
-    >
-      <View style={[styles.iconCircle, { backgroundColor: c.primary }]}>
-        <Ionicons name={icon} size={ICON_SIZES.md} color={c.background} />
-      </View>
-      <Text style={[styles.optionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{label}</Text>
-      <Ionicons name={ICONS.chevronForward} size={ICON_SIZES.sm} color={c.textSecondary} />
-    </Pressable>
-  );
-
   return (
-    <ModalShell visible={visible} onClose={onClose} padding={20}>
+    <ModalShell visible={visible} onClose={onClose} padding={MODAL_PADDING.default}>
       <ModalHeader icon={ICONS.add} title={labels.home_add_choice_title} style={styles.header} />
       <View style={styles.stack}>
-        {row(ICONS.collection, labels.home_add_collection, onAddCollection, labels.home_add_collection)}
-        {row(ICONS.list, labels.home_add, onAddList, labels.home_add)}
+        <AddChooserOptionRow
+          icon={ICONS.collection}
+          label={labels.home_add_collection}
+          accessibilityLabel={labels.home_add_collection}
+          onPress={onAddCollection}
+        />
+        <AddChooserOptionRow
+          icon={ICONS.list}
+          label={labels.home_add}
+          accessibilityLabel={labels.home_add}
+          onPress={onAddList}
+        />
       </View>
       <ModalFooter closeLabel={labels.common_close} onClose={onClose} />
     </ModalShell>
@@ -56,31 +42,9 @@ export default function AddChooserModal({ visible, onClose, onAddList, onAddColl
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   stack: {
-    gap: 10,
-  },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: CARD_BORDER_RADIUS,
-    borderWidth: 1,
-  },
-  iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  optionText: {
-    flex: 1,
-    fontWeight: '500',
-  },
-  pressed: {
-    opacity: 0.6,
+    gap: SPACING.smMid,
   },
 });

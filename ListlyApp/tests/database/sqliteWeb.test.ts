@@ -149,13 +149,13 @@ describe('SqlJsDatabase persistence', () => {
     const listener = listen();
 
     await expect(db.execAsync('CREATE TABLE t (x INTEGER);')).resolves.toBeUndefined();
-    await db.flush();
+    await expect(db.flush()).rejects.toThrow('disk full');
     expect(storage.set).toHaveBeenCalledTimes(2);
     expect(listener).toHaveBeenCalledTimes(1);
 
     // Later failures stay quiet; the statement still landed in memory.
     await db.execAsync('INSERT INTO t (x) VALUES (1);');
-    await db.flush();
+    await expect(db.flush()).rejects.toThrow('disk full');
     expect(listener).toHaveBeenCalledTimes(1);
     await expect(db.getAllAsync('SELECT x FROM t')).resolves.toEqual([{ x: 1 }]);
     db.close();

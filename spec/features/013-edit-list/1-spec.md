@@ -21,6 +21,7 @@
 ### 3. EditListScreen
 - New route `EditList: { listId: number }`.
 - Pre-fills name/icon/color from the targeted list.
+- Seeds the numeric overrides (`kind`, `currency`, `amount_format`) from the loaded list; the form is keyed by the list id so a list that arrives after mount or a route switch to another list re-seeds instead of keeping stale defaults.
 - A missing/invalid list id renders the existing not-found empty state.
 - Save calls `listRepo.update(listId, { name, icon, color })`, refreshes app state, and goes back.
 - The submit button label is "Save"; screen/nav titles use "Edit list".
@@ -47,6 +48,7 @@
 
 - [x] A pencil button on the List detail screen opens the Edit List screen for that list.
 - [x] The form is pre-filled with the list's current name, icon, and color.
+- [x] Edit List seeds and re-seeds its kind and currency/format overrides when the list loads after mount or the route switches lists.
 - [x] Changing the name/icon/color and saving persists the change and the list detail header reflects it after returning.
 - [x] Saving without changing the name does not trigger a duplicate-name error.
 - [x] A different existing list's name triggers the duplicate-name error and blocks saving.

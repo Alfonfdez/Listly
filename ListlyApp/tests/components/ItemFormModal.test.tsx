@@ -1,10 +1,13 @@
 import { flattenStyle } from '../helpers/style';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { act, render, userEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, userEvent, waitFor } from '@testing-library/react-native';
 import ItemFormModal from '../../src/components/ItemFormModal';
 import { resetStub, setConfig } from '../helpers/configStub';
+import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import { darkColors } from '../../src/constants/themes';
 import { EDIT_ITEM_NAME_LINES, EDIT_ITEM_NOTE_LINES } from '../../src/constants/layout';
+import { AMOUNT_FORMATS } from '../../src/constants/types';
+import { CURRENCY_NONE } from '../../src/constants/currencies';
 
 const setPhotosMock = vi.fn();
 const photoMocks = vi.hoisted(() => ({
@@ -40,13 +43,14 @@ const baseProps = {
   allowDelete: true,
   onCancel: () => {},
   onSave: async () => {},
-  onDelete: () => {},
+  onDelete: async () => true,
 };
 
 describe('ItemFormModal', () => {
   beforeEach(() => {
     resetStub();
     photoMocks.finalizePhotos.mockClear();
+    photoMocks.discardPhotos.mockClear();
   });
 
   it('does not finalize photos when the vault save fails', async () => {
@@ -71,9 +75,46 @@ describe('ItemFormModal', () => {
     expect(view.getByLabelText('Add photo')).toBeTruthy();
   });
 
+  it('calculates the amount and keeps the shared field padding', async () => {
+    const user = userEvent.setup();
+    const view = await render(
+      <ItemFormModal
+        {...baseProps}
+        numeric
+        initialAmountMinor={1234}
+        amountFormat={{ currency: CURRENCY_NONE, amountFormat: AMOUNT_FORMATS.comma }}
+      />,
+    );
+
+    const amount = view.getByLabelText('Amount');
+    expect(amount.props.value).toBe('12,34');
+    expect(flattenStyle(amount.props.style).paddingHorizontal).toBe(12);
+
+    await user.press(view.getByLabelText('Open calculator'));
+    expect(view.getByText('12,34')).toBeTruthy();
+    await user.press(view.getByLabelText('+'));
+    await user.press(view.getByLabelText('1'));
+    await user.press(view.getByLabelText('='));
+    await user.press(view.getByLabelText('Accept'));
+
+    expect(view.getByLabelText('Amount').props.value).toBe('13,34');
+  });
+
+  it('shows the record timestamps when provided', async () => {
+    const view = await render(
+      <ItemFormModal
+        {...baseProps}
+        createdAt="2026-03-04 18:20:00"
+        updatedAt="2026-03-05 07:10:00"
+      />,
+    );
+    expect(view.getByText('Created: 18:20 - 4 mar 2026')).toBeTruthy();
+    expect(view.getByText('Updated: 07:10 - 5 mar 2026')).toBeTruthy();
+  });
+
   it('opens the delete confirmation from the icon-only trigger', async () => {
     const user = userEvent.setup();
-    const onDelete = vi.fn();
+    const onDelete = vi.fn(async () => true);
     const view = await render(<ItemFormModal {...baseProps} onDelete={onDelete} />);
 
     const trigger = view.getByLabelText('Delete');
@@ -83,6 +124,20 @@ describe('ItemFormModal', () => {
     expect(view.getByText('Delete this item?')).toBeTruthy();
     await user.press(view.getByLabelText('Delete'));
     expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(photoMocks.discardPhotos).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps unsaved photos when the item delete fails', async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn(async () => false);
+    const view = await render(<ItemFormModal {...baseProps} onDelete={onDelete} />);
+
+    await user.press(view.getByLabelText('Delete'));
+    await user.press(view.getByLabelText('Delete'));
+
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(photoMocks.discardPhotos).not.toHaveBeenCalled();
+    expect(view.getByText('Delete this item?')).toBeTruthy();
   });
 
   it('uses the configured name/note line counts in the edit form', async () => {
@@ -198,6 +253,48 @@ describe('ItemFormModal', () => {
     expect(totalBox.height).toBe(40);
     expect(totalBox.borderWidth).toBeUndefined();
     expect(flattenStyle(total.props.style).width).toBe('100%');
+  });
+
+  it('updates the line total from a typed quantity', async () => {
+    const view = await render(
+      <ItemFormModal {...baseProps} numeric initialAmountMinor={120} initialQuantity={1} initialNote="" />,
+    );
+
+    await fireEvent.changeText(view.getByLabelText('Quantity'), '99');
+
+    expect(view.getByLabelText('Quantity').props.value).toBe('99');
+    expect(view.getByLabelText('Total: 118.80')).toBeTruthy();
+  });
+
+  it('keeps the numeric fields usable in the stacked large-text layout', async () => {
+    setConfig({ textSize: 'large' });
+    const view = await render(
+      <ItemFormModal {...baseProps} numeric initialAmountMinor={120} initialQuantity={1} initialNote="" />,
+    );
+
+    expect(view.getByLabelText('Amount')).toBeTruthy();
+    expect(view.getByLabelText('Quantity').props.value).toBe('1');
+    await fireEvent.changeText(view.getByLabelText('Quantity'), '99');
+    expect(view.getByLabelText('Total: 118.80')).toBeTruthy();
+  });
+
+  it('gives the numeric Total a full-width row at very large OS scale', async () => {
+    setConfig({ textSize: 'large' });
+    setFontScale(1.4);
+    const view = await render(
+      <ItemFormModal {...baseProps} numeric initialAmountMinor={120000} initialQuantity={1} initialNote="" />,
+    );
+    try {
+      const total = view.getByLabelText('Total: 1200.00');
+      const totalBox = total.parent;
+      const fieldStyle = flattenStyle(totalBox?.parent?.props.style);
+      expect(fieldStyle.alignSelf).toBe('stretch');
+      expect(fieldStyle.width).toBeUndefined();
+      expect(flattenStyle(total.props.style).width).toBe('100%');
+    } finally {
+      view.unmount();
+      resetFontScale();
+    }
   });
 
   it('shows a short currency symbol inline in the Total', async () => {

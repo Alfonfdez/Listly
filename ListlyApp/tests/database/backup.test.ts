@@ -1,12 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  BACKUP_FORMAT_VERSION,
-  parseBackup,
-  serializeBackup,
-  type BackupSnapshot,
-} from '../../src/database/backup';
-import { MAX_AMOUNT_MINOR, MAX_BACKUP_BYTES, MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, MAX_LIST_NAME_LENGTH, MAX_QUANTITY } from '../../src/constants/types';
+import { BACKUP_FORMAT_VERSION, type BackupSnapshot } from '../../src/database/backup';
 import { initSqlJsOnce, resetMockDatabase } from './sqliteMock';
+import { makeSnapshot } from '../helpers/backupFixture';
 
 vi.mock('expo-sqlite', async () => {
   const mod = await import('./sqliteMock');
@@ -14,195 +9,6 @@ vi.mock('expo-sqlite', async () => {
 });
 
 await import('expo-sqlite');
-
-const LIST_ROW = {
-  id: 1,
-  name: 'Groceries',
-  color: '#22D3EE',
-  icon: 'cart-outline',
-  collection_id: null,
-  created_at: '2026-01-01 00:00:00',
-  position: 0,
-  pinned: 0 as const,
-  kind: 'standard' as const,
-  currency: null,
-  amount_format: null,
-};
-
-const ITEM_ROW = {
-  id: 1,
-  list_id: 1,
-  name: 'Milk',
-  checked: 0 as const,
-  note: null,
-  position: 0,
-  created_at: '2026-01-01 00:00:00',
-  updated_at: '2026-01-01 00:00:00',
-  pictures: null,
-  amount_minor: null,
-  quantity: 0,
-};
-
-function makeSnapshot(overrides: Partial<BackupSnapshot> = {}): BackupSnapshot {
-  return {
-    app: 'Listly',
-    kind: 'backup',
-    formatVersion: BACKUP_FORMAT_VERSION,
-    exportedAt: '2026-01-01T00:00:00.000Z',
-    schema: 7,
-    data: {
-      collections: [],
-      lists: [LIST_ROW],
-      items: [ITEM_ROW],
-      vaults: [],
-      config: [{ key: 'theme', value: 'dark' }],
-    },
-    ...overrides,
-  };
-}
-
-describe('backup format', () => {
-  it('round-trips through serialize and parse', () => {
-    const snapshot = makeSnapshot();
-    expect(parseBackup(serializeBackup(snapshot))).toEqual(snapshot);
-  });
-
-  it('rejects invalid JSON', () => {
-    expect(() => parseBackup('not json')).toThrow(
-      expect.objectContaining({ code: 'invalid_json' }),
-    );
-  });
-
-  it('rejects a payload that is not a Listly backup', () => {
-    expect(() => parseBackup('{}')).toThrow(
-      expect.objectContaining({ code: 'invalid_format' }),
-    );
-    expect(() => parseBackup(JSON.stringify(makeSnapshot({ app: 'Other' } as never)))).toThrow(
-      expect.objectContaining({ code: 'invalid_format' }),
-    );
-  });
-
-  it('rejects a malformed data payload', () => {
-    const snapshot = makeSnapshot();
-    const malformed = { ...snapshot, data: { ...snapshot.data, items: [{ id: 'x' }] } };
-    expect(() => parseBackup(JSON.stringify(malformed))).toThrow(
-      expect.objectContaining({ code: 'invalid_format' }),
-    );
-  });
-
-  it('rejects a backup bigger than the byte limit before parsing it', () => {
-    expect(() => parseBackup('{"app":"Listly"}', { maxBytes: 4, maxRows: 100 })).toThrow(
-      expect.objectContaining({ code: 'too_large' }),
-    );
-  });
-
-  it('rejects a backup with more rows than the limit', () => {
-    expect(() => parseBackup(serializeBackup(makeSnapshot()), { maxBytes: MAX_BACKUP_BYTES, maxRows: 1 })).toThrow(
-      expect.objectContaining({ code: 'too_large' }),
-    );
-  });
-
-  describe('importable references', () => {
-    function badSnapshot(mutate: (snapshot: BackupSnapshot) => void): string {
-      const snapshot = JSON.parse(JSON.stringify(makeSnapshot())) as BackupSnapshot;
-      mutate(snapshot);
-      return serializeBackup(snapshot);
-    }
-
-    it('rejects a list pointing at a missing collection', () => {
-      const json = badSnapshot(snapshot => {
-        snapshot.data.lists[0].collection_id = 42;
-      });
-      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-    });
-
-    it('rejects an item pointing at a missing list', () => {
-      const json = badSnapshot(snapshot => {
-        snapshot.data.items[0].list_id = 42;
-      });
-      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-    });
-
-    it('rejects duplicate ids in a table', () => {
-      const duplicateList = badSnapshot(snapshot => {
-        snapshot.data.lists.push({ ...snapshot.data.lists[0] });
-      });
-      expect(() => parseBackup(duplicateList)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-
-      const duplicateItem = badSnapshot(snapshot => {
-        snapshot.data.items.push({ ...snapshot.data.items[0] });
-      });
-      expect(() => parseBackup(duplicateItem)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-    });
-
-    it('rejects a duplicated config key', () => {
-      const json = badSnapshot(snapshot => {
-        snapshot.data.config.push({ ...snapshot.data.config[0] });
-      });
-      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-    });
-
-    it('rejects an unknown config key', () => {
-      const json = badSnapshot(snapshot => {
-        snapshot.data.config.push({ key: 'unknown_setting', value: 'x' });
-      });
-      expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-    });
-
-    it('rejects out-of-range amounts and quantities', () => {
-      const negativeAmount = badSnapshot(snapshot => {
-        snapshot.data.items[0].amount_minor = -1;
-      });
-      const hugeAmount = badSnapshot(snapshot => {
-        snapshot.data.items[0].amount_minor = MAX_AMOUNT_MINOR + 1;
-      });
-      const negativeQuantity = badSnapshot(snapshot => {
-        snapshot.data.items[0].quantity = -1;
-      });
-      const hugeQuantity = badSnapshot(snapshot => {
-        snapshot.data.items[0].quantity = MAX_QUANTITY + 1;
-      });
-      for (const json of [negativeAmount, hugeAmount, negativeQuantity, hugeQuantity]) {
-        expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-      }
-    });
-
-    it('rejects oversized names and notes', () => {
-      const longName = badSnapshot(snapshot => {
-        snapshot.data.items[0].name = 'x'.repeat(MAX_ITEM_NAME_LENGTH + 1);
-      });
-      const longNote = badSnapshot(snapshot => {
-        snapshot.data.items[0].note = 'x'.repeat(MAX_ITEM_NOTE_LENGTH + 1);
-      });
-      const longListName = badSnapshot(snapshot => {
-        snapshot.data.lists[0].name = 'x'.repeat(MAX_LIST_NAME_LENGTH + 1);
-      });
-      for (const json of [longName, longNote, longListName]) {
-        expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-      }
-    });
-
-    it('rejects colours that are not hex', () => {
-      const badListColor = badSnapshot(snapshot => {
-        snapshot.data.lists[0].color = 'red';
-      });
-      const badCollectionColor = badSnapshot(snapshot => {
-        snapshot.data.collections = [{
-          id: 2,
-          name: 'Home',
-          color: '#12',
-          icon: 'folder-outline',
-          created_at: '2026-01-01 00:00:00',
-          position: 0,
-          pinned: 0,
-        }];
-      });
-      for (const json of [badListColor, badCollectionColor]) {
-        expect(() => parseBackup(json)).toThrow(expect.objectContaining({ code: 'invalid_format' }));
-      }
-    });
-  });
-});
 
 describe('backup service', () => {
   beforeAll(async () => {
@@ -245,7 +51,7 @@ describe('backup service', () => {
     expect(snapshot.app).toBe('Listly');
     expect(snapshot.kind).toBe('backup');
     expect(snapshot.formatVersion).toBe(BACKUP_FORMAT_VERSION);
-    expect(snapshot.schema).toBe(10);
+    expect(snapshot.schema).toBe(11);
     expect(snapshot.data.lists).toHaveLength(1);
     expect(snapshot.data.lists[0]).toMatchObject({
       kind: 'numeric',
@@ -580,49 +386,6 @@ describe('backup service', () => {
     await expect(importBackup('{ broken')).rejects.toMatchObject({ code: 'invalid_json' });
     expect((await listRepo.list()).map(l => l.name)).toEqual(['Keep Me']);
   });
-
-  it('accepts app photos and web data urls in an imported item', () => {
-    const snapshot = makeSnapshot({
-      data: {
-        ...makeSnapshot().data,
-        items: [
-          {
-            ...ITEM_ROW,
-            pictures: JSON.stringify([
-              'file:///data/user/0/com.listly.app/files/item_photo_1700000000000_1.jpg',
-              'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
-            ]),
-          },
-        ],
-      },
-    });
-
-    expect(() => parseBackup(serializeBackup(snapshot))).not.toThrow();
-  });
-
-  it('rejects imported pictures that are not app photos', () => {
-    const base = makeSnapshot();
-    const withPictures = (pictures: string) =>
-      serializeBackup({
-        ...base,
-        data: { ...base.data, items: [{ ...ITEM_ROW, pictures }] },
-      });
-
-    // An arbitrary path the app must not be able to touch later.
-    expect(() => parseBackup(withPictures(JSON.stringify(['file:///data/user/0/com.listly.app/databases/listly.db']))))
-      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
-    expect(() => parseBackup(withPictures(JSON.stringify(['not-a-uri']))))
-      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
-    // More photos than the UI can create.
-    expect(() =>
-      parseBackup(withPictures(JSON.stringify([
-        'data:image/jpeg;base64,AA',
-        'data:image/jpeg;base64,BB',
-        'data:image/jpeg;base64,CC',
-        'data:image/jpeg;base64,DD',
-      ]))))
-      .toThrow(expect.objectContaining({ code: 'invalid_format' }));
-  });
 });
 
 describe('database reset helpers', () => {
@@ -698,6 +461,31 @@ describe('backup import guard', () => {
 
     const snapshot = JSON.parse(JSON.stringify(makeSnapshot())) as BackupSnapshot;
     snapshot.data.items[0].list_id = 999;
+
+    await expect(applyBackup(await getDatabase(), snapshot)).rejects.toMatchObject({
+      code: 'invalid_format',
+    });
+    expect((await listRepo.list()).map(list => list.name)).toEqual(['Keep Me']);
+  });
+
+  it('refuses a vault snapshot that still carries plaintext items for that list', async () => {
+    const { listRepo } = await import('../../src/database/repositories/listRepo');
+    const { applyBackup } = await import('../../src/database/backup');
+    const { getDatabase } = await import('../../src/database/database');
+
+    await listRepo.create({ name: 'Keep Me', color: '#22D3EE', icon: 'cart-outline' });
+
+    const snapshot = JSON.parse(JSON.stringify(makeSnapshot())) as BackupSnapshot;
+    snapshot.data.vaults = [{
+      list_id: snapshot.data.lists[0].id,
+      salt: 'salt',
+      kdf_iterations: 600000,
+      kdf_digest: 'sha512',
+      kdf_version: 1,
+      verifier: 'verifier',
+      payload: 'ciphertext',
+      updated_at: '2026-01-01 00:00:00',
+    }];
 
     await expect(applyBackup(await getDatabase(), snapshot)).rejects.toMatchObject({
       code: 'invalid_format',

@@ -18,23 +18,22 @@ npx vitest run tests/database/migrations.test.ts tests/database/upgrade.test.ts
 - it has exactly one step per version (so bumping `SCHEMA_VERSION` without a
   step fails `test:all`)
 - a fresh database (`user_version = 0`) gets the canonical schema at `SCHEMA_VERSION`
-- a released database (`9`) is migrated to 10 (adds the per-list format columns) and keeps its rows
+- a released database (`9`) is migrated to 11 (adds the per-list format columns and the nullable entity `updated_at`) and keeps its rows
 - a pre-release database (`1..8`) is rebuilt once and logs a warning
-- a future bump (`10 -> 11`) runs only the missing step and keeps the rows
+- a future bump (`11 -> 12`) runs only the missing step and keeps the rows
 - a database newer than the build is never touched
 
-`tests/database/upgrade.test.ts` replays `tests/fixtures/upgrade/v1.0.0.sql` -
-a frozen snapshot of a real 1.0.0 install with collections, pinned and numeric
-lists, items with notes/photos/amounts, config rows and a vault - then runs the
-migration and asserts the rows are unchanged (apart from the new nullable
-per-list format columns) and the version is current.
+`tests/database/upgrade.test.ts` replays frozen snapshots of real installs:
+
+- `tests/fixtures/upgrade/v1.0.0.sql` (schema 9) — collections, pinned and numeric lists, items with notes/photos/amounts, config rows and a vault — then runs the migration and asserts the rows are unchanged (apart from the new nullable per-list format columns and the nullable entity `updated_at`) and the version is current.
+- `tests/fixtures/upgrade/v1.3.0.sql` (schema 10, the released 1.3.0 shape with per-list currency/format) — runs the 10 → 11 migration and asserts only the nullable `lists.updated_at` and `collections.updated_at` columns are added, with rows preserved and the upgrade idempotent.
 
 ## Fixture rules
 
-- The fixture is **frozen**. Do not regenerate or edit `v1.0.0.sql`; it
-  represents what 1.0.0 users actually have.
+- The fixture is **frozen**. Do not regenerate or edit `v1.0.0.sql` or `v1.3.0.sql`;
+  they represent what 1.0.0 and 1.3.0 users actually have.
 - When a release changes the schema, add a new fixture (for example
-  `v1.1.0.sql`) and a new case in `upgrade.test.ts` instead of changing the old
+  `v1.4.0.sql`) and a new case in `upgrade.test.ts` instead of changing an old
   one.
 - The fixture is plain SQL so it can be reviewed in the PR diff and replayed on
   both engines (sql.js in tests, SQLite on device).
@@ -43,9 +42,10 @@ per-list format columns) and the version is current.
 
 The automated test proves the SQL logic; the device check proves the packaging:
 
-1. Install the published previous version (for 1.1.0: the EAS `versionCode 1`
-   APK) and create real data: a few lists, a pinned list, a numeric list, notes,
-   a photo, and change theme/language/text size.
+1. Install the published previous release build (for example, for 1.4.0 use the
+   published 1.3.0 build, `versionCode 4`) and create real data: a few lists, a
+   pinned list, a numeric list, notes, a photo, and change theme/language/text
+   size.
 2. Export a backup from Settings -> Data and keep it.
 3. Install the new EAS build **over** it, without uninstalling (same EAS signing
    key; `versionCode` must be higher).

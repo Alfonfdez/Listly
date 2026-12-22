@@ -1,3 +1,4 @@
+import { MODAL_TEST_IDS } from '../constants/testIds';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
@@ -5,10 +6,11 @@ import { useFontSize } from '../hooks/useFontSize';
 import { withAlpha } from '../utils/color';
 import { ALPHA_TINT, CARD_BORDER_RADIUS } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
-import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { MODAL_TONES, type IconName, type ModalTone } from '../constants/types';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
-export type ModalTone = 'primary' | 'accent' | 'warning' | 'danger' | 'neutral';
+export type { ModalTone } from '../constants/types';
 
 interface Props {
   icon?: IconName;
@@ -29,26 +31,26 @@ export default function ModalHeader({
   icon = ICONS.info,
   title,
   subtitle,
-  tone = 'primary',
+  tone = MODAL_TONES.primary,
   style,
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
 
   const toneColors: Record<ModalTone, string> = {
-    primary: c.primary,
-    accent: c.accent,
-    warning: c.warning,
-    danger: c.red,
-    neutral: c.textSecondary,
+    [MODAL_TONES.primary]: c.primary,
+    [MODAL_TONES.accent]: c.accent,
+    [MODAL_TONES.warning]: c.warning,
+    [MODAL_TONES.danger]: c.red,
+    [MODAL_TONES.neutral]: c.textSecondary,
   };
   const color = toneColors[tone];
 
   return (
     <View style={[styles.wrap, style]}>
-      <View testID="modal-header-row" style={styles.titleRow}>
+      <View testID={MODAL_TEST_IDS.headerRow} style={styles.titleRow}>
         <View
-          testID="modal-header-badge"
+          testID={MODAL_TEST_IDS.headerBadge}
           style={[styles.badge, { backgroundColor: withAlpha(color, ALPHA_TINT) }]}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -56,7 +58,7 @@ export default function ModalHeader({
           <Ionicons name={icon} size={ICON_SIZES.sm} color={color} />
         </View>
         <Text
-          testID="modal-header-title"
+          testID={MODAL_TEST_IDS.headerTitle}
           numberOfLines={2}
           style={[styles.title, { color: c.text, fontSize: fs(TYPE_SCALE.heading) }]}
         >
@@ -74,13 +76,13 @@ export default function ModalHeader({
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: 2,
+    gap: SPACING.xxs,
   },
   titleRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 10,
+    gap: SPACING.smMid,
   },
   badge: {
     width: BADGE_SIZE,
@@ -91,13 +93,13 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
   },
   subtitle: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
     textAlign: 'center',
-    marginTop: 2,
-    paddingHorizontal: 8,
+    marginTop: SPACING.xxs,
+    paddingHorizontal: SPACING.sm,
   },
 });

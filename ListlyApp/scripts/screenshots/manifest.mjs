@@ -4,7 +4,7 @@
  * The filenames are `<set>-<key>.png`. The README screenshots section must
  * follow this order exactly; tests/tooling/screenshots.test.ts enforces it.
  */
-export const SET = 'v1.3.0';
+export const SET = 'v1.4.0';
 
 /** Passphrase used to create the vault for the two locked-list screens. */
 export const LOCK_PASSPHRASE = 'listly';
@@ -149,6 +149,16 @@ export const SCREENS = [
       await h.openList('Groceries');
       await h.page.getByLabel('More actions', { exact: true }).click();
       await h.page.getByText('Copy items to another list', { exact: true }).waitFor();
+      await h.page.waitForTimeout(400);
+    },
+  },
+  {
+    key: '07-e-photos',
+    phase: fixture,
+    run: async h => {
+      await h.reload();
+      await h.drawer('Photos');
+      await h.page.getByText('3 photos', { exact: true }).first().waitFor({ timeout: 30000 });
       await h.page.waitForTimeout(400);
     },
   },

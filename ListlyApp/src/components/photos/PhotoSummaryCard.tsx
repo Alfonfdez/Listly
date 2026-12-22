@@ -1,0 +1,102 @@
+import { memo } from 'react';
+import { View, StyleSheet, Text } from 'react-native';
+import { useConfig } from '../../context/ConfigContext';
+import { useFontSize } from '../../hooks/useFontSize';
+import { useLabels } from '../../hooks/useLabels';
+import { useFormatBytes } from '../../hooks/useFormatBytes';
+import { SPACING, PHOTO_CARD_METRICS } from '../../constants/layout';
+import type { PhotoSummary } from '../../utils/photoLibrary';
+import { resolvePhotoSummaryProgress } from '../../utils/photoSummary';
+import { ensureContrast, withAlpha } from '../../utils/color';
+import { PHOTO_BACKUP_TONES, MAX_BACKUP_BYTES } from '../../constants/types';
+import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
+import { ALPHA_TRACK, ALPHA_TRACK_BORDER, CARD_BORDER_RADIUS } from '../componentStyles';
+import ProgressBar from '../ProgressBar';
+import { PHOTO_TEST_IDS } from './testIds';
+import { textWeightStyles } from '../textStyles';
+
+interface Props {
+  summary?: PhotoSummary;
+}
+
+/** Library size, the embedded-backup estimate and the photos without an owner. */
+function PhotoSummaryCard({ summary }: Props) {
+  const { activeColors: c } = useConfig();
+  const fs = useFontSize();
+  const labels = useLabels();
+  const formatBytes = useFormatBytes();
+
+  const { photoCount, fillPercent, tone } = resolvePhotoSummaryProgress(summary);
+  const barColor = ensureContrast(
+    tone === PHOTO_BACKUP_TONES.danger
+      ? c.red
+      : tone === PHOTO_BACKUP_TONES.warning ? c.warning : c.primary,
+    c.surface,
+  );
+
+  return (
+    <View
+      testID={PHOTO_TEST_IDS.summary}
+      style={[styles.summary, { backgroundColor: c.surface, borderColor: c.border }]}
+    >
+      <View style={styles.summaryRow}>
+        <Text style={[styles.summaryTitle, { color: c.text, fontSize: fs(TYPE_SCALE.subtitle) }]}>
+          {labels.photos_count(photoCount)}
+        </Text>
+        <Text style={[textWeightStyles.semibold, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>
+          {formatBytes(summary?.bytes ?? 0)}
+        </Text>
+      </View>
+
+      <View style={styles.bar}>
+        <ProgressBar
+          trackTestID={PHOTO_TEST_IDS.backupTrack}
+          fillTestID={PHOTO_TEST_IDS.backupFill}
+          percent={fillPercent}
+          barColor={barColor}
+          trackBackground={withAlpha(c.textSecondary, ALPHA_TRACK)}
+          trackBorder={withAlpha(c.textSecondary, ALPHA_TRACK_BORDER)}
+        />
+      </View>
+      <Text style={[styles.caption, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+        {labels.photos_backup_estimate(formatBytes(summary?.backupEstimate ?? 0), formatBytes(MAX_BACKUP_BYTES))}
+      </Text>
+
+      {summary && summary.unlinkedBytes > 0 ? (
+        <Text style={[styles.unlinked, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.caption) }]}>
+          {labels.photos_unlinked(formatBytes(summary.unlinkedBytes))}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  summary: {
+    borderWidth: 1,
+    borderRadius: CARD_BORDER_RADIUS,
+    padding: PHOTO_CARD_METRICS.summary.padding,
+    marginBottom: PHOTO_CARD_METRICS.summary.marginBottom,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+  },
+  summaryTitle: {
+    fontWeight: FONT_WEIGHT.bold,
+    flexShrink: 1,
+  },
+  bar: {
+    marginTop: PHOTO_CARD_METRICS.summary.barTop,
+  },
+  caption: {
+    marginTop: PHOTO_CARD_METRICS.summary.captionTop,
+  },
+  unlinked: {
+    marginTop: PHOTO_CARD_METRICS.summary.unlinkedTop,
+  },
+});
+
+export default memo(PhotoSummaryCard);

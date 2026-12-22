@@ -1,16 +1,24 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react-native';
 import { useListsDrag } from '../../src/hooks/useListsDrag';
-import type { ListWithCounts } from '../../src/database/types';
+import type { CollectionWithCounts, ListWithCounts } from '../../src/database/types';
 
-const { reorder, moveToCollection, removeFromCollection } = vi.hoisted(() => ({
+const {
+  reorder,
+  collectionReorder,
+  collectionReorderFromDrag,
+} = vi.hoisted(() => ({
   reorder: vi.fn(async () => {}),
-  moveToCollection: vi.fn(async () => {}),
-  removeFromCollection: vi.fn(async () => {}),
+  collectionReorder: vi.fn(async () => {}),
+  collectionReorderFromDrag: vi.fn(async () => {}),
 }));
 
 vi.mock('../../src/database', () => ({
-  listRepo: { reorder, moveToCollection, removeFromCollection },
+  listRepo: { reorder },
+  collectionRepo: {
+    reorder: collectionReorder,
+    reorderFromDrag: collectionReorderFromDrag,
+  },
 }));
 
 function list(id: number): ListWithCounts {
@@ -29,6 +37,20 @@ function list(id: number): ListWithCounts {
   };
 }
 
+function collection(id: number): CollectionWithCounts {
+  return {
+    id,
+    name: `C${id}`,
+    color: '#A855F7',
+    icon: 'albums-outline',
+    created_at: 'x',
+    position: id,
+    pinned: 0,
+    total: 0,
+    completed: 0,
+  };
+}
+
 type Params = { key: string; fromIndex: number; indexToKey: string[]; keyToIndex: Record<string, number> };
 
 function dragStart(key: string): Params {
@@ -38,10 +60,10 @@ function dragStart(key: string): Params {
 describe('useListsDrag', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('reorders lists on drag end when there is no zone interaction', async () => {
+  it('reorders lists on drag end', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
-      useListsDrag({ refresh, inCollectionDetail: false, filteredLists: [list(1), list(2)] }));
+      useListsDrag({ refresh, filteredLists: [list(1), list(2)], filteredCollections: [] }));
 
     await act(async () => {
       result.current.handleDragEnd({ data: [list(2), list(1)] } as never);
@@ -51,45 +73,75 @@ describe('useListsDrag', () => {
     expect(refresh).toHaveBeenCalled();
   });
 
-  it('exposes the drop-zone state and handlers', async () => {
+  it('clears the drag session after collection reorder and unchanged drags', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
-      useListsDrag({ refresh, inCollectionDetail: true, filteredLists: [list(1)] }));
+      useListsDrag({
+        refresh,
+        filteredLists: [list(1), list(2)],
+        filteredCollections: [collection(10), collection(11)],
+      }));
+
+    await act(() => result.current.handleCollectionsDragStart());
+    expect(result.current.isDragging).toBe(true);
+    await act(async () => {
+      result.current.handleCollectionsDragEnd({ data: [collection(11), collection(10)] } as never);
+    });
+    expect(collectionReorder).toHaveBeenCalledWith([11, 10]);
+    expect(result.current.isDragging).toBe(false);
+
+    collectionReorder.mockClear();
+    await act(() => result.current.handleCollectionsDragStart());
+    expect(result.current.isDragging).toBe(true);
+    await act(async () => {
+      result.current.handleCollectionsDragEnd({ data: [collection(10), collection(11)] } as never);
+    });
+    expect(collectionReorder).not.toHaveBeenCalled();
+    expect(result.current.isDragging).toBe(false);
 
     await act(() => result.current.handleListsDragStart(dragStart('1')));
-    expect(result.current.removeTargetActive).toBe(true);
-
-    await act(() => result.current.handleZoneEnter(7));
-    expect(result.current.hoverCollectionId).toBe(7);
-
+    expect(result.current.isDragging).toBe(true);
     await act(async () => {
-      result.current.handleZoneDrop(7);
+      result.current.handleDragEnd({ data: [list(1), list(2)] } as never);
     });
-    expect(moveToCollection).toHaveBeenCalledWith(1, 7);
+    expect(result.current.isDragging).toBe(false);
   });
 
-  it('removes a list from its collection via the remove zone', async () => {
+  it('exposes the collection accessible move through the drag surface', async () => {
     const refresh = vi.fn(async () => true);
     const { result } = await renderHook(() =>
-      useListsDrag({ refresh, inCollectionDetail: true, filteredLists: [list(3)] }));
+      useListsDrag({
+        refresh,
+        filteredLists: [],
+        filteredCollections: [collection(10), collection(11)],
+      }));
 
-    await act(() => result.current.handleListsDragStart(dragStart('3')));
     await act(async () => {
-      result.current.handleRemoveZoneDrop();
+      result.current.moveCollectionBy(10, 1);
     });
 
-    expect(removeFromCollection).toHaveBeenCalledWith(3);
+    expect(collectionReorderFromDrag).toHaveBeenCalledWith([11, 10], 10, null);
+    expect(refresh).toHaveBeenCalled();
   });
 
-  it('keeps the optimistic display order after a drag', async () => {
-    const refresh = vi.fn(async () => true);
+  it('keeps the optimistic display order while the reorder is pending and falls back when it settles', async () => {
+    let finish!: (value: boolean) => void;
+    const refresh = vi.fn(() => new Promise<boolean>(resolve => {
+      finish = resolve;
+    }));
     const { result } = await renderHook(() =>
-      useListsDrag({ refresh, inCollectionDetail: false, filteredLists: [list(1), list(2)] }));
+      useListsDrag({ refresh, filteredLists: [list(1), list(2)], filteredCollections: [] }));
 
     await act(async () => {
       result.current.handleDragEnd({ data: [list(2), list(1)] } as never);
     });
 
     expect(result.current.displayLists.map(l => l.id)).toEqual([2, 1]);
+
+    await act(async () => {
+      finish(true);
+      await Promise.resolve();
+    });
+    expect(result.current.displayLists.map(l => l.id)).toEqual([1, 2]);
   });
 });

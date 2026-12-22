@@ -28,12 +28,13 @@ vi.mock('../../src/database', () => ({
 }));
 
 const selectMocks = vi.hoisted(() => ({
+  selectMode: false,
   toggleSelectMode: vi.fn(),
 }));
 
 vi.mock('../../src/hooks/useSelectMode', () => ({
   useSelectMode: () => ({
-    selectMode: false,
+    selectMode: selectMocks.selectMode,
     selectedIds: new Set<number>(),
     toggleItem: vi.fn(),
     toggleSelectMode: selectMocks.toggleSelectMode,
@@ -42,6 +43,7 @@ vi.mock('../../src/hooks/useSelectMode', () => ({
     openDeleteConfirm: vi.fn(),
     closeDeleteConfirm: vi.fn(),
     confirmDelete: vi.fn(),
+    reconcileSelection: vi.fn(),
   }),
 }));
 
@@ -88,6 +90,7 @@ describe('HomeScreen', () => {
     resetAppStub();
     nav.navigate.mockClear();
     nav.setOptions.mockClear();
+    selectMocks.selectMode = false;
     selectMocks.toggleSelectMode.mockClear();
     setLists(LISTS);
     setBaseLists(LISTS);
@@ -145,6 +148,16 @@ describe('HomeScreen', () => {
     const header = await renderHeader();
     fireEvent.press(header.getByLabelText('Enter select mode'));
     expect(selectMocks.toggleSelectMode).toHaveBeenCalled();
+  });
+
+  it('keeps the header search toggle working in select mode', async () => {
+    selectMocks.selectMode = true;
+    const view = await render(<HomeScreen />);
+    const opts = lastHeaderRight() as { headerRight?: () => ReactElement } | undefined;
+    const header = await render(opts!.headerRight!());
+    fireEvent.press(header.getByLabelText('Search'));
+    const input = await view.findByPlaceholderText('Search lists and items...');
+    expect(input).toBeTruthy();
   });
 
   it('opens the Add chooser from the FAB and navigates to Create List', async () => {

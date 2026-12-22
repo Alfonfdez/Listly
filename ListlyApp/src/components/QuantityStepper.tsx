@@ -1,12 +1,15 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { BUTTON_BORDER_RADIUS, HIT_SLOP, fieldSurface } from './componentStyles';
+import { useQuantityStepperInput } from '../hooks/useQuantityStepperInput';
+import { BUTTON_BORDER_RADIUS, fieldSurface } from './componentStyles';
+import QuantityStepperButton from './QuantityStepperButton';
+import QuantityStepperValue from './QuantityStepperValue';
 import { MAX_QUANTITY } from '../constants/types';
-import { ICONS, ICON_SIZES } from '../constants/icons';
-import { FIELD_HEIGHT } from '../constants/layout';
+import { ICONS } from '../constants/icons';
+import { FIELD_HEIGHT, QUANTITY_STEPPER_METRICS } from '../constants/layout';
 import { TYPE_SCALE } from '../constants/typography';
+import { scaledControlHeight } from '../utils/formatters';
 
 interface Props {
   value: number;
@@ -28,38 +31,49 @@ export default function QuantityStepper({
 }: Props) {
   const { activeColors: c } = useConfig();
   const fs = useFontSize();
-
-  const set = (next: number) => onChange(Math.min(MAX_QUANTITY, Math.max(0, Math.trunc(next))));
+  const { fontScale } = useWindowDimensions();
+  const controlHeight = scaledControlHeight(fs(TYPE_SCALE.control), fontScale, FIELD_HEIGHT);
+  const valueHeight = Math.max(
+    QUANTITY_STEPPER_METRICS.valueHeight,
+    controlHeight - QUANTITY_STEPPER_METRICS.valueVerticalInset,
+  );
+  const {
+    inputRef,
+    text,
+    apply,
+    changeText,
+    handleFocus,
+    handleBlur,
+    handleSubmitEditing,
+  } = useQuantityStepperInput(value, onChange);
 
   return (
-    <View style={[styles.row, compact && styles.rowCompact, fieldSurface(c)]}>
-      <TouchableOpacity
-        onPress={() => set(value - 1)}
-        disabled={value <= 0}
-        style={[styles.button, compact && styles.buttonCompact]}
-        accessibilityRole="button"
+    <View style={[styles.row, compact && styles.rowCompact, fieldSurface(c), { height: controlHeight }]}>
+      <QuantityStepperButton
+        icon={ICONS.minus}
         accessibilityLabel={decrementLabel}
-        hitSlop={HIT_SLOP}
-      >
-        <Ionicons name={ICONS.minus} size={ICON_SIZES.sm} color={value <= 0 ? c.textSecondary : c.text} />
-      </TouchableOpacity>
-      <Text
-        style={[styles.value, { color: c.text, fontSize: fs(TYPE_SCALE.control), minWidth: fs(42) }]}
-        accessibilityLabel={`${label}: ${value}`}
-        numberOfLines={1}
-      >
-        {value}
-      </Text>
-      <TouchableOpacity
-        onPress={() => set(value + 1)}
-        disabled={value >= MAX_QUANTITY}
-        style={[styles.button, compact && styles.buttonCompact]}
-        accessibilityRole="button"
+        disabled={value <= 0}
+        compact={compact}
+        onPress={() => apply(value - 1)}
+      />
+      <QuantityStepperValue
+        inputRef={inputRef}
+        value={text}
+        label={label}
+        width={fs(QUANTITY_STEPPER_METRICS.valueWidth) * fontScale}
+        height={valueHeight}
+        onChangeText={changeText}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        onSubmitEditing={handleSubmitEditing}
+      />
+      <QuantityStepperButton
+        icon={ICONS.plus}
         accessibilityLabel={incrementLabel}
-        hitSlop={HIT_SLOP}
-      >
-        <Ionicons name={ICONS.plus} size={ICON_SIZES.sm} color={value >= MAX_QUANTITY ? c.textSecondary : c.text} />
-      </TouchableOpacity>
+        disabled={value >= MAX_QUANTITY}
+        compact={compact}
+        onPress={() => apply(value + 1)}
+      />
     </View>
   );
 }
@@ -70,23 +84,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 4,
-    height: FIELD_HEIGHT,
+    paddingHorizontal: QUANTITY_STEPPER_METRICS.rowPadding,
   },
   rowCompact: {
-    paddingHorizontal: 2,
-  },
-  button: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonCompact: {
-    width: 26,
-  },
-  value: {
-    textAlign: 'center',
-    fontWeight: '600',
+    paddingHorizontal: QUANTITY_STEPPER_METRICS.compactRowPadding,
   },
 });

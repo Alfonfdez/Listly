@@ -1,30 +1,19 @@
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { RefObject } from 'react';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
-import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
-import { fieldSurface } from './componentStyles';
-import {
-  FIELD_HEIGHT,
-  ITEM_FIELD_LINE_HEIGHT,
-  ITEM_FIELD_VERTICAL_PADDING,
-  EDIT_ITEM_NAME_LINES,
-  EDIT_ITEM_NOTE_LINES,
-  LINE_TOTAL_SLOT_WIDTH,
-} from '../constants/layout';
-import { MAX_ITEM_NAME_LENGTH, MAX_ITEM_NOTE_LENGTH, KEYBOARD_SETTLE_MS } from '../constants/types';
-import { currencySuffixWidth, getCurrencySymbol, usesCurrencyCode } from '../constants/currencies';
+import { useItemFormFields } from '../hooks/useItemFormFields';
 import type { AmountFormatOptions } from '../utils/numeric';
-import { ItemAmountField, ItemLineTotal, ItemNameField, ItemNoteField, ItemQuantityField } from './ItemFields';
-import ItemPhotosField from './ItemPhotosField';
-import FormField from './FormField';
-import CharCounter from './CharCounter';
-import { TYPE_SCALE } from '../constants/typography';
+import ItemFormNameField from './ItemFormNameField';
+import ItemFormNoteField from './ItemFormNoteField';
+import ItemFormNumericFields from './ItemFormNumericFields';
+import PhotoSection from './PhotoSection';
+import EntityTimestamps from './EntityTimestamps';
+import CalculatorModal from './CalculatorModal';
+import { SPACING } from '../constants/layout';
 
 // The web focus ring is painted outside the field; the scroller clips
 // horizontally, so it needs this much room on each side.
-const FOCUS_RING_ROOM = 4;
+const FOCUS_RING_ROOM = SPACING.xs;
 
 interface Props {
   draft: ReturnType<typeof useItemDraft>;
@@ -34,6 +23,8 @@ interface Props {
   format: Required<AmountFormatOptions>;
   fieldsRef: RefObject<ScrollView | null>;
   noteBlockY: RefObject<number>;
+  createdAt?: string;
+  updatedAt?: string | null;
 }
 
 /**
@@ -49,126 +40,73 @@ export default function ItemFormFields({
   format,
   fieldsRef,
   noteBlockY,
+  createdAt,
+  updatedAt,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-  const { fontScale } = useWindowDimensions();
-  const labels = useLabels();
-
-  const focusNote = () => {
-    const y = Math.max(0, noteBlockY.current - 8);
-    setTimeout(() => fieldsRef.current?.scrollTo({ y, animated: true }), KEYBOARD_SETTLE_MS);
-  };
-
-  // The modal row has room for 1-2 character symbols inline; a 3-letter code
-  // moves to the Total label so the Amount input keeps a usable width.
-  const totalHasCode = usesCurrencyCode(format.currency);
-  const totalCurrency = totalHasCode ? 'none' : format.currency;
-  const totalLabel = totalHasCode
-    ? `${labels.item_line_total_label} (${getCurrencySymbol(format.currency)})`
-    : labels.item_line_total_label;
-  // Fixed 3-line name / 7-line note heights so longer text scrolls inside the
-  // field instead of growing the modal.
-  const fieldLineHeight = fs(ITEM_FIELD_LINE_HEIGHT);
-  const nameInputHeight = fieldLineHeight * EDIT_ITEM_NAME_LINES + ITEM_FIELD_VERTICAL_PADDING;
-  const noteInputHeight = fieldLineHeight * EDIT_ITEM_NOTE_LINES + ITEM_FIELD_VERTICAL_PADDING;
+  const {
+    calculator,
+    stacked,
+    wideTotal,
+    totalCurrency,
+    totalLabel,
+    fieldLineHeight,
+    nameInputHeight,
+    noteInputHeight,
+    focusNote,
+  } = useItemFormFields({ draft, format, fieldsRef, noteBlockY });
 
   return (
-    <ScrollView
-      ref={fieldsRef}
-      style={styles.fields}
-      contentContainerStyle={styles.fieldsContent}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      <FormField
-        label={labels.item_name_label}
-        right={<CharCounter current={draft.name.length} max={MAX_ITEM_NAME_LENGTH} />}
-        error={draft.error ? labels[draft.error] : null}
+    <>
+      <ScrollView
+        ref={fieldsRef}
+        style={styles.fields}
+        contentContainerStyle={styles.fieldsContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <ItemNameField
-          value={draft.name}
-          onChangeText={draft.onNameChange}
-          placeholder={labels.item_name_label}
-          accessibilityLabel={labels.item_name_label}
-          multiline
-          showCounter={false}
-          style={[
-            styles.input,
-            fieldSurface(c, draft.error !== null),
-            { height: nameInputHeight, lineHeight: fieldLineHeight },
-          ]}
+        <ItemFormNameField
+          draft={draft}
+          fieldLineHeight={fieldLineHeight}
+          nameInputHeight={nameInputHeight}
         />
-      </FormField>
 
-      {numeric ? (
-        <View style={styles.numericRow}>
-          <FormField label={labels.item_amount_label} style={styles.amountField}>
-            <ItemAmountField
-              value={draft.amountDisplay}
-              onChangeText={draft.onAmountChange}
-              onFocus={draft.onAmountFocus}
-              onBlur={draft.onAmountBlur}
-              style={[styles.input, styles.amountInput, fieldSurface(c)]}
-            />
-          </FormField>
-          <FormField label={labels.item_quantity_label}>
-            <ItemQuantityField value={draft.quantity} onChange={draft.setQuantity} compact />
-          </FormField>
-          <FormField
-            label={totalLabel}
-            style={{
-              width: (fs(LINE_TOTAL_SLOT_WIDTH) + fs(currencySuffixWidth(totalCurrency))) * fontScale,
-              flexShrink: 0,
-            }}
-          >
-            <View style={styles.totalValueBox}>
-              <ItemLineTotal
-                amountMinor={draft.amountMinor}
-                quantity={draft.quantity}
-                fontSize={fs(TYPE_SCALE.control)}
-                currency={totalCurrency}
-                amountFormat={format.amountFormat}
-                style={styles.totalValue}
-              />
-            </View>
-          </FormField>
-        </View>
-      ) : null}
+        <ItemFormNumericFields
+          numeric={numeric}
+          stacked={stacked}
+          wideTotal={wideTotal}
+          totalLabel={totalLabel}
+          totalCurrency={totalCurrency}
+          format={format}
+          onOpenCalculator={calculator.open}
+          draft={draft}
+        />
 
-      {showNotes ? (
-        <View onLayout={event => { noteBlockY.current = event.nativeEvent.layout.y; }}>
-          <FormField
-            label={labels.item_note_label}
-            right={<CharCounter current={draft.note.length} max={MAX_ITEM_NOTE_LENGTH} />}
-          >
-            <ItemNoteField
-              value={draft.note}
-              onChangeText={draft.setNote}
-              onFocus={focusNote}
-              numberOfLines={EDIT_ITEM_NOTE_LINES}
-              showCounter={false}
-              style={[
-                styles.input,
-                fieldSurface(c),
-                { height: noteInputHeight, lineHeight: fieldLineHeight },
-              ]}
-            />
-          </FormField>
-        </View>
-      ) : null}
-
-      {showPhotos ? (
-        <View style={styles.photoSection}>
-          <ItemPhotosField
-            photos={draft.photos}
-            onTakePhoto={draft.handleTakePhoto}
-            onPickFromGallery={draft.handlePickFromGallery}
-            onRemovePhoto={draft.handleRemovePhoto}
+        {showNotes ? (
+          <ItemFormNoteField
+            draft={draft}
+            noteInputHeight={noteInputHeight}
+            fieldLineHeight={fieldLineHeight}
+            noteBlockY={noteBlockY}
+            onFocus={focusNote}
           />
-        </View>
-      ) : null}
-    </ScrollView>
+        ) : null}
+
+        {showPhotos ? (
+          <View style={styles.photoSection}>
+            <PhotoSection
+              photos={draft.photos}
+              onTakePhoto={draft.handleTakePhoto}
+              onPickFromGallery={draft.handlePickFromGallery}
+              onRemovePhoto={draft.handleRemovePhoto}
+            />
+          </View>
+        ) : null}
+
+        {createdAt ? <EntityTimestamps createdAt={createdAt} updatedAt={updatedAt} compact /> : null}
+      </ScrollView>
+
+      <CalculatorModal {...calculator.modalProps} />
+    </>
   );
 }
 
@@ -183,35 +121,8 @@ const styles = StyleSheet.create({
     marginHorizontal: -FOCUS_RING_ROOM,
   },
   fieldsContent: {
-    gap: 8,
+    gap: SPACING.sm,
     paddingHorizontal: FOCUS_RING_ROOM,
-  },
-  input: {
-    paddingVertical: 10,
-  },
-  numericRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 6,
-  },
-  amountField: {
-    flex: 1,
-    minWidth: 0,
-  },
-  amountInput: {
-    minWidth: 0,
-    height: FIELD_HEIGHT,
-    paddingHorizontal: 6,
-    paddingVertical: 0,
-    textAlignVertical: 'center',
-  },
-  totalValueBox: {
-    height: FIELD_HEIGHT,
-    justifyContent: 'center',
-  },
-  totalValue: {
-    width: '100%',
-    fontWeight: '700',
   },
   photoSection: {
     marginTop: 0,

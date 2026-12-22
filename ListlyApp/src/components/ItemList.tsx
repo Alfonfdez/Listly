@@ -1,11 +1,12 @@
-import { StyleSheet, type ScrollView } from 'react-native';
+import { DETAIL_TEST_IDS } from '../constants/testIds';
+import { StyleSheet, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
-import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
-import { useLabels } from '../hooks/useLabels';
-import { AUTO_SCROLL_ACTIVATION_OFFSET, AUTO_SCROLL_MAX_VELOCITY, type IconName } from '../constants/types';
+import type { SortableGridDragEndCallback, SortableGridRenderItem } from 'react-native-sortables';
+import { SCROLL_EVENT_THROTTLE_MS, type IconName } from '../constants/types';
+import { SPACING, ITEM_LIST_EDGE_GAP } from '../constants/layout';
 import type { Item } from '../database/types';
-import { ICONS } from '../constants/icons';
-import EmptyState from './EmptyState';
+import ItemListEmpty from './ItemListEmpty';
+import ItemListGrid from './ItemListGrid';
 
 interface Props {
   /** Items in display order (already filtered and sorted). */
@@ -16,6 +17,12 @@ interface Props {
   noResults: boolean;
   emptyIcon: IconName;
   scrollRef: AnimatedRef<ScrollView>;
+  /** Fired when the content grows, e.g. to scroll to a just-added row. */
+  onContentSizeChange?: (width: number, height: number) => void;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
+  /** Gap above the first row; used when the batch toolbar is hidden. */
+  contentPaddingTop?: number;
   /** Select mode hides the batch toolbar; keep the same gap above the grid. */
   selectMode?: boolean;
 }
@@ -29,41 +36,38 @@ export default function ItemList({
   noResults,
   emptyIcon,
   scrollRef,
+  onContentSizeChange,
+  onScroll,
+  onLayout,
+  contentPaddingTop = 0,
   selectMode = false,
 }: Props) {
-  const labels = useLabels();
-
   return (
     <Animated.ScrollView
       ref={scrollRef}
+      testID={DETAIL_TEST_IDS.itemList}
       style={styles.list}
-      contentContainerStyle={[styles.content, selectMode && styles.selectContent]}
+      contentContainerStyle={[
+        styles.content,
+        selectMode && styles.selectContent,
+        contentPaddingTop > 0 && { paddingTop: contentPaddingTop },
+      ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      scrollEventThrottle={SCROLL_EVENT_THROTTLE_MS}
+      onScroll={onScroll}
+      onLayout={onLayout}
+      onContentSizeChange={onContentSizeChange}
     >
       {displayItems.length === 0 ? (
-        noResults ? (
-          <EmptyState icon={ICONS.search} message={labels.home_no_results} />
-        ) : (
-          <EmptyState
-            icon={emptyIcon}
-            message={labels.item_empty}
-            hint={labels.item_empty_hint}
-          />
-        )
+        <ItemListEmpty noResults={noResults} emptyIcon={emptyIcon} />
       ) : (
-        <Sortable.Grid
-          data={displayItems}
-          keyExtractor={item => String(item.id)}
+        <ItemListGrid
+          displayItems={displayItems}
           renderItem={renderItem}
-          columns={1}
           sortEnabled={sortEnabled}
-          rowGap={8}
-          scrollableRef={scrollRef}
-          autoScrollDirection="vertical"
-          autoScrollActivationOffset={AUTO_SCROLL_ACTIVATION_OFFSET}
-          autoScrollMaxVelocity={AUTO_SCROLL_MAX_VELOCITY}
           onDragEnd={onDragEnd}
+          scrollRef={scrollRef}
         />
       )}
     </Animated.ScrollView>
@@ -76,10 +80,10 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+    paddingHorizontal: SPACING.md,
+    paddingBottom: ITEM_LIST_EDGE_GAP,
   },
   selectContent: {
-    paddingTop: 8,
+    paddingTop: ITEM_LIST_EDGE_GAP,
   },
 });

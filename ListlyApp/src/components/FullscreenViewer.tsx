@@ -1,3 +1,4 @@
+import { APP_TEST_IDS } from '../constants/testIds';
 import { type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -5,6 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import { WHITE } from '../constants/themes';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { VIEWER_BG } from './componentStyles';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   visible: boolean;
@@ -22,7 +24,7 @@ export default function FullscreenViewer({ visible, onClose, children }: Props) 
             a sibling behind the content, so taps on the photo/note do not bubble
             to it. The X stays for accessibility and explicit closing. */}
         <Pressable
-          testID="viewer-backdrop"
+          testID={APP_TEST_IDS.viewerBackdrop}
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           accessible={false}
@@ -53,6 +55,6 @@ const styles = StyleSheet.create({
     top: 48,
     right: 24,
     zIndex: 1,
-    padding: 8,
+    padding: SPACING.sm,
   },
 });

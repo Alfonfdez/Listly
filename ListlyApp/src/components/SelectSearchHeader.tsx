@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import SelectToggleButton from './SelectToggleButton';
 import { ICON_BUTTON_PADDING } from './componentStyles';
 import { useLabels } from '../hooks/useLabels';
-import { ICON_SIZES } from '../constants/icons';
+import { ICONS, ICON_SIZES } from '../constants/icons';
 
 interface Props {
   selectMode: boolean;
@@ -29,10 +29,10 @@ export default function SelectSearchHeader({ selectMode, showSelect, showSearch 
           onPress={onToggleSearch}
           style={{ padding: ICON_BUTTON_PADDING }}
           accessibilityRole="button"
-          accessibilityLabel={labels.common_search}
+          accessibilityLabel={searchActive ? labels.common_close : labels.common_search}
         >
           <Ionicons
-            name={searchActive ? 'close' : 'search-outline'}
+            name={searchActive ? ICONS.closeFilled : ICONS.search}
             size={ICON_SIZES.lg}
             color={searchActive ? c.primary : c.text}
           />

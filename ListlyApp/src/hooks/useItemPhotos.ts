@@ -1,26 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import * as ImagePicker from 'expo-image-picker';
-import { isWeb } from '../utils/platform';
-import { PHOTO_QUALITY } from '../constants/types';
-import { copyItemPhotoToStorage, deleteItemPhotos } from '../utils/itemPhotos';
-import { logError, ERROR_SCOPE } from '../utils/errors';
-
-function readAsDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image'));
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function webPhotoUri(asset: ImagePicker.ImagePickerAsset): Promise<string> {
-  if (asset.file) return readAsDataUrl(asset.file);
-  const response = await fetch(asset.uri);
-  if (!response.ok) throw new Error(`Failed to fetch photo: ${response.status}`);
-  const blob = await response.blob();
-  return readAsDataUrl(blob);
-}
+import { itemPhotoRepo } from '../database';
+import { deleteItemPhotos, type SavedPhoto } from '../utils/itemPhotos';
+import { ERROR_SCOPE, logError } from '../utils/errors';
+import { usePhotoPicker } from './usePhotoPicker';
 
 /**
  * Photo state for one form session.
@@ -44,45 +26,17 @@ export function useItemPhotos(initialPhotos: string[] = []) {
     photosRef.current = photos;
   }, [photos]);
 
-  const addUri = useCallback((uri: string) => {
-    createdRef.current.add(uri);
-    setPhotos(prev => [...prev, uri]);
+  const addUri = useCallback((uri: string, created: boolean) => {
+    if (created) createdRef.current.add(uri);
+    // Content addressing can return a file this item already shows.
+    setPhotos(prev => (prev.includes(uri) ? prev : [...prev, uri]));
   }, []);
 
-  const addAsset = useCallback(async (asset: ImagePicker.ImagePickerAsset) => {
-    try {
-      const uri = isWeb ? await webPhotoUri(asset) : await copyItemPhotoToStorage(asset.uri);
-      addUri(uri);
-    } catch (err) {
-      logError(ERROR_SCOPE.addPhoto, err);
-    }
+  const handleSaved = useCallback((saved: SavedPhoto) => {
+    addUri(saved.uri, saved.created);
   }, [addUri]);
 
-  const handleTakePhoto = useCallback(async () => {
-    try {
-      const { status } = await ImagePicker.requestCameraPermissionsAsync();
-      if (status !== 'granted') return;
-      const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: PHOTO_QUALITY });
-      if (!result.canceled && result.assets[0]) {
-        await addAsset(result.assets[0]);
-      }
-    } catch (err) {
-      logError(ERROR_SCOPE.addPhoto, err);
-    }
-  }, [addAsset]);
-
-  const handlePickFromGallery = useCallback(async () => {
-    try {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') return;
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: PHOTO_QUALITY });
-      if (!result.canceled && result.assets[0]) {
-        await addAsset(result.assets[0]);
-      }
-    } catch (err) {
-      logError(ERROR_SCOPE.addPhoto, err);
-    }
-  }, [addAsset]);
+  const { handleTakePhoto, handlePickFromGallery } = usePhotoPicker({ onSaved: handleSaved });
 
   const handleRemovePhoto = useCallback(async (uri: string) => {
     if (createdRef.current.has(uri)) {
@@ -101,8 +55,12 @@ export function useItemPhotos(initialPhotos: string[] = []) {
     removedRef.current.clear();
     createdRef.current.clear();
     baselineRef.current = new Set(photosRef.current);
-    if (uris.length > 0) {
-      await deleteItemPhotos(uris);
+    if (uris.length === 0) return;
+    try {
+      await itemPhotoRepo.deletePhotosIfUnreferenced(uris);
+    } catch (error) {
+      // The row is already saved; a cleanup failure must not fail the save.
+      logError(ERROR_SCOPE.deletePhotos, error);
     }
   }, []);
 

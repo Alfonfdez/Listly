@@ -3,8 +3,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICON_SIZES } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   icon: IconName;
@@ -27,11 +28,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 8,
+    gap: SPACING.xsMid,
+    marginTop: SPACING.sm,
   },
   title: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },

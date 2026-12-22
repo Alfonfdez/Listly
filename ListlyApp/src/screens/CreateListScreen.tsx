@@ -1,18 +1,17 @@
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useLabels } from '../hooks/useLabels';
+import { useListKindFields } from '../hooks/useListKindFields';
 import { LIST_ICONS } from '../constants/listIcons';
 import { QUICK_COLORS } from '../constants/listColors';
-import { LIST_KINDS, ROUTES, type AmountFormat, type IconName, type ListKind, type NavigationProp, type RootStackParamList } from '../constants/types';
-import type { CurrencyId } from '../constants/currencies';
+import { ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
 import { listRepo } from '../database';
 import { makeListCopyName } from '../utils/copyList';
+import { listKindOverrides } from '../utils/listKind';
 import { logError, ERROR_SCOPE } from '../utils/errors';
 import ScreenShell from '../components/ScreenShell';
 import ListForm from '../components/ListForm';
-import KindSelectRow from '../components/KindSelectRow';
-import NumericListFormatFields from '../components/NumericListFormatFields';
+import ListKindFields from '../components/ListKindFields';
 
 export default function CreateListScreen() {
   const navigation = useNavigation<NavigationProp<'CreateList'>>();
@@ -24,9 +23,7 @@ export default function CreateListScreen() {
   const duplicateFromListId = route.params?.duplicateFromListId;
   const sourceList = duplicateFromListId !== undefined ? lists.find(l => l.id === duplicateFromListId) : undefined;
   const isDuplicate = duplicateFromListId !== undefined;
-  const [kind, setKind] = useState<ListKind>(LIST_KINDS.standard);
-  const [currency, setCurrency] = useState<CurrencyId | null>(null);
-  const [amountFormat, setAmountFormat] = useState<AmountFormat | null>(null);
+  const { kind, currency, amountFormat, kindFieldsProps } = useListKindFields();
 
   const create = async ({
     name,
@@ -61,8 +58,7 @@ export default function CreateListScreen() {
       icon,
       color,
       collection_id: collectionIdToUse ?? collectionId,
-      kind,
-      ...(kind === LIST_KINDS.numeric ? { currency, amount_format: amountFormat } : {}),
+      ...listKindOverrides(kind, currency, amountFormat),
     });
     await refresh();
     navigation.goBack();
@@ -77,19 +73,7 @@ export default function CreateListScreen() {
         submitLabel={labels.list_create}
         initialCollectionId={sourceList ? sourceList.collection_id : collectionId}
         kindSlot={
-          isDuplicate ? undefined : (
-            <>
-              <KindSelectRow kind={kind} onChange={setKind} />
-              {kind === LIST_KINDS.numeric ? (
-                <NumericListFormatFields
-                  currency={currency}
-                  amountFormat={amountFormat}
-                  onChangeCurrency={setCurrency}
-                  onChangeAmountFormat={setAmountFormat}
-                />
-              ) : null}
-            </>
-          )
+          isDuplicate ? undefined : <ListKindFields {...kindFieldsProps} />
         }
         onSubmit={create}
       />

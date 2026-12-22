@@ -9,7 +9,7 @@ Everything runs **on-device**: your data lives in a local SQLite database (sql.j
 | | |
 |---|---|
 | **Platforms** | iOS, Android, and Web |
-| **Version** | 1.3.0 |
+| **Version** | 1.4.0 |
 | **Languages** | English, Spanish, Catalan, Galician, Basque, French, German, Portuguese, Italian |
 | **Data** | 100 % local (SQLite on native, sql.js + IndexedDB on web) |
 | **Themes** | Dark, Light, and Automatic (follows the system) |
@@ -18,42 +18,45 @@ Everything runs **on-device**: your data lives in a local SQLite database (sql.j
 
 - **Lists** — create as many lists as you like, each with its own icon and color, and pick between two kinds of list: **Standard** checklists or **Numeric** lists with an amount and quantity per item.
 - **Items** — add items quickly from the bottom bar, check them off, and open an item to add a **note** or a **photo** (gallery on every platform, camera on iOS and Android).
-- **Numeric lists** — give each item an amount and a quantity; the list header shows a **value progress bar** (always visible, e.g. `3.20 / 22.17 · 14.43 %`) and each item shows its line total (amount × quantity). Tapping an item's amount when it is empty or `0.00` clears the field so you can type a price straight away.
+- **Numeric lists** — give each item an amount and a quantity; the list header shows a **value progress bar** (always visible, e.g. `3.20 / 22.17 · 14.43 %`) and each item shows its line total (amount × quantity). Tapping an item's amount when it is empty or `0.00` clears the field so you can type a price straight away, adjust quantities with the stepper or keyboard, and use the built-in **calculator** for quick sums.
 - **Collections** — group lists into collections (folders) such as *Home* or *Work*, and drag a list onto a collection to move it in.
 - **Drag & drop** — reorder lists and items by long-press and drag; persisted through a `position` column.
 - **Locked lists** — protect a list with a passphrase; its items are encrypted **on-device** with AES-256-GCM. If you forget the passphrase there is no recovery.
 - **Duplicate, copy & merge** — duplicate a whole list, copy a list with or without its notes, copy selected items into another list, or merge items into another list. Copying a numeric list also includes each item's amount × quantity = line total and the Total/Done sums.
 - **Sorting** — sort a list manually, by name, or by the time each item was added, ascending or descending.
-- **Select mode** — enter select mode from the header to multi-select items and delete them (or select many lists at once) in one go.
-- **Search** — filter lists and items from the header search on Home, Lists, and inside a list.
-- **Settings** — theme, text size, language, per-screen layouts (grid or rows), and per-list-kind optional fields (notes and photos on the item display and the edit screen).
-- **Data backup** — export your whole database as a JSON snapshot and import it back at any time, with guarded delete-all and factory-reset actions.
+- **Select mode** — enter select mode from the header to pick everything visible with **Select all / Deselect all**, then bulk-delete items, lists, collections or photos in one go; selection and select-all act only on the filtered visible set.
+- **Search** — filter lists, collections, items and photos from the header search; multi-term queries match across list names and item names, and the in-field clear button resets the query without closing search.
+- **Photos library** — browse every item photo by collection and list, with a summary of total size and backup usage, missing-reference cleanup, search, shared-owner details, a fullscreen viewer and bulk selection/delete.
+- **Settings** — theme, text size, language, **Money format** (currency and decimal separator), per-screen layouts (grid or rows), and per-list-kind optional fields (notes and photos on the item display and the edit screen).
+- **Data backup** — export and import a JSON snapshot that embeds resized photos and encrypted vaults (up to 100 MB), with guarded delete-all and factory-reset actions.
+- **Metadata** — edit forms show Created and Updated timestamps for lists, collections and items.
 
 ## Screenshots
 
-![Home screen](images/screenshots/v1.3.0-01-a-home-empty.png)<br>*Home screen before any collection or list exists.*<br><br>
-![Home with data](images/screenshots/v1.3.0-01-b-home.png)<br>*Home with two collections and standalone lists, with per-collection progress.*<br><br>
-![Hamburger menu](images/screenshots/v1.3.0-02-hamburger.png)<br>*Drawer with Home, Collections, Lists, and Settings — and the app version at the bottom.*<br><br>
-![Create list](images/screenshots/v1.3.0-03-create-list-v2.png)<br>*Create a list: name, kind (Standard or Numeric), icon, and color.*<br><br>
-![List detail](images/screenshots/v1.3.0-04-a-list-detail.png)<br>*A standard list with checked items, notes, a photo, the sort control, and batch actions — the list header stays pinned while you scroll.*<br><br>
-![Numeric list](images/screenshots/v1.3.0-04-b-numeric-list.png)<br>*A numeric list with a value progress bar, line totals, and the amount/quantity row.*<br><br>
-![Edit list](images/screenshots/v1.3.0-05-edit-list-v2.png)<br>*The Edit list screen: rename, change kind, icon and color, and move the list to a collection.*<br><br>
-![Add item expanded](images/screenshots/v1.3.0-06-a-add-item-expanded-v2.png)<br>*The add bar expanded to attach a note and photos to the new item.*<br><br>
-![Edit item](images/screenshots/v1.3.0-06-b-item-edit-v2.png)<br>*Editing an item: a two-line name, a note, and photos.*<br><br>
-![Lists](images/screenshots/v1.3.0-07-a-lists.png)<br>*The Lists screen, showing collection membership and per-list progress.*<br><br>
-![Collections](images/screenshots/v1.3.0-07-b-collections.png)<br>*The Collections screen.*<br><br>
-![Collection detail](images/screenshots/v1.3.0-07-c-collection-detail.png)<br>*A collection with its member lists.*<br><br>
-![List actions](images/screenshots/v1.3.0-07-d-list-actions.png)<br>*The list actions menu: copy items to another list, move to a collection, merge, duplicate, or delete the list.*<br><br>
-![Lock list](images/screenshots/v1.3.0-08-a-lock-list.png)<br>*Locking a list with a passphrase.*<br><br>
-![Locked list](images/screenshots/v1.3.0-08-b-locked-list.png)<br>*A locked list, waiting for the passphrase.*<br><br>
-![Select mode](images/screenshots/v1.3.0-09-select-mode.png)<br>*Select mode with the bottom action bar.*<br><br>
-![Settings](images/screenshots/v1.3.0-10-a-settings.png)<br>*Settings: Appearance, Regional, Personalization, and Data.*<br><br>
-![Appearance settings](images/screenshots/v1.3.0-10-b-appearance.png)<br>*Appearance: theme and text size.*<br><br>
-![Regional settings](images/screenshots/v1.3.0-10-c-regional.png)<br>*Regional settings: language.*<br><br>
-![Language picker](images/screenshots/v1.3.0-10-d-language.png)<br>*The language picker with all nine languages and their flags.*<br><br>
-![Currency picker](images/screenshots/v1.3.0-10-e-currency-picker.png)<br>*The currency picker: every supported currency with its symbol, searchable.*<br><br>
-![Personalization settings](images/screenshots/v1.3.0-10-f-personalization.png)<br>*Personalization: layouts per screen and optional fields per list kind.*<br><br>
-![Data settings](images/screenshots/v1.3.0-10-g-data.png)<br>*Data: export/import and the guarded delete and reset actions.*<br><br>
+![Home screen](images/screenshots/v1.4.0-01-a-home-empty.png)<br>*Home screen before any collection or list exists.*<br><br>
+![Home with data](images/screenshots/v1.4.0-01-b-home.png)<br>*Home with two collections and standalone lists, with per-collection progress.*<br><br>
+![Hamburger menu](images/screenshots/v1.4.0-02-hamburger.png)<br>*Drawer with Home, Collections, Lists, Photos, and Settings — and the app version at the bottom.*<br><br>
+![Create list](images/screenshots/v1.4.0-03-create-list-v2.png)<br>*Create a list: name, kind (Standard or Numeric), icon, and color.*<br><br>
+![List detail](images/screenshots/v1.4.0-04-a-list-detail.png)<br>*A standard list with checked items, notes, a photo, the sort control, and batch actions — the list header stays pinned while you scroll.*<br><br>
+![Numeric list](images/screenshots/v1.4.0-04-b-numeric-list.png)<br>*A numeric list with a value progress bar, line totals, and the amount/quantity row.*<br><br>
+![Edit list](images/screenshots/v1.4.0-05-edit-list-v2.png)<br>*The Edit list screen: rename, change kind, icon and color, and move the list to a collection.*<br><br>
+![Add item expanded](images/screenshots/v1.4.0-06-a-add-item-expanded-v2.png)<br>*The add bar expanded to attach a note and photos to the new item.*<br><br>
+![Edit item](images/screenshots/v1.4.0-06-b-item-edit-v2.png)<br>*Editing an item: a two-line name, a note, and photos.*<br><br>
+![Lists](images/screenshots/v1.4.0-07-a-lists.png)<br>*The Lists screen, showing collection membership and per-list progress.*<br><br>
+![Collections](images/screenshots/v1.4.0-07-b-collections.png)<br>*The Collections screen.*<br><br>
+![Collection detail](images/screenshots/v1.4.0-07-c-collection-detail.png)<br>*A collection with its member lists.*<br><br>
+![List actions](images/screenshots/v1.4.0-07-d-list-actions.png)<br>*The list actions menu: copy items to another list, move to a collection, merge, duplicate, or delete the list.*<br><br>
+![Photos library](images/screenshots/v1.4.0-07-e-photos.png)<br>*Photos: library summary, collection/list bands and photo thumbnails.*<br><br>
+![Lock list](images/screenshots/v1.4.0-08-a-lock-list.png)<br>*Locking a list with a passphrase.*<br><br>
+![Locked list](images/screenshots/v1.4.0-08-b-locked-list.png)<br>*A locked list, waiting for the passphrase.*<br><br>
+![Select mode](images/screenshots/v1.4.0-09-select-mode.png)<br>*Select mode with the bottom action bar.*<br><br>
+![Settings](images/screenshots/v1.4.0-10-a-settings.png)<br>*Settings: Appearance, Regional, Personalization, and Data.*<br><br>
+![Appearance settings](images/screenshots/v1.4.0-10-b-appearance.png)<br>*Appearance: theme and text size.*<br><br>
+![Regional settings](images/screenshots/v1.4.0-10-c-regional.png)<br>*Regional settings: language.*<br><br>
+![Language picker](images/screenshots/v1.4.0-10-d-language.png)<br>*The language picker with all nine languages and their flags.*<br><br>
+![Currency picker](images/screenshots/v1.4.0-10-e-currency-picker.png)<br>*The currency picker: every supported currency with its symbol, searchable.*<br><br>
+![Personalization settings](images/screenshots/v1.4.0-10-f-personalization.png)<br>*Personalization: layouts per screen and optional fields per list kind.*<br><br>
+![Data settings](images/screenshots/v1.4.0-10-g-data.png)<br>*Data: export/import and the guarded delete and reset actions.*<br><br>
 
 ## Tech Stack
 
@@ -70,7 +73,9 @@ Everything runs **on-device**: your data lives in a local SQLite database (sql.j
 | ORM | Drizzle ORM (query builder over a shared `DatabaseHandle`) |
 | Validation | Zod schemas as single source of truth for stored rows |
 | Web | react-native-web |
-| State | Context API (AppContext + ConfigContext) |
+| State | Context API (AppContext + ConfigContext + ToastContext) |
+| Photos | expo-image-picker, expo-image-manipulator, expo-file-system |
+| Backup | expo-sharing, expo-document-picker, local listly-share module |
 | i18n | Custom system (en, es, ca, gl, eu, fr, de, pt, it) |
 
 ## Development
@@ -114,6 +119,8 @@ This starts Metro Bundler. Then:
 | `npm test` | Run the Vitest suite |
 | `npm run test:watch` | Run Vitest in watch mode |
 | `npm run test:all` | typecheck + lint + tests (the full local gate) |
+| `npm run screenshots` | Capture the release screenshot set (Playwright) |
+| `npm run i18n` | Manage translation keys across all 9 language packs |
 
 ### Testing
 
@@ -127,16 +134,19 @@ This starts Metro Bundler. Then:
 
 ```
 ListlyApp/
+  modules/       — local Expo module (listly-share)
+  patches/       — patch-package native fixes
+  scripts/       — asset, i18n, screenshot and fixture tooling
   src/
     components/    — reusable UI components
     constants/     — themes, types, colors, icons
-    context/       — AppContext, ConfigContext (global state)
+    context/       — AppContext, ConfigContext, ToastContext (global state)
     database/      — SQLite/sql.js engines, repositories, migrations, Drizzle schema
     hooks/         — custom hooks
     i18n/          — translations (en, es, ca, gl, eu, fr, de, pt, it)
     navigation/    — AppNavigator (Drawer + Stack)
     screens/       — screen components (PascalCase)
-    utils/         — formatters, platform, language
+    utils/         — formatters, search, numeric, photos, platform
 ```
 
 ### Database

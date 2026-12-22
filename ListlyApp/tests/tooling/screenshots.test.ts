@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { parseBackup } from '../../src/database/backup';
+import { parseBackup } from '../../src/database/backupFormat';
 import { DB_KEY_MAP } from '../../src/database/configDefaults';
 import { SCREENS, SET } from '../../scripts/screenshots/manifest.mjs';
 
@@ -23,7 +23,7 @@ describe('screenshot workflow', () => {
     const backup = parseBackup(readFileSync(FIXTURE_PATH, 'utf8'));
     const { collections, lists, items, vaults, config } = backup.data;
 
-    expect(backup.schema).toBe(10);
+    expect(backup.schema).toBe(11);
     expect(backup.app).toBe('Listly');
     expect(backup.kind).toBe('backup');
 
@@ -55,7 +55,12 @@ describe('screenshot workflow', () => {
     expect(lists.some(list => list.pinned === 1)).toBe(true);
     expect(lists.some(list => list.kind === 'numeric')).toBe(true);
     expect(lists.some(list => list.collection_id === null)).toBe(true);
-    expect(items.some(item => item.pictures?.includes('data:image/'))).toBe(true);
+    expect(collections.some(collection => collection.updated_at !== null && collection.updated_at !== undefined)).toBe(true);
+    expect(lists.some(list => list.updated_at !== null && list.updated_at !== undefined)).toBe(true);
+    const photoUris = items.flatMap(item => item.pictures ? JSON.parse(item.pictures) as string[] : []);
+    expect(items.filter(item => item.pictures !== null)).toHaveLength(4);
+    expect(new Set(photoUris).size).toBe(3);
+    expect(photoUris.length).toBe(4);
     expect(items.some(item => item.note !== null && item.note.length > 60)).toBe(true);
     expect(items.some(item => item.amount_minor !== null && item.amount_minor > 0)).toBe(true);
     expect(items.some(item => item.name.length > 30)).toBe(true);
@@ -63,7 +68,7 @@ describe('screenshot workflow', () => {
 
   it('keeps the 9 READMEs on the exact ordered screenshot set', () => {
     expect(readmes).toHaveLength(9);
-    expect(SCREENS).toHaveLength(23);
+    expect(SCREENS).toHaveLength(24);
     expect(new Set(SCREENS.map(screen => screen.key)).size).toBe(SCREENS.length);
     for (const screen of SCREENS) {
       expect(screen.phase === 'empty' || screen.phase === 'fixture').toBe(true);

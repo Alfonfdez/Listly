@@ -20,14 +20,18 @@ export function filterListsByQuery(
 ): ListWithCounts[] {
   const terms = searchTerms(query);
   if (terms.length === 0) return lists;
-  return lists.filter(list => {
-    if (matchesTerms(terms, list.name)) return true;
-    return matchesTerms(terms, ...(itemNamesByListId.get(list.id) ?? []));
-  });
+  return lists.filter(list =>
+    matchesTerms(terms, list.name, ...(itemNamesByListId.get(list.id) ?? [])));
 }
 
 export function filterItemsByQuery(items: Item[], query: string): Item[] {
   const terms = searchTerms(query);
   if (terms.length === 0) return items;
   return items.filter(item => matchesTerms(terms, item.name, item.note ?? ''));
+}
+
+/** True when a non-empty search would omit this item from the list. */
+export function searchHidesItem(query: string, item: Pick<Item, 'name' | 'note'>): boolean {
+  const terms = searchTerms(query);
+  return terms.length > 0 && !matchesTerms(terms, item.name, item.note ?? '');
 }

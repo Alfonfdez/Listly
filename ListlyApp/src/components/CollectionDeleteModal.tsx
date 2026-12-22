@@ -1,19 +1,19 @@
-import { useMemo } from 'react';
-import { Pressable, ScrollView, Text, View, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { MODAL_TEST_IDS } from '../constants/testIds';
+import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import type { CollectionWithCounts } from '../database/types';
-import type { IconName } from '../constants/types';
-import { withAlpha } from '../utils/color';
-import { ALPHA_TINT, CARD_BORDER_RADIUS, PRESSED_OPACITY, fieldSurface } from './componentStyles';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
-import EntityIconBadge from './EntityIconBadge';
-import { ICONS, ICON_SIZES } from '../constants/icons';
+import CollectionDeleteOption from './CollectionDeleteOption';
+import CollectionDeleteRow from './CollectionDeleteRow';
+import { ICONS } from '../constants/icons';
+import { MODAL_TONES } from '../constants/types';
+import { MODAL_PADDING } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   visible: boolean;
@@ -27,7 +27,7 @@ interface Props {
 // Four nominal 40px rows plus their 8px gaps; the inner list scrolls beyond.
 const LIST_VISIBLE_ROWS = 4;
 const LIST_ROW_HEIGHT = 40;
-const LIST_ROW_GAP = 8;
+const LIST_ROW_GAP = SPACING.sm;
 const LIST_MAX_HEIGHT = LIST_VISIBLE_ROWS * LIST_ROW_HEIGHT + (LIST_VISIBLE_ROWS - 1) * LIST_ROW_GAP;
 
 export default function CollectionDeleteModal({
@@ -42,29 +42,11 @@ export default function CollectionDeleteModal({
   const fs = useFontSize();
   const labels = useLabels();
 
-  const options = useMemo(
-    () => [
-      {
-        icon: 'move-outline' as IconName,
-        label: labels.collection_delete_move,
-        color: c.primary,
-        action: onMove,
-      },
-      {
-        icon: 'trash-outline' as IconName,
-        label: labels.collection_delete_also,
-        color: c.red,
-        action: onDelete,
-      },
-    ],
-    [labels.collection_delete_move, labels.collection_delete_also, c.primary, c.red, onMove, onDelete],
-  );
-
   return (
-    <ModalShell visible={visible} onClose={onCancel} padding={20}>
+    <ModalShell visible={visible} onClose={onCancel} padding={MODAL_PADDING.default}>
       <ModalHeader
         icon={ICONS.delete}
-        tone="danger"
+        tone={MODAL_TONES.danger}
         title={labels.collection_delete_many_title(collections.length)}
         style={styles.header}
       />
@@ -73,48 +55,34 @@ export default function CollectionDeleteModal({
       </Text>
       {collections.length > 1 ? (
         <ScrollView
-          testID="collection-delete-list"
+          testID={MODAL_TEST_IDS.collectionDeleteList}
           style={styles.list}
           contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={collections.length > 4}
+          showsVerticalScrollIndicator={collections.length > LIST_VISIBLE_ROWS}
         >
           {collections.map(collection => (
-            <View
+            <CollectionDeleteRow
               key={collection.id}
-              style={[styles.row, { backgroundColor: withAlpha(collection.color, ALPHA_TINT) }]}
-            >
-              <EntityIconBadge
-                icon={collection.icon}
-                color={collection.color}
-                size={28}
-                iconSize={ICON_SIZES.xs}
-              />
-              <Text style={[styles.rowName, { color: c.text, fontSize: fs(TYPE_SCALE.body) }]} numberOfLines={1}>
-                {collection.name}
-              </Text>
-            </View>
+              icon={collection.icon}
+              color={collection.color}
+              name={collection.name}
+            />
           ))}
         </ScrollView>
       ) : null}
       <View style={styles.optionStack}>
-        {options.map(option => (
-          <Pressable
-            key={option.label}
-            onPress={option.action}
-            accessibilityRole="button"
-            accessibilityLabel={option.label}
-            style={({ pressed }) => [
-              styles.option,
-              fieldSurface(c),
-              pressed && styles.pressed,
-            ]}
-          >
-            <View style={[styles.optionIcon, fieldSurface(c)]}>
-              <Ionicons name={option.icon} size={ICON_SIZES.xs} color={option.color} />
-            </View>
-            <Text style={[styles.optionText, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>{option.label}</Text>
-          </Pressable>
-        ))}
+        <CollectionDeleteOption
+          icon={ICONS.move}
+          color={c.primary}
+          label={labels.collection_delete_move}
+          onPress={onMove}
+        />
+        <CollectionDeleteOption
+          icon={ICONS.delete}
+          color={c.red}
+          label={labels.collection_delete_also}
+          onPress={onDelete}
+        />
       </View>
       <ModalFooter closeLabel={labels.common_cancel} onClose={onCancel} />
     </ModalShell>
@@ -123,54 +91,20 @@ export default function CollectionDeleteModal({
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: 6,
+    marginBottom: SPACING.xsMid,
   },
   message: {
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
     textAlign: 'center',
   },
   list: {
     maxHeight: LIST_MAX_HEIGHT,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   listContent: {
-    gap: 8,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-  },
-  rowName: {
-    flex: 1,
-    fontWeight: '600',
+    gap: SPACING.sm,
   },
   optionStack: {
-    gap: 10,
-  },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: CARD_BORDER_RADIUS,
-    borderWidth: 1,
-  },
-  optionText: {
-    fontWeight: '500',
-  },
-  optionIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
+    gap: SPACING.smMid,
   },
 });

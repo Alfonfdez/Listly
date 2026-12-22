@@ -16,6 +16,7 @@ export interface ListWithCounts {
   color: string;
   icon: string;
   created_at: string;
+  updated_at?: string | null;
   position: number;
   pinned: 0 | 1;
   kind: ListKind;
@@ -32,6 +33,7 @@ export interface CollectionWithCounts {
   color: string;
   icon: string;
   created_at: string;
+  updated_at?: string | null;
   position: number;
   pinned: 0 | 1;
   total: number;

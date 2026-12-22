@@ -17,6 +17,8 @@ interface Props {
   secondaryActions?: SecondaryAction[];
   fieldSlot?: ReactNode;
   kindSlot?: ReactNode;
+  createdAt?: string;
+  updatedAt?: string | null;
   onSubmit: (data: {
     name: string;
     icon: IconName;
@@ -37,6 +39,8 @@ export default function ListForm({
   secondaryActions,
   fieldSlot,
   kindSlot,
+  createdAt,
+  updatedAt,
   onSubmit,
 }: Props) {
   const labels = useLabels();
@@ -66,6 +70,8 @@ export default function ListForm({
       secondaryActions={secondaryActions}
       kindSlot={kindSlot}
       fieldSlot={fieldSlot}
+      createdAt={createdAt}
+      updatedAt={updatedAt}
       onSubmit={submit}
     />
   );

@@ -2,7 +2,7 @@ import type { DatabaseHandle } from './types';
 import { openEngine } from './engine';
 import { migrateDatabase, SCHEMA_VERSION } from './migrations';
 import { wipeRows } from './wipe';
-import { DATABASE_NAME } from './constants';
+import { DATABASE_NAME, FOREIGN_KEYS_SQL } from './constants';
 
 export { SCHEMA_VERSION };
 
@@ -25,7 +25,7 @@ export function initDatabase(): Promise<DatabaseHandle> {
   if (!initPromise) {
     initPromise = (async () => {
       const database = await getDatabase();
-      await database.execAsync('PRAGMA foreign_keys = ON;');
+      await database.execAsync(FOREIGN_KEYS_SQL);
       await migrateDatabase(database);
       return database;
     })().catch(error => {

@@ -14,6 +14,7 @@ vi.mock('../../src/database/repositories/appData', () => ({ loadAppData }));
 
 vi.mock('../../src/database', () => ({
   itemRepo: { listByList },
+  autoMergeDuplicatePhotos: vi.fn(async () => ({ files: 0, freedBytes: 0 })),
 }));
 
 function list(id: number, name: string): ListWithCounts {
@@ -124,6 +125,59 @@ describe('AppContext', () => {
     });
 
     expect(result.current.lists.map(l => l.name)).toEqual(['Groceries', 'Work']);
+    expect(result.current.dataVersion).toBe(2);
+  });
+
+  it('keeps newer refresh data when an older initial load resolves later', async () => {
+    const initial = deferred<AppData>();
+    const refreshed = deferred<AppData>();
+    loadAppData
+      .mockImplementationOnce(() => initial.promise)
+      .mockImplementationOnce(() => refreshed.promise);
+    const { result } = await renderHook(() => useApp(), { wrapper });
+
+    let refreshPromise!: Promise<boolean>;
+    await act(async () => {
+      refreshPromise = result.current.refresh();
+    });
+    await act(async () => {
+      refreshed.resolve(data({ lists: [list(1, 'Fresh')] }));
+      await expect(refreshPromise).resolves.toBe(true);
+    });
+    await act(async () => {
+      initial.resolve(data({ lists: [list(1, 'Stale')] }));
+      await Promise.resolve();
+    });
+
+    expect(result.current.loading).toBe(false);
+    expect(result.current.lists.map(l => l.name)).toEqual(['Fresh']);
+  });
+
+  it('lets the newest refresh win over an older slower refresh', async () => {
+    const { result } = await renderHook(() => useApp(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    const first = deferred<AppData>();
+    const second = deferred<AppData>();
+    loadAppData
+      .mockImplementationOnce(() => first.promise)
+      .mockImplementationOnce(() => second.promise);
+    let firstRefresh!: Promise<boolean>;
+    let secondRefresh!: Promise<boolean>;
+    await act(async () => {
+      firstRefresh = result.current.refresh();
+      secondRefresh = result.current.refresh();
+    });
+    await act(async () => {
+      second.resolve(data({ lists: [list(1, 'Newer')] }));
+      await expect(secondRefresh).resolves.toBe(true);
+    });
+    await act(async () => {
+      first.resolve(data({ lists: [list(1, 'Older')] }));
+      await expect(firstRefresh).resolves.toBe(true);
+    });
+
+    expect(result.current.lists.map(l => l.name)).toEqual(['Newer']);
     expect(result.current.dataVersion).toBe(2);
   });
 

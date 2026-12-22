@@ -2,8 +2,10 @@ import { type ReactNode } from 'react';
 import { Text, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
-import { SECTION_TITLE_FONT_SIZE, textStyles } from './textStyles';
+import { TYPE_SCALE } from '../constants/typography';
+import { textStyles } from './textStyles';
 import FieldError from './FieldError';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -21,7 +23,7 @@ export default function FormField({ label, right, error, style, children }: Prop
   return (
     <View style={style}>
       <View style={styles.header}>
-        <Text style={[textStyles.sectionTitle, styles.label, { color: c.text, fontSize: fs(SECTION_TITLE_FONT_SIZE) }]}>
+        <Text style={[textStyles.sectionTitle, styles.label, { color: c.text, fontSize: fs(TYPE_SCALE.control) }]}>
           {label}
         </Text>
         {right ?? null}
@@ -37,14 +39,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 10,
+    gap: SPACING.sm,
+    marginBottom: SPACING.smMid,
   },
   label: {
     flexShrink: 1,
     marginBottom: 0,
   },
   error: {
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
 });

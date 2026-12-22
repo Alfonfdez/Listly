@@ -7,8 +7,11 @@ import { migrateDatabase, readSchemaVersion, SCHEMA_VERSION } from '../../src/da
 import { initSqlJsOnce, createMockDatabaseSync } from './sqliteMock';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = path.resolve(here, '..', 'fixtures', 'upgrade', 'v1.0.0.sql');
+const fixtureDir = path.resolve(here, '..', 'fixtures', 'upgrade');
+const fixturePath = path.join(fixtureDir, 'v1.0.0.sql');
 const fixtureSql = readFileSync(fixturePath, 'utf8');
+const v130FixturePath = path.join(fixtureDir, 'v1.3.0.sql');
+const v130FixtureSql = readFileSync(v130FixturePath, 'utf8');
 
 type Row = Record<string, unknown>;
 
@@ -22,11 +25,19 @@ async function dump(db: DatabaseHandle): Promise<Record<string, Row[]>> {
   };
 }
 
-async function openFixture(): Promise<DatabaseHandle> {
+async function openSqlFixture(sql: string): Promise<DatabaseHandle> {
   const db = createMockDatabaseSync();
   await db.execAsync('PRAGMA foreign_keys = ON;');
-  await db.execAsync(fixtureSql);
+  await db.execAsync(sql);
   return db;
+}
+
+async function openFixture(): Promise<DatabaseHandle> {
+  return openSqlFixture(fixtureSql);
+}
+
+async function openV130Fixture(): Promise<DatabaseHandle> {
+  return openSqlFixture(v130FixtureSql);
 }
 
 describe('1.0.0 upgrade fixture', () => {
@@ -62,12 +73,68 @@ describe('1.0.0 upgrade fixture', () => {
     expect(await readSchemaVersion(db)).toBe(SCHEMA_VERSION);
     expect(await dump(db)).toEqual({
       ...before,
-      lists: before.lists.map(list => ({ ...list, currency: null, amount_format: null })),
+      collections: before.collections.map(collection => ({ ...collection, updated_at: null })),
+      lists: before.lists.map(list => ({ ...list, currency: null, amount_format: null, updated_at: null })),
     });
   });
 
   it('is idempotent when initialization runs twice', async () => {
     const db = await openFixture();
+
+    await migrateDatabase(db);
+    const afterFirst = await dump(db);
+    await migrateDatabase(db);
+
+    expect(await readSchemaVersion(db)).toBe(SCHEMA_VERSION);
+    expect(await dump(db)).toEqual(afterFirst);
+  });
+});
+
+describe('1.3.0 upgrade fixture', () => {
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  it('is a schema-10 database with rows in every table', async () => {
+    const db = await openV130Fixture();
+    expect(await readSchemaVersion(db)).toBe(10);
+
+    const data = await dump(db);
+    expect(data.collections).toHaveLength(2);
+    expect(data.lists).toHaveLength(4);
+    expect(data.items).toHaveLength(8);
+    expect(data.config).toHaveLength(18);
+    expect(data.vaults).toHaveLength(1);
+
+    expect(data.lists.map(l => l.kind)).toEqual(['standard', 'numeric', 'standard', 'standard']);
+    expect(data.lists.find(l => l.id === 2)).toMatchObject({
+      currency: 'currency_euro',
+      amount_format: 'comma',
+    });
+    expect(data.lists.find(l => l.id === 1)).toMatchObject({
+      currency: null,
+      amount_format: null,
+    });
+    expect(data.items.some(item => item.pictures !== null)).toBe(true);
+    expect(data.items.some(item => item.amount_minor !== null)).toBe(true);
+  });
+
+  it('survives the 10 -> 11 upgrade without dropping or rewriting anything', async () => {
+    const db = await openV130Fixture();
+    const before = await dump(db);
+
+    await migrateDatabase(db);
+
+    expect(await readSchemaVersion(db)).toBe(SCHEMA_VERSION);
+    expect(await dump(db)).toEqual({
+      ...before,
+      collections: before.collections.map(collection => ({ ...collection, updated_at: null })),
+      lists: before.lists.map(list => ({ ...list, updated_at: null })),
+    });
+  });
+
+  it('is idempotent when initialization runs twice', async () => {
+    const db = await openV130Fixture();
 
     await migrateDatabase(db);
     const afterFirst = await dump(db);

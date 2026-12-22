@@ -3,7 +3,7 @@
   "kind": "backup",
   "formatVersion": 1,
   "exportedAt": "2026-12-01T10:00:00.000Z",
-  "schema": 10,
+  "schema": 11,
   "data": {
     "collections": [
       {
@@ -13,7 +13,8 @@
         "icon": "home-outline",
         "created_at": "2026-11-18 09:00:00",
         "position": 0,
-        "pinned": 0
+        "pinned": 0,
+        "updated_at": "2026-11-26 10:00:00"
       },
       {
         "id": 2,
@@ -22,7 +23,8 @@
         "icon": "briefcase-outline",
         "created_at": "2026-11-18 09:05:00",
         "position": 1,
-        "pinned": 0
+        "pinned": 0,
+        "updated_at": null
       }
     ],
     "lists": [
@@ -37,7 +39,8 @@
         "kind": "standard",
         "collection_id": 1,
         "currency": null,
-        "amount_format": null
+        "amount_format": null,
+        "updated_at": "2026-11-28 18:30:00"
       },
       {
         "id": 2,
@@ -50,7 +53,8 @@
         "kind": "numeric",
         "collection_id": 1,
         "currency": "currency_euro",
-        "amount_format": "comma"
+        "amount_format": "comma",
+        "updated_at": null
       },
       {
         "id": 3,
@@ -63,7 +67,8 @@
         "kind": "standard",
         "collection_id": 2,
         "currency": null,
-        "amount_format": null
+        "amount_format": null,
+        "updated_at": null
       },
       {
         "id": 4,
@@ -76,7 +81,8 @@
         "kind": "standard",
         "collection_id": null,
         "currency": null,
-        "amount_format": null
+        "amount_format": null,
+        "updated_at": null
       },
       {
         "id": 5,
@@ -89,7 +95,8 @@
         "kind": "standard",
         "collection_id": null,
         "currency": null,
-        "amount_format": null
+        "amount_format": null,
+        "updated_at": null
       }
     ],
     "items": [
@@ -193,7 +200,7 @@
         "position": 2,
         "created_at": "2026-11-19 08:33:00",
         "updated_at": "2026-11-19 08:33:00",
-        "pictures": null,
+        "pictures": "[\"data:image/jpeg;base64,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\"]",
         "amount_minor": 1299,
         "quantity": 3
       },
@@ -232,7 +239,7 @@
         "position": 0,
         "created_at": "2026-11-20 18:41:00",
         "updated_at": "2026-11-23 10:15:00",
-        "pictures": null,
+        "pictures": "[\"data:image/jpeg;base64,/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCeAJUB/9k=\"]",
         "amount_minor": null,
         "quantity": 0
       },
@@ -304,7 +311,7 @@
       {
         "id": 17,
         "list_id": 5,
-        "name": "The Hundred Years' War on Palestine",
+        "name": "The Hitchhiker's Guide to the Galaxy",
         "checked": 0,
         "note": "Borrowed from Marta; return after the holidays.",
         "position": 0,
@@ -336,7 +343,7 @@
         "position": 2,
         "created_at": "2026-11-22 20:18:00",
         "updated_at": "2026-11-22 20:18:00",
-        "pictures": null,
+        "pictures": "[\"data:image/jpeg;base64,/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCeAsgj/9k=\"]",
         "amount_minor": null,
         "quantity": 0
       }

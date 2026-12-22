@@ -13,6 +13,7 @@ import {
   type ItemSortValue,
   type SortDirection,
 } from '../utils/itemSort';
+import { sortLabelFor } from '../utils/itemSortLabel';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import type { IconName } from '../constants/types';
 import type { Item } from '../database/types';
@@ -73,17 +74,9 @@ export function useItemSort({ filteredItems, dragItems }: Options) {
     ];
   }, [c, labels]);
 
-  const sortModeLabel =
-    sort.key === SORT_KEYS.manual
-      ? labels.item_sort_manual
-      : sort.key === SORT_KEYS.name
-        ? labels.item_sort_name
-        : labels.item_sort_created;
   // Icon-only pill: the mode word is gone, so the a11y label keeps the full
   // description ("Sort items: Manual") for screen readers.
-  const sortLabel = sortActive
-    ? `${labels.item_sort}: ${sortModeLabel} ${sort.direction === SORT_DIRECTIONS.asc ? labels.item_sort_asc : labels.item_sort_desc}`
-    : `${labels.item_sort}: ${labels.item_sort_manual}`;
+  const sortLabel = sortLabelFor(sort, labels);
 
   return {
     sort,

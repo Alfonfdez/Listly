@@ -3,6 +3,7 @@ import type { DatabaseHandle } from '../../src/database/types';
 import { initSqlJsOnce, openDatabaseSync, resetMockDatabase } from './sqliteMock';
 import { migrateTestDatabase } from './migrateTestDatabase';
 import { dbTimestamp } from '../../src/utils/formatters';
+import { DOMAIN_ERRORS } from '../../src/constants/domainErrors';
 import type { collectionRepo } from '../../src/database/repositories/collectionRepo';
 import type { listRepo } from '../../src/database/repositories/listRepo';
 import type { itemRepo } from '../../src/database/repositories/itemRepo';
@@ -14,7 +15,6 @@ vi.mock('expo-sqlite', async () => {
 
 const photoMocks = vi.hoisted(() => ({
   deleteItemPhotos: vi.fn(),
-  duplicateItemPhotos: vi.fn(),
 }));
 
 vi.mock('../../src/utils/itemPhotos', async () => {
@@ -22,12 +22,10 @@ vi.mock('../../src/utils/itemPhotos', async () => {
   return {
     ...actual,
     deleteItemPhotos: photoMocks.deleteItemPhotos,
-    duplicateItemPhotos: photoMocks.duplicateItemPhotos,
   };
 });
 
 photoMocks.deleteItemPhotos.mockImplementation(async () => {});
-photoMocks.duplicateItemPhotos.mockImplementation(async (photos: string[]) => photos.map(p => `copy-of-${p}`));
 
 await import('expo-sqlite');
 
@@ -122,6 +120,48 @@ describe('itemRepo.updated_at', () => {
     expectStamped(second!.updated_at, updatedBefore, updatedAfter);
     expect(first!.created_at).toBe('2020-01-01 00:00:00');
     expectStamped(second!.created_at, createdBefore, createdAfter);
+  });
+});
+
+describe('itemRepo name uniqueness', () => {
+  let b: Backend;
+
+  beforeAll(async () => {
+    await initSqlJsOnce();
+  });
+
+  beforeEach(async () => {
+    b = await createBackend();
+  });
+
+  it('rejects creating a duplicate name in the same list case-insensitively', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    await b.items.create({ list_id: list.id, name: 'Milk', checked: 0, note: null, position: 0, pictures: null });
+
+    await expect(
+      b.items.create({ list_id: list.id, name: ' milk ', checked: 0, note: null, pictures: null }),
+    ).rejects.toThrow(DOMAIN_ERRORS.itemNameDuplicate);
+    expect(await b.items.listByList(list.id)).toHaveLength(1);
+  });
+
+  it('allows the same name in another list', async () => {
+    const first = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const second = await b.lists.create({ name: 'B', color: '#34D399', icon: 'gift-outline', collection_id: null });
+    await b.items.create({ list_id: first.id, name: 'Milk', checked: 0, note: null, pictures: null });
+    await b.items.create({ list_id: second.id, name: 'milk', checked: 0, note: null, pictures: null });
+
+    expect(await b.items.listByList(first.id)).toHaveLength(1);
+    expect(await b.items.listByList(second.id)).toHaveLength(1);
+  });
+
+  it('rejects renaming to another existing name but allows keeping its own name', async () => {
+    const list = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
+    const first = await b.items.create({ list_id: list.id, name: 'Milk', checked: 0, note: null, position: 0, pictures: null });
+    await b.items.create({ list_id: list.id, name: 'Eggs', checked: 0, note: null, position: 1, pictures: null });
+
+    await expect(b.items.update(first.id, { name: 'EGGS' })).rejects.toThrow(DOMAIN_ERRORS.itemNameDuplicate);
+    await b.items.update(first.id, { name: 'MILK' });
+    expect((await b.items.get(first.id))?.name).toBe('MILK');
   });
 });
 
@@ -231,7 +271,7 @@ describe('itemRepo.duplicateItems', () => {
     expect(copies.map(i => i.position)).toEqual([0, 1, 2, 3]);
     expect(copies.slice(1).map(i => i.checked)).toEqual([1, 0, 0]);
     expect(copies.slice(1).map(i => i.note)).toEqual(['note-1', null, 'note-3']);
-    expect(copies[1].pictures).toBe('["copy-of-p1.jpg"]');
+    expect(copies[1].pictures).toBe('["p1.jpg"]');
     expectStamped(copies[1].created_at, duplicatedBefore, duplicatedAfter);
     expectStamped(copies[1].updated_at, duplicatedBefore, duplicatedAfter);
     expect(copies.map(i => i.id)).not.toContain(0);
@@ -290,7 +330,13 @@ describe('itemRepo.duplicateItems', () => {
     const a = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
     const target = await b.lists.create({ name: 'B', color: '#34D399', icon: 'gift-outline', collection_id: null });
     await b.items.create({ list_id: a.id, name: 'dup', checked: 0, note: null, position: 0, pictures: null });
-    await b.items.create({ list_id: a.id, name: 'dup', checked: 0, note: null, position: 1, pictures: null });
+    const db = openDatabaseSync('Listly.db') as unknown as DatabaseHandle;
+    await db.runAsync(
+      'INSERT INTO items (list_id, name, checked, note, position, pictures, amount_minor, quantity) VALUES (?, ?, 0, NULL, ?, NULL, NULL, 0)',
+      a.id,
+      'dup',
+      1,
+    );
     await b.items.create({ list_id: a.id, name: 'a2', checked: 0, note: null, position: 2, pictures: null });
 
     await b.items.duplicateItems(a.id, target.id);
@@ -332,7 +378,7 @@ describe('itemRepo.mergeInto', () => {
       position: 0,
       pictures: '["photo-existing.jpg"]',
     });
-    await b.items.create({ list_id: a.id, name: 'a1', checked: 1, note: 'note-1', position: 0, pictures: '["p1.jpg"]' });
+    await b.items.create({ list_id: a.id, name: 'a1', checked: 1, note: 'note-1', position: 0, pictures: '["file:///item_photo_1700000000001_1.jpg"]' });
     await b.items.create({ list_id: a.id, name: 'a2', checked: 0, note: null, position: 1, pictures: null });
     await b.items.create({ list_id: a.id, name: 'a3', checked: 0, note: 'note-3', position: 2, pictures: null });
 
@@ -343,7 +389,7 @@ describe('itemRepo.mergeInto', () => {
     expect(merged.map(i => i.position)).toEqual([0, 1, 2, 3]);
     expect(merged.slice(1).map(i => i.checked)).toEqual([1, 0, 0]);
     expect(merged.slice(1).map(i => i.note)).toEqual(['note-1', null, 'note-3']);
-    expect(merged[1].pictures).toBe('["copy-of-p1.jpg"]');
+    expect(merged[1].pictures).toBe('["file:///item_photo_1700000000001_1.jpg"]');
     expect(merged.map(i => i.id)).not.toContain(0);
     expect(merged[0].id).toBe(existing.id);
     expect(await b.lists.get(a.id)).toBeNull();
@@ -375,46 +421,40 @@ describe('itemRepo.mergeInto', () => {
     expect(await b.items.listByList(a.id)).toEqual([]);
   });
 
-  it('deep-copies merged items\' photos and deletes the source\'s originals without touching the target', async () => {
+  it('shares merged photos and deletes only the files no row references', async () => {
     const photosMod = await import('../../src/utils/itemPhotos');
     const deleteItemPhotos = photosMod.deleteItemPhotos as ReturnType<typeof vi.fn>;
-    const duplicateItemPhotos = photosMod.duplicateItemPhotos as ReturnType<typeof vi.fn>;
     deleteItemPhotos.mockClear();
-    duplicateItemPhotos.mockClear();
     const a = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
     const target = await b.lists.create({ name: 'B', color: '#34D399', icon: 'gift-outline', collection_id: null });
-    const existing = await b.items.create({ list_id: target.id, name: 'dup', checked: 1, note: null, position: 0, pictures: '["own.jpg"]' });
-    await b.items.create({ list_id: a.id, name: 'unique', checked: 0, note: null, position: 0, pictures: '["keep.jpg"]' });
-    await b.items.create({ list_id: a.id, name: 'dup', checked: 0, note: null, position: 1, pictures: '["skip.jpg"]' });
+    const existing = await b.items.create({ list_id: target.id, name: 'dup', checked: 1, note: null, position: 0, pictures: '["file:///item_photo_1700000000004_1.jpg"]' });
+    await b.items.create({ list_id: a.id, name: 'unique', checked: 0, note: null, position: 0, pictures: '["file:///item_photo_1700000000002_1.jpg"]' });
+    await b.items.create({ list_id: a.id, name: 'dup', checked: 0, note: null, position: 1, pictures: '["file:///item_photo_1700000000003_1.jpg"]' });
 
     await b.items.mergeInto(a.id, target.id);
 
     const merged = await b.items.listByList(target.id);
     const unique = merged.find(i => i.name === 'unique');
-    expect(unique?.pictures).toBe('["copy-of-keep.jpg"]');
-    expect(merged.find(i => i.id === existing.id)?.pictures).toBe('["own.jpg"]');
+    expect(unique?.pictures).toBe('["file:///item_photo_1700000000002_1.jpg"]');
+    expect(merged.find(i => i.id === existing.id)?.pictures).toBe('["file:///item_photo_1700000000004_1.jpg"]');
 
+    // keep is still referenced by the merged copy; only skip is free.
     expect(deleteItemPhotos).toHaveBeenCalledTimes(1);
     const deleted = (deleteItemPhotos.mock.calls as string[][]).flat(2).sort();
-    expect(deleted).toEqual(['keep.jpg', 'skip.jpg']);
-    expect(deleted).not.toContain('own.jpg');
+    expect(deleted).toEqual(['file:///item_photo_1700000000003_1.jpg']);
   });
 
-  it('duplicates item photos when copying items into another list', async () => {
-    const photosMod = await import('../../src/utils/itemPhotos');
-    const duplicateItemPhotos = photosMod.duplicateItemPhotos as ReturnType<typeof vi.fn>;
-    duplicateItemPhotos.mockClear();
+  it('shares item photos when copying items into another list', async () => {
     const a = await b.lists.create({ name: 'A', color: '#22D3EE', icon: 'cart-outline', collection_id: null });
     const target = await b.lists.create({ name: 'B', color: '#34D399', icon: 'gift-outline', collection_id: null });
-    await b.items.create({ list_id: a.id, name: 'a1', checked: 0, note: null, position: 0, pictures: '["p1.jpg"]' });
+    await b.items.create({ list_id: a.id, name: 'a1', checked: 0, note: null, position: 0, pictures: '["file:///item_photo_1700000000005_1.jpg"]' });
 
     await b.items.duplicateItems(a.id, target.id);
 
-    expect(duplicateItemPhotos).toHaveBeenCalledWith(['p1.jpg']);
     const copies = await b.items.listByList(target.id);
-    expect(copies[0].pictures).toBe('["copy-of-p1.jpg"]');
+    expect(copies[0].pictures).toBe('["file:///item_photo_1700000000005_1.jpg"]');
     const source = await b.items.listByList(a.id);
-    expect(source[0].pictures).toBe('["p1.jpg"]');
+    expect(source[0].pictures).toBe('["file:///item_photo_1700000000005_1.jpg"]');
   });
 
   it('rejects a self-merge', async () => {
@@ -501,7 +541,7 @@ describe('itemRepo numeric fields', () => {
 });
 
 describe('itemRepo photo cleanup', () => {
-  const PHOTO = 'file:///docs/item_photo_1700000000000_1.jpg';
+  const PHOTO = 'file:///item_photo_1700000000000_1.jpg';
   let b: Backend;
 
   beforeAll(async () => {
@@ -525,6 +565,19 @@ describe('itemRepo photo cleanup', () => {
     await b.items.delete(a1.id);
 
     expect(remaining).toBeNull();
+    expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([PHOTO]);
+  });
+
+  it('keeps a shared photo until the last owner is deleted', async () => {
+    b = await createBackend();
+    const { a } = await seedTwoLists(b);
+    const first = await b.items.create({ list_id: a.id, name: 'first', checked: 0, note: null, position: 9, pictures: JSON.stringify([PHOTO]) });
+    const second = await b.items.create({ list_id: a.id, name: 'second', checked: 0, note: null, position: 10, pictures: JSON.stringify([PHOTO]) });
+
+    await b.items.delete(first.id);
+    expect(photoMocks.deleteItemPhotos).not.toHaveBeenCalled();
+
+    await b.items.delete(second.id);
     expect(photoMocks.deleteItemPhotos).toHaveBeenCalledWith([PHOTO]);
   });
 

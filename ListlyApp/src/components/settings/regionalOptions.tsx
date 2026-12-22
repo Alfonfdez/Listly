@@ -1,8 +1,13 @@
 import { StyleSheet, Text } from 'react-native';
 import { CURRENCY_OPTIONS, type CurrencyId } from '../../constants/currencies';
+import { LANGUAGES, type LanguageId } from '../../constants/languages';
 import { AMOUNT_FORMATS, type AmountFormat } from '../../constants/types';
 import type { Translations } from '../../i18n/en';
+import FlagIcon from './FlagIcon';
 import type { Option } from './SelectorInline';
+import { FONT_WEIGHT } from '../../constants/typography';
+
+const CURRENCY_SYMBOL_LINE_HEIGHT = 20;
 
 /**
  * Currency options with the symbol (or ISO code for CHF/AED/SAR) as the leading
@@ -33,9 +38,27 @@ export function buildFormatOptions(labels: Translations): Option<AmountFormat>[]
   ];
 }
 
+/** Language options in the shared language order, each with its flag icon. */
+export function buildLanguageOptions(labels: Translations): Option<LanguageId>[] {
+  return Object.values(LANGUAGES).map(language => ({
+    label: labels[`lang_${language}`],
+    value: language,
+    icon: <FlagIcon code={language} />,
+  }));
+}
+
+/** Label of the selected option, or the fallback when the value is not listed. */
+export function selectedOptionLabel<T extends string>(
+  options: readonly Option<T>[],
+  value: T,
+  fallback: string,
+): string {
+  return options.find(option => option.value === value)?.label ?? fallback;
+}
+
 const styles = StyleSheet.create({
   symbol: {
-    fontWeight: '600',
-    lineHeight: 20,
+    fontWeight: FONT_WEIGHT.semibold,
+    lineHeight: CURRENCY_SYMBOL_LINE_HEIGHT,
   },
 });

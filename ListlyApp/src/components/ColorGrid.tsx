@@ -6,6 +6,9 @@ import { QUICK_COLORS, QUICK_COLOR_LABELS } from '../constants/listColors';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
+import { COLOR_SWATCH_SIZE } from './componentStyles';
+import ColorSwatchButton from './ColorSwatchButton';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   selectedColor: string | null;
@@ -26,43 +29,22 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
 
   return (
     <View style={styles.row}>
-      {QUICK_COLORS.map((color) => {
-        const isSelected = selectedColor === color;
-        return (
-          <TouchableOpacity
-            key={color}
-            style={[
-              styles.circle,
-              { backgroundColor: color },
-              isSelected && { borderWidth: 3, borderColor: c.text },
-            ]}
-            onPress={() => onSelect(color)}
-            accessibilityRole="button"
-            accessibilityLabel={labelFor(color)}
-            accessibilityState={{ selected: isSelected }}
-          >
-            {isSelected && (
-              <Ionicons name={ICONS.checkmark} size={ICON_SIZES.xxs} color={contrastInk(color)} />
-            )}
-          </TouchableOpacity>
-        );
-      })}
+      {QUICK_COLORS.map(color => (
+        <ColorSwatchButton
+          key={color}
+          color={color}
+          selected={selectedColor === color}
+          accessibilityLabel={labelFor(color)}
+          onPress={() => onSelect(color)}
+        />
+      ))}
       {customColor && (
-        <TouchableOpacity
-          style={[
-            styles.circle,
-            { backgroundColor: customColor },
-            selectedColor === customColor && { borderWidth: 3, borderColor: c.text },
-          ]}
-          onPress={() => onSelect(customColor)}
-          accessibilityRole="button"
+        <ColorSwatchButton
+          color={customColor}
+          selected={selectedColor === customColor}
           accessibilityLabel={labels.color_custom}
-          accessibilityState={{ selected: selectedColor === customColor }}
-        >
-          {selectedColor === customColor && (
-            <Ionicons name={ICONS.checkmark} size={ICON_SIZES.xxs} color={contrastInk(customColor)} />
-          )}
-        </TouchableOpacity>
+          onPress={() => onSelect(customColor)}
+        />
       )}
       <TouchableOpacity
         style={[styles.circle, { backgroundColor: c.textSecondary }]}
@@ -76,18 +58,16 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
   );
 }
 
-const SWATCH_SIZE = 36;
-
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 10,
+    gap: SPACING.smMid,
     alignItems: 'center',
   },
   circle: {
-    width: SWATCH_SIZE,
-    height: SWATCH_SIZE,
-    borderRadius: SWATCH_SIZE / 2,
+    width: COLOR_SWATCH_SIZE,
+    height: COLOR_SWATCH_SIZE,
+    borderRadius: COLOR_SWATCH_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,

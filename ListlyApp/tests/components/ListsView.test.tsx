@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import ListsView, { type ListsViewVariant, type ListViewMode } from '../../src/components/ListsView';
 import { buildAppMock, setItemsByListId, setLists, setBaseLists, setCollections, setListsByCollectionId, resetAppStub } from '../helpers/appStub';
 import { resetStub } from '../helpers/configStub';
-import { getZoneHandlers, resetZoneHandlers, fireGridDragEnd, fireGridDragStart, fireGridActiveItemDropped, lastGrid } from '../mocks/react-native-sortables';
+import { flattenStyle } from '../helpers/style';
+import { fireGridDragEnd, fireGridDragStart, fireGridActiveItemDropped, lastGrid } from '../mocks/react-native-sortables';
 import { listRepo, collectionRepo } from '../../src/database';
 import type { CollectionWithCounts, Item, ListWithCounts } from '../../src/database/types';
 
@@ -67,7 +68,6 @@ async function renderView(overrides: Overrides = {}) {
     searchActive: overrides.searchActive ?? false,
     query: overrides.query ?? '',
     onQueryChange: vi.fn(),
-    onSearchClose: vi.fn(),
     selectMode: overrides.selectMode ?? false,
     selectedIds: overrides.selectedIds ?? new Set<number>(),
     selectedCollectionIds: overrides.selectedCollectionIds ?? new Set<number>(),
@@ -79,6 +79,9 @@ async function renderView(overrides: Overrides = {}) {
     onCancelDeleteConfirm: vi.fn(),
     onConfirmDelete: vi.fn(),
     selectedCount: (overrides.selectedIds?.size ?? 0) + (overrides.selectedCollectionIds?.size ?? 0),
+    onToggleSelectAll: vi.fn(),
+    onReconcileSelection: vi.fn(),
+    onReconcileCollections: vi.fn(),
   };
   lastViewProps = props;
   lastView = await render(<ListsView {...props} />);
@@ -86,7 +89,7 @@ async function renderView(overrides: Overrides = {}) {
 }
 
 // Re-render the last mounted ListsView (same instance) so it re-reads the
-// (mutated) app stub — used to simulate the post-pin refresh.
+// (mutated) app stub â€” used to simulate the post-pin refresh.
 async function rerenderView() {
   if (!lastView) throw new Error('renderView must run first');
   return lastView.rerender(
@@ -102,7 +105,6 @@ describe('ListsView', () => {
   beforeEach(() => {
     resetStub();
     resetAppStub();
-    resetZoneHandlers();
     vi.mocked(listRepo.moveToCollection).mockClear();
     vi.mocked(listRepo.removeFromCollection).mockClear();
     vi.mocked(listRepo.reorder).mockClear();
@@ -121,6 +123,7 @@ describe('ListsView', () => {
   });
 
   afterEach(() => {
+    lastView?.unmount();
     resetAppStub();
   });
 
@@ -136,6 +139,16 @@ describe('ListsView', () => {
     const view = await renderView({ variant: 'list' });
     expect(await view.findByText('Groceries')).toBeTruthy();
     expect(view.getByText('Work Tasks')).toBeTruthy();
+  });
+
+  it('leaves breathing room under the select-all row', async () => {
+    const normal = await renderView();
+    const normalContent = flattenStyle(normal.getByTestId('lists-scroll').props.contentContainerStyle);
+    expect(normalContent.paddingTop).toBeUndefined();
+
+    const selecting = await renderView({ selectMode: true });
+    const selectContent = flattenStyle(selecting.getByTestId('lists-scroll').props.contentContainerStyle);
+    expect(selectContent.paddingTop).toBe(12);
   });
 
   it('marks numeric lists with the numeric badge', async () => {
@@ -185,12 +198,14 @@ describe('ListsView', () => {
         searchActive={false}
         query=""
         onQueryChange={vi.fn()}
-        onSearchClose={vi.fn()}
         selectMode
         selectedIds={new Set([1])}
         selectedCollectionIds={new Set()}
         onToggleItem={onToggleItem}
         onToggleCollection={vi.fn()}
+        onToggleSelectAll={vi.fn()}
+        onReconcileSelection={vi.fn()}
+        onReconcileCollections={vi.fn()}
         onOpenDeleteConfirm={vi.fn()}
         onExitSelectMode={onExitSelectMode}
         deleteConfirmVisible={false}
@@ -214,12 +229,14 @@ describe('ListsView', () => {
         searchActive={false}
         query=""
         onQueryChange={vi.fn()}
-        onSearchClose={vi.fn()}
         selectMode
         selectedIds={new Set([1])}
         selectedCollectionIds={new Set()}
         onToggleItem={vi.fn()}
         onToggleCollection={vi.fn()}
+        onToggleSelectAll={vi.fn()}
+        onReconcileSelection={vi.fn()}
+        onReconcileCollections={vi.fn()}
         onOpenDeleteConfirm={onOpenDeleteConfirm}
         onExitSelectMode={vi.fn()}
         deleteConfirmVisible={false}
@@ -243,12 +260,14 @@ describe('ListsView', () => {
         searchActive={false}
         query=""
         onQueryChange={vi.fn()}
-        onSearchClose={vi.fn()}
         selectMode
         selectedIds={new Set([1])}
         selectedCollectionIds={new Set()}
         onToggleItem={vi.fn()}
         onToggleCollection={vi.fn()}
+        onToggleSelectAll={vi.fn()}
+        onReconcileSelection={vi.fn()}
+        onReconcileCollections={vi.fn()}
         onOpenDeleteConfirm={vi.fn()}
         onExitSelectMode={onExitSelectMode}
         deleteConfirmVisible={false}
@@ -338,81 +357,61 @@ describe('ListsView', () => {
     expect(view.getByText('Shopping')).toBeTruthy();
   });
 
-  it('highlights a collection card when a list is dragged over it', async () => {
-    resetZoneHandlers();
+  it('does not show a drop target or move a list when dragging it over a collection', async () => {
     setCollections(COLLECTIONS);
     const view = await renderView();
     await view.findByText('Shopping');
     expect(view.queryByHintText('Drop to move the list into this collection')).toBeNull();
     await act(async () => {
       fireGridDragStart({ key: '1', fromIndex: 0, indexToKey: ['1', '2'], keyToIndex: {} });
-      getZoneHandlers()[0].onItemEnter?.();
-    });
-    expect(view.getByHintText('Drop to move the list into this collection')).toBeTruthy();
-    await act(async () => {
-      getZoneHandlers()[0].onItemLeave?.();
     });
     expect(view.queryByHintText('Drop to move the list into this collection')).toBeNull();
-  });
-
-  it('highlights a collection row (list layout) while dragging a list', async () => {
-    resetZoneHandlers();
-    setCollections(COLLECTIONS);
-    const view = await renderView({ collectionsVariant: 'list' });
-    await view.findByText('Shopping');
     await act(async () => {
-      fireGridDragStart({ key: '1', fromIndex: 0, indexToKey: ['1', '2'], keyToIndex: {} });
-      getZoneHandlers()[0].onItemEnter?.();
+      fireGridDragEnd({ key: '1', data: [{ ...LISTS[0] }, { ...LISTS[1] }] });
     });
-    expect(view.getByHintText('Drop to move the list into this collection')).toBeTruthy();
-    await act(async () => {
-      getZoneHandlers()[0].onItemDrop?.();
-    });
-    expect(view.queryByHintText('Drop to move the list into this collection')).toBeNull();
-  });
-
-  it('does not highlight zones when no list drag is active', async () => {
-    resetZoneHandlers();
-    setCollections(COLLECTIONS);
-    const view = await renderView();
-    await view.findByText('Shopping');
-    await act(async () => {
-      getZoneHandlers()[0].onItemEnter?.();
-    });
-    expect(view.queryByHintText('Drop to move the list into this collection')).toBeNull();
-  });
-
-  it('moves the dragged list into the collection on drop and skips reorder', async () => {
-    resetZoneHandlers();
-    setCollections(COLLECTIONS);
-    const view = await renderView();
-    await view.findByText('Shopping');
-    await act(async () => {
-      fireGridDragStart({ key: '1', fromIndex: 0, indexToKey: ['1', '2'], keyToIndex: {} });
-      getZoneHandlers()[0].onItemEnter?.();
-      getZoneHandlers()[0].onItemDrop?.();
-    });
-    expect(listRepo.moveToCollection).toHaveBeenCalledWith(1, 10);
+    expect(listRepo.moveToCollection).not.toHaveBeenCalled();
     expect(listRepo.reorder).not.toHaveBeenCalled();
+  });
+
+  it('wires the collections grid to drag end, drag start and active-item drop', async () => {
+    const collections = [
+      COLLECTIONS[0],
+      { ...COLLECTIONS[0], id: 11, name: 'Home', position: 1 },
+    ];
+    setCollections(collections);
+    setLists([]);
+    setBaseLists([]);
+    const view = await renderView({ mode: 'collections' });
+    await view.findByText('Shopping');
+    expect(lastGrid()?.sortEnabled).toBe(true);
+    expect(lastGrid()?.onActiveItemDropped).toBeTruthy();
+
+    await act(async () => {
+      fireGridDragStart({ key: '10', fromIndex: 0, indexToKey: ['10', '11'], keyToIndex: {} });
+      fireGridDragEnd({
+        key: '10',
+        fromIndex: 0,
+        toIndex: 1,
+        data: [collections[1], collections[0]],
+        indexToKey: ['11', '10'],
+        keyToIndex: { 11: 0, 10: 1 },
+      });
+    });
+
+    expect(collectionRepo.reorderFromDrag).toHaveBeenCalledWith([11, 10], 10, null);
     expect(collectionRepo.reorder).not.toHaveBeenCalled();
-    fireGridDragEnd({ key: '1', data: [{ ...LISTS[0] }, { ...LISTS[1] }] });
-    expect(listRepo.reorder).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireGridActiveItemDropped();
+    });
   });
 
-  it('enables dragging a single list on Home so it can be dropped into a collection', async () => {
-    resetZoneHandlers();
+  it('keeps the >1 guard for a single list on Home', async () => {
     setCollections(COLLECTIONS);
     setBaseLists([LISTS[0]]);
     const view = await renderView();
     await view.findByText('Groceries');
-    expect(lastGrid()?.sortEnabled).toBe(true);
-    await act(async () => {
-      fireGridDragStart({ key: '1', fromIndex: 0, indexToKey: ['1'], keyToIndex: {} });
-      getZoneHandlers()[0].onItemEnter?.();
-      getZoneHandlers()[0].onItemDrop?.();
-    });
-    expect(listRepo.moveToCollection).toHaveBeenCalledWith(1, 10);
-    expect(listRepo.reorder).not.toHaveBeenCalled();
+    expect(lastGrid()?.sortEnabled).toBe(false);
   });
 
   it('wires the sortable grids to the scroll container for drag auto-scroll', async () => {
@@ -434,76 +433,31 @@ describe('ListsView', () => {
     expect(lastGrid()?.sortEnabled).toBe(false);
   });
 
-  it('enables dragging a single member list in collection detail so it can be removed', async () => {
+  it('keeps the >1 guard for a single member list in collection detail', async () => {
     setListsByCollectionId(new Map([[10, [LISTS[0]]]]));
     const view = await renderView({ mode: 'collection', collectionId: 10 });
     await view.findByText('Groceries');
-    expect(lastGrid()?.sortEnabled).toBe(true);
+    expect(lastGrid()?.sortEnabled).toBe(false);
   });
 
-  it('shows the remove target in collection detail only while a member drag is active', async () => {
-    resetZoneHandlers();
-    setListsByCollectionId(new Map([[10, LISTS]]));
-    const view = await renderView({ mode: 'collection', collectionId: 10 });
-    await view.findByText('Groceries');
-    expect(view.queryByHintText('Drop to remove this list from the collection')).toBeNull();
-    await act(async () => {
-      fireGridDragStart({ key: '1', fromIndex: 0, indexToKey: ['1', '2'], keyToIndex: {} });
-    });
-    expect(getZoneHandlers()[0].onItemDrop).toBeDefined();
-    await act(async () => {
-      getZoneHandlers()[0].onItemEnter?.();
-    });
-    expect(view.getByHintText('Drop to remove this list from the collection')).toBeTruthy();
-  });
-
-  it('hides the remove target when a member drag is released without a drop', async () => {
-    resetZoneHandlers();
-    setListsByCollectionId(new Map([[10, LISTS]]));
-    const view = await renderView({ mode: 'collection', collectionId: 10 });
-    await view.findByText('Groceries');
-
-    await act(async () => {
-      fireGridDragStart({ key: '1', fromIndex: 0, indexToKey: ['1', '2'], keyToIndex: {} });
-    });
-    // revealed while dragging (hint only present when active)
-    expect(view.getByHintText('Drop to remove this list from the collection')).toBeTruthy();
-
-    await act(async () => {
-      fireGridActiveItemDropped({ key: '1' });
-    });
-    expect(view.queryByHintText('Drop to remove this list from the collection')).toBeNull();
-  });
-
-  it('does not render the remove target outside collection detail', async () => {
-    resetZoneHandlers();
-    const view = await renderView();
-    await view.findByText('Groceries');
-    expect(view.queryByHintText('Drop to remove this list from the collection')).toBeNull();
-  });
-
-  it('removes the dropped list from the collection on the footer target and skips reorder', async () => {
-    resetZoneHandlers();
+  it('does not render a remove-from-collection target in collection detail', async () => {
     setListsByCollectionId(new Map([[10, LISTS]]));
     const view = await renderView({ mode: 'collection', collectionId: 10 });
     await view.findByText('Groceries');
     await act(async () => {
       fireGridDragStart({ key: '1', fromIndex: 0, indexToKey: ['1', '2'], keyToIndex: {} });
-      getZoneHandlers()[0].onItemEnter?.();
-      getZoneHandlers()[0].onItemDrop?.();
     });
-    expect(listRepo.removeFromCollection).toHaveBeenCalledWith(1);
-    expect(listRepo.reorder).not.toHaveBeenCalled();
     expect(view.queryByHintText('Drop to remove this list from the collection')).toBeNull();
-    fireGridDragEnd({ key: '1', data: [{ ...LISTS[0] }, { ...LISTS[1] }] });
-    expect(listRepo.reorder).not.toHaveBeenCalled();
+    expect(listRepo.removeFromCollection).not.toHaveBeenCalled();
   });
 
-  it('still reorders members in collection detail when released outside the target', async () => {
+  it('reorders members in collection detail', async () => {
     setListsByCollectionId(new Map([[10, LISTS]]));
     const view = await renderView({ mode: 'collection', collectionId: 10 });
     await view.findByText('Groceries');
-    fireGridDragEnd({ key: '2', data: [{ ...LISTS[1] }, { ...LISTS[0] }] });
+    await act(async () => {
+      fireGridDragEnd({ key: '2', data: [{ ...LISTS[1] }, { ...LISTS[0] }] });
+    });
     expect(listRepo.removeFromCollection).not.toHaveBeenCalled();
     expect(listRepo.reorder).toHaveBeenCalledWith([2, 1]);
   });
@@ -546,7 +500,7 @@ describe('ListsView', () => {
     expect(gridIds()).toEqual([1, 2]);
 
     // Pin list 2. The repo pins it and the app refreshes with the pinned-first
-    // canonical order (desc(pinned), position, id) — 2 now floats above 1.
+    // canonical order (desc(pinned), position, id) â€” 2 now floats above 1.
     fireEvent.press(view.getByLabelText('Pin'));
     expect(listRepo.setPinned).toHaveBeenCalledWith(2, true);
 

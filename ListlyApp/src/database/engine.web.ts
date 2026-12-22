@@ -13,7 +13,9 @@ onPersistenceError((error) => logError(ERROR_SCOPE.saveDatabase, error));
  */
 function registerDurabilityHooks(db: SqlJsDatabase): void {
   const flush = () => {
-    void db.flush();
+    // The persistence error listener already reports failures; swallow the
+    // rejection here so the unload hook never produces an unhandled rejection.
+    void db.flush().catch(() => {});
   };
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {

@@ -49,11 +49,25 @@ describe('useDragOrder', () => {
   it('ignores a drag end whose item count differs', async () => {
     const items = [item(1), item(2)];
     const onReorder = vi.fn();
-    const { result } = await renderHook(() => useDragOrder(items, onReorder));
+    const onNoReorder = vi.fn();
+    const { result } = await renderHook(() => useDragOrder(items, onReorder, onNoReorder));
 
     await act(() => result.current.onDragEnd(dragParams([item(1)])));
 
     expect(onReorder).not.toHaveBeenCalled();
+    expect(onNoReorder).toHaveBeenCalledTimes(1);
+  });
+
+  it('notifies when a drag ends with the unchanged order', async () => {
+    const items = [item(1), item(2)];
+    const onReorder = vi.fn();
+    const onNoReorder = vi.fn();
+    const { result } = await renderHook(() => useDragOrder(items, onReorder, onNoReorder));
+
+    await act(() => result.current.onDragEnd(dragParams([item(1), item(2)])));
+
+    expect(onReorder).not.toHaveBeenCalled();
+    expect(onNoReorder).toHaveBeenCalledTimes(1);
   });
 
   it('drops a stale optimistic order when an item leaves the set (moved out)', async () => {
@@ -72,6 +86,33 @@ describe('useDragOrder', () => {
     });
 
     expect(result.current.display.map(i => i.id)).toEqual([2, 3]);
+  });
+
+  it('drops the optimistic order when the write/refresh settles on the old order', async () => {
+    let finish!: () => void;
+    const onReorder = vi.fn(() => new Promise<void>(resolve => {
+      finish = resolve;
+    }));
+    const { result, rerender } = await renderHook(
+      ({ items }: { items: Item[] }) => useDragOrder(items, onReorder),
+      { initialProps: { items: [item(1), item(2), item(3)] } },
+    );
+
+    await act(() => result.current.onDragEnd(dragParams([item(3), item(1), item(2)])));
+    expect(result.current.display.map(i => i.id)).toEqual([3, 1, 2]);
+
+    // A failed reorder refresh returns the same stored order in a new array.
+    await act(async () => {
+      rerender({ items: [item(1), item(2), item(3)] });
+    });
+    expect(result.current.display.map(i => i.id)).toEqual([3, 1, 2]);
+
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+
+    expect(result.current.display.map(i => i.id)).toEqual([1, 2, 3]);
   });
 
   it('follows the incoming order when the sequence changes outside a drag (same set)', async () => {

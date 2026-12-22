@@ -1,3 +1,3 @@
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 
-export { File, Paths };
+export { Directory, File, Paths };

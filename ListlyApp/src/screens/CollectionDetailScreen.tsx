@@ -1,17 +1,22 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
+import { useScreenSearch } from '../hooks/useScreenSearch';
 import { useSelectMode } from '../hooks/useSelectMode';
 import { useSelectSearchHeader } from '../hooks/useSelectSearchHeader';
 import { listRepo } from '../database';
-import { LIST_VIEW_MODES, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
+import { LIST_VIEW_MODES, LIST_LAYOUTS, ROUTES, type IconName, type NavigationProp, type RootStackParamList } from '../constants/types';
+import { LAYOUT_CONFIG_KEYS } from '../database/configDefaults';
 import ScreenShell from '../components/ScreenShell';
 import NotFoundScreen from '../components/NotFoundScreen';
 import DetailHeader from '../components/DetailHeader';
 import ListsView from '../components/ListsView';
 import ConfirmModal from '../components/ConfirmModal';
+
+const EMPTY_SELECTION: ReadonlySet<number> = new Set();
+const NOOP = () => undefined;
 
 export default function CollectionDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'CollectionDetail'>>();
@@ -25,19 +30,20 @@ export default function CollectionDetailScreen() {
   const collection = useMemo(() => collections.find(col => col.id === collectionId), [collections, collectionId]);
   const listsInCollection = useMemo(() => listsByCollectionId.get(collectionId) ?? [], [listsByCollectionId, collectionId]);
 
-  const [searchActive, setSearchActive] = useState(false);
-  const [query, setQuery] = useState('');
+  const { searchActive, query, setQuery, openSearch, closeSearch } = useScreenSearch();
 
   const {
     selectMode,
     selectedIds,
     toggleItem,
     toggleSelectMode,
+    toggleSelectAll,
     exitSelectMode,
     deleteConfirmVisible: listDeleteVisible,
     openDeleteConfirm,
     closeDeleteConfirm,
     confirmDelete,
+    reconcileSelection,
   } = useSelectMode({
     deleteMany: ids => listRepo.deleteMany(ids),
     afterDelete: refresh,
@@ -48,8 +54,8 @@ export default function CollectionDetailScreen() {
   useSelectSearchHeader({
     navigation,
     searchActive,
-    onSearchClose: useCallback(() => { setQuery(''); setSearchActive(false); }, []),
-    onSearchToggle: useCallback(() => setSearchActive(true), []),
+    onSearchClose: closeSearch,
+    onSearchToggle: openSearch,
     selectMode,
     visible: hasLists,
     showSelect: hasLists,
@@ -79,25 +85,27 @@ export default function CollectionDetailScreen() {
     <ScreenShell>
       <ListsView
         mode={LIST_VIEW_MODES.collection}
-        variant={config.collectionDetailLayout}
-        collectionsVariant="grid"
+        variant={config[LAYOUT_CONFIG_KEYS.collectionDetail]}
+        collectionsVariant={LIST_LAYOUTS.grid}
         collectionId={collectionId}
         header={header}
-        searchActive={searchActive && !selectMode}
+        searchActive={searchActive}
         query={query}
         onQueryChange={setQuery}
-        onSearchClose={() => { setQuery(''); setSearchActive(false); }}
         selectMode={selectMode}
         selectedIds={selectedIds}
-        selectedCollectionIds={new Set()}
+        selectedCollectionIds={EMPTY_SELECTION}
         onToggleItem={toggleItem}
-        onToggleCollection={() => {}}
+        onToggleCollection={NOOP}
         onOpenDeleteConfirm={openDeleteConfirm}
         onExitSelectMode={exitSelectMode}
         deleteConfirmVisible={listDeleteVisible}
         onCancelDeleteConfirm={closeDeleteConfirm}
         onConfirmDelete={confirmDelete}
         selectedCount={selectedIds.size}
+        onToggleSelectAll={toggleSelectAll}
+        onReconcileSelection={reconcileSelection}
+        onReconcileCollections={NOOP}
       />
 
       <ConfirmModal

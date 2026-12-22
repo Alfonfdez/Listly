@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, fireEvent, within } from '@testing-library/react-native';
+import { flattenStyle } from '../helpers/style';
+import { resetStub, setConfig } from '../helpers/configStub';
+import { resetFontScale, setFontScale } from '../helpers/dimensions';
 import SelectionActionBar, {
   initialCompactSelectionBar,
   selectionBarNeedsCompact,
@@ -106,5 +109,35 @@ describe('selection bar fit', () => {
 
   it('ignores the row until it has been measured', () => {
     expect(selectionBarNeedsCompact(0, [100, 100])).toBe(false);
+  });
+
+  it('stacks compact actions vertically at very large effective scale', async () => {
+    setConfig({ textSize: 'large' });
+    setFontScale(1.4);
+    const view = await renderBar({
+      onPin: vi.fn(),
+      pinLabel: 'Pin',
+      pinIcon: 'star',
+      pinAccessibilityLabel: 'Pin selection',
+    });
+    try {
+      const actions = view.getByTestId('selection-actions');
+      expect(flattenStyle(actions.props.style).flexDirection).toBe('column');
+      const buttons = within(actions).getAllByRole('button');
+      expect(buttons.map(button => button.props.accessibilityLabel)).toEqual([
+        'Delete',
+        'Pin selection',
+        'Cancel',
+      ]);
+      for (const button of buttons) {
+        const style = flattenStyle(button.props.style);
+        expect(style.alignSelf).toBe('stretch');
+        expect(style.flex).toBeUndefined();
+      }
+    } finally {
+      view.unmount();
+      resetFontScale();
+      resetStub();
+    }
   });
 });

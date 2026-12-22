@@ -1,14 +1,11 @@
 import { type ReactNode } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { useConfig } from '../context/ConfigContext';
-import { useFontSize } from '../hooks/useFontSize';
 import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader, { type ModalTone } from './ModalHeader';
+import ModalMessage from './ModalMessage';
 import { MODAL_PADDING, MODAL_SIZES } from './componentStyles';
 import { ICONS } from '../constants/icons';
-import type { IconName } from '../constants/types';
-import { TYPE_SCALE } from '../constants/typography';
+import { MODAL_TONES, type IconName } from '../constants/types';
 
 interface Props {
   visible: boolean;
@@ -42,9 +39,6 @@ export default function ConfirmModal({
   iconTone,
   children,
 }: Props) {
-  const { activeColors: c } = useConfig();
-  const fs = useFontSize();
-
   return (
     <ModalShell
       visible={visible}
@@ -54,12 +48,10 @@ export default function ConfirmModal({
     >
       <ModalHeader
         icon={icon ?? (destructive ? ICONS.delete : ICONS.info)}
-        tone={iconTone ?? (destructive ? 'danger' : 'primary')}
+        tone={iconTone ?? (destructive ? MODAL_TONES.danger : MODAL_TONES.primary)}
         title={title}
       />
-      {message ? (
-        <Text style={[styles.message, { color: c.textSecondary, fontSize: fs(TYPE_SCALE.body) }]}>{message}</Text>
-      ) : null}
+      {message ? <ModalMessage message={message} /> : null}
       {children}
       <ModalFooter
         cancelLabel={cancelLabel}
@@ -74,11 +66,3 @@ export default function ConfirmModal({
     </ModalShell>
   );
 }
-
-const styles = StyleSheet.create({
-  message: {
-    fontWeight: '500',
-    textAlign: 'center',
-    marginTop: 8,
-  },
-});

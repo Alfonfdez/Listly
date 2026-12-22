@@ -20,6 +20,7 @@ import { fireGridDragEnd, lastGrid } from '../mocks/react-native-sortables';
 import type { CollectionWithCounts, Item, ListWithCounts } from '../../src/database/types';
 import type { UnlockedItems } from '../../src/database/repositories/vaultRepo';
 import { darkColors } from '../../src/constants/themes';
+import { ITEM_LIST_EDGE_GAP } from '../../src/constants/layout';
 import { ALPHA_SELECTED } from '../../src/components/componentStyles';
 import { withAlpha } from '../../src/utils/color';
 
@@ -55,7 +56,12 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
     meta: vi.fn(async () => null),
   },
   selectMocks: {
+    selectMode: false,
+    selectedIds: new Set<number>(),
     toggleSelectMode: vi.fn(),
+    toggleSelectAll: vi.fn(),
+    setSelection: vi.fn(),
+    reconcileSelection: vi.fn(),
   },
   routeParams: { value: { listId: 1 } as { listId: number; notice?: 'merged' } },
   photoMocks: {
@@ -82,6 +88,13 @@ const { itemRepositoryMock, listRepositoryMock, vaultRepositoryMock, selectMocks
 }));
 
 const vaultAvailability = vi.hoisted(() => ({ available: true }));
+const scrollMocks = vi.hoisted(() => ({
+  registerRow: vi.fn(),
+  requestReveal: vi.fn(),
+  onScroll: vi.fn(),
+  onLayout: vi.fn(),
+  onContentSizeChange: vi.fn(),
+}));
 
 vi.mock('../../src/utils/vaultCrypto', async () => {
   const actual =
@@ -112,6 +125,16 @@ vi.mock('../../src/hooks/useItemPhotos', () => ({
   }),
 }));
 
+vi.mock('../../src/hooks/useItemScroll', () => ({
+  useItemScroll: () => ({
+    registerRow: scrollMocks.registerRow,
+    requestReveal: scrollMocks.requestReveal,
+    onScroll: scrollMocks.onScroll,
+    onLayout: scrollMocks.onLayout,
+    onContentSizeChange: scrollMocks.onContentSizeChange,
+  }),
+}));
+
 vi.mock('../../src/context/AppContext', () => ({
   useApp: () => buildAppMock(),
   AppProvider: ({ children }: { children: ReactNode }) => children as ReactNode,
@@ -119,15 +142,19 @@ vi.mock('../../src/context/AppContext', () => ({
 
 vi.mock('../../src/hooks/useSelectMode', () => ({
   useSelectMode: () => ({
-    selectMode: false,
-    selectedIds: new Set(),
+    selectMode: selectMocks.selectMode,
+    selectedIds: selectMocks.selectedIds,
     toggleItem: vi.fn(),
+    allSelected: vi.fn(() => false),
+    setSelection: selectMocks.setSelection,
+    toggleSelectAll: selectMocks.toggleSelectAll,
     toggleSelectMode: selectMocks.toggleSelectMode,
     exitSelectMode: vi.fn(),
     deleteConfirmVisible: false,
     openDeleteConfirm: vi.fn(),
     closeDeleteConfirm: vi.fn(),
     confirmDelete: vi.fn(),
+    reconcileSelection: selectMocks.reconcileSelection,
   }),
 }));
 
@@ -156,7 +183,8 @@ const LIST: ListWithCounts = {
   color: '#22D3EE',
   icon: 'cart-outline',
   collection_id: null,
-  created_at: 'x',
+  created_at: '2026-01-02 09:30:00',
+  updated_at: '2026-02-03 14:05:00',
   position: 0,
   pinned: 0,
   kind: 'standard',
@@ -203,11 +231,30 @@ const ITEMS: Item[] = [
   { id: 2, list_id: 1, name: 'Eggs', checked: 0, note: 'free-range', position: 1, created_at: 'x', updated_at: 'x', pictures: null, amount_minor: null, quantity: 0 },
 ];
 
+const NEW_ITEM: Item = {
+  id: 9,
+  list_id: 1,
+  name: 'Tea',
+  checked: 0,
+  note: null,
+  position: 2,
+  created_at: 'x',
+  updated_at: 'x',
+  pictures: null,
+  amount_minor: null,
+  quantity: 0,
+};
+
 describe('ListDetailScreen', () => {
   beforeEach(() => {
     resetStub();
     resetAppStub();
     keyboardHeight.value = 0;
+    scrollMocks.registerRow.mockClear();
+    scrollMocks.requestReveal.mockClear();
+    scrollMocks.onScroll.mockClear();
+    scrollMocks.onLayout.mockClear();
+    scrollMocks.onContentSizeChange.mockClear();
     itemRepositoryMock.create.mockReset();
     itemRepositoryMock.update.mockReset();
     itemRepositoryMock.delete.mockReset();
@@ -233,6 +280,10 @@ describe('ListDetailScreen', () => {
     listRepositoryMock.removeFromCollection.mockReset();
     listRepositoryMock.removeFromCollection.mockResolvedValue(undefined);
     selectMocks.toggleSelectMode.mockReset();
+    selectMocks.toggleSelectAll.mockReset();
+    selectMocks.setSelection.mockReset();
+    selectMocks.selectMode = false;
+    selectMocks.selectedIds = new Set();
     nav.setOptions.mockReset();
     nav.goBack.mockReset();
     nav.replace.mockReset();
@@ -244,6 +295,8 @@ describe('ListDetailScreen', () => {
     clipboardMock.setStringAsync.mockResolvedValue(true);
     photoMocks.photos = [];
     photoMocks.setPhotos.mockClear();
+    photoMocks.discardPhotos.mockClear();
+    photoMocks.finalizePhotos.mockClear();
     vaultRepositoryMock.unlock.mockReset();
     vaultRepositoryMock.unlock.mockResolvedValue([]);
     vaultRepositoryMock.changePassphrase.mockReset();
@@ -286,6 +339,19 @@ describe('ListDetailScreen', () => {
     await view.findByText('Milk');
 
     expect(flattenStyle(view.getByTestId('list-body').props.style).paddingBottom).toBe(320);
+    // The batch toolbar is hidden while typing, so the list supplies the gap.
+    expect(view.queryByLabelText('Sort items: Manual')).toBeNull();
+    expect(flattenStyle(view.getByTestId('item-list').props.contentContainerStyle).paddingTop).toBe(
+      ITEM_LIST_EDGE_GAP,
+    );
+  });
+
+  it('keeps the toolbar gap and no list top pad with the keyboard closed', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    expect(view.getByLabelText('Sort items: Manual')).toBeTruthy();
+    expect(flattenStyle(view.getByTestId('item-list').props.contentContainerStyle).paddingTop).toBeUndefined();
   });
 
   it('leaves no bottom gap when the keyboard is hidden', async () => {
@@ -309,6 +375,7 @@ describe('ListDetailScreen', () => {
   });
 
   it('adds a new item at the end of the list', async () => {
+    itemRepositoryMock.create.mockResolvedValueOnce(NEW_ITEM);
     const user = userEvent.setup();
     const view = await render(<ListDetailScreen />);
     await view.findByText('Milk');
@@ -325,6 +392,12 @@ describe('ListDetailScreen', () => {
         amount_minor: null,
         quantity: 0,
       }));
+
+    expect(scrollMocks.requestReveal).toHaveBeenCalledWith(NEW_ITEM.id);
+    fireEvent(view.getByTestId('item-list'), 'contentSizeChange', {
+      nativeEvent: { contentSize: { width: 375, height: 900 } },
+    });
+    expect(scrollMocks.onContentSizeChange).toHaveBeenCalledTimes(1);
   });
 
   it('rejects adding a duplicate item name', async () => {
@@ -337,6 +410,7 @@ describe('ListDetailScreen', () => {
     expect(await view.findByText('An item with this name already exists')).toBeTruthy();
     expect(flattenStyle(view.getByLabelText('Add an item...').props.style).borderColor).toBe(darkColors.red);
     expect(itemRepositoryMock.create).not.toHaveBeenCalled();
+    expect(scrollMocks.requestReveal).not.toHaveBeenCalled();
   });
 
   it('rejects an empty item name', async () => {
@@ -520,6 +594,26 @@ describe('ListDetailScreen', () => {
 
     await user.press(view.getByLabelText('Delete'));
     await waitFor(() => expect(itemRepositoryMock.delete).toHaveBeenCalledWith(1));
+    await waitFor(() => expect(photoMocks.discardPhotos).toHaveBeenCalledTimes(1));
+  });
+
+  it('keeps unsaved photos and the edit modal open when deleting fails', async () => {
+    itemRepositoryMock.delete.mockRejectedValueOnce(new Error('delete failed'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    await user.press(view.getAllByLabelText('Edit item')[0]);
+    await view.findByLabelText('Name');
+
+    await user.press(view.getByLabelText('Delete'));
+    await user.press(view.getByLabelText('Delete'));
+    await waitFor(() => expect(itemRepositoryMock.delete).toHaveBeenCalledWith(1));
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
+
+    expect(photoMocks.discardPhotos).not.toHaveBeenCalled();
+    expect(view.getByLabelText('Name')).toBeTruthy();
+    errorSpy.mockRestore();
   });
 
   it('shows the empty state when the list has no items', async () => {
@@ -604,6 +698,37 @@ describe('ListDetailScreen', () => {
     await view.findByPlaceholderText('Search items...', {}, { timeout: 2000 });
     expect(view.queryByLabelText('Complete all')).toBeNull();
     expect(view.queryByLabelText('Uncomplete all')).toBeNull();
+  });
+
+  it('selects all visible items with the select-all row', async () => {
+    selectMocks.selectMode = true;
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('2 items')).toBeTruthy();
+    expect(flattenStyle(view.getByTestId('item-list').props.contentContainerStyle).paddingTop).toBe(
+      ITEM_LIST_EDGE_GAP,
+    );
+
+    fireEvent.press(row);
+    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1, 2]);
+  });
+
+  it('keeps search visible and filters the select-all set in select mode', async () => {
+    selectMocks.selectMode = true;
+    const view = await renderWithHeader();
+    fireEventPress(view, 'Search');
+    const searchInput = await view.findByPlaceholderText('Search items...', {}, { timeout: 2000 });
+    await act(async () => {
+      searchInput.props.onChangeText('Milk');
+    });
+
+    await waitFor(() => expect(view.queryByText('Eggs')).toBeNull());
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('1 item')).toBeTruthy();
+    await fireEvent.press(row);
+    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1]);
   });
 
   it('ignores complete all when every item is already completed', async () => {
@@ -1119,6 +1244,16 @@ describe('ListDetailScreen', () => {
     expect(grid?.autoScrollMaxVelocity).toBe(1400);
   });
 
+  it('inserts new rows without the scale-in layout animation', async () => {
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    // A new item added while the compact bar's details collapse must not be
+    // caught at the library's default 0.5 entering scale.
+    expect(lastGrid()?.itemEntering).toBeNull();
+    expect(lastGrid()?.itemExiting).toBeNull();
+  });
+
   it('waits for the reorder write to settle before refreshing', async () => {
     let resolveReorder: () => void = () => {};
     itemRepositoryMock.reorder = vi.fn(
@@ -1398,6 +1533,47 @@ describe('ListDetailScreen', () => {
     expect(await view.findByLabelText('Lock list')).toBeTruthy();
   });
 
+  it('locks a list with the entered passphrase, closes the modal and refreshes', async () => {
+    vaultRepositoryMock.readPlainItems.mockResolvedValueOnce([{ ...ITEMS[0], id: 10, list_id: 1 }]);
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    getAppStub().refresh.mockClear();
+
+    await user.press(view.getByLabelText('Lock list'));
+    await user.type(view.getByLabelText('Passphrase'), 'secret123');
+    await user.type(view.getByLabelText('Confirm passphrase'), 'secret123');
+    await user.press(view.getByLabelText('I understand this passphrase cannot be recovered'));
+    await user.press(view.getByLabelText('Lock'));
+
+    await waitFor(() => expect(vaultRepositoryMock.lock).toHaveBeenCalledWith(
+      1,
+      'secret123',
+      [expect.objectContaining({ id: 10 })],
+    ));
+    expect(vaultRepositoryMock.readPlainItems).toHaveBeenCalledWith(1);
+    await waitFor(() => expect(getAppStub().refresh).toHaveBeenCalled());
+  });
+
+  it('logs an unexpected lock failure and keeps the lock modal open', async () => {
+    vaultRepositoryMock.lock.mockRejectedValueOnce(new Error('boom'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+
+    await user.press(view.getByLabelText('Lock list'));
+    await user.type(view.getByLabelText('Passphrase'), 'secret123');
+    await user.type(view.getByLabelText('Confirm passphrase'), 'secret123');
+    await user.press(view.getByLabelText('I understand this passphrase cannot be recovered'));
+    await user.press(view.getByLabelText('Lock'));
+
+    expect(await view.findByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(errorSpy.mock.calls.map(call => String(call[0])).some(line => line.includes('lock list'))).toBe(true);
+    expect(view.getByLabelText('Confirm passphrase')).toBeTruthy();
+    errorSpy.mockRestore();
+  });
+
   it('explains that locked lists need a development build when the vault is unavailable', async () => {
     vaultAvailability.available = false;
     const user = userEvent.setup();
@@ -1466,6 +1642,8 @@ describe('ListDetailScreen', () => {
 
     await user.type(view.getByLabelText('Passphrase'), 'nope123');
     await user.press(view.getByLabelText('Remove lock'));
+    const removeButtons = view.getAllByLabelText('Remove lock');
+    await user.press(removeButtons[removeButtons.length - 1]);
 
     expect(await view.findByText('Wrong passphrase')).toBeTruthy();
     expect(vaultRepositoryMock.removeLock).toHaveBeenCalledWith(1, 'nope123');

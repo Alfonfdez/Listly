@@ -10,16 +10,12 @@ import {
   unseal,
   makeVerifier,
   deriveKey,
-  bytesToBase64,
-  base64ToBytes,
-  utf8Encode,
-  utf8Decode,
   bindVaultCrypto,
-  webCryptoHashName,
   VAULT_ERROR,
   type SealedVault,
   type VaultPlatformCrypto,
 } from '../../src/utils/vaultCryptoCore';
+import { base64ToBytes, bytesToBase64, utf8Encode, webCryptoHashName } from '../../src/utils/encoding';
 
 const cryptoRef = webcrypto as unknown as Crypto;
 
@@ -83,18 +79,6 @@ const json = JSON.stringify([
   { id: 1, name: 'Milk', note: 'Sin lactosa 🥛', checked: 1 },
   { id: 2, name: 'Café ☕', note: 'àçã — ok', checked: 0 },
 ]);
-
-describe('vaultCrypto encoding', () => {
-  it('round-trips bytes through base64', () => {
-    const bytes = new Uint8Array([0, 1, 2, 253, 254, 255, 128, 64]);
-    expect(Array.from(base64ToBytes(bytesToBase64(bytes)))).toEqual(Array.from(bytes));
-  });
-
-  it('round-trips unicode strings through UTF-8', () => {
-    const text = 'Café ☕ àçã — 🥛 emoji';
-    expect(utf8Decode(utf8Encode(text))).toBe(text);
-  });
-});
 
 describe('vaultCrypto seal/unseal', () => {
   it('derives a stable 32-byte key for the same salt and passphrase', async () => {
