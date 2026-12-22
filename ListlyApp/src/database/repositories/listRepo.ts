@@ -11,6 +11,7 @@ import { listSchema } from '../schemas';
 import { parseRowOrNull, parseRows } from '../validate';
 import { countsSelection, nextPosition, positionsPerContainer, copyItemsInto, requireCreatedRow, inCollection, nameExists, updateWithTimestamp } from './shared';
 import { deleteListsWithPhotos, writeDeletingPhotos } from './photoReferences';
+import { TABLE_NAMES } from '../constants';
 
 export type NewList = Omit<
   List,
@@ -53,7 +54,7 @@ async function insertList(db: DrizzleDb, data: ListInsert): Promise<List> {
     })
     .returning()
     .all();
-  return requireCreatedRow(listSchema, 'lists', rows);
+  return requireCreatedRow(listSchema, TABLE_NAMES.lists, rows);
 }
 
 /** Renumbers a dropped order within each list container (collection or standalone). */
@@ -80,14 +81,14 @@ export const listRepo = {
   async list(): Promise<List[]> {
     return read(async db => {
       const rows = await db.select().from(lists).orderBy(desc(lists.pinned), lists.position, lists.id).all();
-      return parseRows(listSchema, 'lists', rows);
+      return parseRows(listSchema, TABLE_NAMES.lists, rows);
     });
   },
 
   async get(id: number): Promise<List | null> {
     return read(async db => {
       const row = await db.select().from(lists).where(eq(lists.id, id)).get();
-      return parseRowOrNull(listSchema, 'lists', row);
+      return parseRowOrNull(listSchema, TABLE_NAMES.lists, row);
     });
   },
 

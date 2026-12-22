@@ -1,4 +1,4 @@
-import { FOREIGN_KEYS_SQL } from './constants';
+import { FOREIGN_KEYS_SQL, PERSIST_RETRY_ATTEMPTS } from './constants';
 
 export interface DatabaseStorage {
   get(): Promise<Uint8Array | null>;
@@ -85,7 +85,7 @@ export class SqlJsPersistence {
 
   private async persistOnce(): Promise<void> {
     if (!this.storage) return;
-    for (let attempt = 0; attempt < 2; attempt += 1) {
+    for (let attempt = 0; attempt < PERSIST_RETRY_ATTEMPTS; attempt += 1) {
       try {
         const bytes = this.db.export();
         // `export()` reopens the connection, so the pragma has to be set again
@@ -95,7 +95,7 @@ export class SqlJsPersistence {
         this.lastError = null;
         return;
       } catch (error) {
-        if (attempt === 1) {
+        if (attempt === PERSIST_RETRY_ATTEMPTS - 1) {
           this.lastError = error;
           this.reportPersistenceError(error);
           throw error;

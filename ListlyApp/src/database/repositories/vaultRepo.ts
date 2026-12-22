@@ -8,6 +8,7 @@ import { dbTimestamp } from '../../utils/formatters';
 import { parseItemPhotos } from '../../utils/itemPhotos';
 import { vaultCrypto, KDF_ITERATIONS, KDF_DIGEST, KDF_VERSION, VaultCryptoError, VAULT_ERROR } from '../../utils/vaultCrypto';
 import { DOMAIN_ERRORS } from '../../constants/domainErrors';
+import { TABLE_NAMES } from '../constants';
 import { itemInsertValues } from './shared';
 import {
   deserializeVaultItems,
@@ -20,7 +21,7 @@ export type { UnlockedItems, VaultItemRecord } from './vaultPayload';
 
 async function readVault(listId: number): Promise<Vault | null> {
   return read(async db =>
-    parseRowOrNull(vaultSchema, 'vaults', await db.select().from(vaults).where(eq(vaults.list_id, listId)).get()));
+    parseRowOrNull(vaultSchema, TABLE_NAMES.vaults, await db.select().from(vaults).where(eq(vaults.list_id, listId)).get()));
 }
 
 export const vaultRepo = {
@@ -40,7 +41,7 @@ export const vaultRepo = {
   async readPlainItems(listId: number): Promise<UnlockedItems> {
     return read(async db => {
       const rows = await db.select().from(items).where(eq(items.list_id, listId)).orderBy(asc(items.position)).all();
-      return parseRows(itemSchema, 'items', rows);
+      return parseRows(itemSchema, TABLE_NAMES.items, rows);
     });
   },
 

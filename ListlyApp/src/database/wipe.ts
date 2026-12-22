@@ -1,9 +1,10 @@
 import type { DatabaseHandle } from './types';
 import { runExclusive } from './transaction';
+import { TABLE_NAMES } from './constants';
 import { deleteItemPhotos, listStoredPhotoUris, parseItemPhotos } from '../utils/itemPhotos';
 
 export async function collectAllPhotoUris(database: DatabaseHandle): Promise<string[]> {
-  const rows = await database.getAllAsync<{ pictures: string | null }>('SELECT pictures FROM items');
+  const rows = await database.getAllAsync<{ pictures: string | null }>(`SELECT pictures FROM ${TABLE_NAMES.items}`);
   const uris: string[] = [];
   for (const row of rows) {
     uris.push(...parseItemPhotos(row.pictures));
@@ -21,11 +22,11 @@ export async function clearTables(
   database: DatabaseHandle,
   { keepConfig }: { keepConfig: boolean },
 ): Promise<void> {
-  await database.runAsync('DELETE FROM items');
-  await database.runAsync('DELETE FROM lists');
-  await database.runAsync('DELETE FROM collections');
-  if (!keepConfig) await database.runAsync('DELETE FROM config');
-  await database.runAsync('DELETE FROM vaults');
+  await database.runAsync(`DELETE FROM ${TABLE_NAMES.items}`);
+  await database.runAsync(`DELETE FROM ${TABLE_NAMES.lists}`);
+  await database.runAsync(`DELETE FROM ${TABLE_NAMES.collections}`);
+  if (!keepConfig) await database.runAsync(`DELETE FROM ${TABLE_NAMES.config}`);
+  await database.runAsync(`DELETE FROM ${TABLE_NAMES.vaults}`);
 }
 
 /**
