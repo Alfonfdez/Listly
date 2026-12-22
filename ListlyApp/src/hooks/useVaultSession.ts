@@ -3,6 +3,7 @@ import { dbTimestamp } from '../utils/formatters';
 import { DuplicateItemNameError } from '../constants/domainErrors';
 import { uniqueNormalizedNames } from '../utils/validation';
 import { ERROR_SCOPE, logError } from '../utils/errors';
+import { isOn } from '../utils/flags';
 import { itemPhotoRepo } from '../database';
 import type { UnlockedItems } from '../database/repositories/vaultRepo';
 import {
@@ -116,7 +117,7 @@ export function useVaultSession(listId: number) {
   const deleteCompleted = useCallback(
     async () => {
       const current = readItems();
-      const removed = current.filter(item => item.checked === 1);
+      const removed = current.filter(item => isOn(item.checked));
       const next = removeCompletedVaultItems(current);
       await persist(next);
       await releasePhotos(removed, next);

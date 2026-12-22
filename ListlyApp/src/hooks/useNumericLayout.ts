@@ -1,6 +1,6 @@
 import { useWindowDimensions } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
-import { TEXT_SIZES, type TextSize } from '../constants/types';
+import { NUMERIC_LAYOUTS, TEXT_SIZES, type NumericLayout, type TextSize } from '../constants/types';
 import { TEXT_SIZE_SCALE } from '../constants/typography';
 import { effectiveTextScale, isStackedTextScale } from '../utils/formatters';
 
@@ -12,14 +12,12 @@ import { effectiveTextScale, isStackedTextScale } from '../utils/formatters';
  */
 export const STACKED_NUMERIC_FONT_SCALE = TEXT_SIZE_SCALE[TEXT_SIZES.large];
 
-export type NumericLayout = 'inline' | 'stacked' | 'wide';
-
 /** Layout mode for numeric item/editor rows at the current text scales. */
 export function numericLayoutFor(textSize: TextSize, fontScale: number): NumericLayout {
   const scale = effectiveTextScale(textSize, fontScale);
-  if (isStackedTextScale(scale)) return 'wide';
-  if (textSize === TEXT_SIZES.large || scale > STACKED_NUMERIC_FONT_SCALE) return 'stacked';
-  return 'inline';
+  if (isStackedTextScale(scale)) return NUMERIC_LAYOUTS.wide;
+  if (textSize === TEXT_SIZES.large || scale > STACKED_NUMERIC_FONT_SCALE) return NUMERIC_LAYOUTS.stacked;
+  return NUMERIC_LAYOUTS.inline;
 }
 
 export function useNumericLayout(): NumericLayout {

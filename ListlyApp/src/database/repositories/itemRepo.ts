@@ -146,7 +146,7 @@ export const itemRepo = {
       if (!row) return;
       await db
         .update(items)
-        .set({ checked: row.checked === 1 ? 0 : 1, updated_at: dbTimestamp() })
+        .set({ checked: toFlag(row.checked !== 1), updated_at: dbTimestamp() })
         .where(eq(items.id, id))
         .run();
     });

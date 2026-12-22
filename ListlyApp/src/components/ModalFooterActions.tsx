@@ -1,11 +1,11 @@
 import { useConfig } from '../context/ConfigContext';
-import { MODAL_FOOTER_VARIANTS } from '../constants/types';
 import {
   MODAL_FOOTER_CONFIRM_BG,
   MODAL_FOOTER_CONFIRM_FG,
   MODAL_FOOTER_SECONDARY,
-  type ModalFooterState,
-} from '../utils/modalFooter';
+  MODAL_FOOTER_VARIANTS,
+} from '../constants/types';
+import type { ModalFooterState } from '../utils/modalFooter';
 import ModalFooterButton from './ModalFooterButton';
 
 interface Props {

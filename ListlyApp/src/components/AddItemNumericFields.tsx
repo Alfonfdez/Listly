@@ -1,6 +1,7 @@
 import type { ItemNumericDraft } from '../hooks/useItemDraft';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { ITEM_FORM_TEST_IDS } from '../constants/testIds';
+import { NUMERIC_LAYOUTS } from '../constants/types';
 import { ItemQuantityField } from './ItemFields';
 import AddItemAmountField from './AddItemAmountField';
 import AddItemLineTotal from './AddItemLineTotal';
@@ -30,7 +31,7 @@ export default function AddItemNumericFields({
     <NumericFieldsLayout
       testID={ITEM_FORM_TEST_IDS.addItemNumericFields}
       variant="add"
-      layout={stacked ? 'stacked' : 'inline'}
+      layout={stacked ? NUMERIC_LAYOUTS.stacked : NUMERIC_LAYOUTS.inline}
       amount={(
         <AddItemAmountField
           controlHeight={controlHeight}

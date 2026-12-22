@@ -10,6 +10,9 @@ export const DOMAIN_ERRORS = {
   photoEncode: 'Photo could not be encoded',
 } as const;
 
+/** Error key for a duplicate item name in the add/edit forms. */
+export const ITEM_NAME_DUPLICATE = 'item_name_duplicate' as const;
+
 /** Thrown when a write would duplicate an item name within the same list. */
 export class DuplicateItemNameError extends Error {
   constructor() {

@@ -12,7 +12,7 @@ import {
   ITEM_FIELD_LINE_HEIGHT,
   ITEM_FIELD_VERTICAL_PADDING,
 } from '../constants/layout';
-import { KEYBOARD_SETTLE_MS } from '../constants/types';
+import { KEYBOARD_SETTLE_MS, NUMERIC_LAYOUTS } from '../constants/types';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { resolveItemTotalDisplay } from '../utils/itemFormDisplay';
 
@@ -31,8 +31,8 @@ export function useItemFormFields({ draft, format, fieldsRef, noteBlockY }: Opti
   const fs = useFontSize();
   const labels = useLabels();
   const numericLayout = useNumericLayout();
-  const stacked = numericLayout !== 'inline';
-  const wideTotal = numericLayout === 'wide';
+  const stacked = numericLayout !== NUMERIC_LAYOUTS.inline;
+  const wideTotal = numericLayout === NUMERIC_LAYOUTS.wide;
   const calculator = useItemCalculator({
     amountMinor: draft.amountMinor,
     amountFormat: format.amountFormat,

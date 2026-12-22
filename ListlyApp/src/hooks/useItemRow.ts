@@ -6,6 +6,7 @@ import { useResolvedAmountFormat } from './useResolvedAmountFormat';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { parseItemPhotos } from '../utils/itemPhotos';
 import { isOn } from '../utils/flags';
+import { NUMERIC_LAYOUTS } from '../constants/types';
 
 interface Options {
   item: Item;
@@ -16,7 +17,7 @@ interface Options {
 /** Display flags, format, parsed photos and viewer state for an item row. */
 export function useItemRow({ item, numeric = false, amountFormat }: Options) {
   const numericLayout = useNumericLayout();
-  const wideNumeric = numericLayout === 'wide';
+  const wideNumeric = numericLayout === NUMERIC_LAYOUTS.wide;
   const flags = useItemDisplayFlags(numeric);
   const format = useResolvedAmountFormat(amountFormat);
   const isDone = isOn(item.checked);
