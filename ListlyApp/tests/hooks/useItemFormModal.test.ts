@@ -41,6 +41,7 @@ function makeOptions(overrides: Partial<Options> = {}): Options {
     initialPhotos: [],
     existingNames: new Set<string>(),
     onSave: vi.fn(async () => {}),
+    onDelete: vi.fn(async () => true),
     onCancel: vi.fn(),
     ...overrides,
   };
@@ -257,6 +258,69 @@ describe('useItemFormModal', () => {
     expect(result.current.draft.name).toBe('Milk');
     expect(result.current.canSave).toBe(true);
     errorSpy.mockRestore();
+  });
+
+  it('discards unsaved photos only after a successful delete', async () => {
+    const onDelete = vi.fn(async () => true);
+    const { result } = await renderHook(() => useItemFormModal(makeOptions({ onDelete })));
+
+    await act(async () => {
+      await result.current.deleteItem();
+    });
+
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(photoMocks.discardPhotos).toHaveBeenCalledTimes(1);
+    expect(photoMocks.finalizePhotos).not.toHaveBeenCalled();
+  });
+
+  it('keeps photos when the delete fails and logs unexpected rejections', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failed = vi.fn(async () => false);
+    const { result } = await renderHook(() => useItemFormModal(makeOptions({ onDelete: failed })));
+
+    await act(async () => {
+      await result.current.deleteItem();
+    });
+    expect(failed).toHaveBeenCalledTimes(1);
+    expect(photoMocks.discardPhotos).not.toHaveBeenCalled();
+
+    const rejecting = vi.fn(async () => {
+      throw new Error('delete failed');
+    });
+    const second = await renderHook(() => useItemFormModal(makeOptions({ onDelete: rejecting })));
+    await act(async () => {
+      await second.result.current.deleteItem();
+    });
+    expect(photoMocks.discardPhotos).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('ignores a concurrent delete and cancel while deleting', async () => {
+    let resolveDelete!: (value: boolean) => void;
+    const onDelete = vi.fn(() => new Promise<boolean>(resolve => {
+      resolveDelete = resolve;
+    }));
+    const onCancel = vi.fn();
+    const { result } = await renderHook(() => useItemFormModal(makeOptions({ onDelete, onCancel })));
+
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.deleteItem();
+      await result.current.deleteItem();
+    });
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      result.current.cancel();
+    });
+    expect(photoMocks.discardPhotos).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveDelete(true);
+      await first;
+    });
+    expect(photoMocks.discardPhotos).toHaveBeenCalledTimes(1);
   });
 
   it('cancels by discarding photos and ignores cancel while saving', async () => {

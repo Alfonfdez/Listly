@@ -22,10 +22,11 @@ interface Options {
     amountMinor: number | null,
     quantity: number,
   ) => Promise<void>;
+  onDelete: () => Promise<boolean>;
   onCancel: () => void;
 }
 
-/** Edit-item modal draft seeding, save/cancel lifecycle and delete-confirm state. */
+/** Edit-item modal draft seeding, save/cancel/delete lifecycle and delete-confirm state. */
 export function useItemFormModal({
   visible,
   initialName,
@@ -38,6 +39,7 @@ export function useItemFormModal({
   initialAmountMinor = null,
   initialQuantity = 0,
   onSave,
+  onDelete,
   onCancel,
 }: Options) {
   const draft = useItemDraft({
@@ -52,6 +54,7 @@ export function useItemFormModal({
   // Blocks a second press landing in the same tick before the state update
   // that disables the button has rendered.
   const savingRef = useRef(false);
+  const deletingRef = useRef(false);
 
   const seed: ItemDraftSeed = {
     name: initialName,
@@ -74,7 +77,7 @@ export function useItemFormModal({
   const submit = async () => {
     // The update is awaited by the caller; the modal only closes once it lands,
     // so a second press would save twice.
-    if (savingRef.current) return;
+    if (savingRef.current || deletingRef.current) return;
     if (draft.validate()) return;
     const payload = draft.buildPayload();
     savingRef.current = true;
@@ -101,10 +104,25 @@ export function useItemFormModal({
     }
   };
 
+  // Unsaved photos created in this form must be discarded once the row is
+  // gone; a failed delete keeps them for retry or cancel.
+  const deleteItem = async () => {
+    if (deletingRef.current || savingRef.current) return;
+    deletingRef.current = true;
+    try {
+      const deleted = await onDelete();
+      if (deleted) await discardPhotos();
+    } catch (error) {
+      logError(ERROR_SCOPE.deleteItem, error);
+    } finally {
+      deletingRef.current = false;
+    }
+  };
+
   // A saved photo removed in this form must survive a cancel: the row still
   // references it, so only the files created here are discarded.
   const cancel = () => {
-    if (savingRef.current) return;
+    if (savingRef.current || deletingRef.current) return;
     void discardPhotos();
     onCancel();
   };
@@ -121,6 +139,7 @@ export function useItemFormModal({
     closeDeleteConfirm,
     saving,
     submit,
+    deleteItem,
     cancel,
     canSave,
   };

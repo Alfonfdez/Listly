@@ -293,6 +293,8 @@ describe('ListDetailScreen', () => {
     clipboardMock.setStringAsync.mockResolvedValue(true);
     photoMocks.photos = [];
     photoMocks.setPhotos.mockClear();
+    photoMocks.discardPhotos.mockClear();
+    photoMocks.finalizePhotos.mockClear();
     vaultRepositoryMock.unlock.mockReset();
     vaultRepositoryMock.unlock.mockResolvedValue([]);
     vaultRepositoryMock.changePassphrase.mockReset();
@@ -590,6 +592,26 @@ describe('ListDetailScreen', () => {
 
     await user.press(view.getByLabelText('Delete'));
     await waitFor(() => expect(itemRepositoryMock.delete).toHaveBeenCalledWith(1));
+    await waitFor(() => expect(photoMocks.discardPhotos).toHaveBeenCalledTimes(1));
+  });
+
+  it('keeps unsaved photos and the edit modal open when deleting fails', async () => {
+    itemRepositoryMock.delete.mockRejectedValueOnce(new Error('delete failed'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const view = await render(<ListDetailScreen />);
+    await view.findByText('Milk');
+    await user.press(view.getAllByLabelText('Edit item')[0]);
+    await view.findByLabelText('Name');
+
+    await user.press(view.getByLabelText('Delete'));
+    await user.press(view.getByLabelText('Delete'));
+    await waitFor(() => expect(itemRepositoryMock.delete).toHaveBeenCalledWith(1));
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
+
+    expect(photoMocks.discardPhotos).not.toHaveBeenCalled();
+    expect(view.getByLabelText('Name')).toBeTruthy();
+    errorSpy.mockRestore();
   });
 
   it('shows the empty state when the list has no items', async () => {

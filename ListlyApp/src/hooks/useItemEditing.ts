@@ -42,15 +42,17 @@ export function useItemEditing({ items, update, remove }: Options) {
     [editing, update],
   );
 
-  const deleteItem = useCallback(async () => {
-    if (!editing || deletingRef.current) return;
+  const deleteItem = useCallback(async (): Promise<boolean> => {
+    if (!editing || deletingRef.current) return false;
     deletingRef.current = true;
     try {
       await remove(editing.id);
       setEditing(null);
+      return true;
     } catch (error) {
       // Keep the modal open so the user can retry or cancel.
       logError(ERROR_SCOPE.deleteItem, error);
+      return false;
     } finally {
       deletingRef.current = false;
     }

@@ -36,7 +36,7 @@ interface Props {
     amountMinor: number | null,
     quantity: number,
   ) => Promise<void>;
-  onDelete: () => void;
+  onDelete: () => Promise<boolean>;
 }
 
 export default function ItemFormModal({
@@ -72,6 +72,7 @@ export default function ItemFormModal({
     openDeleteConfirm,
     closeDeleteConfirm,
     submit,
+    deleteItem,
     cancel,
     canSave,
   } = useItemFormModal({
@@ -86,6 +87,7 @@ export default function ItemFormModal({
     initialAmountMinor,
     initialQuantity,
     onSave,
+    onDelete,
     onCancel,
   });
 
@@ -123,7 +125,7 @@ export default function ItemFormModal({
         canSave={canSave}
         onOpenDeleteConfirm={openDeleteConfirm}
         onCloseDeleteConfirm={closeDeleteConfirm}
-        onDelete={onDelete}
+        onDelete={() => void deleteItem()}
         onCancel={cancel}
         onSubmit={() => void submit()}
       />
