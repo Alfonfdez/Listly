@@ -3680,6 +3680,15 @@ Status: done.
 - Tests: `useItemEditing`, `useItemFormModal`, `ItemFormModal` and `ListDetailScreen` cover success discard, failed-delete preservation, rejected delete logging and concurrent delete/cancel. Gate: `npm run test:all` green (398 files / 2573 tests), harness baseline updated.
 - Specs: spec/features/003-list-detail-screen/1-spec.md, spec/features/011-item-pictures/1-spec.md.
 
+## Web storage resilience
+
+Status: done.
+
+- IndexedDB storage now clears the cached open handle on error/blocked/close/versionchange and on failed transaction creation, closes late connections from blocked attempts, and retries on the next operation (including SqlJsPersistence's built-in retry).
+- `SqlJsPersistence.flush()` now rejects when the latest snapshot failed after its retry (clearing once a later snapshot succeeds), while committed statements still resolve and the persistence error listener still reports once per session; background flushes and web durability hooks swallow the rejection to avoid unhandled rejections.
+- Tests: new `indexedDb.test.ts` plus updated `sqliteWebPersistence.test.ts` and `sqliteWeb.test.ts`. Gate: `npm run test:all` green (399 files / 2582 tests), harness baseline updated.
+- Spec: spec/features/002-db-design/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

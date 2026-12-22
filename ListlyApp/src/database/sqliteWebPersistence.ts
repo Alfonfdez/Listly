@@ -26,6 +26,7 @@ export class SqlJsPersistence {
   private dirty = false;
   private flushing: Promise<void> | null = null;
   private reportedError = false;
+  private lastError: unknown = null;
 
   constructor(
     private readonly db: PersistenceDb,
@@ -34,7 +35,8 @@ export class SqlJsPersistence {
 
   /**
    * Explicit durability point (tab hidden/closed). Resolves once the current
-   * in-memory database is in storage; never rejects.
+   * in-memory database is in storage; rejects when the snapshot fails after
+   * its retry.
    */
   async flush(): Promise<void> {
     if (!this.storage) return;
@@ -42,6 +44,7 @@ export class SqlJsPersistence {
       if (this.flushing) await this.flushing;
       else if (this.dirty) await this.startFlush();
     }
+    if (this.lastError) throw this.lastError;
   }
 
   /**
@@ -54,7 +57,7 @@ export class SqlJsPersistence {
     if (!this.storage || inTransaction) return;
     this.dirty = true;
     if (this.flushing) return;
-    void this.startFlush();
+    void this.startFlush().catch(() => {});
   }
 
   private startFlush(): Promise<void> {
@@ -64,7 +67,7 @@ export class SqlJsPersistence {
         this.flushing = null;
         // A write landing between drain() finishing and this cleanup would
         // otherwise stay dirty with no scheduled flush.
-        if (this.dirty) void this.startFlush();
+        if (this.dirty) void this.startFlush().catch(() => {});
       });
     return this.flushing;
   }
@@ -85,9 +88,14 @@ export class SqlJsPersistence {
         // before the next statement runs.
         this.db.exec(FOREIGN_KEYS_SQL);
         await this.storage.set(bytes);
+        this.lastError = null;
         return;
       } catch (error) {
-        if (attempt === 1) this.reportPersistenceError(error);
+        if (attempt === 1) {
+          this.lastError = error;
+          this.reportPersistenceError(error);
+          throw error;
+        }
       }
     }
   }

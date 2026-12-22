@@ -3079,3 +3079,8 @@ pm run test:all green.
 - Discard unsaved photos created in the edit-item form after a successful item delete, keeping them and the modal open when the delete fails.
 - Return success/failure from useItemEditing.deleteItem and guard concurrent delete, cancel and submit presses in useItemFormModal.
 - Update item-pictures and list-detail specs, roadmap, changelog and harness baseline (398 files / 2573 tests).
+
+[2026-12-22] fix | ListlyApp/src/database/storage/indexedDb.ts, ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/database/engine.web.ts, ListlyApp/tests/database/indexedDb.test.ts, ListlyApp/tests/database/sqliteWebPersistence.test.ts, ListlyApp/tests/database/sqliteWeb.test.ts
+- Clear the cached IndexedDB open handle on failure/blocked/close/versionchange and failed transaction creation so later operations retry, close late connections from blocked opens and reject blocked requests.
+- Propagate persistent snapshot failures from SqlJsPersistence.flush() while keeping committed statements resolving and background/durability-hook flushes handled.
+- Add indexedDb tests, update persistence tests, db-design spec, roadmap, changelog and harness baseline (399 files / 2582 tests).
