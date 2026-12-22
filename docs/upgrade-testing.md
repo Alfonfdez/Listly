@@ -23,18 +23,17 @@ npx vitest run tests/database/migrations.test.ts tests/database/upgrade.test.ts
 - a future bump (`11 -> 12`) runs only the missing step and keeps the rows
 - a database newer than the build is never touched
 
-`tests/database/upgrade.test.ts` replays `tests/fixtures/upgrade/v1.0.0.sql` -
-a frozen snapshot of a real 1.0.0 install with collections, pinned and numeric
-lists, items with notes/photos/amounts, config rows and a vault - then runs the
-migration and asserts the rows are unchanged (apart from the new nullable
-per-list format columns and the nullable entity `updated_at`) and the version is current.
+`tests/database/upgrade.test.ts` replays frozen snapshots of real installs:
+
+- `tests/fixtures/upgrade/v1.0.0.sql` (schema 9) — collections, pinned and numeric lists, items with notes/photos/amounts, config rows and a vault — then runs the migration and asserts the rows are unchanged (apart from the new nullable per-list format columns and the nullable entity `updated_at`) and the version is current.
+- `tests/fixtures/upgrade/v1.3.0.sql` (schema 10, the released 1.3.0 shape with per-list currency/format) — runs the 10 → 11 migration and asserts only the nullable `lists.updated_at` and `collections.updated_at` columns are added, with rows preserved and the upgrade idempotent.
 
 ## Fixture rules
 
-- The fixture is **frozen**. Do not regenerate or edit `v1.0.0.sql`; it
-  represents what 1.0.0 users actually have.
+- The fixture is **frozen**. Do not regenerate or edit `v1.0.0.sql` or `v1.3.0.sql`;
+  they represent what 1.0.0 and 1.3.0 users actually have.
 - When a release changes the schema, add a new fixture (for example
-  `v1.1.0.sql`) and a new case in `upgrade.test.ts` instead of changing the old
+  `v1.4.0.sql`) and a new case in `upgrade.test.ts` instead of changing an old
   one.
 - The fixture is plain SQL so it can be reviewed in the PR diff and replayed on
   both engines (sql.js in tests, SQLite on device).
