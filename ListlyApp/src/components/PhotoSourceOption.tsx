@@ -7,6 +7,7 @@ import { BUTTON_BORDER_RADIUS, MODAL_OPTION_ROW, PRESSED_STYLE } from './compone
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
 import type { IconName } from '../constants/types';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   icon: IconName;
@@ -42,6 +43,6 @@ const styles = StyleSheet.create({
   modalOption: {
     ...MODAL_OPTION_ROW,
     borderRadius: BUTTON_BORDER_RADIUS,
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
 });

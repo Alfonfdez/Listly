@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   acknowledged: boolean;
@@ -41,8 +42,8 @@ const styles = StyleSheet.create({
   checkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginTop: 14,
+    gap: SPACING.sm,
+    marginTop: SPACING.mdMid,
   },
   checkText: {
     flex: 1,

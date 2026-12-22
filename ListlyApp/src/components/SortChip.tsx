@@ -6,6 +6,7 @@ import { ICONS, ICON_SIZES } from '../constants/icons';
 import { ALPHA_SELECTED, PILL_RADIUS } from './componentStyles';
 import { withAlpha } from '../utils/color';
 import { SORT_DIRECTIONS, type SortDirection } from '../utils/itemSort';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -51,13 +52,13 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     borderWidth: 1,
     borderRadius: PILL_RADIUS,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xsMid,
   },
   sortChip: {
-    paddingHorizontal: 10,
+    paddingHorizontal: SPACING.smMid,
   },
 });

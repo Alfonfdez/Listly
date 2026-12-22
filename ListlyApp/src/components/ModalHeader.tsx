@@ -8,6 +8,7 @@ import { ALPHA_TINT, CARD_BORDER_RADIUS } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { MODAL_TONES, type IconName, type ModalTone } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 export type { ModalTone } from '../constants/types';
 
@@ -75,13 +76,13 @@ export default function ModalHeader({
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: 2,
+    gap: SPACING.xxs,
   },
   titleRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 10,
+    gap: SPACING.smMid,
   },
   badge: {
     width: BADGE_SIZE,
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontWeight: FONT_WEIGHT.medium,
     textAlign: 'center',
-    marginTop: 2,
-    paddingHorizontal: 8,
+    marginTop: SPACING.xxs,
+    paddingHorizontal: SPACING.sm,
   },
 });

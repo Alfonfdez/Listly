@@ -12,6 +12,7 @@ import ModalShell from './ModalShell';
 import ModalHeader, { type ModalTone } from './ModalHeader';
 import { ICONS } from '../constants/icons';
 import { MODAL_TONES, type IconName } from '../constants/types';
+import { SPACING } from '../constants/layout';
 
 export { PickerRow, pickerStyles } from './PickerRow';
 
@@ -73,10 +74,10 @@ export function PickerModal({
 
 const styles = StyleSheet.create({
   top: {
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   scroll: {
-    marginTop: 12,
+    marginTop: SPACING.md,
     flexGrow: 0,
   },
   scrollAfterTop: {

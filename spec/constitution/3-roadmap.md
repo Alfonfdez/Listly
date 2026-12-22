@@ -3799,6 +3799,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Spacing sweep: shared components M-Z
+
+Status: done.
+
+- Replaced spacing literals with `SPACING` tokens across 22 top-level components M-Z (61 non-zero style literals), preserving exact values; three files only had `0` resets and stayed untouched.
+- Tokenized `NumericFieldsLayout` metrics and derived `SelectAllRow` row padding from `SPACING`; merged the multiline `SPACING` import in `tileStyles.ts`.
+- Tests unchanged; gate: `npm run test:all` green (402 files / 2612 tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

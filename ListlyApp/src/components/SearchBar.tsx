@@ -6,6 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import { BUTTON_BORDER_RADIUS } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   placeholder: string;
@@ -44,17 +45,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 12,
-    marginBottom: 16,
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.lg,
   },
   icon: {
-    marginRight: 8,
+    marginRight: SPACING.sm,
   },
   input: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
   },
   closeButton: {
-    marginLeft: 8,
+    marginLeft: SPACING.sm,
   },
 });

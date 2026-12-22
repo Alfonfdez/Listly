@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import {
+  SPACING,
   TILE_BADGE_SLOT_SIZE,
   TILE_META_GAP,
   TILE_PIN_SLOT_WIDTH,
@@ -14,20 +15,20 @@ export const TILE_LOCK_BADGE_SIZE = 16;
 export const tileStyles = StyleSheet.create({
   shellCard: {
     borderRadius: CARD_BORDER_RADIUS,
-    paddingVertical: 16,
-    paddingHorizontal: 14,
+    paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.mdMid,
     alignItems: 'flex-start',
-    gap: 10,
+    gap: SPACING.smMid,
     borderWidth: 1,
     borderColor: TRANSPARENT,
   },
   shellRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: SPACING.md,
     borderRadius: CARD_BORDER_RADIUS,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.mdMid,
     borderWidth: 1,
     borderColor: TRANSPARENT,
   },
@@ -93,9 +94,9 @@ export const tileStyles = StyleSheet.create({
   collectionPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    gap: SPACING.xs,
+    paddingHorizontal: SPACING.xsMid,
+    paddingVertical: SPACING.xxs,
     borderRadius: PILL_RADIUS,
     maxWidth: '100%',
   },

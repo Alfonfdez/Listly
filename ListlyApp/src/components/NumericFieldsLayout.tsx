@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { NUMERIC_LAYOUTS, type NumericLayout } from '../constants/types';
+import { SPACING } from '../constants/layout';
 
 type NumericFieldsVariant = 'add' | 'form';
 
@@ -15,14 +16,14 @@ interface Props {
 
 const METRICS = {
   add: {
-    gap: 8,
-    marginTop: 4,
+    gap: SPACING.sm,
+    marginTop: SPACING.xs,
     alignItems: 'center' as const,
     stackAmountAlone: true,
     wrapStackedRow: true,
   },
   form: {
-    gap: 6,
+    gap: SPACING.xsMid,
     marginTop: 0,
     alignItems: 'flex-end' as const,
     stackAmountAlone: false,

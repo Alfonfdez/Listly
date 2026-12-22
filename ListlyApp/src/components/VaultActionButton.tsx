@@ -7,6 +7,7 @@ import { TYPE_SCALE } from '../constants/typography';
 import { ICON_SIZES } from '../constants/icons';
 import { textWeightStyles } from './textStyles';
 import { VAULT_ACTION_VARIANTS, type IconName, type VaultActionVariant } from '../constants/types';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -65,17 +66,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     alignSelf: 'stretch',
-    paddingVertical: 12,
+    paddingVertical: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
   removeLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
+    gap: SPACING.xsMid,
+    marginTop: SPACING.xs,
     opacity: PRESSED_OPACITY,
   },
 });

@@ -19,6 +19,7 @@ import {
 import { TRANSPARENT } from '../constants/themes';
 import { MODAL_FOOTER_VARIANTS, type ModalFooterVariant } from '../constants/types';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -107,6 +108,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
 });
