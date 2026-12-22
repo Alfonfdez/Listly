@@ -3700,6 +3700,15 @@ Status: done.
 - Tests: `useEntityForm`, `useDragSessionHandlers`, `useItemFormFields` and `EditListScreen` cover all four fixes. Gate: `npm run test:all` green (399 files / 2591 tests), harness baseline updated.
 - Specs: 003-list-detail-screen, 004-create-list-screen, 013-edit-list, 016-collections, 021-pin-favorites, 026-numeric-lists.
 
+## Vault legacy photo cleanup
+
+Status: done.
+
+- Added `releasedVaultPhotos` in `utils/vaultItems.ts` to collect deduplicated app-owned photo URIs from removed vault items that no remaining item in the unlocked vault references.
+- Updated `useVaultSession.deleteItem`, `deleteMany` and `deleteCompleted` to release those files through `itemPhotoRepo.deletePhotosIfUnreferenced` only after the vault save succeeds; cleanup errors are logged without failing the delete, and locked-list deletion remains covered by wipe.
+- Tests: `vaultItems.test.ts` and `useVaultSession.test.ts` cover released photo collection, remaining-reference/data-URI filtering, success/failure delete ordering, deleteMany/deleteCompleted and cleanup failure logging. Gate: `npm run test:all` green (399 files / 2596 tests), harness baseline updated.
+- Specs: spec/features/027-locked-lists/1-spec.md, spec/features/011-item-pictures/1-spec.md, spec/features/043-photo-content-addressing/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

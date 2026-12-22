@@ -1,4 +1,5 @@
 import type { UnlockedItems, VaultItemRecord } from '../database/repositories/vaultRepo';
+import { isAppPhotoUri, parseItemPhotos } from './itemPhotos';
 
 export interface VaultItemData {
   name: string;
@@ -73,6 +74,28 @@ export function setVaultAllChecked(
 
 export function removeCompletedVaultItems(current: UnlockedItems): UnlockedItems {
   return current.filter(item => item.checked !== 1);
+}
+
+/**
+ * App-owned photo files released by deleting vault items: URIs from the
+ * removed rows that no remaining row in the same unlocked vault still uses.
+ * Data URIs and non-app paths are ignored.
+ */
+export function releasedVaultPhotos(
+  removed: readonly VaultItemRecord[],
+  remaining: readonly VaultItemRecord[],
+): string[] {
+  const remainingUris = new Set<string>();
+  for (const item of remaining) {
+    for (const uri of parseItemPhotos(item.pictures)) remainingUris.add(uri);
+  }
+  const released = new Set<string>();
+  for (const item of removed) {
+    for (const uri of parseItemPhotos(item.pictures)) {
+      if (isAppPhotoUri(uri) && !remainingUris.has(uri)) released.add(uri);
+    }
+  }
+  return [...released];
 }
 
 export function reorderVaultItems(
