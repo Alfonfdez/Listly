@@ -18,7 +18,7 @@ function baseOptions() {
     setEditing: vi.fn(),
     editingExclusiveNames: new Set<string>(['Bread']),
     saveEdit: vi.fn(async () => {}),
-    deleteItem: vi.fn(async () => {}),
+    deleteItem: vi.fn(async () => true),
   };
   const select = {
     deleteConfirmVisible: false,

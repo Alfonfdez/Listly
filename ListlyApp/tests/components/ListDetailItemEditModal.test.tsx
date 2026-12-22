@@ -33,7 +33,7 @@ interface FormModalProps {
     amountMinor: number | null,
     quantity: number,
   ) => Promise<void>;
-  onDelete: () => void;
+  onDelete: () => Promise<boolean>;
 }
 
 const seen = vi.hoisted(() => ({ form: null as FormModalProps | null }));
@@ -70,7 +70,7 @@ function baseProps(overrides: Partial<Parameters<typeof ListDetailItemEditModal>
     names: new Set<string>(),
     onCancel: vi.fn(),
     onSave: vi.fn(async () => {}),
-    onDelete: vi.fn(),
+    onDelete: vi.fn(async () => true),
   };
   return {
     numeric: false,
@@ -131,7 +131,7 @@ describe('ListDetailItemEditModal', () => {
       names: new Set(['Tomates', 'Milk']),
       onCancel: vi.fn(),
       onSave: vi.fn(async () => {}),
-      onDelete: vi.fn(),
+      onDelete: vi.fn(async () => true),
     };
     const props = baseProps({ numeric: true, edit });
     await render(<ListDetailItemEditModal {...props} />);

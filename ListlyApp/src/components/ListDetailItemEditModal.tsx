@@ -16,7 +16,7 @@ export interface EditState {
     amountMinor: number | null,
     quantity: number,
   ) => Promise<void>;
-  onDelete: () => void;
+  onDelete: () => Promise<boolean>;
 }
 
 interface Props {

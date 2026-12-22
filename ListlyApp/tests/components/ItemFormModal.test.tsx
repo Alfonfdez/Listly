@@ -43,13 +43,14 @@ const baseProps = {
   allowDelete: true,
   onCancel: () => {},
   onSave: async () => {},
-  onDelete: () => {},
+  onDelete: async () => true,
 };
 
 describe('ItemFormModal', () => {
   beforeEach(() => {
     resetStub();
     photoMocks.finalizePhotos.mockClear();
+    photoMocks.discardPhotos.mockClear();
   });
 
   it('does not finalize photos when the vault save fails', async () => {
@@ -113,7 +114,7 @@ describe('ItemFormModal', () => {
 
   it('opens the delete confirmation from the icon-only trigger', async () => {
     const user = userEvent.setup();
-    const onDelete = vi.fn();
+    const onDelete = vi.fn(async () => true);
     const view = await render(<ItemFormModal {...baseProps} onDelete={onDelete} />);
 
     const trigger = view.getByLabelText('Delete');
@@ -123,6 +124,20 @@ describe('ItemFormModal', () => {
     expect(view.getByText('Delete this item?')).toBeTruthy();
     await user.press(view.getByLabelText('Delete'));
     expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(photoMocks.discardPhotos).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps unsaved photos when the item delete fails', async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn(async () => false);
+    const view = await render(<ItemFormModal {...baseProps} onDelete={onDelete} />);
+
+    await user.press(view.getByLabelText('Delete'));
+    await user.press(view.getByLabelText('Delete'));
+
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(photoMocks.discardPhotos).not.toHaveBeenCalled();
+    expect(view.getByText('Delete this item?')).toBeTruthy();
   });
 
   it('uses the configured name/note line counts in the edit form', async () => {

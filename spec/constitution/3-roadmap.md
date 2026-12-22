@@ -3672,6 +3672,14 @@ Status: done.
 - Tests: `ListsViewHeader`, `PhotosHeader`, `HomeScreen`, `CollectionDetailScreen`, `ListDetailScreen`, `PhotosScreen.selection`, `listDetailBodySections` and `listDetailBodyProps` cover search in select mode and filtered select-all. Gate: `npm run test:all` green (398 files / 2568 tests), harness baseline updated.
 - Specs: spec/features/010-bulk-select-delete/1-spec.md, spec/features/045-selection-ux/1-spec.md, spec/features/042-photos-library/1-spec.md.
 
+## Discard edit-form photos after item delete
+
+Status: done.
+
+- Made the edit-item delete confirmation return success/failure from `useItemEditing.deleteItem` and handled it in `useItemFormModal`, which discards form-created unsaved photos only after a successful delete and keeps them (with the modal) when the delete fails; concurrent delete/cancel/submit presses are guarded.
+- Tests: `useItemEditing`, `useItemFormModal`, `ItemFormModal` and `ListDetailScreen` cover success discard, failed-delete preservation, rejected delete logging and concurrent delete/cancel. Gate: `npm run test:all` green (398 files / 2573 tests), harness baseline updated.
+- Specs: spec/features/003-list-detail-screen/1-spec.md, spec/features/011-item-pictures/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

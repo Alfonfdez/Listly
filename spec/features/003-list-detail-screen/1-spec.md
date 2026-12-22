@@ -60,7 +60,7 @@
 - Save applies `itemRepo.update` with the same validations as add. A failed save
   or delete keeps the modal open with the current draft and photos; only a
   successful repository write closes it.
-- The modal shows a Delete action (`item_delete`) that asks for confirmation (`item_confirm_delete`) before `itemRepo.delete`.
+- The modal shows a Delete action (`item_delete`) that asks for confirmation (`item_confirm_delete`) before `itemRepo.delete`. A successful delete also discards the photo files created in the form that were never saved; a failed delete keeps them (and the modal) so the user can retry or cancel.
 
 ### 5. Empty state
 - When the list has no items: icon + `item_empty` ("No items yet") + hint `item_empty_hint`. The add input remains visible.
@@ -102,7 +102,8 @@
 - [x] Editing an item updates its name and note; deleting removes it after confirmation.
 - [x] The edit modal's name wraps to 3 lines and its note shows 7 lines, both scrolling internally while the action buttons stay fixed.
 - [x] A failed item save or delete keeps the edit modal open with its draft and
-      photos; only a successful write closes it.
+      photos; only a successful write closes it, and a successful delete discards
+      the unsaved photos created in the edit form.
 - [x] Modals lift above the keyboard and clamp their height; focusing the item note scrolls the whole field into view.
 - [x] At maximum app + OS text scale, More actions labels/descriptions wrap readably, its footer buttons stay on one line, and the list scrolls to Delete list.
 - [x] A list with no items shows the empty-state message and keeps the add input visible.

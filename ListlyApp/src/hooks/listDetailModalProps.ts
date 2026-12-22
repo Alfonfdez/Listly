@@ -67,7 +67,7 @@ export function buildListDetailModalProps({
       onCancel: () => editing.setEditing(null),
       onSave: (name, note, photos, amountMinor, quantity) =>
         editing.saveEdit(name, note, photos, amountMinor, quantity),
-      onDelete: () => void editing.deleteItem(),
+      onDelete: () => editing.deleteItem(),
     },
     selection: {
       visible: select.deleteConfirmVisible,

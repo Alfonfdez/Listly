@@ -94,7 +94,7 @@ function itemProps(overrides: Partial<ListDetailItemModalsProps> = {}): ListDeta
     names: new Set(),
     onCancel: vi.fn(),
     onSave: vi.fn(async () => {}),
-    onDelete: vi.fn(),
+    onDelete: vi.fn(async () => true),
   };
   const selection: ConfirmState & { count: number } = {
     visible: false,
@@ -182,7 +182,7 @@ describe('ListDetailModals', () => {
       names: new Set(),
       onCancel: vi.fn(),
       onSave: vi.fn(async () => {}),
-      onDelete: vi.fn(),
+      onDelete: vi.fn(async () => true),
     };
     const view = await render(<ListDetailItemModals {...itemProps({ edit })} />);
 

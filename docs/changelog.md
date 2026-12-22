@@ -3074,3 +3074,8 @@ pm run test:all green.
 - Keep the search bar visible and functional in select mode on list, item and photo screens, and allow the header search toggle while selecting.
 - Keep selection and select-all scoped to the filtered visible set and cover search-in-select behavior in header, hook and screen tests.
 - Update bulk-select, selection UX and photos specs, roadmap and harness baseline (398 files / 2568 tests).
+
+[2026-12-22] fix | ListlyApp/src/hooks/useItemEditing.ts, ListlyApp/src/hooks/useItemFormModal.ts, ListlyApp/src/components/ItemFormModal.tsx, ListlyApp/src/components/ListDetailItemEditModal.tsx, ListlyApp/src/hooks/listDetailModalProps.ts, ListlyApp/tests/hooks/useItemEditing.test.ts, ListlyApp/tests/hooks/useItemFormModal.test.ts, ListlyApp/tests/components/ItemFormModal.test.tsx, ListlyApp/tests/components/ListDetailItemEditModal.test.tsx, ListlyApp/tests/components/ListDetailModals.test.tsx, ListlyApp/tests/hooks/listDetailModalProps.test.ts, ListlyApp/tests/screens/ListDetailScreen.test.tsx
+- Discard unsaved photos created in the edit-item form after a successful item delete, keeping them and the modal open when the delete fails.
+- Return success/failure from useItemEditing.deleteItem and guard concurrent delete, cancel and submit presses in useItemFormModal.
+- Update item-pictures and list-detail specs, roadmap, changelog and harness baseline (398 files / 2573 tests).

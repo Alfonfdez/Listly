@@ -66,7 +66,7 @@ describe('useItemEditing', () => {
     expect(result.current.editing).toEqual(current);
   });
 
-  it('ignores a second same-tick delete', async () => {
+  it('reports success after deleting and rejects a second same-tick delete', async () => {
     let finish!: () => void;
     const update = vi.fn(async () => {});
     const remove = vi.fn(() => new Promise<void>(resolve => {
@@ -79,21 +79,25 @@ describe('useItemEditing', () => {
     await act(async () => {
       result.current.setEditing(current);
     });
-    let first!: Promise<void>;
+    let first!: Promise<boolean>;
+    let second!: boolean;
     await act(async () => {
       first = result.current.deleteItem();
-      await result.current.deleteItem();
+      second = await result.current.deleteItem();
     });
     expect(remove).toHaveBeenCalledTimes(1);
+    expect(second).toBe(false);
 
+    let firstResult!: boolean;
     await act(async () => {
       finish();
-      await first;
+      firstResult = await first;
     });
+    expect(firstResult).toBe(true);
     expect(result.current.editing).toBeNull();
   });
 
-  it('keeps the editor open and logs when the delete fails', async () => {
+  it('keeps the editor open, logs and reports failure when the delete fails', async () => {
     const update = vi.fn(async () => {});
     const remove = vi.fn(async () => {
       throw new Error('delete failed');
@@ -106,10 +110,12 @@ describe('useItemEditing', () => {
     await act(async () => {
       result.current.setEditing(current);
     });
+    let deleted!: boolean;
     await act(async () => {
-      await result.current.deleteItem();
+      deleted = await result.current.deleteItem();
     });
 
+    expect(deleted).toBe(false);
     expect(errorSpy).toHaveBeenCalled();
     expect(result.current.editing).toEqual(current);
     errorSpy.mockRestore();
