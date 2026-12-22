@@ -5,6 +5,7 @@ import {
   isAppPhotoUri,
   itemPhotoFileName,
   listStoredPhotoFiles,
+  listStoredPhotoUris,
   readStoredPhotoBase64,
   storedPhotoExists,
   writeStoredPhotoBase64,
@@ -86,9 +87,11 @@ describe('photoStorage', () => {
       { name: 'item_photo_1700000000000_1.jpg', size: 12 },
       { name: `item_photo_${'a'.repeat(64)}.jpg`, size: 12 },
     ]);
+    expect(listStoredPhotoUris()).toEqual([APP_PHOTO, hashed]);
 
     state.failList = true;
     expect(listStoredPhotoFiles()).toEqual([]);
+    expect(listStoredPhotoUris()).toEqual([]);
   });
 
   it('writes, reads and checks stored photo files', async () => {

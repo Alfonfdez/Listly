@@ -1,6 +1,6 @@
 import type { DatabaseHandle } from './types';
 import { runExclusive } from './transaction';
-import { deleteItemPhotos, parseItemPhotos } from '../utils/itemPhotos';
+import { deleteItemPhotos, listStoredPhotoUris, parseItemPhotos } from '../utils/itemPhotos';
 
 export async function collectAllPhotoUris(database: DatabaseHandle): Promise<string[]> {
   const rows = await database.getAllAsync<{ pictures: string | null }>('SELECT pictures FROM items');
@@ -29,14 +29,16 @@ export async function clearTables(
 }
 
 /**
- * Empties the database. The photo files are collected before the wipe and
- * removed only after it commits: deleting them first would leave rows pointing
- * at files that are already gone if the wipe failed.
+ * Empties the database. The photo files (item references plus every stored
+ * app photo file, including orphans and legacy vault photos) are collected
+ * before the wipe and removed only after it commits: deleting them first would
+ * leave rows pointing at files that are already gone if the wipe failed.
  */
 export async function wipeRows(database: DatabaseHandle, { keepSettings }: WipeOptions): Promise<void> {
-  const uris = await collectAllPhotoUris(database);
+  const uris = new Set(await collectAllPhotoUris(database));
+  for (const uri of listStoredPhotoUris()) uris.add(uri);
   await runExclusive(database, () => clearTables(database, { keepConfig: keepSettings }));
-  if (uris.length > 0) {
-    await deleteItemPhotos(uris);
+  if (uris.size > 0) {
+    await deleteItemPhotos([...uris]);
   }
 }

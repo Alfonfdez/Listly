@@ -3655,6 +3655,15 @@ Status: done.
 - Phone smoke (release APK on `R5CX303MYNH`): built and installed the APK, verified Home counts unchanged, pushed a crafted backup with a vault + plaintext items for the same list to Downloads, imported it through Settings -> Data -> Import, confirmed the Spanish invalid-backup alert (`Copia de seguridad no válida`) and that existing data stayed untouched; removed the test file, force-stopped app at OS font scale 1.0, logcat clean.
 - Spec: spec/features/027-locked-lists/1-spec.md.
 
+## Wipe orphan photo files
+
+Status: done.
+
+- Added `listStoredPhotoUris` in `photoStorage.ts` (all stored app photo URIs, empty on web/list failure) and updated `wipeRows` to collect item-referenced URIs plus every stored app photo URI before the wipe, deleting the deduplicated set only after the transaction commits; failed wipes still leave every file untouched.
+- Tests: `wipe.test.ts` covers stored orphan + referenced URI dedupe, stored-only orphan cleanup and failed-wipe file preservation; `photoStorage.test.ts` covers `listStoredPhotoUris` and failure tolerance. Gate: `npm run test:all` green (398 files / 2563 tests), harness baseline updated.
+- Phone smoke (release APK on `R5CX303MYNH`): built/installed APK, verified Home data unchanged, force-stopped at OS font scale 1.0, logcat clean; destructive wipe path not exercised on real data (covered by unit tests).
+- Spec: spec/features/043-photo-content-addressing/1-spec.md, spec/features/015-settings-sections/1-spec.md.
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.
