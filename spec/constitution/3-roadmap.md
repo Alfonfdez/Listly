@@ -3779,6 +3779,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Spacing token foundation
+
+Status: done.
+
+- Extended `SPACING` with `xxs`, `xsMid`, `smMid`, `mdMid` and `xxxl` steps while preserving existing values; derived layout spacing aliases (`ITEM_FIELD_VERTICAL_PADDING`, `ADD_ITEM_NOTE_VERTICAL_PADDING`, `ITEM_LIST_EDGE_GAP`, `ITEM_ROW_GAP`, `TILE_META_GAP`, `TILE_META_ROW_GAP`).
+- Derived shared component/utility spacing from `SPACING` (`componentStyles`, `textStyles`, `selectionBar`, `textScale`) and handled `AddChooserModal`, `EntityFormActions` and `EntityFormSubmitButton` props/styles.
+- Updated `uiLiterals.test.ts` for the extended scale; existing suites stay green (402 files / 2612 tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

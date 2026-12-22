@@ -8,14 +8,19 @@ import { ICONS } from './icons';
 export const MEDIUM_BREAKPOINT = 600;
 export const WIDE_BREAKPOINT = 900;
 
-/** Shared spacing scale for gaps and padding. */
+/** Shared spacing scale for gaps and padding (mid steps cover compact controls). */
 export const SPACING = {
+  xxs: 2,
   xs: 4,
+  xsMid: 6,
   sm: 8,
+  smMid: 10,
   md: 12,
+  mdMid: 14,
   lg: 16,
   xl: 20,
   xxl: 24,
+  xxxl: 32,
 } as const;
 
 // Edit-item modal text areas: the name wraps and the note shows several lines,
@@ -25,7 +30,7 @@ export const SPACING = {
 export const EDIT_ITEM_NAME_LINES = 3;
 export const EDIT_ITEM_NOTE_LINES = 7;
 export const ITEM_FIELD_LINE_HEIGHT = 20;
-export const ITEM_FIELD_VERTICAL_PADDING = 24;
+export const ITEM_FIELD_VERTICAL_PADDING = SPACING.xxl;
 
 // Single-line field height shared by the add composer, the quantity stepper and
 // the item modal's amount row.
@@ -53,13 +58,13 @@ export const FEEDBACK_LINE_HEIGHT = 16;
 // Compact add bar (list detail): the note reserves 3 lines by default and hugs
 // its top edge so typing starts at the top-left (8px inset, not the modal's 12).
 export const ADD_ITEM_NOTE_LINES = 3;
-export const ADD_ITEM_NOTE_VERTICAL_PADDING = 8;
+export const ADD_ITEM_NOTE_VERTICAL_PADDING = SPACING.sm;
 
 // Item list breathing room: the gap above the first row when the batch toolbar
 // is hidden (keyboard open) and below the last row before the add bar.
-export const ITEM_LIST_EDGE_GAP = 12;
+export const ITEM_LIST_EDGE_GAP = SPACING.md;
 // Vertical gap between the item grid rows.
-export const ITEM_ROW_GAP = 8;
+export const ITEM_ROW_GAP = SPACING.sm;
 
 // Numeric line totals render in a fixed slot so a long value never squeezes the
 // amount/quantity fields. `LINE_TOTAL_SLOT_WIDTH` fits the grouped clamped
@@ -76,8 +81,8 @@ export const TILE_PROGRESS_SLOT_WIDTH = 60;
 /** Compact numeric/type badge diameter and its tile slot. */
 export const BADGE_SIZE = 22;
 export const TILE_BADGE_SLOT_SIZE = BADGE_SIZE;
-export const TILE_META_GAP = 4;
-export const TILE_META_ROW_GAP = 2;
+export const TILE_META_GAP = SPACING.xs;
+export const TILE_META_ROW_GAP = SPACING.xxs;
 
 // Photo section tiles: the edit modal uses the regular size, the inline add
 // bar uses the compact one so the details area stays light.

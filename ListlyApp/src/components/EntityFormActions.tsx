@@ -1,6 +1,9 @@
 import { ACTION_TONES } from '../constants/types';
+import { SPACING } from '../constants/layout';
 import EntityFormSubmitButton from './EntityFormSubmitButton';
 import EntityFormOutlineButton from './EntityFormOutlineButton';
+
+const FORM_ACTION_TOP_MARGIN = 28;
 
 export interface SecondaryAction {
   key: string;
@@ -35,7 +38,7 @@ export default function EntityFormActions({
         <EntityFormOutlineButton
           label={deleteLabel}
           tone={ACTION_TONES.danger}
-          marginTop={28}
+          marginTop={FORM_ACTION_TOP_MARGIN}
           onPress={onDelete}
         />
       ) : null}
@@ -45,7 +48,7 @@ export default function EntityFormActions({
           key={action.key}
           label={action.label}
           tone={action.tone ?? ACTION_TONES.primary}
-          marginTop={hasDelete ? 12 : 28}
+          marginTop={hasDelete ? SPACING.md : FORM_ACTION_TOP_MARGIN}
           onPress={action.onPress}
         />
       ))}

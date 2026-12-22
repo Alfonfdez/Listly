@@ -24,12 +24,17 @@ import { LISTS_DELETE_INTENTS } from '../../src/utils/listsSelection';
 describe('UI literal constants', () => {
   it('pins the shared spacing scale', () => {
     expect(SPACING).toEqual({
+      xxs: 2,
       xs: 4,
+      xsMid: 6,
       sm: 8,
+      smMid: 10,
       md: 12,
+      mdMid: 14,
       lg: 16,
       xl: 20,
       xxl: 24,
+      xxxl: 32,
     });
   });
 

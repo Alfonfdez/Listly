@@ -1,5 +1,7 @@
-export const SELECTION_BAR_GAP = 8;
-export const SELECTION_BAR_TOP_MARGIN = 12;
+import { SPACING } from '../constants/layout';
+
+export const SELECTION_BAR_GAP = SPACING.sm;
+export const SELECTION_BAR_TOP_MARGIN = SPACING.md;
 const NARROW_WIDTH = 360;
 const LARGE_TEXT_SCALE = 1.2;
 

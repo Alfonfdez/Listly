@@ -1,8 +1,9 @@
 import { StyleSheet } from 'react-native';
+import { SPACING } from '../constants/layout';
 import { FONT_WEIGHT } from '../constants/typography';
 
-const SECTION_TITLE_STYLE = { fontWeight: FONT_WEIGHT.semibold, marginBottom: 10 } as const;
-const SECTION_SUBTITLE_STYLE = { fontWeight: FONT_WEIGHT.regular, marginBottom: 8 } as const;
+const SECTION_TITLE_STYLE = { fontWeight: FONT_WEIGHT.semibold, marginBottom: SPACING.smMid } as const;
+const SECTION_SUBTITLE_STYLE = { fontWeight: FONT_WEIGHT.regular, marginBottom: SPACING.sm } as const;
 
 export const textStyles = StyleSheet.create({
   sectionTitle: SECTION_TITLE_STYLE,

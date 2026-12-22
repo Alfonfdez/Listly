@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, DISABLED_STYLE, PRESSED_STYLE } from './componentStyles';
+import { SPACING } from '../constants/layout';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from './textStyles';
 
@@ -39,7 +40,7 @@ export default function EntityFormSubmitButton({ label, canSubmit, onSubmit }: P
 
 const styles = StyleSheet.create({
   createButton: {
-    marginTop: 16,
+    marginTop: SPACING.lg,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingVertical: BUTTON_PADDING_VERTICAL,
     alignItems: 'center',
