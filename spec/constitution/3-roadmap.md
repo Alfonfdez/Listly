@@ -3858,6 +3858,16 @@ Status: done.
 
 Spec: spec/features/010-bulk-select-delete/1-spec.md, spec/features/037-currency-format/1-spec.md.
 
+## Search hook and utility cleanup
+
+Status: done.
+
+- Removed dead `openSearch`/`closeSearch` return fields from `useListDetailItemControls` and `openSearch` from `useListDetailSearchSelection`; internal search callbacks still drive the header toggle and the `handleAdded` close-on-hidden behavior.
+- `searchHidesItem` now parses the query once and reuses `matchesTerms`, avoiding a second parse through `matchesAllTerms`.
+- Updated hook tests/mocks; no behavior change (405 files / 2629 tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

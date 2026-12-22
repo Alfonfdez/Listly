@@ -61,7 +61,6 @@ export function useListDetailSearchSelection({
     searchActive,
     query,
     setQuery,
-    openSearch,
     closeSearch,
     select,
     selectMode,

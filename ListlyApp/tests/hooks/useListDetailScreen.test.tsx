@@ -177,7 +177,6 @@ describe('useListDetailScreen', () => {
       searchActive: false,
       query: '',
       setQuery: vi.fn(),
-      closeSearch: vi.fn(),
       select: { selectedIds: new Set<number>() },
       selectMode: false,
       selectedIds: new Set<number>(),

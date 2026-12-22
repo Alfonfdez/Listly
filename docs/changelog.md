@@ -3169,3 +3169,8 @@ pm run test:all green.
 - Add shared SearchClearButton used by SearchBar and OptionPickerSearchField, shown only when the query has text and clearing text without closing search or the picker.
 - Remove the duplicate in-field close control and dead close callbacks; keep closing search on the header toggle and label it Close while active.
 - Add common_clear_search to all nine language packs, new component tests and updated search/picker/body tests; update specs, roadmap and harness baseline (405 files / 2629 tests).
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useListDetailItemControls.tsx, ListlyApp/src/hooks/useListDetailSearchSelection.ts, ListlyApp/src/utils/search.ts, ListlyApp/tests/hooks/useListDetailItemControls.test.tsx, ListlyApp/tests/hooks/useListDetailScreen.test.tsx, ListlyApp/tests/hooks/useListDetailSearchSelection.test.tsx
+- Remove dead openSearch/closeSearch return fields from list-detail search hooks while keeping internal header and handleAdded close behavior.
+- Parse the search query once in searchHidesItem and reuse matchesTerms.
+- Update hook test assertions/mocks and roadmap; suite stays green at 405 files / 2629 tests.

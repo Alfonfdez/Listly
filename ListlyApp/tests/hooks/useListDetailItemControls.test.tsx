@@ -280,8 +280,6 @@ describe('useListDetailItemControls', () => {
     expect(result.current.searchActive).toBe(true);
     expect(result.current.query).toBe('milk');
     expect(result.current.setQuery).toBe(mocks.search.setQuery);
-    expect(result.current.openSearch).toBe(mocks.search.openSearch);
-    expect(result.current.closeSearch).toBe(mocks.search.closeSearch);
     expect(result.current.select).toBe(mocks.select);
     expect(result.current.selectMode).toBe(true);
     expect(result.current.selectedIds).toBe(mocks.select.selectedIds);
