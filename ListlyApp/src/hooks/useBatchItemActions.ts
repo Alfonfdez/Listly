@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useBusyGuard } from './useBusyGuard';
 
 interface Options {
   setAllChecked: (checked: boolean) => Promise<void>;
@@ -7,21 +8,16 @@ interface Options {
 
 export function useBatchItemActions({ setAllChecked, deleteCompleted }: Options) {
   const [clearCompletedVisible, setClearCompletedVisible] = useState(false);
-  // Blocks a second confirm landing in the same tick before the modal closes.
-  const clearingRef = useRef(false);
+  const { run } = useBusyGuard();
 
   const completeAll = useCallback(() => setAllChecked(true), [setAllChecked]);
   const uncompleteAll = useCallback(() => setAllChecked(false), [setAllChecked]);
   const clearCompleted = useCallback(async () => {
-    if (clearingRef.current) return;
-    clearingRef.current = true;
-    setClearCompletedVisible(false);
-    try {
+    await run(async () => {
+      setClearCompletedVisible(false);
       await deleteCompleted();
-    } finally {
-      clearingRef.current = false;
-    }
-  }, [deleteCompleted]);
+    });
+  }, [deleteCompleted, run]);
 
   return {
     clearCompletedVisible,

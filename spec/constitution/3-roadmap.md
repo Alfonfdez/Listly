@@ -3749,6 +3749,15 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Busy guard remaining migrations
+
+Status: done.
+
+- Migrated the remaining same-tick guards to `useBusyGuard`: `useBackupExport`, `useBackupImport`, `useBatchItemActions`, `useCollectionDeleteFlow`, `useItemEditing`, `useListsSelection`, `useSelectMode`, `VaultUnlockView` and `useItemFormModal` (save/delete mutual exclusion preserved).
+- Kept existing busy/error semantics, parent-owned import busy state and `useItemFormModal` delete/save blocking. Gate: `npm run test:all` green (401 files / 2609 tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

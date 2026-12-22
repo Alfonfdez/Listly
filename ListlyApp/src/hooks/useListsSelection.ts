@@ -1,7 +1,8 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { listRepo, collectionRepo } from '../database';
 import { logError } from '../utils/errors';
 import { resolvePinSelectionState } from '../utils/pinSelection';
+import { useBusyGuard } from './useBusyGuard';
 import type { CollectionWithCounts, ListWithCounts } from '../database/types';
 
 interface Options {
@@ -34,16 +35,14 @@ export function useListsSelection({
     [selectedListItems, selectedCollectionItems],
   );
   const allSelectedPinned = pinState.allPinned;
-  // Blocks a second pin tap landing in the same tick before refresh settles.
-  const pinningRef = useRef(false);
+  const { isBusy, run } = useBusyGuard();
 
   const handlePinPress = useMemo(
     () => () => {
-      if (!pinState.hasSelection || pinningRef.current) return;
-      pinningRef.current = true;
+      if (!pinState.hasSelection || isBusy()) return;
       const nextPinned = pinState.nextPinned;
       const { scope } = pinState;
-      void (async () => {
+      void run(async () => {
         try {
           for (const l of selectedListItems) {
             await listRepo.setPinned(l.id, nextPinned);
@@ -56,15 +55,11 @@ export function useListsSelection({
         } finally {
           // A partial write (or a failure after some writes) must still reload
           // so the grid does not keep stale stars/order.
-          try {
-            await refresh();
-          } finally {
-            pinningRef.current = false;
-          }
+          await refresh();
         }
-      })();
+      });
     },
-    [pinState, selectedListItems, selectedCollectionItems, refresh],
+    [pinState, selectedListItems, selectedCollectionItems, refresh, isBusy, run],
   );
 
   return { selectedListItems, selectedCollectionItems, allSelectedPinned, handlePinPress };
