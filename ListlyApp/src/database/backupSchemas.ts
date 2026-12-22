@@ -6,7 +6,9 @@ import {
   LIST_KINDS,
   MAX_AMOUNT_MINOR,
   MAX_COLLECTION_NAME_LENGTH,
+  MAX_CONFIG_KEY_LENGTH,
   MAX_CONFIG_VALUE_LENGTH,
+  MAX_ICON_NAME_LENGTH,
   MAX_ITEM_NAME_LENGTH,
   MAX_ITEM_NOTE_LENGTH,
   MAX_ITEM_PICTURES,
@@ -29,6 +31,7 @@ export interface ConfigRow {
 }
 
 export const BACKUP_FORMAT_VERSION = 2;
+export const LEGACY_BACKUP_FORMAT_VERSION = 1;
 /** Exported in every backup and checked on import. */
 export const BACKUP_APP = 'Listly';
 export const BACKUP_KIND = 'backup';
@@ -39,7 +42,7 @@ export const BACKUP_KIND = 'backup';
 export const LEGACY_MAX_QUANTITY = 99_999;
 
 export const configRowSchema = z.object({
-  key: z.string().min(1).max(100),
+  key: z.string().min(1).max(MAX_CONFIG_KEY_LENGTH),
   value: z.string().max(MAX_CONFIG_VALUE_LENGTH),
 });
 
@@ -49,7 +52,7 @@ const backupPinnedSchema = z.union([z.literal(0), z.literal(1)]).default(0);
 const backupNameSchema = (maxLength: number) =>
   z.string().min(1).max(maxLength).transform(value => toSingleLine(value));
 const backupColorSchema = z.string().refine(isValidHexColor, 'invalid colour');
-const backupIconSchema = z.string().min(1).max(50);
+const backupIconSchema = z.string().min(1).max(MAX_ICON_NAME_LENGTH);
 const backupListKindSchema = z.enum([LIST_KINDS.standard, LIST_KINDS.numeric] as const).default(LIST_KINDS.standard);
 const backupListCurrencySchema = z.enum(CURRENCY_IDS).nullable().default(null);
 const backupListAmountFormatSchema = z
@@ -124,7 +127,10 @@ const backupItemSchema = itemSchema
 export const snapshotSchema = z.object({
   app: z.literal(BACKUP_APP),
   kind: z.literal(BACKUP_KIND),
-  formatVersion: z.union([z.literal(1), z.literal(2)]),
+  formatVersion: z.union([
+    z.literal(LEGACY_BACKUP_FORMAT_VERSION),
+    z.literal(BACKUP_FORMAT_VERSION),
+  ]),
   exportedAt: z.string(),
   schema: z.number().int(),
   data: z.object({

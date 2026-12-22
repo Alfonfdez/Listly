@@ -1,3 +1,5 @@
+import { BYTES_PER_MB } from '../constants/limits';
+
 /** Files created by the app: item_photo_<sha256>.<ext> or the legacy item_photo_<timestamp>_<counter>.<ext>. */
 export const PHOTO_FILE_PREFIX = 'item_photo_';
 /** Extension the app writes; imported backups may carry the other image ones. */
@@ -24,7 +26,7 @@ export const JPEG_DATA_URI_PREFIX = `data:image/jpeg${DATA_URI_BASE64_MARKER}`;
 const DATA_PHOTO_RE = /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+$/i;
 
 /** A single picture value can be a base64 data URI, so it needs real headroom. */
-export const MAX_PHOTO_URI_LENGTH = 8 * 1024 * 1024;
+export const MAX_PHOTO_URI_LENGTH = 8 * BYTES_PER_MB;
 
 export function isPhotoFileName(name: string): boolean {
   return PHOTO_FILE_RE.test(name);

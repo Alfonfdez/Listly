@@ -1,7 +1,14 @@
 import initSqlJs from 'sql.js';
 import type { Database, SqlJsStatic } from 'sql.js';
 import type { DatabaseBindValue, DatabaseHandle, DatabaseRunResult } from './types';
-import { DB_STORE_NAME, FOREIGN_KEYS_SQL } from './constants';
+import {
+  BEGIN_SQL,
+  COMMIT_SQL,
+  DB_STORE_NAME,
+  FOREIGN_KEYS_SQL,
+  LAST_INSERT_ROWID_SQL,
+  ROLLBACK_SQL,
+} from './constants';
 import { DOMAIN_ERRORS } from '../constants/domainErrors';
 import {
   SqlJsPersistence,
@@ -77,15 +84,15 @@ export class SqlJsDatabase implements DatabaseHandle {
     }
     // BEGIN first: if it throws, the counter must stay at 0 or persistence would
     // be disabled for the rest of the session.
-    this.db.exec('BEGIN');
+    this.db.exec(BEGIN_SQL);
     this.inTransaction += 1;
     let committed = false;
     try {
       await task();
-      this.db.exec('COMMIT');
+      this.db.exec(COMMIT_SQL);
       committed = true;
     } catch (error) {
-      this.db.exec('ROLLBACK');
+      this.db.exec(ROLLBACK_SQL);
       throw error;
     } finally {
       this.inTransaction -= 1;
@@ -109,7 +116,7 @@ export class SqlJsDatabase implements DatabaseHandle {
   }
 
   private lastInsertRowId(): number {
-    const rows = this.db.exec('SELECT last_insert_rowid() AS id');
+    const rows = this.db.exec(LAST_INSERT_ROWID_SQL);
     return rows.length > 0 ? (rows[0].values[0][0] as number) : 0;
   }
 

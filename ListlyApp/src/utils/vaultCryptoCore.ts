@@ -3,9 +3,15 @@ import { bytesToBase64, bytesToHex, utf8Decode, utf8Encode } from './encoding';
 export const KDF_ITERATIONS = 600_000;
 export const KDF_DIGEST = 'sha512';
 export const KDF_VERSION = 1;
+export const KDF_ALGORITHM = 'PBKDF2';
+export const VERIFIER_HASH = 'sha256';
 const ZERO_SALT_BYTES = 16;
+export const AES_KEY_BYTES = 32;
+export const AES_KEY_BITS = AES_KEY_BYTES * 8;
 export const AES_IV_BYTES = 12;
 export const AES_TAG_BYTES = 16;
+export const CIPHER_ALGORITHM = 'AES-GCM';
+export const NATIVE_CIPHER_ALGORITHM = 'aes-256-gcm';
 
 const VERIFIER_LABEL = 'verifier';
 

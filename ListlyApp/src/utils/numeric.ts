@@ -1,5 +1,6 @@
 import { MAX_QUANTITY } from '../constants/types';
 import { clampAmountMinor } from './amountFormat';
+import { clampPercent } from './percent';
 
 export * from './amountFormat';
 
@@ -31,5 +32,5 @@ export function sumTotals(
 // Guards a non-positive total (returns 0).
 export function valueProgressPercent(totalMinor: number, doneMinor: number): number {
   if (totalMinor <= 0) return 0;
-  return Math.max(0, Math.min(100, (doneMinor / totalMinor) * 100));
+  return clampPercent((doneMinor / totalMinor) * 100);
 }

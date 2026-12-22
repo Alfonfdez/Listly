@@ -29,9 +29,16 @@ export const MAX_COLLECTION_NAME_LENGTH = 100;
 export const MAX_ITEM_NAME_LENGTH = 200;
 export const MAX_ITEM_NOTE_LENGTH = 2000;
 export const MAX_ITEM_PICTURES = 3;
+export const MAX_CONFIG_KEY_LENGTH = 100;
+export const MAX_ICON_NAME_LENGTH = 50;
+
+/** Byte unit conversions shared by backup limits and size formatting. */
+export const BYTES_PER_KB = 1024;
+export const BYTES_PER_MB = BYTES_PER_KB * 1024;
+export const BYTES_PER_GB = BYTES_PER_MB * 1024;
 
 /** A backup can embed base64 photos, so the cap is generous but bounded. */
-export const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
+export const MAX_BACKUP_BYTES = 100 * BYTES_PER_MB;
 /** Total rows across every table in one backup. */
 export const MAX_BACKUP_ROWS = 250_000;
 /** Guards against a config value used as a blob store. */

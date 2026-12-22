@@ -3120,3 +3120,8 @@ pm run test:all green.
 - Migrate the remaining same-tick busy guards to useBusyGuard across backup, batch, collection delete, item editing, list selection, select mode, vault unlock and item form modal hooks.
 - Preserve parent-owned import busy state, delete/save mutual exclusion and all existing error/refresh semantics.
 - Refresh roadmap and changelog; test suite stays green (401 files / 2609 tests).
+
+[2026-12-22] refactor | ListlyApp/src/constants/limits.ts, ListlyApp/src/database/backupSchemas.ts, ListlyApp/src/database/constants.ts, ListlyApp/src/database/sqliteWeb.ts, ListlyApp/src/hooks/useKeyboardInset.ts, ListlyApp/src/utils/color.ts, ListlyApp/src/utils/formatBytes.ts, ListlyApp/src/utils/formatters.ts, ListlyApp/src/utils/numeric.ts, ListlyApp/src/utils/percent.ts, ListlyApp/src/utils/photoLibrary.ts, ListlyApp/src/utils/photoUri.ts, ListlyApp/src/utils/platform.ts, ListlyApp/src/utils/vaultCrypto.native.ts, ListlyApp/src/utils/vaultCrypto.ts, ListlyApp/src/utils/vaultCryptoCore.ts, ListlyApp/tests/database/backupSchemas.test.ts, ListlyApp/tests/utils/percent.test.ts, ListlyApp/tests/utils/platform.test.ts
+- Add shared byte units, config-key/icon-name limits and legacy backup format version; reuse across backup schemas, photo URI validation and byte formatting.
+- Centralize SQLite transaction/rowid SQL, vault key/algorithm/hash constants and platform isIOS; add clampPercent, formatter padding helpers and named WCAG constants.
+- Add percent tests, update backup/platform tests, roadmap and harness baseline (402 files / 2612 tests).

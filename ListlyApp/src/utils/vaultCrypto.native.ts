@@ -5,7 +5,10 @@ import {
   VaultCryptoError,
   VAULT_ERROR,
   AES_IV_BYTES,
+  AES_KEY_BYTES,
   AES_TAG_BYTES,
+  NATIVE_CIPHER_ALGORITHM,
+  VERIFIER_HASH,
 } from './vaultCryptoCore';
 import { base64ToBytes, bytesToBase64, bytesToHex, utf8Encode } from './encoding';
 
@@ -81,12 +84,12 @@ const platform: VaultPlatformCrypto = {
   },
 
   async pbkdf2(passphrase: string, salt: string, iterations: number, digest: string): Promise<Uint8Array> {
-    const out = quick().pbkdf2Sync(utf8Encode(passphrase), utf8Encode(salt), iterations, 32, digest);
+    const out = quick().pbkdf2Sync(utf8Encode(passphrase), utf8Encode(salt), iterations, AES_KEY_BYTES, digest);
     return new Uint8Array(out);
   },
 
   async sha256Hex(data: string): Promise<string> {
-    const hash = quick().createHash('sha256');
+    const hash = quick().createHash(VERIFIER_HASH);
     hash.update(utf8Encode(data));
     return bytesToHex(new Uint8Array(hash.digest()));
   },
@@ -94,7 +97,7 @@ const platform: VaultPlatformCrypto = {
   async encrypt(key: Uint8Array, plaintext: Uint8Array): Promise<string> {
     const crypto = quick();
     const iv = new Uint8Array(crypto.randomBytes(AES_IV_BYTES));
-    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const cipher = crypto.createCipheriv(NATIVE_CIPHER_ALGORITHM, key, iv);
     const encrypted = crypto.Buffer.concat([cipher.update(plaintext), cipher.final()]);
     const tag = cipher.getAuthTag();
     return bytesToBase64(new Uint8Array(crypto.Buffer.concat([iv, encrypted, tag])));
@@ -106,7 +109,7 @@ const platform: VaultPlatformCrypto = {
     const iv = combined.subarray(0, AES_IV_BYTES);
     const tag = combined.subarray(combined.length - AES_TAG_BYTES);
     const ciphertext = combined.subarray(AES_IV_BYTES, combined.length - AES_TAG_BYTES);
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    const decipher = crypto.createDecipheriv(NATIVE_CIPHER_ALGORITHM, key, iv);
     decipher.setAuthTag(crypto.Buffer.from(tag) as unknown as Parameters<typeof decipher.setAuthTag>[0]);
     return new Uint8Array(crypto.Buffer.concat([decipher.update(ciphertext), decipher.final()]));
   },

@@ -1,17 +1,23 @@
 export * from './textScale';
 
+const ISO_DATE_LENGTH = 10;
+
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
 export function formatDateForDB(date: Date): string {
   const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  const h = String(date.getHours()).padStart(2, '0');
-  const min = String(date.getMinutes()).padStart(2, '0');
-  const s = String(date.getSeconds()).padStart(2, '0');
+  const m = pad2(date.getMonth() + 1);
+  const d = pad2(date.getDate());
+  const h = pad2(date.getHours());
+  const min = pad2(date.getMinutes());
+  const s = pad2(date.getSeconds());
   return `${y}-${m}-${d} ${h}:${min}:${s}`;
 }
 
 export function backupFileName(): string {
-  return `listly-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  return `listly-backup-${new Date().toISOString().slice(0, ISO_DATE_LENGTH)}.json`;
 }
 
 export function dbTimestamp(): string {
@@ -52,8 +58,8 @@ export function formatDateTimeShort(
   shortMonths: readonly string[],
   keepMonthCase = false,
 ): string {
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const hours = pad2(date.getHours());
+  const minutes = pad2(date.getMinutes());
   const month = shortMonths[date.getMonth()] ?? '';
   return `${hours}:${minutes} - ${date.getDate()} ${keepMonthCase ? month : month.toLowerCase()} ${date.getFullYear()}`;
 }
