@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useBusyGuard } from './useBusyGuard';
 import { uniqueNormalizedNames } from '../utils/validation';
 import { serializeItemPhotos } from '../utils/itemPhotos';
 import { logError, ERROR_SCOPE } from '../utils/errors';
@@ -13,8 +14,7 @@ interface Options {
 
 export function useItemEditing({ items, update, remove }: Options) {
   const [editing, setEditing] = useState<Item | null>(null);
-  // Blocks a second delete confirm landing in the same tick.
-  const deletingRef = useRef(false);
+  const { isBusy, run } = useBusyGuard();
 
   const editingExclusiveNames = useMemo(
     () => (editing ? uniqueNormalizedNames(items.filter(i => i.id !== editing.id).map(i => i.name)) : new Set<string>()),
@@ -43,20 +43,20 @@ export function useItemEditing({ items, update, remove }: Options) {
   );
 
   const deleteItem = useCallback(async (): Promise<boolean> => {
-    if (!editing || deletingRef.current) return false;
-    deletingRef.current = true;
-    try {
-      await remove(editing.id);
-      setEditing(null);
-      return true;
-    } catch (error) {
-      // Keep the modal open so the user can retry or cancel.
-      logError(ERROR_SCOPE.deleteItem, error);
-      return false;
-    } finally {
-      deletingRef.current = false;
-    }
-  }, [editing, remove]);
+    if (!editing || isBusy()) return false;
+    const deleted = await run(async () => {
+      try {
+        await remove(editing.id);
+        setEditing(null);
+        return true;
+      } catch (error) {
+        // Keep the modal open so the user can retry or cancel.
+        logError(ERROR_SCOPE.deleteItem, error);
+        return false;
+      }
+    });
+    return deleted ?? false;
+  }, [editing, remove, isBusy, run]);
 
   return { editing, setEditing, editingExclusiveNames, saveEdit, deleteItem };
 }

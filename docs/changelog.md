@@ -3115,3 +3115,8 @@ pm run test:all green.
 - Add useBusyGuard with synchronous isBusy/setBusy and a run wrapper for same-tick async guards.
 - Migrate entity form, add-item, photo delete, data actions, list detail delete, merge flow and lock form hooks while preserving manual busy lifecycles.
 - Add busy guard tests, update roadmap, changelog and harness baseline (401 files / 2609 tests).
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useBackupExport.ts, ListlyApp/src/hooks/useBackupImport.ts, ListlyApp/src/hooks/useBatchItemActions.ts, ListlyApp/src/hooks/useCollectionDeleteFlow.ts, ListlyApp/src/hooks/useItemEditing.ts, ListlyApp/src/hooks/useListsSelection.ts, ListlyApp/src/hooks/useSelectMode.ts, ListlyApp/src/components/VaultUnlockView.tsx, ListlyApp/src/hooks/useItemFormModal.ts
+- Migrate the remaining same-tick busy guards to useBusyGuard across backup, batch, collection delete, item editing, list selection, select mode, vault unlock and item form modal hooks.
+- Preserve parent-owned import busy state, delete/save mutual exclusion and all existing error/refresh semantics.
+- Refresh roadmap and changelog; test suite stays green (401 files / 2609 tests).

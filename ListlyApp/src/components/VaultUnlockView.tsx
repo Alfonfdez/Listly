@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLabels } from '../hooks/useLabels';
+import { useBusyGuard } from '../hooks/useBusyGuard';
 import { ICONS } from '../constants/icons';
 import { MODAL_TONES, VAULT_ACTION_VARIANTS } from '../constants/types';
 import ConfirmModal from './ConfirmModal';
@@ -17,29 +18,24 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
   const labels = useLabels();
 
   const [passphrase, setPassphrase] = useState('');
-  const [busy, setBusy] = useState(false);
   const [confirmRemoveLock, setConfirmRemoveLock] = useState(false);
-  // Blocks a second same-tick action before the busy state disables the buttons.
-  const runningRef = useRef(false);
+  const { busy, isBusy, run } = useBusyGuard();
   const canSubmit = passphrase.length > 0 && !busy;
 
-  const run = async (action: (passphrase: string) => Promise<void>) => {
-    if (!passphrase || runningRef.current) return;
-    runningRef.current = true;
-    setBusy(true);
-    try {
-      await action(passphrase);
-    } catch {
-      // Failures are logged by the caller; wrong passphrases are surfaced through the prop.
-    } finally {
-      runningRef.current = false;
-      setBusy(false);
-    }
+  const runAction = async (action: (passphrase: string) => Promise<void>) => {
+    if (!passphrase || isBusy()) return;
+    await run(async () => {
+      try {
+        await action(passphrase);
+      } catch {
+        // Failures are logged by the caller; wrong passphrases are surfaced through the prop.
+      }
+    });
   };
 
   const confirmRemove = () => {
     setConfirmRemoveLock(false);
-    void run(onRemoveLock);
+    void runAction(onRemoveLock);
   };
 
   return (
@@ -54,7 +50,7 @@ export default function VaultUnlockView({ onUnlock, onRemoveLock, wrongPassphras
           label={labels.list_unlock_action}
           icon={ICONS.unlock}
           disabled={!canSubmit}
-          onPress={() => void run(onUnlock)}
+          onPress={() => void runAction(onUnlock)}
         />
         <VaultActionButton
           label={labels.list_remove_lock}
