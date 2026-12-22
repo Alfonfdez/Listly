@@ -2,6 +2,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useConfig } from '../../context/ConfigContext';
 import { useFontSize } from '../../hooks/useFontSize';
 import { FIELD_BOX, fieldSurface } from '../componentStyles';
+import { SPACING } from '../../constants/layout';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 
 interface Props {
@@ -12,8 +13,8 @@ interface Props {
   editable: boolean;
 }
 
-const FIELD_TOP_MARGIN = 12;
-const FIELD_GAP = 8;
+const FIELD_TOP_MARGIN = SPACING.md;
+const FIELD_GAP = SPACING.sm;
 
 /** Typed confirmation hint + input used by confirm-with-text dialogs. */
 export default function ConfirmTextField({

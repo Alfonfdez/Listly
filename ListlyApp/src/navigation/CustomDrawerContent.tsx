@@ -16,6 +16,7 @@ import { SMALL_BORDER_RADIUS } from '../components/componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
 import { textWeightStyles } from '../components/textStyles';
 import { openDrawerScreen, type DrawerScreenName } from './stackNavigation';
+import { SPACING } from '../constants/layout';
 
 const DRAWER_LOGO_SIZE = 36;
 
@@ -70,10 +71,10 @@ const styles = StyleSheet.create({
   drawerHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 20,
+    gap: SPACING.md,
+    padding: SPACING.xl,
     borderBottomWidth: 1,
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   drawerLogo: {
     width: DRAWER_LOGO_SIZE,
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
-    marginVertical: 8,
-    marginHorizontal: 16,
+    marginVertical: SPACING.sm,
+    marginHorizontal: SPACING.lg,
   },
 });

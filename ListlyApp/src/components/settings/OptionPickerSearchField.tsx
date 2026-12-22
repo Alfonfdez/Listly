@@ -6,6 +6,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { BUTTON_BORDER_RADIUS } from '../componentStyles';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { TYPE_SCALE } from '../../constants/typography';
+import { SPACING } from '../../constants/layout';
 
 interface Props {
   value: string;
@@ -38,12 +39,12 @@ const styles = StyleSheet.create({
   search: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginBottom: 8,
+    paddingHorizontal: SPACING.smMid,
+    paddingVertical: SPACING.sm,
+    marginBottom: SPACING.sm,
   },
   searchInput: {
     flex: 1,

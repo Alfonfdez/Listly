@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useStackedLayout } from '../../hooks/useStackedLayout';
 import { STACKED_COLUMN } from '../componentStyles';
 import SelectorInlineOption from './SelectorInlineOption';
+import { SPACING } from '../../constants/layout';
 
 export interface Option<T extends string = string> {
   label: string;
@@ -38,7 +39,7 @@ export default function SelectorInline<T extends string>({ options, selected, on
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 8,
+    gap: SPACING.sm,
   },
   rowStacked: {
     ...STACKED_COLUMN,

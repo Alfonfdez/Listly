@@ -5,6 +5,7 @@ import { useFontSize } from '../../hooks/useFontSize';
 import { FIELD_BOX, PRESSED_OPACITY } from '../componentStyles';
 import { FONT_WEIGHT, TYPE_SCALE } from '../../constants/typography';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
+import { SPACING } from '../../constants/layout';
 
 interface Props {
   value: string;
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     ...FIELD_BOX,
-    gap: 12,
+    gap: SPACING.md,
   },
   value: {
     flex: 1,

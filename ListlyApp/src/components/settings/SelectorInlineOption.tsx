@@ -12,6 +12,7 @@ import {
 import { TRANSPARENT } from '../../constants/themes';
 import { TYPE_SCALE } from '../../constants/typography';
 import { textWeightStyles } from '../textStyles';
+import { SPACING } from '../../constants/layout';
 
 interface Props {
   label: string;
@@ -65,9 +66,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
+    gap: SPACING.xsMid,
+    paddingVertical: SPACING.smMid,
+    paddingHorizontal: SPACING.sm,
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
   },

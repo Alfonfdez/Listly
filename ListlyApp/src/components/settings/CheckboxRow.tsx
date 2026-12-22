@@ -6,6 +6,7 @@ import { PRESSED_OPACITY } from '../componentStyles';
 import { TYPE_SCALE } from '../../constants/typography';
 import { ICONS, ICON_SIZES } from '../../constants/icons';
 import { textWeightStyles } from '../textStyles';
+import { SPACING } from '../../constants/layout';
 
 interface Props {
   checked: boolean;
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 6,
+    gap: SPACING.smMid,
+    paddingVertical: SPACING.xsMid,
   },
 });

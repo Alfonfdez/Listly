@@ -8,6 +8,7 @@ import type { IconName } from '../constants/types';
 import { ICON_SIZES } from '../constants/icons';
 import DrawerMenuButton from '../components/DrawerMenuButton';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 export const HeaderTitle = memo(function HeaderTitle({ icon, title }: { icon?: IconName; title: string }) {
   const fs = useFontSize();
@@ -35,10 +36,10 @@ const styles = StyleSheet.create({
   headerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SPACING.xsMid,
     flexShrink: 1,
     maxWidth: '100%',
-    paddingHorizontal: 8,
+    paddingHorizontal: SPACING.sm,
   },
   headerTitleText: {
     flexShrink: 1,
