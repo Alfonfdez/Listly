@@ -3819,6 +3819,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Remaining literal tidy
+
+Status: done.
+
+- Replaced remaining local spacing constants with `SPACING` (`CopyActions`, `ListHeaderActionButton`, `CharCounter`, `useItemFormFields`).
+- Centralized amount decimal separators (`CANONICAL_DECIMAL`/`COMMA_DECIMAL`) across amount formatting and calculator utilities, and reused `PERCENT_MAX`/`PERCENT_DECIMALS` for percentage math.
+- Added `NUMERIC_FIELDS_VARIANTS` and `SETTINGS_PICKERS` tokens, local photo-picker constants, and a `spacing.test.ts` tooling guard; baseline updated to 403 files / 2613 tests.
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

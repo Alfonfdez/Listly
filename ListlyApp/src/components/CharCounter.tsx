@@ -1,9 +1,8 @@
 import { StyleSheet, Text } from 'react-native';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
+import { SPACING } from '../constants/layout';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
-
-const COUNTER_MARGIN_TOP = 2;
 
 interface Props {
   current: number;
@@ -42,6 +41,6 @@ export default function CharCounter({ current, max, fontSize = TYPE_SCALE.micro 
 const styles = StyleSheet.create({
   counter: {
     textAlign: 'right',
-    marginTop: COUNTER_MARGIN_TOP,
+    marginTop: SPACING.xxs,
   },
 });

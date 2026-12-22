@@ -1,11 +1,9 @@
 import { CALC_KEYS, MAX_AMOUNT_MINOR } from '../constants/types';
-import { DECIMALS, MINOR_UNITS } from './numeric';
+import { CANONICAL_DECIMAL, DECIMALS, MINOR_UNITS } from './numeric';
 
 /** Amounts are stored in minor units; the calculator works in major units. */
 const MAX_AMOUNT_MAJOR = MAX_AMOUNT_MINOR / MINOR_UNITS;
 const DECIMAL_SCALE = 10 ** DECIMALS;
-/** Expressions are evaluated with the canonical decimal separator. */
-const CANONICAL_DECIMAL = '.';
 
 export interface CalcResult {
   result: number | null;

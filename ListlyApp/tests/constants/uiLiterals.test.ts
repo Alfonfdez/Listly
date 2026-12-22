@@ -11,9 +11,11 @@ import {
   MODAL_MESSAGE_SIZES,
   MODAL_MESSAGE_TONES,
   MODAL_TONES,
+  NUMERIC_FIELDS_VARIANTS,
   NUMERIC_LAYOUTS,
   PHOTO_BACKUP_TONES,
   PHOTO_DELETE_TARGET_KINDS,
+  SETTINGS_PICKERS,
   VAULT_ACTION_VARIANTS,
 } from '../../src/constants/types';
 import { CURRENCY_IDS, CURRENCY_OPTIONS } from '../../src/constants/currencies';
@@ -55,8 +57,10 @@ describe('UI literal constants', () => {
 
   it('pins the numeric layout, photo delete and item duplicate tokens', () => {
     expect(NUMERIC_LAYOUTS).toEqual({ inline: 'inline', stacked: 'stacked', wide: 'wide' });
+    expect(NUMERIC_FIELDS_VARIANTS).toEqual({ add: 'add', form: 'form' });
     expect(PHOTO_DELETE_TARGET_KINDS).toEqual({ refs: 'refs', uris: 'uris', empty: 'empty' });
     expect(CALCULATOR_TRIGGER_VARIANTS).toEqual({ field: 'field', inline: 'inline' });
+    expect(SETTINGS_PICKERS).toEqual({ language: 'language', currency: 'currency', format: 'format' });
     expect(ITEM_NAME_DUPLICATE).toBe('item_name_duplicate');
   });
 

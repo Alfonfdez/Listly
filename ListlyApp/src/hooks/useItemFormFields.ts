@@ -11,13 +11,11 @@ import {
   EDIT_ITEM_NOTE_LINES,
   ITEM_FIELD_LINE_HEIGHT,
   ITEM_FIELD_VERTICAL_PADDING,
+  SPACING,
 } from '../constants/layout';
 import { KEYBOARD_SETTLE_MS, NUMERIC_LAYOUTS } from '../constants/types';
 import type { AmountFormatOptions } from '../utils/numeric';
 import { resolveItemTotalDisplay } from '../utils/itemFormDisplay';
-
-// The note label scrolls this far above the keyboard when focused.
-const NOTE_FOCUS_MARGIN = 8;
 
 interface Options {
   draft: Pick<ReturnType<typeof useItemDraft>, 'amountMinor' | 'onAmountChange'>;
@@ -47,7 +45,7 @@ export function useItemFormFields({ draft, format, fieldsRef, noteBlockY }: Opti
 
   const focusNote = useCallback(() => {
     if (focusTimerRef.current !== null) clearTimeout(focusTimerRef.current);
-    const y = Math.max(0, noteBlockY.current - NOTE_FOCUS_MARGIN);
+    const y = Math.max(0, noteBlockY.current - SPACING.sm);
     focusTimerRef.current = setTimeout(() => {
       focusTimerRef.current = null;
       fieldsRef.current?.scrollTo({ y, animated: true });

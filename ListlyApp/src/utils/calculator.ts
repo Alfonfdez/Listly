@@ -1,9 +1,6 @@
-import { DECIMALS, MINOR_UNITS } from './numeric';
+import { CANONICAL_DECIMAL, DECIMALS, MINOR_UNITS } from './numeric';
 
 export * from './calcExpression';
-
-/** Expressions are evaluated with the canonical decimal separator. */
-const CANONICAL_DECIMAL = '.';
 
 /**
  * Seeds the calculator from a stored amount: empty for null/zero, otherwise the
