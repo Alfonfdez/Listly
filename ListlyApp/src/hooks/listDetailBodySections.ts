@@ -22,7 +22,6 @@ type AddItemProps = BottomBar['addItem'];
 
 export interface SearchBarOptions {
   searchActive: boolean;
-  selectMode: boolean;
   query: string;
   setQuery: (query: string) => void;
   closeSearch: () => void;
@@ -30,13 +29,12 @@ export interface SearchBarOptions {
 
 export function buildSearchBarProps({
   searchActive,
-  selectMode,
   query,
   setQuery,
   closeSearch,
 }: SearchBarOptions): SearchBar {
   return {
-    visible: searchActive && !selectMode,
+    visible: searchActive,
     query,
     onQueryChange: setQuery,
     onClose: closeSearch,

@@ -80,6 +80,19 @@ describe('ListsViewHeader', () => {
     expect(within(selectedRow).getByText(en.deselect_all)).toBeTruthy();
   });
 
+  it('keeps search visible alongside the select-all row in select mode', async () => {
+    const props = baseProps({
+      searchActive: true,
+      selectMode: true,
+      query: 'milk',
+      selectableCount: 3,
+    });
+    const view = await render(<ListsViewHeader {...props} />);
+
+    expect(view.getByPlaceholderText(en.home_search_placeholder).props.value).toBe('milk');
+    expect(view.getByTestId('select-all-row')).toBeTruthy();
+  });
+
   it('forwards select-all ids and applies the negative margin wrapper', async () => {
     const user = userEvent.setup();
     const props = baseProps({ selectMode: true, selectableCount: 3 });

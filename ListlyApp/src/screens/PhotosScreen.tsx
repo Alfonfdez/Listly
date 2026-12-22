@@ -64,7 +64,6 @@ export default function PhotosScreen() {
       onToggleMissing={toggleMissingFilter}
       onRemoveMissing={openMissingConfirm}
       searchActive={searchActive}
-      selectMode={selectMode}
       query={query}
       onQueryChange={setQuery}
       onSearchClose={closeSearch}

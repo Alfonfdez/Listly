@@ -42,7 +42,6 @@ describe('listDetailBodySections', () => {
     const closeSearch = vi.fn();
     expect(buildSearchBarProps({
       searchActive: true,
-      selectMode: false,
       query: 'milk',
       setQuery,
       closeSearch,
@@ -54,15 +53,7 @@ describe('listDetailBodySections', () => {
     });
 
     expect(buildSearchBarProps({
-      searchActive: true,
-      selectMode: true,
-      query: 'milk',
-      setQuery,
-      closeSearch,
-    }).visible).toBe(false);
-    expect(buildSearchBarProps({
       searchActive: false,
-      selectMode: false,
       query: '',
       setQuery,
       closeSearch,

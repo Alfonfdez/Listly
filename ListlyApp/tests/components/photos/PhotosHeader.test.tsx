@@ -13,7 +13,6 @@ function baseProps() {
     onToggleMissing: vi.fn(),
     onRemoveMissing: vi.fn(),
     searchActive: false,
-    selectMode: false,
     query: '',
     onQueryChange: vi.fn(),
     onSearchClose: vi.fn(),
@@ -70,16 +69,15 @@ describe('PhotosHeader', () => {
     expect(props.onSearchClose).toHaveBeenCalledTimes(1);
   });
 
-  it('hides search in select mode even when searchActive is true', async () => {
+  it('keeps search visible in select mode when searchActive is true', async () => {
     const view = await render(
       <PhotosHeader
         {...baseProps()}
         searchActive
-        selectMode
         query="sunset"
       />,
     );
-    expect(view.queryByPlaceholderText(en.photos_search_placeholder)).toBeNull();
+    expect(view.getByPlaceholderText(en.photos_search_placeholder).props.value).toBe('sunset');
     expect(view.getByTestId(PHOTO_TEST_IDS.summary)).toBeTruthy();
   });
 });

@@ -24,7 +24,7 @@
   - Tapping an already-selected list deselects it.
   - The list icon stays visible on each tile/row (selection on rows shown via a corner check badge, not by replacing the icon).
   - The FAB is hidden while in select mode.
-  - The search bar remains functional (filtering works in select mode).
+  - The search bar stays visible and functional in select mode (the header search toggle and inline search bar keep working; selection and select-all act only on the filtered visible set).
 - Exiting select mode: tap the cancel/close button on the action bar, or the header close icon.
 
 ### 3. Bulk delete (lists)
@@ -42,6 +42,7 @@
 - The list-detail header also shows a search toggle beside the select toggle; tapping it opens an inline search bar that filters items by name or note (case-insensitive, all terms must match), with a "no results" state when nothing matches.
 - In select mode:
   - The header select toggle flips to a close icon (`close-outline`) that exits select mode.
+  - The header search toggle and inline search bar stay visible and editable, filtering the items shown; select-all and selection act only on the filtered visible items.
   - A `SelectionActionBar` appears at the bottom showing: selected count, delete button, cancel/close button.
   - Tapping an item row toggles it selected (highlighted background or checkmark).
   - The add-item bar is hidden while in select mode.
@@ -79,6 +80,7 @@
 - [x] Search toggle lives in the header right of Home and Lists screens; tapping it opens/closes the inline search bar.
 - [x] An active search query tints the header search icon.
 - [x] In select mode, tapping lists toggles selection; FAB is hidden.
+- [x] Search stays visible and functional in select mode on list, item and photo screens; selection and select-all act only on the filtered visible set.
 - [x] Bulk-delete confirmation dialog appears; confirming deletes selected lists and exits select mode.
 - [x] Item select mode is entered via the header select toggle (long-press is reserved for drag-reorder, see feature 012) with a bottom action bar.
 - [x] In item select mode, tapping items toggles selection; add bar is hidden.

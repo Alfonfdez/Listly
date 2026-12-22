@@ -691,6 +691,22 @@ describe('ListDetailScreen', () => {
     expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1, 2]);
   });
 
+  it('keeps search visible and filters the select-all set in select mode', async () => {
+    selectMocks.selectMode = true;
+    const view = await renderWithHeader();
+    fireEventPress(view, 'Search');
+    const searchInput = await view.findByPlaceholderText('Search items...', {}, { timeout: 2000 });
+    await act(async () => {
+      searchInput.props.onChangeText('Milk');
+    });
+
+    await waitFor(() => expect(view.queryByText('Eggs')).toBeNull());
+    const row = await view.findByTestId('select-all-row');
+    expect(within(row).getByText('1 item')).toBeTruthy();
+    await fireEvent.press(row);
+    expect(selectMocks.toggleSelectAll).toHaveBeenCalledWith([1]);
+  });
+
   it('ignores complete all when every item is already completed', async () => {
     setItemsByListId(new Map([[1, [ITEMS[0], { ...ITEMS[1], checked: 1 }]]]));
     const user = userEvent.setup();

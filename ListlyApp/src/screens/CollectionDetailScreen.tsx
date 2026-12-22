@@ -88,7 +88,7 @@ export default function CollectionDetailScreen() {
         collectionsVariant={LIST_LAYOUTS.grid}
         collectionId={collectionId}
         header={header}
-        searchActive={searchActive && !selectMode}
+        searchActive={searchActive}
         query={query}
         onQueryChange={setQuery}
         onSearchClose={closeSearch}

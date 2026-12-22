@@ -26,6 +26,7 @@ tools to delete or clean them.
      section headers share one component and metric tokens.
    - Tap a thumbnail → fullscreen viewer; tap an item → its list detail.
    - Search by list or item name; empty and no-results states.
+  - The search bar stays visible and functional in select mode, so select-all applies to the filtered visible photos.
    - Native sizes come from the stored files; web sizes come from the inline
      data URIs.
 4. **Select and delete**
@@ -58,6 +59,7 @@ tools to delete or clean them.
 - [x] Select mode offers select all/deselect all for the visible photos and
       deletes the selected references + files after confirmation.
 - [x] Search by list/item name and the empty states work.
+- [x] Search stays visible and functional in select mode, with select-all acting on the filtered visible photos.
 - [x] `npm run test:all` is green and the flow is checked on the web and phone.
 
 Spec: spec/features/042-photos-library/.
