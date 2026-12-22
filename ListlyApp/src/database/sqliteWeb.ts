@@ -101,7 +101,8 @@ export class SqlJsDatabase implements DatabaseHandle {
 
   /**
    * Explicit durability point (tab hidden/closed). Resolves once the current
-   * in-memory database is in storage; never rejects.
+   * in-memory database is in storage; rejects when the snapshot fails after
+   * its retry.
    */
   async flush(): Promise<void> {
     return this.persistence.flush();
