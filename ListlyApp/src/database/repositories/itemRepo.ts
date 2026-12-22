@@ -10,6 +10,7 @@ import { toFlag } from '../../utils/flags';
 import { nextPosition, reorderPositions, copyItemsInto, itemInsertValues, requireCreatedRow, nameExists } from './shared';
 import { deleteItemsWithPhotos, picturesOfLists, writeDeletingPhotos } from './photoReferences';
 import { DOMAIN_ERRORS, DuplicateItemNameError } from '../../constants/domainErrors';
+import { TABLE_NAMES } from '../constants';
 
 async function assertUniqueItemName(
   db: DrizzleDb,
@@ -28,7 +29,7 @@ export const itemRepo = {
   async listAll(): Promise<Item[]> {
     return read(async db => {
       const rows = await db.select().from(items).orderBy(items.position, items.id).all();
-      return parseRows(itemSchema, 'items', rows);
+      return parseRows(itemSchema, TABLE_NAMES.items, rows);
     });
   },
 
@@ -43,7 +44,7 @@ export const itemRepo = {
         .from(items)
         .orderBy(items.list_id, items.position)
         .all();
-      return parseRows(itemSearchRowSchema, 'items', rows);
+      return parseRows(itemSearchRowSchema, TABLE_NAMES.items, rows);
     });
   },
 
@@ -55,14 +56,14 @@ export const itemRepo = {
         .where(eq(items.list_id, listId))
         .orderBy(items.position)
         .all();
-      return parseRows(itemSchema, 'items', rows);
+      return parseRows(itemSchema, TABLE_NAMES.items, rows);
     });
   },
 
   async get(id: number): Promise<Item | null> {
     return read(async db => {
       const row = await db.select().from(items).where(eq(items.id, id)).get();
-      return parseRowOrNull(itemSchema, 'items', row);
+      return parseRowOrNull(itemSchema, TABLE_NAMES.items, row);
     });
   },
 
@@ -90,7 +91,7 @@ export const itemRepo = {
         }))
         .returning()
         .all();
-      return requireCreatedRow(itemSchema, 'items', rows);
+      return requireCreatedRow(itemSchema, TABLE_NAMES.items, rows);
     });
   },
 

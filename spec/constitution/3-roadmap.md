@@ -3730,6 +3730,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Database constants cleanup
+
+Status: done.
+
+- Added `TABLE_NAMES`, `INDEXED_DB_VERSION` and `PERSIST_RETRY_ATTEMPTS` in `database/constants.ts`; switched the Drizzle schema, backup/wipe SQL, repository parse labels, IndexedDB open version and persistence retry loop to use them.
+- Added a `sqlNowLocal()` helper for the repeated schema timestamp default; frozen migration SQL snapshots were left untouched.
+- Tests: updated `indexedDb.test.ts` to assert the version constant; dbDrift, backup, wipe, repository contract and persistence suites stay green. Gate: `npm run test:all` green (400 files / 2604 tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

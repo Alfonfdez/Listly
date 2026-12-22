@@ -1,5 +1,5 @@
 import { DB_FILE_KEY, type DatabaseStorage } from '../sqliteWeb';
-import { DATABASE_NAME, DB_STORE_NAME } from '../constants';
+import { DATABASE_NAME, DB_STORE_NAME, INDEXED_DB_VERSION } from '../constants';
 
 interface OpenHandle {
   db: IDBDatabase | null;
@@ -17,7 +17,7 @@ function openDatabase(): Promise<IDBDatabase | null> {
   if (open) return open.promise;
   let request: IDBOpenDBRequest;
   try {
-    request = indexedDB.open(DATABASE_NAME, 1);
+    request = indexedDB.open(DATABASE_NAME, INDEXED_DB_VERSION);
   } catch (error) {
     return Promise.reject(error);
   }

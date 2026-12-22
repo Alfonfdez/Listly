@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DATABASE_NAME, DB_STORE_NAME } from '../../src/database/constants';
+import { DATABASE_NAME, DB_STORE_NAME, INDEXED_DB_VERSION } from '../../src/database/constants';
 
 type Handler = (() => void) | null;
 
@@ -117,7 +117,7 @@ describe('IndexedDB storage', () => {
     const storage = await loadStorage();
 
     const pendingGet = storage.get();
-    expect(open).toHaveBeenCalledWith(DATABASE_NAME, 1);
+    expect(open).toHaveBeenCalledWith(DATABASE_NAME, INDEXED_DB_VERSION);
     const openRequest = requests[0];
     openRequest.result = db;
     openRequest.onupgradeneeded?.();

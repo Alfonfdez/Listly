@@ -9,6 +9,7 @@ import { dbTimestamp } from '../../utils/formatters';
 import { COLLECTION_DELETE_MODES, type CollectionDeleteMode } from '../../constants/types';
 import { countsSelection, nextPosition, reorderPositions, reorderWithPin, requireCreatedRow, inCollection, nameExists, updateWithTimestamp } from './shared';
 import { deleteListsWithPhotos, writeDeletingPhotos } from './photoReferences';
+import { TABLE_NAMES } from '../constants';
 import type { DrizzleDb } from '../drizzle/engine';
 
 type NewCollection = Omit<Collection, 'id' | 'created_at' | 'updated_at' | 'position' | 'pinned'>;
@@ -60,14 +61,14 @@ export const collectionRepo = {
   async list(): Promise<Collection[]> {
     return read(async db => {
       const rows = await db.select().from(collections).orderBy(desc(collections.pinned), collections.position, collections.id).all();
-      return parseRows(collectionSchema, 'collections', rows);
+      return parseRows(collectionSchema, TABLE_NAMES.collections, rows);
     });
   },
 
   async get(id: number): Promise<Collection | null> {
     return read(async db => {
       const row = await db.select().from(collections).where(eq(collections.id, id)).get();
-      return parseRowOrNull(collectionSchema, 'collections', row);
+      return parseRowOrNull(collectionSchema, TABLE_NAMES.collections, row);
     });
   },
 
@@ -84,7 +85,7 @@ export const collectionRepo = {
         })
         .returning()
         .all();
-      return requireCreatedRow(collectionSchema, 'collections', rows);
+      return requireCreatedRow(collectionSchema, TABLE_NAMES.collections, rows);
     });
   },
 

@@ -3105,3 +3105,8 @@ pm run test:all green.
 - Extract the shared vault delete/release helper and use VaultItemRecord for removal types.
 - Add finishDrag, move PinnableItem/MoveDelta/applyAccessibleMove to utils/order, extract useListKindFields for create/edit list, and add SqlJsPersistence.scheduleFlush.
 - Add helper tests, update roadmap, changelog and harness baseline (400 files / 2604 tests).
+
+[2026-12-22] refactor | ListlyApp/src/database/constants.ts, ListlyApp/src/database/drizzle/schema.ts, ListlyApp/src/database/backup.ts, ListlyApp/src/database/wipe.ts, ListlyApp/src/database/repositories/listRepo.ts, ListlyApp/src/database/repositories/collectionRepo.ts, ListlyApp/src/database/repositories/itemRepo.ts, ListlyApp/src/database/repositories/vaultRepo.ts, ListlyApp/src/database/storage/indexedDb.ts, ListlyApp/src/database/sqliteWebPersistence.ts, ListlyApp/tests/database/indexedDb.test.ts
+- Centralize table names, IndexedDB version and persistence retry attempts in database/constants and use them across schema, backup, wipe, repositories and web storage.
+- Add a sqlNowLocal schema default helper while leaving frozen migration SQL untouched.
+- Update IndexedDB test expectation and refresh roadmap and changelog.

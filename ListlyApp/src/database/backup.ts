@@ -2,6 +2,7 @@ import { collectionSchema, itemSchema, listSchema, vaultSchema } from './schemas
 import type { Collection, DatabaseBindValue, DatabaseHandle, Item, List, Vault } from './types';
 import { runExclusive } from './transaction';
 import { clearTables } from './wipe';
+import { TABLE_NAMES } from './constants';
 import {
   assertImportableBackup,
   BACKUP_APP,
@@ -52,11 +53,11 @@ function insertSql(table: string, columns: readonly string[]): string {
 }
 
 const BACKUP_INSERT_SQL = {
-  collections: insertSql('collections', BACKUP_INSERT_COLUMNS.collections),
-  lists: insertSql('lists', BACKUP_INSERT_COLUMNS.lists),
-  items: insertSql('items', BACKUP_INSERT_COLUMNS.items),
-  vaults: insertSql('vaults', BACKUP_INSERT_COLUMNS.vaults),
-  config: insertSql('config', BACKUP_INSERT_COLUMNS.config),
+  collections: insertSql(TABLE_NAMES.collections, BACKUP_INSERT_COLUMNS.collections),
+  lists: insertSql(TABLE_NAMES.lists, BACKUP_INSERT_COLUMNS.lists),
+  items: insertSql(TABLE_NAMES.items, BACKUP_INSERT_COLUMNS.items),
+  vaults: insertSql(TABLE_NAMES.vaults, BACKUP_INSERT_COLUMNS.vaults),
+  config: insertSql(TABLE_NAMES.config, BACKUP_INSERT_COLUMNS.config),
 } as const;
 
 function backupValues<T extends object>(
@@ -70,11 +71,11 @@ export async function buildBackup(db: DatabaseHandle, schemaVersion: number): Pr
   // One transaction so the export cannot mix pre/post-write state across tables.
   return runExclusive(db, async () => {
     const [collections, lists, items, vaults, config] = await Promise.all([
-      db.getAllAsync<Collection>('SELECT * FROM collections ORDER BY position, id'),
-      db.getAllAsync<List>('SELECT * FROM lists ORDER BY position, id'),
-      db.getAllAsync<Item>('SELECT * FROM items ORDER BY position, id'),
-      db.getAllAsync<Vault>('SELECT * FROM vaults ORDER BY list_id'),
-      db.getAllAsync<ConfigRow>('SELECT key, value FROM config'),
+      db.getAllAsync<Collection>(`SELECT * FROM ${TABLE_NAMES.collections} ORDER BY position, id`),
+      db.getAllAsync<List>(`SELECT * FROM ${TABLE_NAMES.lists} ORDER BY position, id`),
+      db.getAllAsync<Item>(`SELECT * FROM ${TABLE_NAMES.items} ORDER BY position, id`),
+      db.getAllAsync<Vault>(`SELECT * FROM ${TABLE_NAMES.vaults} ORDER BY list_id`),
+      db.getAllAsync<ConfigRow>(`SELECT key, value FROM ${TABLE_NAMES.config}`),
     ]);
 
     return {
