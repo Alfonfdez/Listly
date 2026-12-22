@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 import { BUTTON_BORDER_RADIUS, fieldSurface } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   expanded: boolean;
@@ -39,7 +40,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: BUTTON_BORDER_RADIUS,
-    paddingHorizontal: 10,
+    paddingHorizontal: SPACING.smMid,
   },
   chevronOpen: {
     transform: [{ rotate: '180deg' }],

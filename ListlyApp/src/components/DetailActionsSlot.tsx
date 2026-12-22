@@ -2,7 +2,7 @@ import { DETAIL_TEST_IDS } from '../constants/testIds';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFontSize } from '../hooks/useFontSize';
-import { FEEDBACK_LINE_HEIGHT } from '../constants/layout';
+import { SPACING, FEEDBACK_LINE_HEIGHT } from '../constants/layout';
 
 interface Props {
   trailing?: ReactNode;
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   // The feedback line reserves its height so a copy message never moves the
   // buttons (or anything below them).
   actionsBlock: {
-    gap: 2,
+    gap: SPACING.xxs,
   },
   feedbackRow: {
     justifyContent: 'center',

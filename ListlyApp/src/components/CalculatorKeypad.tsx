@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { CALC_KEYS } from '../constants/types';
 import { MIN_TAP_TARGET } from './componentStyles';
 import CalculatorKeyButton from './CalculatorKeyButton';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   decimalSeparator: string;
@@ -52,11 +53,11 @@ export default function CalculatorKeypad({
 
 const styles = StyleSheet.create({
   keypad: {
-    gap: 6,
+    gap: SPACING.xsMid,
   },
   row: {
     flexDirection: 'row',
-    gap: 6,
+    gap: SPACING.xsMid,
   },
   cell: {
     flex: 1,

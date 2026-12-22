@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { toDisplayExpression } from '../utils/calculator';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   expression: string;
@@ -52,8 +53,8 @@ export default function CalculatorDisplay({
 const styles = StyleSheet.create({
   display: {
     alignItems: 'flex-end',
-    gap: 2,
-    paddingVertical: 8,
+    gap: SPACING.xxs,
+    paddingVertical: SPACING.sm,
   },
   expression: {
     textAlign: 'right',

@@ -5,6 +5,7 @@ import ColorGrid from './ColorGrid';
 import ColorPickerModal from './ColorPickerModal';
 import FormField from './FormField';
 import IconGrid from './IconGrid';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   iconLabel: string;
@@ -65,6 +66,6 @@ export default function EntityAppearanceFields({
 
 const styles = StyleSheet.create({
   field: {
-    marginTop: 16,
+    marginTop: SPACING.lg,
   },
 });

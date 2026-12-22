@@ -12,6 +12,7 @@ import AddItemDetails from './AddItemDetails';
 import AddItemNumericFields from './AddItemNumericFields';
 import CalculatorModal from './CalculatorModal';
 import FieldError from './FieldError';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   listId: number;
@@ -102,12 +103,12 @@ export default function AddItemBar({
 const styles = StyleSheet.create({
   addRow: {
     borderTopWidth: 1,
-    paddingHorizontal: 12,
-    paddingTop: 6,
-    paddingBottom: 8,
-    gap: 4,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.xsMid,
+    paddingBottom: SPACING.sm,
+    gap: SPACING.xs,
   },
   errorText: {
-    paddingHorizontal: 4,
+    paddingHorizontal: SPACING.xs,
   },
 });

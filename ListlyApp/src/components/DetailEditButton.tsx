@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useConfig } from '../context/ConfigContext';
 import { HIT_SLOP } from './componentStyles';
 import { ICONS, ICON_SIZES } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   accessibilityLabel: string;
@@ -28,6 +29,6 @@ export default function DetailEditButton({ accessibilityLabel, onPress }: Props)
 
 const styles = StyleSheet.create({
   editButton: {
-    padding: 6,
+    padding: SPACING.xsMid,
   },
 });

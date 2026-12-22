@@ -3789,6 +3789,16 @@ Status: done.
 
 Spec: (refactor, no requirement changes).
 
+## Spacing sweep: shared components A-L
+
+Status: done.
+
+- Replaced spacing literals with `SPACING` tokens across 47 top-level components A-L (102 occurrences; 96 non-zero style literals plus manual expression/local-constant fixes), preserving exact values.
+- Handled expression/local spacing in `DetailHeader`, `DrawerFooter`, `CollectionDeleteModal`, `ItemFormFields` and `DetailProgressSection`; `0` resets remain literal.
+- Tests unchanged; gate: `npm run test:all` green (402 files / 2612 tests).
+
+Spec: (refactor, no requirement changes).
+
 ## Future scope (not scheduled)
 - A third "pending" (all − done) total.
 - Tags, due dates, subtasks, recurring items.

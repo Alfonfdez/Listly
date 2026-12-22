@@ -8,6 +8,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 import { COLOR_SWATCH_SIZE } from './componentStyles';
 import ColorSwatchButton from './ColorSwatchButton';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   selectedColor: string | null;
@@ -60,7 +61,7 @@ export default function ColorGrid({ selectedColor, customColor, onSelect, onOpen
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 10,
+    gap: SPACING.smMid,
     alignItems: 'center',
   },
   circle: {

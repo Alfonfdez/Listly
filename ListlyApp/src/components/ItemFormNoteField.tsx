@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import { useConfig } from '../context/ConfigContext';
 import { useLabels } from '../hooks/useLabels';
 import type { useItemDraft } from '../hooks/useItemDraft';
-import { EDIT_ITEM_NOTE_LINES } from '../constants/layout';
+import { SPACING, EDIT_ITEM_NOTE_LINES } from '../constants/layout';
 import { MAX_ITEM_NOTE_LENGTH } from '../constants/types';
 import { fieldSurface } from './componentStyles';
 import { ItemNoteField } from './ItemFields';
@@ -54,6 +54,6 @@ export default function ItemFormNoteField({
 
 const styles = StyleSheet.create({
   input: {
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
   },
 });

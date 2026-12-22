@@ -13,6 +13,7 @@ import { ICONS } from '../constants/icons';
 import { MODAL_TONES } from '../constants/types';
 import { MODAL_PADDING } from './componentStyles';
 import { TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   visible: boolean;
@@ -26,7 +27,7 @@ interface Props {
 // Four nominal 40px rows plus their 8px gaps; the inner list scrolls beyond.
 const LIST_VISIBLE_ROWS = 4;
 const LIST_ROW_HEIGHT = 40;
-const LIST_ROW_GAP = 8;
+const LIST_ROW_GAP = SPACING.sm;
 const LIST_MAX_HEIGHT = LIST_VISIBLE_ROWS * LIST_ROW_HEIGHT + (LIST_VISIBLE_ROWS - 1) * LIST_ROW_GAP;
 
 export default function CollectionDeleteModal({
@@ -90,20 +91,20 @@ export default function CollectionDeleteModal({
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: 6,
+    marginBottom: SPACING.xsMid,
   },
   message: {
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
     textAlign: 'center',
   },
   list: {
     maxHeight: LIST_MAX_HEIGHT,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   listContent: {
-    gap: 8,
+    gap: SPACING.sm,
   },
   optionStack: {
-    gap: 10,
+    gap: SPACING.smMid,
   },
 });

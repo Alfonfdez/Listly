@@ -5,6 +5,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { TYPE_SCALE } from '../constants/typography';
 import { textStyles } from './textStyles';
 import FieldError from './FieldError';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -38,14 +39,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 10,
+    gap: SPACING.sm,
+    marginBottom: SPACING.smMid,
   },
   label: {
     flexShrink: 1,
     marginBottom: 0,
   },
   error: {
-    marginTop: 4,
+    marginTop: SPACING.xs,
   },
 });

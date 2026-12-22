@@ -6,6 +6,7 @@ import { contrastInk } from '../utils/color';
 import { CARD_BORDER_RADIUS } from './componentStyles';
 import type { IconName } from '../constants/types';
 import { ICON_SIZES } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   options: IconName[];
@@ -52,7 +53,7 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: SPACING.md,
   },
   iconOption: {
     width: 44,

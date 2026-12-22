@@ -3,6 +3,7 @@ import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import ItemRowEditButton from './ItemRowEditButton';
+import { SPACING } from '../constants/layout';
 
 const ITEM_NAME_LINE_HEIGHT = 20;
 
@@ -42,7 +43,7 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
   name: {
     flex: 1,

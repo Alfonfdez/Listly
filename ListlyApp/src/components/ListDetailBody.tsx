@@ -6,6 +6,7 @@ import ListDetailStickyHeader from './ListDetailStickyHeader';
 import ListDetailSelectAllRow from './ListDetailSelectAllRow';
 import ItemList from './ItemList';
 import ListDetailBottomBar from './ListDetailBottomBar';
+import { SPACING } from '../constants/layout';
 
 export interface ListDetailBodyProps {
   keyboardOpen: boolean;
@@ -46,13 +47,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerSurface: {
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 6,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.smMid,
+    paddingBottom: SPACING.xsMid,
     borderBottomWidth: 1,
   },
   topPad: {
-    paddingHorizontal: 12,
-    paddingTop: 12,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.md,
   },
 });

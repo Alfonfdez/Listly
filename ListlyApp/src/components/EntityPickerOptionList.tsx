@@ -4,6 +4,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { useLabels } from '../hooks/useLabels';
 import { TYPE_SCALE } from '../constants/typography';
 import EntityPickerOptionRow, { type EntityOption } from './EntityPickerOptionRow';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   options: EntityOption[];
@@ -59,6 +60,6 @@ export default function EntityPickerOptionList({
 const styles = StyleSheet.create({
   empty: {
     textAlign: 'center',
-    paddingVertical: 20,
+    paddingVertical: SPACING.xl,
   },
 });

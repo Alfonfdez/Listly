@@ -10,6 +10,7 @@ import ItemFormFooter from './ItemFormFooter';
 import ModalShell from './ModalShell';
 import ModalHeader from './ModalHeader';
 import { ICONS } from '../constants/icons';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   visible: boolean;
@@ -135,9 +136,9 @@ export default function ItemFormModal({
 
 const styles = StyleSheet.create({
   content: {
-    gap: 8,
+    gap: SPACING.sm,
   },
   header: {
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
 });

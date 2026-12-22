@@ -5,6 +5,7 @@ import LockPassphraseField from './LockPassphraseField';
 import FieldError from './FieldError';
 import VaultAcknowledgeRow from './VaultAcknowledgeRow';
 import { FONT_WEIGHT } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   mode: VaultMode;
@@ -72,7 +73,7 @@ export default function LockListFields({
 
 const styles = StyleSheet.create({
   error: {
-    marginTop: 8,
+    marginTop: SPACING.sm,
     textAlign: 'center',
     fontWeight: FONT_WEIGHT.semibold,
   },

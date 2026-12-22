@@ -8,6 +8,7 @@ import { BUTTON_BORDER_RADIUS, BUTTON_PADDING_VERTICAL, EMPTY_ICON_SIZE, PRESSED
 import { FONT_WEIGHT, TYPE_SCALE } from '../constants/typography';
 import { ICONS } from '../constants/icons';
 import { textWeightStyles } from './textStyles';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   onRetry: () => void;
@@ -46,8 +47,8 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-    gap: 12,
+    padding: SPACING.xxl,
+    gap: SPACING.md,
   },
   title: {
     fontWeight: FONT_WEIGHT.bold,
@@ -58,9 +59,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    marginTop: 8,
+    marginTop: SPACING.sm,
     borderRadius: BUTTON_BORDER_RADIUS,
     paddingVertical: BUTTON_PADDING_VERTICAL,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.xxl,
   },
 });

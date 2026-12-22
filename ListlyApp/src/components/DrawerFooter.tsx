@@ -4,13 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConfig } from '../context/ConfigContext';
 import { useFontSize } from '../hooks/useFontSize';
 import { TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   version: string;
 }
 
 /** Space kept between the version text and the bottom system bar. */
-const FOOTER_INSET_GAP = 12;
+const FOOTER_INSET_GAP = SPACING.md;
 
 /**
  * Version footer of the drawer.
@@ -45,7 +46,7 @@ export default function DrawerFooter({ version }: Props) {
 const styles = StyleSheet.create({
   version: {
     textAlign: 'right',
-    paddingTop: 12,
-    paddingRight: 16,
+    paddingTop: SPACING.md,
+    paddingRight: SPACING.lg,
   },
 });

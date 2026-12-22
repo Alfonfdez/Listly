@@ -7,6 +7,7 @@ import { fieldSurface } from './componentStyles';
 import { ItemNameField } from './ItemFields';
 import FormField from './FormField';
 import CharCounter from './CharCounter';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   draft: Pick<ReturnType<typeof useItemDraft>, 'name' | 'onNameChange' | 'error'>;
@@ -48,6 +49,6 @@ export default function ItemFormNameField({
 
 const styles = StyleSheet.create({
   input: {
-    paddingVertical: 10,
+    paddingVertical: SPACING.smMid,
   },
 });

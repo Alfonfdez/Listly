@@ -6,6 +6,7 @@ import { useLabels } from '../hooks/useLabels';
 import { WHITE } from '../constants/themes';
 import { ICONS, ICON_SIZES } from '../constants/icons';
 import { VIEWER_BG } from './componentStyles';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   visible: boolean;
@@ -54,6 +55,6 @@ const styles = StyleSheet.create({
     top: 48,
     right: 24,
     zIndex: 1,
-    padding: 8,
+    padding: SPACING.sm,
   },
 });

@@ -13,6 +13,7 @@ import ItemRowNumericDetails from './ItemRowNumericDetails';
 import ItemRowPreviews from './ItemRowPreviews';
 import ItemRowCheckSlot from './ItemRowCheckSlot';
 import ItemRowTitle from './ItemRowTitle';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   item: Item;
@@ -100,11 +101,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    gap: SPACING.smMid,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.md,
     borderRadius: BUTTON_BORDER_RADIUS,
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   content: {
     flex: 1,

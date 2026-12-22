@@ -10,6 +10,7 @@ import ModalFooter from './ModalFooter';
 import CalculatorDisplay from './CalculatorDisplay';
 import CalculatorKeypad from './CalculatorKeypad';
 import { resultToMinor } from '../utils/calculator';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   visible: boolean;
@@ -75,7 +76,7 @@ export default function CalculatorModal({
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   keypad: {
     marginBottom: MODAL_FOOTER_TOP_MARGIN,

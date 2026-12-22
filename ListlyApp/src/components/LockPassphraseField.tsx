@@ -4,6 +4,7 @@ import { useFontSize } from '../hooks/useFontSize';
 import { FIELD_BOX, fieldBorderColor } from './componentStyles';
 import FormField from './FormField';
 import { TYPE_SCALE } from '../constants/typography';
+import { SPACING } from '../constants/layout';
 
 interface Props {
   label: string;
@@ -50,7 +51,7 @@ export default function LockPassphraseField({
 
 const styles = StyleSheet.create({
   field: {
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   input: {
     ...FIELD_BOX,
