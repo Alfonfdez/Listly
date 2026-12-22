@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { Translations } from '../i18n/en';
 import { useResetOnOpen } from './useResetOnOpen';
+import { useBusyGuard } from './useBusyGuard';
 import { isWrongPassphrase } from '../utils/vaultCrypto';
 import { validateLockListForm } from '../utils/lockListForm';
 import { VAULT_MODES, type VaultMode } from '../constants/types';
@@ -19,10 +20,7 @@ export function useLockListForm({ visible, mode, labels, onConfirm }: Options) {
   const [confirmValue, setConfirmValue] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  // Blocks a second press landing in the same tick before the state update
-  // that disables the button has rendered.
-  const busyRef = useRef(false);
+  const { busy, isBusy, setBusy } = useBusyGuard();
 
   useResetOnOpen(
     visible,
@@ -33,14 +31,13 @@ export function useLockListForm({ visible, mode, labels, onConfirm }: Options) {
       setAcknowledged(false);
       setError(null);
       setBusy(false);
-      busyRef.current = false;
-    }, []),
+    }, [setBusy]),
   );
 
   const toggleAcknowledged = useCallback(() => setAcknowledged(prev => !prev), []);
 
   const submit = async () => {
-    if (busyRef.current) return;
+    if (isBusy()) return;
     const errorKey = validateLockListForm({
       mode,
       current,
@@ -53,7 +50,6 @@ export function useLockListForm({ visible, mode, labels, onConfirm }: Options) {
       return;
     }
     setError(null);
-    busyRef.current = true;
     setBusy(true);
     try {
       await onConfirm(passphrase, current);
@@ -63,7 +59,6 @@ export function useLockListForm({ visible, mode, labels, onConfirm }: Options) {
           ? labels.vault_wrong_current
           : labels.error_generic,
       );
-      busyRef.current = false;
       setBusy(false);
     }
   };

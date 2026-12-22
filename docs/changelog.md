@@ -3110,3 +3110,8 @@ pm run test:all green.
 - Centralize table names, IndexedDB version and persistence retry attempts in database/constants and use them across schema, backup, wipe, repositories and web storage.
 - Add a sqlNowLocal schema default helper while leaving frozen migration SQL untouched.
 - Update IndexedDB test expectation and refresh roadmap and changelog.
+
+[2026-12-22] refactor | ListlyApp/src/hooks/useBusyGuard.ts, ListlyApp/src/hooks/useEntityForm.ts, ListlyApp/src/hooks/useAddItemSubmit.ts, ListlyApp/src/hooks/usePhotoDeleteFlow.ts, ListlyApp/src/hooks/useDataActions.ts, ListlyApp/src/hooks/useListDetailActions.ts, ListlyApp/src/hooks/useMergeFlow.ts, ListlyApp/src/hooks/useLockListForm.ts, ListlyApp/tests/hooks/useBusyGuard.test.ts
+- Add useBusyGuard with synchronous isBusy/setBusy and a run wrapper for same-tick async guards.
+- Migrate entity form, add-item, photo delete, data actions, list detail delete, merge flow and lock form hooks while preserving manual busy lifecycles.
+- Add busy guard tests, update roadmap, changelog and harness baseline (401 files / 2609 tests).

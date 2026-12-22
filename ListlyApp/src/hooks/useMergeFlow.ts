@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { itemRepo } from '../database';
 import { logError, ERROR_SCOPE } from '../utils/errors';
+import { useBusyGuard } from './useBusyGuard';
 import type { ListWithCounts } from '../database/types';
 
 interface Options {
@@ -14,29 +15,23 @@ interface Options {
 export function useMergeFlow({ list, refresh, onMerged }: Options) {
   const [mergePickerVisible, setMergePickerVisible] = useState(false);
   const [mergeTarget, setMergeTarget] = useState<ListWithCounts | null>(null);
-  const [mergeBusy, setMergeBusy] = useState(false);
-  // Blocks a second confirm landing in the same tick before `mergeBusy` renders.
-  const mergeBusyRef = useRef(false);
+  const { busy: mergeBusy, isBusy, run } = useBusyGuard();
 
   const doMerge = useCallback(
     async (target: ListWithCounts) => {
-      if (!list || mergeBusyRef.current) return;
-      mergeBusyRef.current = true;
-      setMergeBusy(true);
-      try {
-        await itemRepo.mergeInto(list.id, target.id);
-        await refresh();
-        mergeBusyRef.current = false;
-        setMergeBusy(false);
-        setMergeTarget(null);
-        onMerged(target);
-      } catch (error) {
-        mergeBusyRef.current = false;
-        setMergeBusy(false);
-        logError(ERROR_SCOPE.mergeLists, error);
-      }
+      if (!list || isBusy()) return;
+      await run(async () => {
+        try {
+          await itemRepo.mergeInto(list.id, target.id);
+          await refresh();
+          setMergeTarget(null);
+          onMerged(target);
+        } catch (error) {
+          logError(ERROR_SCOPE.mergeLists, error);
+        }
+      });
     },
-    [list, refresh, onMerged],
+    [list, refresh, onMerged, isBusy, run],
   );
 
   return {
