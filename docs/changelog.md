@@ -3130,3 +3130,8 @@ pm run test:all green.
 - Replace remaining typography and icon literals with TYPE_SCALE and ICON_SIZES tokens, sharing LINE_HEIGHT_RATIO across tile names and control heights.
 - Add shared badge, swatch and detail icon-badge size tokens and reuse them across components; tokenize CalculatorTrigger variants and use LIST_VISIBLE_ROWS in CollectionDeleteModal.
 - Update callers, uiLiterals assertions, roadmap and changelog; test suite stays green (402 files / 2612 tests).
+
+[2026-12-22] refactor | ListlyApp/src/constants/layout.ts, ListlyApp/src/components/componentStyles.ts, ListlyApp/src/components/textStyles.ts, ListlyApp/src/utils/selectionBar.ts, ListlyApp/src/utils/textScale.ts, ListlyApp/src/components/AddChooserModal.tsx, ListlyApp/src/components/EntityFormActions.tsx, ListlyApp/src/components/EntityFormSubmitButton.tsx, ListlyApp/tests/constants/uiLiterals.test.ts
+- Extend SPACING with xxs/xsMid/smMid/mdMid/xxxl steps and derive existing layout spacing aliases from the scale.
+- Derive shared component and utility spacing from SPACING, and replace remaining AddChooserModal, EntityFormActions and EntityFormSubmitButton spacing literals.
+- Update the pinned spacing scale test, roadmap and changelog; test suite stays green (402 files / 2612 tests).

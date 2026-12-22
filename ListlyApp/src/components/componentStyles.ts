@@ -1,4 +1,5 @@
 import type { ColorPalette } from '../constants/themes';
+import { SPACING } from '../constants/layout';
 
 export { MEDIUM_BREAKPOINT, SPACING, WIDE_BREAKPOINT } from '../constants/layout';
 
@@ -16,16 +17,16 @@ export const MODAL_SIZES = {
 
 /** Modal card padding presets. */
 export const MODAL_PADDING = {
-  compact: 16,
-  default: 20,
-  comfortable: 24,
+  compact: SPACING.lg,
+  default: SPACING.xl,
+  comfortable: SPACING.xxl,
 } as const;
 
 /** Space between the modal card and the screen edges. */
 export const MODAL_OVERLAY_PADDING = {
   none: 0,
-  compact: 24,
-  default: 32,
+  compact: SPACING.xxl,
+  default: SPACING.xxxl,
 } as const;
 
 /** Card height caps: the item form needs the taller one. */
@@ -37,7 +38,7 @@ export const MODAL_MAX_HEIGHT = {
 export const FAB_SIZE = 56;
 export const FAB_BOTTOM_OFFSET = 56;
 /** Scroll padding so the last row clears the FAB (offset + size + gap). */
-export const LIST_BOTTOM_FAB_PADDING = FAB_BOTTOM_OFFSET + FAB_SIZE + 16;
+export const LIST_BOTTOM_FAB_PADDING = FAB_BOTTOM_OFFSET + FAB_SIZE + SPACING.lg;
 
 export const OVERLAY_BG = 'rgba(0,0,0,0.6)';
 export const VIEWER_BG = 'rgba(0,0,0,0.95)';
@@ -51,20 +52,20 @@ export const FAB_SHADOW_OPACITY = 0.3;
 export const FAB_SHADOW_RADIUS = 4;
 export const FAB_WEB_SHADOW = `0 3px 6px ${FAB_SHADOW_COLOR}`;
 
-export const SURFACE_PADDING = 16;
-export const SURFACE_BOTTOM_PADDING = 32;
-export const MODAL_FOOTER_GAP = 12;
-export const MODAL_FOOTER_TOP_MARGIN = 16;
-export const BUTTON_PADDING_VERTICAL = 12;
+export const SURFACE_PADDING = SPACING.lg;
+export const SURFACE_BOTTOM_PADDING = SPACING.xxxl;
+export const MODAL_FOOTER_GAP = SPACING.md;
+export const MODAL_FOOTER_TOP_MARGIN = SPACING.lg;
+export const BUTTON_PADDING_VERTICAL = SPACING.md;
 /** Shared box chrome for single-line inputs and picker triggers. */
 export const FIELD_BOX = {
   borderWidth: 1,
   borderRadius: BUTTON_BORDER_RADIUS,
-  paddingHorizontal: 12,
-  paddingVertical: 10,
+  paddingHorizontal: SPACING.md,
+  paddingVertical: SPACING.smMid,
 } as const;
 
-export const ICON_BUTTON_PADDING = 6;
+export const ICON_BUTTON_PADDING = SPACING.xsMid;
 export const PRESSED_OPACITY = 0.7;
 export const DISABLED_OPACITY = 0.5;
 export const SUBTLE_PRESSED_OPACITY = 0.6;
@@ -88,8 +89,8 @@ export const STACKED_CONTROL = {
 export const MODAL_OPTION_ROW = {
   flexDirection: 'row',
   alignItems: 'center',
-  gap: 12,
-  padding: 12,
+  gap: SPACING.md,
+  padding: SPACING.md,
 } as const;
 
 export const HIT_SLOP = 8;
@@ -122,13 +123,13 @@ export const ALPHA_HAIRLINE = 25;
 /** Border of the neutral progress track. */
 export const ALPHA_TRACK_BORDER = 40;
 
-export const GRID_GAP = 12;
+export const GRID_GAP = SPACING.md;
 /** Horizontal/vertical inset of a screen's content area. */
 export const SCREEN_PADDING = GRID_GAP;
 /** Vertical gap between list-layout tiles. */
-export const LIST_ROW_GAP = 10;
+export const LIST_ROW_GAP = SPACING.smMid;
 /** Top-right inset of a tile's corner overlay (type badge / selection chip). */
-export const TILE_CORNER_INSET = 8;
+export const TILE_CORNER_INSET = SPACING.sm;
 
 /** Border color for a form field: red when invalid, the theme border otherwise. */
 export function fieldBorderColor(colors: Pick<ColorPalette, 'border' | 'red'>, invalid: boolean): string {

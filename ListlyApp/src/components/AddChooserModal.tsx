@@ -4,6 +4,8 @@ import ModalShell from './ModalShell';
 import ModalFooter from './ModalFooter';
 import ModalHeader from './ModalHeader';
 import AddChooserOptionRow from './AddChooserOptionRow';
+import { MODAL_PADDING } from './componentStyles';
+import { SPACING } from '../constants/layout';
 import { ICONS } from '../constants/icons';
 
 interface Props {
@@ -17,7 +19,7 @@ export default function AddChooserModal({ visible, onClose, onAddList, onAddColl
   const labels = useLabels();
 
   return (
-    <ModalShell visible={visible} onClose={onClose} padding={20}>
+    <ModalShell visible={visible} onClose={onClose} padding={MODAL_PADDING.default}>
       <ModalHeader icon={ICONS.add} title={labels.home_add_choice_title} style={styles.header} />
       <View style={styles.stack}>
         <AddChooserOptionRow
@@ -40,9 +42,9 @@ export default function AddChooserModal({ visible, onClose, onAddList, onAddColl
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   stack: {
-    gap: 10,
+    gap: SPACING.smMid,
   },
 });
