@@ -89,10 +89,12 @@ export function assertImportableBackup(
   }
 
   const listIds = new Set(lists.map(row => row.id));
+  const itemListIds = new Set<number>();
   for (const item of items) {
     if (!listIds.has(item.list_id)) {
       failImport(`Item ${item.id} references missing list ${item.list_id}`);
     }
+    itemListIds.add(item.list_id);
   }
 
   const vaultIds = new Set<number>();
@@ -100,6 +102,9 @@ export function assertImportableBackup(
     if (vaultIds.has(vault.list_id)) failImport(`Duplicate vault for list ${vault.list_id}`);
     vaultIds.add(vault.list_id);
     if (!listIds.has(vault.list_id)) failImport(`Vault references missing list ${vault.list_id}`);
+    if (itemListIds.has(vault.list_id)) {
+      failImport(`List ${vault.list_id} has both a vault and plaintext items`);
+    }
   }
 
   const configKeys = new Set<string>();

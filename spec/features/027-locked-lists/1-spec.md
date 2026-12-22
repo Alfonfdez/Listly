@@ -55,7 +55,7 @@
 - **Key derivation:** PBKDF2-HMAC-SHA-512, **600,000 iterations** (measured ≈ 165 ms on the dev-build emulator; the count and digest are stored per vault row for future upgrades). Web uses `crypto.subtle` PBKDF2; native uses `react-native-quick-crypto`.
 - **Encryption:** AES-256-GCM; the sealed blob is stored as base64. A `verifier` (a salted hash of the derived key) lets the app reject a wrong passphrase without decrypting, and the GCM tag rejects tampered ciphertext.
 - The derived key and passphrase are **never** stored anywhere (not in the DB, not in backups, not in a keystore).
-- **Backup:** the vault row is exported as-is (still encrypted) and restored on import; locked items are **absent** from the plaintext `items` array. A backup of a locked list is unusable without its passphrase. Backups made before this feature import with no vaults (all lists unlocked, lenient).
+- **Backup:** the vault row is exported as-is (still encrypted) and restored on import; locked items are **absent** from the plaintext `items` array. A backup of a locked list is unusable without its passphrase. Backups made before this feature import with no vaults (all lists unlocked, lenient). Import validation rejects any snapshot where a vaulted list still carries plaintext `items` rows.
 
 ### 7. i18n and error handling
 - New keys in en/es covering: lock/unlock/remove-lock actions, passphrase label + confirm, the unrecoverable warning, the min-length hint, the "photos not allowed" message, wrong-passphrase error, the locked badge/progress placeholder, and the lock screen copy.
@@ -90,7 +90,7 @@
 - [x] A locked list offers *Change passphrase* (current + new ×2 + warning, wrong current rejected); it re-seals with a fresh salt, keeps the items, and the unlocked session continues with the new passphrase. The action is shown even when the list has no items.
 - [x] An unlocked locked list renders as a normal list (bottom-pinned add bar, search, sort, batch actions, edit/delete) while writes stay encrypted.
 - [x] Copy-to-list, merge, and full duplicate are unavailable for a locked list (as source or target) while locked.
-- [x] Backup exports the vault encrypted and omits the locked items from plaintext; import restores the encrypted vault; older backups import with no vaults.
+- [x] Backup exports the vault encrypted and omits the locked items from plaintext; import restores the encrypted vault; older backups import with no vaults; a snapshot carrying both a vault and plaintext items for the same list is rejected as invalid format.
 - [x] Key derivation is PBKDF2-HMAC-SHA-512 with 600,000 iterations (digest/count stored per vault) and AES-256-GCM encryption, with no key or passphrase persisted.
 - [x] New labels and error scopes exist; `npm run test:all` passes.
 - [x] On a platform without the native crypto (Expo Go) the app runs normally and the lock action shows an explanatory message instead of crashing; web and development builds support locked lists fully.

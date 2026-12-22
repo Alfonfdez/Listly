@@ -3059,3 +3059,8 @@ pm run test:all green.
 - Move accessible collection moves into useDragSessionHandlers/useListsDrag and make useListsViewData pure scope/filter derivation without repository or refresh dependencies.
 - Read displayCollections, handleCollectionsDragEnd and moveCollectionBy from drag in useListsSectionsLayout and remove duplicated drag props/return fields from ListsView, ListsSections and useListsView.
 - Extract shared persistDragReorder and persistAccessibleMove helpers in useDragSessionHandlers and simplify dragSessionReducer; update tests and harness baseline (398 files / 2558 tests).
+
+[2026-12-22] fix | ListlyApp/src/database/backupFormat.ts, ListlyApp/tests/database/backupFormat.test.ts, ListlyApp/tests/database/backup.test.ts
+- Reject backup snapshots where a vaulted list also has plaintext items rows, preserving the locked-list invariant and preventing remove-lock conflicts or hidden plaintext data on import.
+- Add backupFormat tests for rejecting vault + plaintext items and accepting a vault-only list, plus an applyBackup guard test proving existing data is untouched.
+- Update locked-lists spec, roadmap and harness baseline (398 files / 2561 tests).
