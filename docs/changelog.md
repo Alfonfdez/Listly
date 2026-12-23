@@ -3190,3 +3190,8 @@ pm run test:all green.
 - Enrich the screenshot fixture to schema 11 with entity updated_at timestamps, 4 photo-bearing items / 3 distinct data-URI photos (one shared) and replace the book title with The Hitchhiker's Guide to the Galaxy.
 - Add the Photos screen screenshot (07-e-photos), recapture the 24-screen v1.4.0 set, remove v1.3.0 images, and update READMEs, screenshot docs, AGENTS and harness baseline (406 files / 2639 tests).
 - Add the frozen v1.3.0 schema-10 upgrade fixture and tests, update upgrade-testing docs and add the Release 1.4.0 roadmap entry.
+
+[2026-12-23] docs | docs/upgrade-testing.md, docs/phone-testing.md, spec/constitution/3-roadmap.md
+- Record the v1.4.0 EAS Android/iOS build IDs, artifact sizes and SHA-256 hashes.
+- Record the in-place 1.3.0 to 1.4.0 upgrade and schema 10 to 11 verification, locked-list/photo/numeric checks and the 22 December real backup restore.
+- Mark Release 1.4.0 as released in the roadmap and add the 1.4.0 phone run log.
