@@ -120,6 +120,37 @@ Verified 2026-12-05 against the EAS builds (release tree `19c0fc1`; tag applied 
   back to `Compras` after the upgrade, restoring the pre-test totals
   (Compras 55/60, Viajes 9/10, Develop 0/1, Otros 2/3, Test 0/3).
 
+## 1.4.0 verification result
+
+Verified 2026-12-23 against the EAS builds (tag `v1.4.0`, commit `f21cd54`):
+
+- Android `preview` (versionCode 5, build
+  `18b575a1-4ecc-4875-b23d-b6994375655e`): APK 140.7 MB
+  (`147,581,916` bytes), SHA-256
+  `6E24DC85237960C86FB653741DD9A3404B389157DB1BB941807633BFEE0A014F`.
+  Installed over the EAS 1.3.0 preview (versionCode 4) without uninstalling;
+  the package reports `versionName 1.4.0` / `versionCode 5`, the drawer footer
+  shows `v1.4.0`, and the schema migrated from 10 to 11.
+- iOS `preview-simulator` (build `6d6af8ae-0cfd-43ff-81c0-dab7cfeacd68`):
+  `.tar.gz`, 31.9 MB (`33,429,309` bytes), SHA-256
+  `F064D7098B6747C94ED04D8E9EB11940A780A767206EBBE8A3074ABA4A7F19EA`;
+  compiles cleanly (not signed for devices). EAS warns that
+  `ios.infoPlist.ITSAppUsesNonExemptEncryption` is unset - answer it in
+  App Store Connect if the app is ever submitted.
+- In-place upgrade verification: the EAS 1.3.0 preview was installed with a
+  temporary format-1/schema-10 fixture (2 collections, 4 lists, 12 items,
+  photo, notes, numeric EUR/comma list, config), and `Someday` was locked with
+  passphrase `listly`. Installing the 1.4.0 preview over it preserved every
+  collection, list, item, note, photo, numeric total/format, locked list and
+  setting; `Someday` unlocked with `listly`; Photos listed the imported photo;
+  a force-stop/relaunch kept all data.
+- Real backup restore: imported `listly-backup-2026-12-22.json` on 1.4.0 and
+  verified the restored data (Compras 89/92, Viajes 9/10, Develop 0/2,
+  Hogar 0/2, Deuda 8/9; Spanish UI; Photos 2 photos / 609 KB). The temporary
+  test fixture was removed from Downloads, the real backup was left untouched,
+  OS font scale is `1.0` and logcat is clean.
+- The GitHub release `v1.4.0` was published with both artifacts attached.
+
 ## Adding the next migration
 
 1. Append one step to `MIGRATIONS` in

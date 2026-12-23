@@ -147,3 +147,14 @@ missing photo. Restarting the app should keep every change.
   fixture canonical photo names now hash the stored base64 string like the app.
 - Restored the original backup, removed the test fixture and test export, and
   left OS font scale at `1.0`.
+- **2026-12-23** - EAS Android preview `1.4.0` / versionCode 5 on
+  `R5CX303MYNH`: installed over EAS 1.3.0 preview (versionCode 4) after
+  importing a temporary format-1/schema-10 fixture and locking `Someday` with
+  `listly`; verified schema 10 -> 11 migration, preserved collections, lists,
+  items, notes, photo, numeric EUR/comma totals, locked list and settings,
+  unlocked `Someday`, Photos showed the imported photo and a restart kept the
+  data. Then imported the real `listly-backup-2026-12-22.json` backup
+  (`Compras 89/92`, `Viajes 9/10`, `Develop 0/2`, `Hogar 0/2`, `Deuda 8/9`,
+  Photos `2 photos / 609 KB`), removed only the temporary fixture, left the
+  real backup in place, force-stopped the app at OS font scale `1.0` with clean
+  logcat.

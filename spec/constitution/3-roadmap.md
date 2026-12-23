@@ -605,14 +605,15 @@ Status: released (2026-12-05).
 Spec: spec/features/027-locked-lists/, spec/features/003-list-detail-screen/, spec/constitution/4-design-system.md.
 
 ## Release 1.4.0
-Status: prepared.
+Status: released (2026-12-23).
 
 - Version bumped to **1.4.0** (`app.json` version + `ios.buildNumber`, `android.versionCode 5`, `package.json`, `package-lock.json`); the 9 READMEs show `1.4.0`.
 - Screenshot set re-captured as `v1.4.0-*` (**24** screens, 375x812, English, dark) from the enriched schema-11 fixture: adds the **Photos library** screen (`07-e-photos`), 4 photo-bearing items / 3 distinct data-URI photos with a shared photo, entity `updated_at` metadata, and the book title `The Hitchhiker's Guide to the Galaxy`. The previous `v1.3.0` set was removed; `SET`, READMEs, docs and AGENTS updated.
 - Release contents since 1.3.0: features 038–045 (entity metadata, calculator, quantity input, photo backup, Photos library, content-addressed photos, photo sharing/owners, selection UX), plus filtered selection reconciliation, multi-term list search, search clear/focus polish and pre-release hardening.
 - Added the frozen `v1.3.0.sql` upgrade fixture and test for the schema 10 → 11 migration.
 - Gate: `npm run test:all` green (406 files / 2639 tests); screenshot capture green (24 screens).
-- EAS artifacts, tag and in-place 1.3.0 → 1.4.0 upgrade result to be recorded after the release build.
+- Artifacts from tag `v1.4.0` (commit `f21cd54`): Android `preview` build `18b575a1-4ecc-4875-b23d-b6994375655e` (versionCode 5, APK 140.7 MB / 147,581,916 bytes, SHA-256 `6E24DC85237960C86FB653741DD9A3404B389157DB1BB941807633BFEE0A014F`); iOS `preview-simulator` build `6d6af8ae-0cfd-43ff-81c0-dab7cfeacd68` (31.9 MB / 33,429,309 bytes, SHA-256 `F064D7098B6747C94ED04D8E9EB11940A780A767206EBBE8A3074ABA4A7F19EA`). The GitHub release was published with both assets.
+- Upgrade verification: EAS 1.3.0 preview (versionCode 4) installed over the temporary format-1/schema-10 fixture and locked `Someday` with `listly`; EAS 1.4.0 preview (versionCode 5) installed in place, migrated schema 10 to 11, preserved data/photos/numeric formats/locked list/settings, unlocked `Someday`, and kept data after restart. Real `listly-backup-2026-12-22.json` was restored on 1.4.0 (Compras 89/92, Viajes 9/10, Develop 0/2, Hogar 0/2, Deuda 8/9; Photos 2 photos / 609 KB). See `docs/upgrade-testing.md`.
 
 Spec: spec/features/038-entity-metadata/, spec/features/039-calculator/, spec/features/040-quantity-input/, spec/features/041-photo-backup/, spec/features/042-photos-library/, spec/features/043-photo-content-addressing/, spec/features/044-photo-sharing/, spec/features/045-selection-ux/.
 
